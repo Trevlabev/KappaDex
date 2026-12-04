@@ -5,6 +5,8 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
 import {createVault} from './vault.mjs';
+import {acquireDataLock,atomicJson} from './storage.mjs';
+import {randomUUID} from 'node:crypto';
 import {defaults,cleanState,onAir,exactQuery,safeVariants} from './public/model.mjs';
 const require=createRequire(import.meta.url),{buildIndex,searchIndex}=require('../sprite-library.js');
 const root=path.dirname(fileURLToPath(import.meta.url));
@@ -12,7 +14,8 @@ const home=process.env.KAPPADEX_DATA_DIR||path.join(os.homedir(),'.kappadex-live
 const lib=process.env.KAPPADEX_LIBRARY_DIR||path.join(home,'library-pack');
 const port=Number(process.env.PORT||4180),host='127.0.0.1';
 const origins=new Set([host+':'+port,'localhost:'+port]);
-await mkdir(home,{recursive:true});
+if(!Number.isSafeInteger(port)||port<1024||port>65535)throw Error('Invalid local port');
+const unlock=await acquireDataLock(home),instance=process.env.KAPPADEX_INSTANCE||randomUUID();
 const vault=await createVault(home);
 let live=defaults(),revision=0;
 const stateFile=path.join(home,'live.json');
@@ -37,29 +40,33 @@ async function loadLibrary(){
 await loadLibrary();
 const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/render.mjs':'render.mjs','/app.mjs':'app.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/desk.mjs':'desk.mjs','/brand-mark.svg':'brand-mark.svg','/mascot.svg':'mascot.svg','/brand-tokens.css':'brand-tokens.css'};
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
-const data=(broadcast=false)=>({state:broadcast?onAir(live):live,revision});
+const data=(broadcast=false)=>({state:broadcast?onAir(live):live,revision,instance});
 const event=(broadcast)=>'data: '+JSON.stringify(data(broadcast))+'\n\n';
 function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
-let queue=Promise.resolve();
+let queue=Promise.resolve(),closing=false;
 const server=http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws://127.0.0.1:4455; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
- if(!origins.has(req.headers.host)||req.headers['sec-fetch-site']==='cross-site')return json(res,403,{error:'Local host only'});
+ if(!origins.has(req.headers.host)||req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin&&req.headers.origin!=='http://'+req.headers.host))return json(res,403,{error:'Local host only'});
  try{
+ if(closing)return json(res,503,{error:'Local server is stopping'});
  const u=new URL(req.url,'http://'+host+':'+port),p=u.pathname;
  if(req.method==='GET'&&p==='/api/profiles'){const id=u.searchParams.get('id');return json(res,id&&!vault.get(id)?404:200,id?(vault.get(id)||{error:'Snapshot not found'}):{entries:vault.list()})}
  if(req.method==='POST'&&p==='/api/profiles'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4200000)return json(res,413,{error:'Profile too large'});chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString());if(typeof body.name!=='string'||!body.name.trim())return json(res,400,{error:'Profile name required'});const entry=await vault.save(body.name,cleanState(body.state),'named');return json(res,201,{id:entry.id})}
  if(req.method==='PATCH'&&p==='/api/profiles'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4096)return json(res,413,{error:'Request too large'});chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString());if(typeof body.id!=='string'||!['rename','delete'].includes(body.action))return json(res,400,{error:'Invalid profile action'});try{await vault.modify(body.id,body.action,body.name);return json(res,200,{ok:true})}catch(e){return json(res,400,{error:['Named profile not found','Profile name required','Profile name already exists','Invalid profile action'].includes(e.message)?e.message:'Profile update could not be saved'})}}
- if(req.method==='GET'&&p==='/api/health')return json(res,200,{application:'KappaDex Live',version:'0.7.0',runtime:process.versions.node,instance:process.env.KAPPADEX_INSTANCE||'',revision,libraryReady:!!library,libraryLoading:loading,speciesCount:library?.species.length||0,variantCount:library?.variantCount||0});
+ if(req.method==='GET'&&p==='/api/health')return json(res,200,{application:'KappaDex Live',version:'0.7.0',runtime:process.versions.node,instance,revision,libraryReady:!!library,libraryLoading:loading,speciesCount:library?.species.length||0,variantCount:library?.variantCount||0});
  if(req.method==='GET'&&p==='/api/state')return json(res,200,data(u.searchParams.get('broadcast')==='1'));
  if(req.method==='GET'&&p==='/api/events'){if(clients.size>=32)return json(res,503,{error:'Too many clients'});const broadcast=u.searchParams.get('broadcast')==='1';res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive'});res.write(event(broadcast));clients.set(res,broadcast);res.on('close',()=>clients.delete(res));return}
  if(req.method==='POST'&&p==='/api/library/reload'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});if(loading)return json(res,409,{error:'Library indexing is already running'});let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>1024)return json(res,413,{error:'Request too large'})}await loadLibrary();return json(res,200,{ready:!!library,generation:libraryGeneration,error:libraryError})}
  if(req.method==='GET'&&p==='/api/library'){const q=(u.searchParams.get('q')||'').slice(0,80),blind=u.searchParams.get('blind')!=='0';return json(res,200,{ready:!!library,loading,error:libraryError,generation:libraryGeneration,source:library?.sourceClass==='fan-game-unverified'?'fan-game artwork (unverified)':'local artwork (unverified)',speciesCount:library?.species.length||0,variantCount:library?.variantCount||0,results:library?safeVariants(exactQuery(library,q,blind,searchIndex),blind,u.searchParams.get('reveal')==='1'):[]})}
  if(req.method==='GET'&&p==='/api/art'){const entry=files.get(u.searchParams.get('path'));if(!entry)return json(res,404,{error:'Unknown artwork'});const actual=await realpath(entry.abs);if(!libraryRoot||!actual.startsWith(libraryRoot+path.sep))return json(res,403,{error:'Artwork path changed'});const st=await stat(actual);if(!st.isFile()||st.size>1048576)return json(res,422,{error:'Invalid artwork size'});const buf=await readFile(actual);if(buf.length>1048576||buf.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')return json(res,422,{error:'Invalid PNG'});res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-store'});res.end(buf);return}
- if(req.method==='PUT'&&p==='/api/state'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4200000){json(res,413,{error:'Project too large'});return}chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString()),next=cleanState(body.state);const op=queue.then(async()=>{if(body.revision!==revision){json(res,409,{error:'Live state changed. Export draft and reload live first.'});return}const rev=revision+1;if(revision>0)await vault.save('Revision '+revision,live,'auto');await writeFile(stateFile+'.tmp',JSON.stringify({state:next,revision:rev}));await rename(stateFile+'.tmp',stateFile);live=next;revision=rev;for(const [c,b] of clients){if(c.writableLength>5000000)c.end();else c.write(event(b))}json(res,200,data())});queue=op.catch(()=>{});await op;return}
+ if(req.method==='PUT'&&p==='/api/state'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4200000){json(res,413,{error:'Project too large'});return}chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString()),next=cleanState(body.state);if(!Number.isSafeInteger(body.revision)||body.revision<0)return json(res,400,{error:'Invalid revision'});const op=queue.then(async()=>{if(body.revision!==revision){json(res,409,{error:'Live state changed. Export draft and reload live first.'});return}const rev=revision+1;if(revision>0)await vault.save('Revision '+revision,live,'auto');await atomicJson(stateFile,{state:next,revision:rev});live=next;revision=rev;for(const [c,b] of clients){if(c.writableLength>5000000)c.end();else c.write(event(b))}json(res,200,data())});queue=op.catch(()=>{});await op;return}
  if(req.method==='GET'&&Object.hasOwn(routes,p)){const f=routes[p];res.writeHead(200,{'Content-Type':mime[path.extname(f)],'Cache-Control':'no-store'});res.end(await readFile(path.join(root,'public',f)));return}
  return json(res,404,{error:'Not found'});
  }catch(e){if(!res.headersSent)json(res,e instanceof SyntaxError||e.message==='Invalid schema'?400:500,{error:'Request failed'});else res.end()}
 });
-setInterval(()=>{for(const c of clients.keys())c.write(': heartbeat\n\n')},15000).unref();
+server.requestTimeout=15000;server.headersTimeout=10000;server.maxHeadersCount=64;
+setInterval(()=>{for(const c of clients.keys()){if(c.writableLength>5000000)c.end();else c.write(': heartbeat\n\n')}},15000).unref();
+async function shutdown(){if(closing)return;closing=true;for(const c of clients.keys())c.end();server.close(async()=>{await queue;await vault.flush();unlock();process.exit(0)});server.closeIdleConnections?.()}
+process.on('SIGINT',shutdown);process.on('SIGTERM',shutdown);process.on('message',m=>{if(m==='shutdown')shutdown()});process.on('disconnect',shutdown);
 server.on('error',e=>{console.error(e.message);process.exit(1)});
 server.listen(port,host,()=>{console.log('KappaDex Live v0.7.0\nControl room: http://'+host+':'+port+'/\nOverlay: http://'+host+':'+port+'/overlay\nLibrary: '+(library?library.species.length+' species':libraryError)+'\nKeep this process running during OBS capture.')});

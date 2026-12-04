@@ -12,7 +12,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function health(){try{const r=await fetch(url+'/api/health',{signal:AbortSignal.timeout(800)});if(!r.ok)return null;return await r.json()}catch{return null}}
 function occupied(){return new Promise(resolve=>{const sock=net.createConnection({host:'127.0.0.1',port});const done=v=>{sock.destroy();resolve(v)};sock.setTimeout(800);sock.once('connect',()=>done(true));sock.once('error',()=>done(false));sock.once('timeout',()=>done(true))})}
 function browser(){if(noBrowser)return;try{const p=process.platform==='win32'?spawn('rundll32.exe',['url.dll,FileProtocolHandler',url+'/'],{stdio:'ignore',windowsHide:true}):spawn(process.platform==='darwin'?'open':'xdg-open',[url+'/'],{stdio:'ignore'});p.on('error',()=>console.log('Open '+url+'/ manually.'));p.unref()}catch{console.log('Open '+url+'/ manually.')}}
-function stop(){stopping=true;if(child&&child.exitCode===null)child.kill()}
+function stop(){if(stopping)return;stopping=true;if(child&&child.exitCode===null){if(child.connected)child.send('shutdown',()=>{});else child.kill();const timer=setTimeout(()=>{if(child.exitCode===null&&child.signalCode===null){console.error('Server did not stop gracefully. A crash lock may remain; see WINDOWS.md.');child.kill()}},10000);timer.unref()}}
 process.on('SIGINT',stop);process.on('SIGTERM',stop);
 try{
  if(!Number.isSafeInteger(port)||port<1024||port>65535)throw Error('Invalid local port.');
@@ -22,7 +22,7 @@ try{
  else{
   if(await occupied())throw Error('Port '+port+' is already in use. Close the other application; nothing was stopped.');
   const instance=randomUUID();
-  child=spawn(process.execPath,['server.mjs'],{cwd:root,env:{...process.env,PORT:String(port),KAPPADEX_INSTANCE:instance},stdio:'inherit'});
+  child=spawn(process.execPath,['server.mjs'],{cwd:root,env:{...process.env,PORT:String(port),KAPPADEX_INSTANCE:instance},stdio:['inherit','inherit','inherit','ipc']});
   let spawnError;child.on('error',e=>spawnError=e);
   const exited=new Promise(resolve=>child.once('exit',(code,signal)=>resolve({code,signal})));
   let ready=false;

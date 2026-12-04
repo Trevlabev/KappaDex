@@ -31,6 +31,8 @@ jobs:
           node --check server.mjs
           node --check launcher.mjs
           node --check install-artwork.mjs
+          node --check storage.mjs
+          node --check backup.mjs
           node --check public/app.mjs
           node --check public/render.mjs
           node --check public/overlay.mjs
@@ -124,7 +126,7 @@ jobs:
           New-Item -ItemType Directory -Path $stage,(Join-Path $stage 'runtime'),(Join-Path $stage 'standalone') -Force | Out-Null
           Copy-Item "$node/node.exe","$node/LICENSE" (Join-Path $stage 'runtime')
           Copy-Item standalone/public (Join-Path $stage 'standalone') -Recurse
-          Copy-Item standalone/server.mjs,standalone/vault.mjs,standalone/package.json,standalone/launcher.mjs,standalone/install-artwork.mjs,standalone/Start-KappaDex.cmd,standalone/Install-Artwork.cmd,standalone/Install-Library.ps1,standalone/README.md (Join-Path $stage 'standalone')
+          Copy-Item standalone/server.mjs,standalone/vault.mjs,standalone/storage.mjs,standalone/backup.mjs,standalone/Backup-Data.cmd,standalone/package.json,standalone/launcher.mjs,standalone/install-artwork.mjs,standalone/Start-KappaDex.cmd,standalone/Install-Artwork.cmd,standalone/Install-Library.ps1,standalone/README.md (Join-Path $stage 'standalone')
           Copy-Item sprite-library.js,README.md,WINDOWS.md,START-HERE.txt,RELEASE.md,ASSET-AUDIT.md $stage
           $runtime = Join-Path $stage 'runtime/node.exe'
           if ((& $runtime --version) -ne "v$version") { throw 'Bundled runtime version mismatch' }
@@ -145,6 +147,11 @@ jobs:
           try {
             cmd /d /c Start-KappaDex.cmd --check
             if ($LASTEXITCODE -ne 0) { throw 'Extracted launcher check failed' }
+            cmd /d /c Start-KappaDex.cmd --check
+            if ($LASTEXITCODE -ne 0) { throw 'Second launcher check failed; data lock not released' }
+            $backup = Join-Path $env:RUNNER_TEMP 'kd-portable-backup'
+            cmd /d /c Backup-Data.cmd "$backup"
+            if ($LASTEXITCODE -ne 0 -or !(Test-Path (Join-Path $backup 'manifest.json'))) { throw 'Offline backup check failed' }
             $bad = Join-Path $env:RUNNER_TEMP 'kd-invalid.zip'
             Set-Content $bad 'not an approved artwork archive'
             cmd /d /c Install-Artwork.cmd "$bad"
