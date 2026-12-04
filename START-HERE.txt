@@ -1,4 +1,4 @@
-KappaDex Live 0.7.0 — Windows x64 portable preview
+KappaDex Live 1.0.0-rc.1 — Windows x64 portable preview
 
 1. Extract the entire ZIP into a folder you control. Do not run directly from the ZIP.
 2. Double-click standalone\Start-KappaDex.cmd. Bundled Node.js is used automatically; no global install or admin rights required.
@@ -7,3 +7,5 @@ KappaDex Live 0.7.0 — Windows x64 portable preview
 5. Keep the launcher window open. Close the browser and press Ctrl+C in the launcher to stop its server; stop OBS recording first.
 
 Data remains in your user home .kappadex-live directory. Backup before updating. Never run different versions against the same data. No automatic system changes, auto-start, network sharing or broadcast start/stop. Unsigned development ZIP; physical OBS and creator acceptance pending. See RELEASE.md and WINDOWS.md.
+
+BACKUP: Export unpublished drafts and OBS recovery separately, stop KappaDex with Ctrl+C, then run standalone\Backup-Data.cmd. If a crash leaves a lock, follow WINDOWS.md; do not delete saved data.
