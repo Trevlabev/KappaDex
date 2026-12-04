@@ -1,0 +1,5 @@
+data/
+library-pack/
+*.zip
+node_modules/
+*.tmp
