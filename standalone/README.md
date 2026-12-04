@@ -1,4 +1,4 @@
-# KappaDex Live 0.6.0 — standalone control room
+# KappaDex Live 1.0.0-rc.1 — standalone control room
 
 Independent fan-oriented OBS companion. This is the standalone application in the independent KappaDex repository. The existing website preview is separate. Reconstructed from the original v0.1.0 implementation described in the studio conversation because its original ZIP was not available during consolidation. Existing schema-1 backups remain importable; this is not claimed to be a byte-identical migration.
 
@@ -47,3 +47,6 @@ Use Draft/Published to compare the proposed and current published compositions; 
 
 ## 0.6.0 interface
 Desktop workspaces fit the window and independently scroll the inspector and main content. Design Studio includes a layer rail and fit-relative zoom, center guides, and session-only position locks (not saved in project files). Live Command has compact party controls, a single selected-slot editor and dedicated Artwork and Polls tabs. Archive shows recorded species and a private encounter timeline; artwork is shown only if already assigned in the party. Phone/tablet layouts stack controls; use on the same machine only. OBS output and save formats are unchanged.
+
+## Release candidate
+Use the validated portable Windows package from RELEASE.md. Export unpublished draft and OBS recovery separately. Stop the server with Ctrl+C before Backup-Data.cmd. See WINDOWS.md for data lock and legacy draft recovery guidance. Physical OBS acceptance is not yet complete.

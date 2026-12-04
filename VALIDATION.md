@@ -1,3 +1,14 @@
+# 1.0.0-rc.1 verification — 2026-12-04
+Application commit be75f464f4a9f3f22ddb5b7aa3ebc85720e8a44b; storage hardening commit 89f457894dd1305d76e7cf2d09b52eebb61127d8.
+Actions: https://github.com/Trevlabev/KappaDex/actions/runs/47439816336 — all five jobs passed.
+Linux and Windows: 36/36 runtime tests each, including single-writer exclusion, cross-origin read rejection, offline backup manifest, graceful restart and existing HTTP/SSE/OBS simulation regression.
+Chromium: passed keyboard skip navigation, first-run setup, offline reload with draft preserved, reconnection, publishing, profiles, archive, design controls, responsive viewport checks and 549 × 309 composition at 1366 × 768. Synthetic artwork only.
+Windows portable: pinned Node.js checksum and runtime version passed; ZIP extracted; actual CMD launcher self-check twice; offline Backup-Data.cmd produced manifest; invalid artwork rejected with expected exit code. Source ZIP also built and validated.
+Windows artifact: https://github.com/Trevlabev/KappaDex/actions/runs/47439816336/artifacts/15897550782
+Source artifact: https://github.com/Trevlabev/KappaDex/actions/runs/47439816336/artifacts/15895639679
+Browser screenshots: https://github.com/Trevlabev/KappaDex/actions/runs/47439816336/artifacts/15895724508
+No physical OBS, target PC, actual private artwork installation using the new helper, independent security penetration test, exhaustive accessibility audit or signing. No separate post-download checksum verification in this pass.
+
 # 0.7.0 verification
 Application commit d26ce21fcd7791592ac97fa965aedb8be5a9ccb6. First CI run 47434179313: Linux/Windows 35/35, Chromium and source packaging passed; extracted portable launcher succeeded and rejected invalid ZIP, but PowerShell retained expected nonzero code and marked packaging step failed. Corrected harness commit be53f9ca86f6d7c3eee01a5e90fa158a24329d23 requires expected exit code 1 for rejection and returns success only after all assertions. Final run https://github.com/Trevlabev/KappaDex/actions/runs/47434394066: all five jobs passed. Portable x64 Node.js archive matched pinned upstream hash; bundled executable version checked; extracted package launched with actual CMD self-check; invalid ZIP rejected without library creation. Browser tests included setup/diagnostics export and 1366x768 composition bounds; synthetic artwork only. Artifact links: Windows https://github.com/Trevlabev/KappaDex/actions/runs/47434394066/artifacts/15893856326 ; source https://github.com/Trevlabev/KappaDex/actions/runs/47434394066/artifacts/15894347854 ; screenshots https://github.com/Trevlabev/KappaDex/actions/runs/47434394066/artifacts/15894987279. No physical OBS, actual private pack install using new CMD helper, or target-PC test. No separate PGP verification or signing.
 

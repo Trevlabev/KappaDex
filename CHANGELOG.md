@@ -1,4 +1,6 @@
 # Changelog
+## 1.0.0-rc.1 — 2026-12-04
+Release candidate: exclusive writer lock, fsync-backed temporary writes, graceful shutdown, offline backup with checksums, offline draft preservation, restart-aware overlay, saved-base conflict fingerprint, HTTP origin limits, persistent storage warning, keyboard skip link. All five CI jobs passed. Physical acceptance pending.
 ## 0.7.0 — 2026-12-04
 Portable Windows x64 runtime package, readiness-checked launcher, verified local artwork import script, first-run setup inspector, sanitized diagnostics, Windows extracted-package smoke test. No global install or save schema change.
 ## 0.6.0 — 2026-12-04
