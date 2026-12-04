@@ -58,3 +58,12 @@ export function archiveSummary(s){
  const log=s.encounterLog||[],unique=new Set([...log.map(x=>x.species),...s.party.map(x=>x.name)].map(x=>x.trim().toLowerCase()).filter(Boolean));
  return {discovered:unique.size,caught:log.filter(x=>x.outcome==='Caught').length,missed:log.filter(x=>x.outcome==='Missed').length,deaths:log.filter(x=>x.outcome==='Death').length,notes:s.journal.length};
 }
+
+export function layoutOverlaps(layout){
+ const keys=parts.filter(k=>layout[k]?.visible),result=[];
+ for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++){
+  const a=layout[keys[i]],b=layout[keys[j]];
+  if(Math.min(a.x+a.w,b.x+b.w)>Math.max(a.x,b.x)&&Math.min(a.y+a.h,b.y+b.h)>Math.max(a.y,b.y))result.push([keys[i],keys[j]]);
+ }
+ return result;
+}

@@ -3,11 +3,15 @@ on:
   push:
     branches: [main]
     paths:
-      - '**'
+      - 'standalone/**'
+      - 'sprite-library.js'
+      - 'sprite-library.test.cjs'
       - '.github/workflows/kappadex-validation.yml'
   pull_request:
     paths:
-      - '**'
+      - 'standalone/**'
+      - 'sprite-library.js'
+      - 'sprite-library.test.cjs'
       - '.github/workflows/kappadex-validation.yml'
   workflow_dispatch:
 permissions:
@@ -57,3 +61,41 @@ jobs:
           path: standalone/kappadex-*.png
           if-no-files-found: ignore
           retention-days: 7
+
+  windows-runtime:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Runtime and persistence regression on Windows
+        working-directory: standalone
+        run: npm test
+      - name: Parse private pack installer
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'standalone/Install-Library.ps1'), [ref]$tokens, [ref]$errors)
+          if ($errors.Count) { throw ($errors | Out-String) }
+
+  package:
+    needs: [runtime, browser-smoke, windows-runtime]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build source-only distribution
+        run: |
+          mkdir -p dist
+          git archive --format=zip --output=dist/KappaDex-Live-0.4.2-source.zip HEAD standalone sprite-library.js sprite-library.test.cjs README.md ARCHITECTURE.md PRODUCT-SPEC.md DESIGN-SYSTEM.md RELEASE.md ASSET-AUDIT.md
+          unzip -t dist/KappaDex-Live-0.4.2-source.zip
+          sha256sum dist/KappaDex-Live-0.4.2-source.zip > dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kappadex-local-source-v0.4.2
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

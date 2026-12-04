@@ -29,3 +29,13 @@ body:not(.overlay) #workspace-nav button{background:#1a2c25;border-color:var(--k
 body:not(.overlay) #desk-tabs{background:#17271f}body:not(.overlay) .quick-mon{background:linear-gradient(160deg,#284236,#17271f);border-color:#40654f}body:not(.overlay) .quick-find{color:#e6f5df;background:#315642}body:not(.overlay) .archive-metrics>div,body:not(.overlay) .counter{background:#13241c}body:not(.overlay) input:not([type=checkbox]),body:not(.overlay) select,body:not(.overlay) textarea{background:#111d17}body:not(.overlay) .stage-indicator{color:var(--kd-lime)}body:not(.overlay) button.primary{color:#102419}body:not(.overlay) #variant-gallery button.active{border-color:var(--kd-lime)}body:not(.overlay) .quick-edit:focus-visible,body:not(.overlay) .quick-find:focus-visible{outline-color:var(--kd-lime)}
 .archive-hero{display:flex;align-items:center;justify-content:space-between;gap:12px}.archive-hero img{flex:none;max-width:30%;height:auto}.archive-hero h3{font-size:22px;margin:5px 0}.log-row{align-items:center}.log-row strong{flex:1;min-width:0;overflow-wrap:anywhere}.log-row button{padding:5px;font-size:10px}.archive-metrics small{font-size:11px}
 @media(max-width:760px){.app-brand img{width:42px;height:42px}.archive-hero h3{font-size:18px}}
+
+/* Live operations must be immediately accessible, without scrolling past the canvas. */
+body[data-workspace=live] #quick-party{grid-template-columns:repeat(6,minmax(0,1fr))}
+body[data-workspace=live] .quick-mon{padding:6px}body[data-workspace=live] .quick-art{width:48px}
+body[data-workspace=live] .quick-edit{min-height:70px}body[data-workspace=live] .quick-edit strong{font-size:13px}
+body[data-workspace=live] .quick-actions button,body[data-workspace=live] .quick-find{min-height:34px}
+#layout-warning{color:#f2d58c;border-left:3px solid #e4c977;padding:8px;background:#352b1b;border-radius:4px;font-size:12px}
+.obs-create{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:8px}
+@media(max-width:1120px){body[data-workspace=live] #quick-party{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:440px){body[data-workspace=live] #quick-party{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-workspace=live] .quick-actions button,body[data-workspace=live] .quick-find{min-height:38px}#live-party-panel .heading small{font-size:10px}}
