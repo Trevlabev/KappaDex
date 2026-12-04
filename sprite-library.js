@@ -2,6 +2,7 @@
 (()=>{
 function buildIndex(catalog,files) {
   if(!catalog || catalog.schema!==1 || !Array.isArray(catalog.species) || !Array.isArray(catalog.sprites) || catalog.species.length>5000 || catalog.sprites.length>50000) throw Error("Unsupported KappaDex catalog.");
+  const sourceClass=typeof catalog.source==="string"&&/rejuvenation/i.test(catalog.source)?"fan-game-unverified":"user-library-unverified";
   const byId=new Map();
   for(const row of catalog.species){
     if(!row || typeof row.id!=="string" || !/^[a-z0-9_-]{1,80}$/.test(row.id) || byId.has(row.id)) continue;
@@ -17,13 +18,13 @@ function buildIndex(catalog,files) {
     const form=Number.isSafeInteger(row.form_index)&&row.form_index>=0?row.form_index:"?";
     const palette=row.palette==="shiny"?"Shiny":row.palette==="normal"?"Normal":"Unknown palette";
     const pose=row.kind==="egg-sprite"?"Egg":row.pose==="front"?"Front":row.pose==="back"?"Back":"Unknown pose";
-    const variant={path:row.path,label:`Form ${form}${row.female_variant===true?" · Female":""} · ${pose} · ${palette}`,kind:row.kind,preferred:row.kind==="battle-sprite"&&form===0&&row.female_variant!==true&&row.pose==="front"&&row.palette==="normal"};
+    const variant={path:row.path,label:`Form ${form}${row.female_variant===true?" · Female":""} · ${pose} · ${palette}`,kind:row.kind,formIndex:form,palette,pose,sourceClass,preferred:row.kind==="battle-sprite"&&form===0&&row.female_variant!==true&&row.pose==="front"&&row.palette==="normal"};
     byId.get(row.species).variants.push(variant);
   }
   const species=[...byId.values()].filter(s=>s.variants.length).sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
   for(const s of species)s.variants.sort((a,b)=>Number(b.preferred)-Number(a.preferred)||a.label.localeCompare(b.label,undefined,{numeric:true})||a.path.localeCompare(b.path));
   if(!species.length)throw Error("No supported sprites found. Choose the extracted folder containing catalog.json and library/.");
-  return {species,variantCount:seen.size};
+  return {species,variantCount:seen.size,sourceClass};
 }
 
 function searchIndex(index,query,limit=60){

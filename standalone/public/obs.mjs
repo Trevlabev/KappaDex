@@ -36,7 +36,7 @@ export async function inspectObs(client,targetScene){
  const items=(await client.request('GetSceneItemList',{sceneName:scene})).sceneItems||[];
  return {scene,items:items.filter(i=>!i.isGroup&&i.sourceType!=='OBS_SOURCE_TYPE_SCENE'&&Number.isSafeInteger(i.sceneItemId)&&i.sceneItemLocked!==true)};
 }
-async function idle(client){const [s,r]=await Promise.all([client.request('GetStreamStatus'),client.request('GetRecordStatus')]);if(s.outputActive!==false||r.outputActive!==false)throw Error('Stop streaming and recording before aligning sources.')}
+async function idle(client){const [s,r]=await Promise.all([client.request('GetStreamStatus'),client.request('GetRecordStatus')]);if(s.outputActive!==false||r.outputActive!==false)throw Error('Stop streaming and recording before changing OBS.')}
 export async function alignObs(client,inspection,mapping,layout,onSnapshot=()=>{}){
  const entries=Object.entries(mapping).filter(([k])=>['game','camera','chat'].includes(k)&&layout[k]?.visible);
  if(!entries.length)throw Error('Select at least one capture source');
@@ -62,3 +62,28 @@ export async function restoreObs(client,snapshot){
  try{for(const p of snapshot.plans){await idle(client);await client.request('SetSceneItemTransform',{...p.data,sceneItemTransform:p.transform});const actual=(await client.request('GetSceneItemTransform',p.data)).sceneItemTransform;if(!actual||!transformMatches(actual,p.transform))throw Error('Readback mismatch for '+p.name);done.push(p.name)}return done}catch(e){throw Error(e.message+'; restore may be partial. Verified: '+(done.join(', ')||'none'))}
 }
 export async function switchIdleScene(client,scene){await idle(client);if(!(await listObsScenes(client)).includes(scene))throw Error('Scene no longer exists');await client.request('SetCurrentProgramScene',{sceneName:scene});const p=await client.request('GetCurrentProgramScene');if((p.sceneName||p.currentProgramSceneName)!==scene)throw Error('Scene switch readback mismatch');return scene}
+
+export function validateOverlayUrl(value){
+ const u=new URL(value);if(u.protocol!=='http:'||!['127.0.0.1','localhost'].includes(u.hostname)||!u.port||u.username||u.password||u.hash||u.pathname!=='/overlay'||[...u.searchParams.keys()].some(k=>k!=='scene')||u.searchParams.getAll('scene').length>1||(u.searchParams.has('scene')&&!['balanced','gameplay','reaction','chatting'].includes(u.searchParams.get('scene'))))throw Error('Expected a KappaDex loopback overlay URL');return u.href;
+}
+export async function createRehearsalScene(client,name,value){
+ const scene=String(name).trim(),url=validateOverlayUrl(value),inputName=scene+' — KappaDex Overlay';
+ if(!/^[A-Za-z0-9 _.-]{1,64}$/.test(scene))throw Error('Use a scene name with 1–64 letters, digits, spaces, underscores, periods or hyphens');
+ await idle(client);
+ const [video,kinds,inputs,scenes]=await Promise.all([client.request('GetVideoSettings'),client.request('GetInputKindList',{unversioned:true}),client.request('GetInputList'),listObsScenes(client)]);
+ if(video.baseWidth!==1920||video.baseHeight!==1080)throw Error('OBS base canvas must be 1920 × 1080');
+ if(!(kinds.inputKinds||[]).includes('browser_source'))throw Error('OBS Browser Source is unavailable');
+ if(scenes.includes(scene)||(inputs.inputs||[]).some(x=>x.inputName===scene||x.inputName===inputName))throw Error('Scene or source name already exists; choose another name');
+ let created=false,inputCreated=false;
+ try{
+  await idle(client);await client.request('CreateScene',{sceneName:scene});created=true;
+  await idle(client);const input=await client.request('CreateInput',{sceneName:scene,inputName,inputKind:'browser_source',inputSettings:{is_local_file:false,url,width:1920,height:1080},sceneItemEnabled:true});inputCreated=true;
+  if(!Number.isSafeInteger(input.sceneItemId))throw Error('OBS did not return an item ID');
+  const settings=(await client.request('GetInputSettings',{inputName})).inputSettings;
+  if(settings?.url!==url||Number(settings.width)!==1920||Number(settings.height)!==1080)throw Error('Browser source settings readback mismatch');
+  const data={sceneName:scene,sceneItemId:input.sceneItemId},target=makeTransform({x:0,y:0,w:1920,h:1080});
+  await idle(client);await client.request('SetSceneItemTransform',{...data,sceneItemTransform:target});
+  const actual=(await client.request('GetSceneItemTransform',data)).sceneItemTransform;if(!actual||!transformMatches(actual,target))throw Error('Overlay transform readback mismatch');
+  return{scene,inputName,sceneItemId:input.sceneItemId};
+ }catch(e){throw Error(e.message+'; rehearsal setup may be partial. Scene acknowledged: '+created+'; input acknowledged: '+inputCreated+'. Inspect OBS; no automatic deletion performed.')}
+}

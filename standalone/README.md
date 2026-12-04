@@ -1,4 +1,4 @@
-# KappaDex Live 0.3.2 — standalone control room
+# KappaDex Live 0.4.1 — standalone control room
 
 Independent fan-oriented OBS companion. This is the standalone application in the independent KappaDex repository. The existing website preview is separate. Reconstructed from the original v0.1.0 implementation described in the studio conversation because its original ZIP was not available during consolidation. Existing schema-1 backups remain importable; this is not claimed to be a byte-identical migration.
 
@@ -33,3 +33,8 @@ Inspect an existing scene without switching it. An explicit idle-only switch is 
 
 ## 0.3.2 refinement
 Twelve-step session party undo/redo (typing grouped by field); history retained across own successful publication but cleared on project replacement. Direct sprite search from each party slot, debounced partial search outside blind mode. Draft indicators, keyboard focus restoration and compact desk refinements. Sprite requests invalidated on changed selection or slot. Publish reconciles newer incoming live events. Browser test uses a valid synthetic PNG; no game artwork in tests.
+
+## 0.4.x workspace upgrade
+Design Studio, Live Command, Adventure Archive share the same schema-1 project. Use layout history, snapping, alignment and aspect lock in Design Studio. Live Command uses 1–6 to edit slots when focus is outside controls; Ctrl+Enter explicitly publishes when available. Use Projects > Apply design only to reuse saved composition and style without replacing adventure progress. Archive rule settings support 1–6 counted catches/misses per area; missed encounters can be excluded. Custom rule text is informational/private. Explicit Death is separate from Fainted. JSON recap stays private.
+
+Reload local library without restarting; filter only the returned variants by palette or pose. Unverified fan-game and user-pack labels are explicit. Numbered forms and icon-cell semantics remain unknown; do not infer canonical names. Optional authenticated OBS rehearsal scene creates only a new scene and a 1920×1080 local overlay browser source, after collision/canvas/idle checks and confirmation. No existing source overwritten or broadcast deliberately switched. Setup can be partial if OBS fails; inspect manually. Add your capture sources beneath the overlay. Physical OBS validation remains required.
