@@ -1,4 +1,4 @@
-# KappaDex Live 0.5.0 — standalone control room
+# KappaDex Live 0.6.0 — standalone control room
 
 Independent fan-oriented OBS companion. This is the standalone application in the independent KappaDex repository. The existing website preview is separate. Reconstructed from the original v0.1.0 implementation described in the studio conversation because its original ZIP was not available during consolidation. Existing schema-1 backups remain importable; this is not claimed to be a byte-identical migration.
 
@@ -44,3 +44,6 @@ Live party controls are above the preview. Design Studio reports overlapping vis
 
 ## 0.5.0 production workflow
 Use Draft/Published to compare the proposed and current published compositions; this is a KappaDex layout preview, not a video monitor of OBS. Design Studio exports/imports a versioned design-only JSON template, including user-supplied background artwork, but excluding adventure data and identity fields. Review background art before sharing. Projects supports exporting, renaming and explicitly deleting named profiles, with automatic checkpoints protected. OBS recovery persists in browser local storage before alignment begins; save a separate recovery JSON for durability. Restore requires matching collection, scene, source name/ID (UUID where supplied), unlocked sources and idle stream/record status. Do not use multiple operators or tabs concurrently. If the saved snapshot exists, restore it or export and explicitly discard it before another alignment. Source names alone are not a guarantee against reuse on older OBS versions. No real OBS hardware test has been performed.
+
+## 0.6.0 interface
+Desktop workspaces fit the window and independently scroll the inspector and main content. Design Studio includes a layer rail and fit-relative zoom, center guides, and session-only position locks (not saved in project files). Live Command has compact party controls, a single selected-slot editor and dedicated Artwork and Polls tabs. Archive shows recorded species and a private encounter timeline; artwork is shown only if already assigned in the party. Phone/tablet layouts stack controls; use on the same machine only. OBS output and save formats are unchanged.

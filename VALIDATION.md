@@ -1,3 +1,6 @@
+# 0.6.0 verification
+New browser assertions cover full preview bounds at desktop sizes, inspector collapse, guide/zoom and geometry lock controls, discovery/search, selected-slot editor and relocated poll. CI results must be checked before marking verified.
+
 # Validation record — 2026-12-04
 ## 0.5.0 application commit
 5ac09c18c7fbf8f2efa466b9a70d485b0533cd24

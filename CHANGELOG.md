@@ -1,4 +1,6 @@
 # Changelog
+## 0.6.0 — 2026-12-04
+Workspace UI overhaul: compact shell, independent desktop scrolling, fitted canvas, layer rail, center guides, fit-relative zoom, position locks, selected-slot editor, artwork/poll inspectors, discovery collection and encounter timeline. No save-schema changes.
 ## 0.5.0 — 2026-12-04
 Portable design-only files; draft/published preview with render deduplication; individual profile export, rename and delete; protected checkpoints; persistent OBS recovery and explicit import/export, scene collection and source lock validation, additional unit/browser tests.
 ## 0.4.2 — 2026-12-04
