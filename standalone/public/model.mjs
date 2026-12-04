@@ -67,3 +67,12 @@ export function layoutOverlaps(layout){
  }
  return result;
 }
+
+export function exportDesign(state){
+ const s=cleanState(state);
+ return {format:'kappadex-design',version:1,layouts:s.layouts,layers:s.layers,theme:s.theme,decor:s.decor};
+}
+export function importDesign(value){
+ if(!value||value.format!=='kappadex-design'||value.version!==1||!value.layouts||!value.theme||!value.decor)throw Error('Invalid KappaDex design template');
+ return exportDesign({schema:1,layouts:value.layouts,layers:value.layers,theme:value.theme,decor:value.decor});
+}

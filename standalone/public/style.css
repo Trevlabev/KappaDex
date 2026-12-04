@@ -39,3 +39,11 @@ body[data-workspace=live] .quick-actions button,body[data-workspace=live] .quick
 .obs-create{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:8px}
 @media(max-width:1120px){body[data-workspace=live] #quick-party{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:440px){body[data-workspace=live] #quick-party{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-workspace=live] .quick-actions button,body[data-workspace=live] .quick-find{min-height:38px}#live-party-panel .heading small{font-size:10px}}
+
+/* Operator status, compact published/draft switch and profile actions */
+#preview-mode{gap:3px}#preview-mode button{font-size:11px;min-height:30px;padding:5px 9px}#preview-mode button.active{border-color:var(--kd-mint);background:#335d47}
+.stage-toolbar{margin-bottom:0;flex-wrap:wrap;gap:5px}.stage-indicator{font-size:11px;letter-spacing:.035em}
+#profile-delete:not(:disabled){border-color:#b66d70;color:#ffb9ba}
+body:not(.overlay) :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--kd-lime);outline-offset:3px}
+body:not(.overlay) button:disabled{cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){body:not(.overlay) *,body:not(.overlay) *::before,body:not(.overlay) *::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}

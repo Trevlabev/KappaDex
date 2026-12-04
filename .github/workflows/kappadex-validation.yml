@@ -90,12 +90,12 @@ jobs:
       - name: Build source-only distribution
         run: |
           mkdir -p dist
-          git archive --format=zip --output=dist/KappaDex-Live-0.4.2-source.zip HEAD standalone sprite-library.js sprite-library.test.cjs README.md ARCHITECTURE.md PRODUCT-SPEC.md DESIGN-SYSTEM.md RELEASE.md ASSET-AUDIT.md
-          unzip -t dist/KappaDex-Live-0.4.2-source.zip
-          sha256sum dist/KappaDex-Live-0.4.2-source.zip > dist/SHA256SUMS.txt
+          git archive --format=zip --output=dist/KappaDex-Live-0.5.0-source.zip HEAD standalone sprite-library.js sprite-library.test.cjs README.md ARCHITECTURE.md PRODUCT-SPEC.md DESIGN-SYSTEM.md RELEASE.md ASSET-AUDIT.md
+          unzip -t dist/KappaDex-Live-0.5.0-source.zip
+          sha256sum dist/KappaDex-Live-0.5.0-source.zip > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: kappadex-local-source-v0.4.2
+          name: kappadex-local-source-v0.5.0
           path: dist/
           if-no-files-found: error
           retention-days: 30
