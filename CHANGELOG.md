@@ -1,5 +1,9 @@
 # Changelog
-## 0.4.0 — development, 2026-12-04
-Independent repository; three operational workspaces; layout snap, aspect lock, align, keyboard nudges, ordering and 20-step layout history; private archive metrics, filter, custom rule notes, explicit death and JSON recap. Added browser/geometry/archive regression tests. Maintains schema 1.
+## 0.4.2 — 2026-12-04
+Live desk moved above preview, responsive quick controls, layout overlap warning, representative screenshot regression, health-checked Windows launcher, Windows CI and validated source ZIP.
+## 0.4.1
+Explicit unverified artwork provenance, palette/pose filtering, strict ambiguous exact query, reload, bounded image conversion cache; guarded OBS rehearsal scene and overlay source setup; local host cross-site check.
+## 0.4.0
+Independent repository, three workspaces, layout snap/aspect lock/alignment/keyboard nudges/layer order/20-step history, private archive summary/search/recap/death records and custom rules; original studio brand assets, configurable encounter allowance and design-only profile reuse.
 ## 0.3.2
-Migrated from GreenKappa Labs: 12-step party history, sprite search, local profiles and checkpoints, OBS v5 inspection and idle alignment/restore, manual polls, local artwork. Original baseline tests passed.
+Migrated verified baseline: 12-step party history, local art, profiles/checkpoints, OBS v5 inspection/idle alignment/restore, manual polls and explicit publish. Original studio copy preserved for rollback.
