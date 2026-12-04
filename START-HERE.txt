@@ -1,0 +1,9 @@
+KappaDex Live 0.7.0 — Windows x64 portable preview
+
+1. Extract the entire ZIP into a folder you control. Do not run directly from the ZIP.
+2. Double-click standalone\Start-KappaDex.cmd. Bundled Node.js is used automatically; no global install or admin rights required.
+3. Click First-run setup, or Setup in the inspector. Add private artwork with standalone\Install-Artwork.cmd (drag your verified ZIP onto the script or enter its path). No artwork is bundled.
+4. Add the overlay URL as a 1920 x 1080 OBS Browser Source. Put your own capture sources underneath. Test privately first.
+5. Keep the launcher window open. Close the browser and press Ctrl+C in the launcher to stop its server; stop OBS recording first.
+
+Data remains in your user home .kappadex-live directory. Backup before updating. Never run different versions against the same data. No automatic system changes, auto-start, network sharing or broadcast start/stop. Unsigned development ZIP; physical OBS and creator acceptance pending. See RELEASE.md and WINDOWS.md.

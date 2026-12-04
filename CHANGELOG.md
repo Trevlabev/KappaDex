@@ -1,4 +1,6 @@
 # Changelog
+## 0.7.0 — 2026-12-04
+Portable Windows x64 runtime package, readiness-checked launcher, verified local artwork import script, first-run setup inspector, sanitized diagnostics, Windows extracted-package smoke test. No global install or save schema change.
 ## 0.6.0 — 2026-12-04
 Workspace UI overhaul: compact shell, independent desktop scrolling, fitted canvas, layer rail, center guides, fit-relative zoom, position locks, selected-slot editor, artwork/poll inspectors, discovery collection and encounter timeline. No save-schema changes.
 ## 0.5.0 — 2026-12-04

@@ -232,3 +232,5 @@ body:not(.overlay) input[type=range]{accent-color:var(--kd-mint)}
  body[data-workspace=live] .quick-edit{min-height:42px}
  body[data-workspace=live] .quick-actions button:last-child{font-size:11px}
 }
+
+#setup-steps{display:grid;gap:8px}#setup-steps article{display:flex;flex-direction:column;gap:6px;padding:10px;background:#12221a;border:1px solid var(--desk-line);border-radius:6px}#setup-steps article>strong{color:var(--kd-lime);font-size:13px}#setup-steps article button{align-self:flex-start}#first-run-setup{font-size:11px;padding:4px 7px;color:var(--kd-lime)}#setup-result{overflow-wrap:anywhere}

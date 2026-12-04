@@ -1,3 +1,6 @@
+# 0.7.0 verification
+CI adds first-run setup and diagnostics browser checks, pinned Node.js download checksum, actual extracted CMD launcher self-check and invalid archive rejection. Check exact run before claiming pass. Physical OBS and real private pack install not tested.
+
 # 0.6.0 verification
 Initial UI overhaul: https://github.com/Trevlabev/KappaDex/actions/runs/47432189321 — Windows and Linux 35/35, Chromium passed; screenshots visually reviewed. Initial 1366×768 stage was too small despite passing the container bounds check. Refined UI: https://github.com/Trevlabev/KappaDex/actions/runs/47432710060 — Windows and Linux 35/35; browser failed at the new stage-bounds assertion immediately after resizing; actual captured screenshot showed the larger stage. Corrected test waits for final dimensions and bounds together rather than checking an intermediate scale.
 Latest corrected QA run: https://github.com/Trevlabev/KappaDex/actions/runs/47433062398

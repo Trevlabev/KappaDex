@@ -29,6 +29,8 @@ jobs:
         working-directory: standalone
         run: |
           node --check server.mjs
+          node --check launcher.mjs
+          node --check install-artwork.mjs
           node --check public/app.mjs
           node --check public/render.mjs
           node --check public/overlay.mjs
@@ -90,12 +92,69 @@ jobs:
       - name: Build source-only distribution
         run: |
           mkdir -p dist
-          git archive --format=zip --output=dist/KappaDex-Live-0.6.0-source.zip HEAD standalone sprite-library.js sprite-library.test.cjs README.md ARCHITECTURE.md PRODUCT-SPEC.md DESIGN-SYSTEM.md RELEASE.md ASSET-AUDIT.md
-          unzip -t dist/KappaDex-Live-0.6.0-source.zip
-          sha256sum dist/KappaDex-Live-0.6.0-source.zip > dist/SHA256SUMS.txt
+          git archive --format=zip --output=dist/KappaDex-Live-0.7.0-source.zip HEAD standalone sprite-library.js sprite-library.test.cjs README.md ARCHITECTURE.md PRODUCT-SPEC.md DESIGN-SYSTEM.md RELEASE.md ASSET-AUDIT.md WINDOWS.md START-HERE.txt
+          unzip -t dist/KappaDex-Live-0.7.0-source.zip
+          sha256sum dist/KappaDex-Live-0.7.0-source.zip > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: kappadex-local-source-v0.6.0
+          name: kappadex-local-source-v0.7.0
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  windows-portable:
+    needs: [runtime, browser-smoke, windows-runtime]
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire pinned Node.js runtime and build portable package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '24.23.0'
+          $archive = Join-Path $env:RUNNER_TEMP 'node-win-x64.zip'
+          Invoke-WebRequest "https://nodejs.org/dist/v$version/node-v$version-win-x64.zip" -OutFile $archive
+          $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne '7f8cb5585b380e593928948c25f94dedea987f5f5a8d51fbbf3b2a1511cc8772') { throw 'Upstream runtime checksum mismatch' }
+          $expanded = Join-Path $env:RUNNER_TEMP 'kd-node'
+          Expand-Archive $archive $expanded
+          $node = Join-Path $expanded "node-v$version-win-x64"
+          $stage = Join-Path $env:RUNNER_TEMP 'KappaDex Portable'
+          New-Item -ItemType Directory -Path $stage,(Join-Path $stage 'runtime'),(Join-Path $stage 'standalone') -Force | Out-Null
+          Copy-Item "$node/node.exe","$node/LICENSE" (Join-Path $stage 'runtime')
+          Copy-Item standalone/public (Join-Path $stage 'standalone') -Recurse
+          Copy-Item standalone/server.mjs,standalone/vault.mjs,standalone/package.json,standalone/launcher.mjs,standalone/install-artwork.mjs,standalone/Start-KappaDex.cmd,standalone/Install-Artwork.cmd,standalone/Install-Library.ps1,standalone/README.md (Join-Path $stage 'standalone')
+          Copy-Item sprite-library.js,README.md,WINDOWS.md,START-HERE.txt,RELEASE.md,ASSET-AUDIT.md $stage
+          $runtime = Join-Path $stage 'runtime/node.exe'
+          if ((& $runtime --version) -ne "v$version") { throw 'Bundled runtime version mismatch' }
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Compress-Archive -Path "$stage/*" -DestinationPath dist/KappaDex-Live-0.7.0-Windows-x64.zip
+          $sum = (Get-FileHash dist/KappaDex-Live-0.7.0-Windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$sum  KappaDex-Live-0.7.0-Windows-x64.zip" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+      - name: Test extracted Windows package with bundled runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $test = Join-Path $env:RUNNER_TEMP 'KappaDex Extracted Test'
+          Expand-Archive dist/KappaDex-Live-0.7.0-Windows-x64.zip $test
+          $env:KAPPADEX_DATA_DIR = Join-Path $env:RUNNER_TEMP 'kd-pack-test-data'
+          $env:KAPPADEX_NO_PAUSE = '1'
+          $env:PORT = '4291'
+          Push-Location (Join-Path $test 'standalone')
+          try {
+            cmd /d /c Start-KappaDex.cmd --check
+            if ($LASTEXITCODE -ne 0) { throw 'Extracted launcher check failed' }
+            $bad = Join-Path $env:RUNNER_TEMP 'kd-invalid.zip'
+            Set-Content $bad 'not an approved artwork archive'
+            cmd /d /c Install-Artwork.cmd "$bad"
+            if ($LASTEXITCODE -eq 0) { throw 'Invalid archive accepted' }
+            if (Test-Path (Join-Path $env:KAPPADEX_DATA_DIR 'library-pack')) { throw 'Invalid archive created a library' }
+          } finally { Pop-Location }
+          Write-Host 'PASS: extracted bundled runtime, actual CMD launcher, invalid artwork rejection'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kappadex-windows-x64-v0.7.0
           path: dist/
           if-no-files-found: error
           retention-days: 30

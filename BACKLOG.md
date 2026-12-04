@@ -1,4 +1,4 @@
-# Backlog — 0.6.0
+# Backlog — 0.7.0
 P0: Rehearse Windows installation on target streaming PC with authorized sprite library and physical OBS. Confirm browser source transparency/camera capture, align/restore, idle scene creation, recording and data recovery. Report concrete defects and correct them. Confirm launcher handles occupied ports and existing versions.
 P0: independent review of accessibility, threat model, release packaging and migration data backups; test interrupted operations and corrupt assets. Do not promote to 1.0 before acceptance.
 P1: named template library and advanced typography; layout locking, alignment guides, typography controls and more compact mobile editing; private archive edit/export polish. Named profile CRUD and portable templates are implemented.
@@ -7,3 +7,5 @@ P1: physical validation of persistent OBS restoration and collision-safe setup o
 P2: optional Twitch authorization/interaction; currently manual poll. Additional Nuzlocke rule enforcement, longitudinal sessions and discovery records; avoid forced gameplay constraints.
 
 UI follow-up: actual creator usability rehearsal, full accessibility audit, advanced typography/widget customization, dock rearrangement and true zoom/pan; no network-based mobile control until an authenticated design is approved.
+
+Verify portable package CI, physical Windows and OBS rehearsal, creator acceptance, accessibility and security review. Native signed installer and ARM64 are optional future work.
