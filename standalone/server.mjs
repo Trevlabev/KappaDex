@@ -35,8 +35,8 @@ async function loadLibrary(){
  finally{loading=false}
 }
 await loadLibrary();
-const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/render.mjs':'render.mjs','/app.mjs':'app.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/desk.mjs':'desk.mjs'};
-const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
+const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/render.mjs':'render.mjs','/app.mjs':'app.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/desk.mjs':'desk.mjs','/brand-mark.svg':'brand-mark.svg','/mascot.svg':'mascot.svg','/brand-tokens.css':'brand-tokens.css'};
+const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
 const data=(broadcast=false)=>({state:broadcast?onAir(live):live,revision});
 const event=(broadcast)=>'data: '+JSON.stringify(data(broadcast))+'\n\n';
 function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
