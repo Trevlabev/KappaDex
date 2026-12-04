@@ -184,3 +184,51 @@ body:not(.overlay) #toast{z-index:40}
  body:not(.overlay) .archive-hero h3{font-size:18px}
  #discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Screenshot QA refinements: allocate the available height to the composition. */
+body:not(.overlay) #workspace-nav{width:100%;margin:0;min-height:38px;padding:3px 10px}
+body:not(.overlay) #workspace-nav button{min-width:0;padding:5px 8px;min-height:30px}
+body:not(.overlay) #workspace-nav strong{white-space:nowrap}
+body:not(.overlay) #workspace-nav button span{min-width:0}
+body:not(.overlay) .left{gap:6px}
+body:not(.overlay) .left>.heading{min-height:29px}
+body[data-workspace=live] #live-party-panel{padding:7px;gap:5px}
+body[data-workspace=live] .quick-mon{padding:4px;gap:3px}
+body[data-workspace=live] .quick-edit{min-height:35px;padding:2px;gap:4px}
+body[data-workspace=live] .quick-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+body[data-workspace=live] .quick-actions button:last-child{grid-column:auto;font-size:10px}
+body[data-workspace=live] .quick-actions button{min-height:23px;padding:2px 1px}
+body[data-workspace=live] .quick-find{min-height:23px;padding:3px;margin-top:auto}
+body[data-workspace=live] .quick-mon[data-occupied=false] .quick-actions{display:none}
+body[data-workspace=live] #live-controls{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:5px 9px;padding:7px 9px}
+body[data-workspace=live] #live-controls .heading{grid-column:1/-1}
+body[data-workspace=live] #live-controls .heading h3{font-size:12px}
+body[data-workspace=live] #live-controls>label{gap:2px;font-size:10px}
+body[data-workspace=live] #live-controls #counters{align-self:end}
+body[data-workspace=live] #live-controls .counter{padding:4px;gap:3px}
+body[data-workspace=live] #live-controls .counter small{font-size:9px}
+body[data-workspace=live] #live-controls .counter output{min-width:15px}
+body[data-workspace=live] #live-controls .counter button{padding:2px 4px}
+body:not(.overlay) .discovery-card small{white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+body:not(.overlay) #journal-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+body:not(.overlay) #journal-form input{min-width:0}
+body:not(.overlay) #toast{background:#263b30;border-color:#79c991}
+body:not(.overlay) input[type=range]{accent-color:var(--kd-mint)}
+@media(min-width:1001px) and (min-height:650px){
+ body[data-workspace=live] .left>.preview{min-height:220px}
+ body[data-workspace=live] .left{gap:5px}
+ body[data-workspace=live] .left>nav{gap:4px}
+ body[data-workspace=live] .stage-toolbar{min-height:27px}
+ body[data-workspace=live] #preview-mode button{min-height:25px;padding:3px 7px}
+}
+@media(max-width:760px){
+ body:not(.overlay) #workspace-nav button{padding:5px 3px;gap:3px}
+ body:not(.overlay) #workspace-nav strong{white-space:normal;font-size:11px}
+ body:not(.overlay) #workspace-nav small{display:none}
+ body[data-workspace=live] #live-controls{display:flex;flex-direction:column;gap:6px}
+ body[data-workspace=live] #live-controls #counters{align-self:stretch}
+ body[data-workspace=live] .quick-actions button{min-height:34px}
+ body[data-workspace=live] .quick-find{min-height:34px}
+ body[data-workspace=live] .quick-edit{min-height:42px}
+ body[data-workspace=live] .quick-actions button:last-child{font-size:11px}
+}
