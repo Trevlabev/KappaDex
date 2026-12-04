@@ -1,0 +1,17 @@
+import {ObsClient,inspectObs,alignObs,listObsScenes,restoreObs,switchIdleScene} from './obs.mjs';
+export function mountObsPanel(getLayout){
+ const $=id=>document.getElementById(id),client=new ObsClient();
+ let inspection=null,busy=false,snapshot=null;
+ const announce=t=>$('obs-status').textContent=t;
+ function enabled(){$('obs-connect').disabled=busy;$('obs-disconnect').disabled=busy;$('obs-scene-select').disabled=busy||!client.ready;$('obs-align').disabled=busy||!inspection||!client.ready;$('obs-switch').disabled=busy||!inspection||!client.ready;$('obs-restore').disabled=busy||!snapshot||!client.ready}
+ function clear(){inspection=null;$('obs-mapping').hidden=true;$('obs-sources').replaceChildren();enabled()}
+ async function inspect(name){clear();const found=await inspectObs(client,name||undefined);inspection={...found,explicit:!!name};$('obs-scene').textContent='Selected OBS scene: '+found.scene;for(const [part,label] of [['game','Gameplay'],['camera','Facecam'],['chat','Optional chat']]){const field=document.createElement('label');field.textContent=label;const select=document.createElement('select');select.dataset.obsPart=part;select.add(new Option('Do not change',''));for(const item of found.items)select.add(new Option(item.sourceName+' (#'+item.sceneItemId+')',String(item.sceneItemId)));field.append(select);$('obs-sources').append(field)}$('obs-mapping').hidden=false;announce('Inspect complete. Map existing sources explicitly.')}
+ async function run(fn){if(busy)return;busy=true;enabled();try{await fn()}catch(e){announce(e.message)}finally{busy=false;enabled()}}
+ $('obs-connect').onclick=()=>run(async()=>{clear();snapshot=null;const password=$('obs-password').value;$('obs-password').value='';try{await client.connect(password);const scenes=await listObsScenes(client);$('obs-scene-select').replaceChildren(new Option('Current program scene',''));for(const s of scenes)$('obs-scene-select').add(new Option(s,s));await inspect('')}catch(e){client.close();clear();throw e}});
+ $('obs-disconnect').onclick=()=>{client.close();clear();snapshot=null;enabled();announce('Disconnected')};
+ $('obs-scene-select').onchange=()=>run(()=>inspect($('obs-scene-select').value));
+ $('obs-align').onclick=()=>run(async()=>{if(!inspection)return;const state=getLayout();if(!state.published)throw Error('Publish this layout before aligning OBS');const mapping={};for(const el of $('obs-sources').querySelectorAll('select'))if(el.value!==''&&state.layout[el.dataset.obsPart]?.visible)mapping[el.dataset.obsPart]=Number(el.value);if(!Object.keys(mapping).length)throw Error('Select a visible capture region');if(!confirm('Align selected sources in "'+inspection.scene+'"? Original geometry will be saved for this connection.'))return;const done=await alignObs(client,inspection,mapping,state.layout,value=>{snapshot=value});announce('Verified geometry: '+done.join(', ')+'. Check OBS preview.')});
+ $('obs-restore').onclick=()=>run(async()=>{if(!snapshot||!confirm('Restore pre-alignment transforms in "'+snapshot.scene+'"?'))return;const done=await restoreObs(client,snapshot);snapshot=null;announce('Restored: '+done.join(', '))});
+ $('obs-switch').onclick=()=>run(async()=>{if(!inspection||!confirm('Switch OBS program scene to "'+inspection.scene+'"? Only allowed while idle.'))return;await switchIdleScene(client,inspection.scene);announce('Verified scene switch: '+inspection.scene)});
+ window.addEventListener('pagehide',()=>client.close());
+}

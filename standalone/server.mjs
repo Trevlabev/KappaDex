@@ -1,0 +1,62 @@
+import http from 'node:http';
+import {readFile,writeFile,mkdir,rename,stat,realpath} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+import os from 'node:os';
+import {createVault} from './vault.mjs';
+import {defaults,cleanState,onAir,exactQuery,safeVariants} from './public/model.mjs';
+const require=createRequire(import.meta.url),{buildIndex,searchIndex}=require('../sprite-library.js');
+const root=path.dirname(fileURLToPath(import.meta.url));
+const home=process.env.KAPPADEX_DATA_DIR||path.join(os.homedir(),'.kappadex-live');
+const lib=process.env.KAPPADEX_LIBRARY_DIR||path.join(home,'library-pack');
+const port=Number(process.env.PORT||4180),host='127.0.0.1';
+const origins=new Set([host+':'+port,'localhost:'+port]);
+await mkdir(home,{recursive:true});
+const vault=await createVault(home);
+let live=defaults(),revision=0;
+const stateFile=path.join(home,'live.json');
+try{const d=JSON.parse(await readFile(stateFile,'utf8'));live=cleanState(d.state);revision=Number.isSafeInteger(d.revision)&&d.revision>=0?d.revision:0;}catch(e){if(e.code!=='ENOENT'){console.error('Saved project cannot be loaded. Back up or repair '+stateFile);process.exit(1)}}
+let library=null,files=new Map(),loading=false,libraryError='No local pack installed.';
+async function loadLibrary(){
+ if(loading)return;loading=true;
+ try{
+  const realRoot=await realpath(lib),catPath=path.join(realRoot,'catalog.json'),info=await stat(catPath);
+  if(info.size>16000000)throw Error('Catalog too large');
+  const catalog=JSON.parse(await readFile(catPath,'utf8'));
+  if(catalog.schema!==1||!Array.isArray(catalog.sprites)||catalog.sprites.length>50000)throw Error('Invalid catalog');
+  const next=new Map(),rows=catalog.sprites.filter(x=>x&&['battle-sprite','egg-sprite'].includes(x.kind)&&/^library\/(?:battle|egg)\/[a-z0-9_-]+\/[a-z0-9_-]+\/[a-z0-9_-]+\.png$/.test(x.path||''));
+  // Bounded parallel metadata checks, no image bytes loaded until selected.
+  for(let i=0;i<rows.length;i+=64)await Promise.all(rows.slice(i,i+64).map(async row=>{try{const abs=await realpath(path.join(realRoot,row.path));if(!abs.startsWith(realRoot+path.sep))return;const st=await stat(abs);if(st.isFile()&&st.size>0&&st.size<=1048576)next.set(row.path,{size:st.size,abs});}catch{}}));
+  const idx=buildIndex(catalog,next);
+  const accepted=new Set(idx.species.flatMap(s=>s.variants.map(v=>v.path)));
+  files=new Map([...next].filter(([k])=>accepted.has(k)));library=idx;libraryError='';
+ }catch(e){libraryError=e.code==='ENOENT'?'No local pack installed. Extract the pack and restart.':String(e.message||e).slice(0,180);}
+ finally{loading=false}
+}
+await loadLibrary();
+const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/render.mjs':'render.mjs','/app.mjs':'app.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/desk.mjs':'desk.mjs'};
+const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
+const data=(broadcast=false)=>({state:broadcast?onAir(live):live,revision});
+const event=(broadcast)=>'data: '+JSON.stringify(data(broadcast))+'\n\n';
+function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
+let queue=Promise.resolve();
+const server=http.createServer(async(req,res)=>{
+ res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws://127.0.0.1:4455; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+ if(!origins.has(req.headers.host))return json(res,403,{error:'Local host only'});
+ try{
+ const u=new URL(req.url,'http://'+host+':'+port),p=u.pathname;
+ if(req.method==='GET'&&p==='/api/profiles'){const id=u.searchParams.get('id');return json(res,id&&!vault.get(id)?404:200,id?(vault.get(id)||{error:'Snapshot not found'}):{entries:vault.list()})}
+ if(req.method==='POST'&&p==='/api/profiles'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4200000)return json(res,413,{error:'Profile too large'});chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString());if(typeof body.name!=='string'||!body.name.trim())return json(res,400,{error:'Profile name required'});const entry=await vault.save(body.name,cleanState(body.state),'named');return json(res,201,{id:entry.id})}
+ if(req.method==='GET'&&p==='/api/state')return json(res,200,data(u.searchParams.get('broadcast')==='1'));
+ if(req.method==='GET'&&p==='/api/events'){if(clients.size>=32)return json(res,503,{error:'Too many clients'});const broadcast=u.searchParams.get('broadcast')==='1';res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive'});res.write(event(broadcast));clients.set(res,broadcast);res.on('close',()=>clients.delete(res));return}
+ if(req.method==='GET'&&p==='/api/library'){const q=(u.searchParams.get('q')||'').slice(0,80),blind=u.searchParams.get('blind')!=='0';return json(res,200,{ready:!!library,loading,error:libraryError,source:'Rejuvenation 14.0 · fan-game artwork',speciesCount:library?.species.length||0,variantCount:library?.variantCount||0,results:library?safeVariants(exactQuery(library,q,blind,searchIndex),blind,u.searchParams.get('reveal')==='1'):[]})}
+ if(req.method==='GET'&&p==='/api/art'){const entry=files.get(u.searchParams.get('path'));if(!entry)return json(res,404,{error:'Unknown artwork'});const buf=await readFile(entry.abs);if(buf.length>1048576||buf.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')return json(res,422,{error:'Invalid PNG'});res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-store'});res.end(buf);return}
+ if(req.method==='PUT'&&p==='/api/state'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4200000){json(res,413,{error:'Project too large'});return}chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString()),next=cleanState(body.state);const op=queue.then(async()=>{if(body.revision!==revision){json(res,409,{error:'Live state changed. Export draft and reload live first.'});return}const rev=revision+1;if(revision>0)await vault.save('Revision '+revision,live,'auto');await writeFile(stateFile+'.tmp',JSON.stringify({state:next,revision:rev}));await rename(stateFile+'.tmp',stateFile);live=next;revision=rev;for(const [c,b] of clients){if(c.writableLength>5000000)c.end();else c.write(event(b))}json(res,200,data())});queue=op.catch(()=>{});await op;return}
+ if(req.method==='GET'&&Object.hasOwn(routes,p)){const f=routes[p];res.writeHead(200,{'Content-Type':mime[path.extname(f)],'Cache-Control':'no-store'});res.end(await readFile(path.join(root,'public',f)));return}
+ return json(res,404,{error:'Not found'});
+ }catch(e){if(!res.headersSent)json(res,e instanceof SyntaxError||e.message==='Invalid schema'?400:500,{error:'Request failed'});else res.end()}
+});
+setInterval(()=>{for(const c of clients.keys())c.write(': heartbeat\n\n')},15000).unref();
+server.on('error',e=>{console.error(e.message);process.exit(1)});
+server.listen(port,host,()=>{console.log('KappaDex Live v0.3.2\nControl room: http://'+host+':'+port+'/\nOverlay: http://'+host+':'+port+'/overlay\nLibrary: '+(library?library.species.length+' species':libraryError)+'\nKeep this process running during OBS capture.')});
