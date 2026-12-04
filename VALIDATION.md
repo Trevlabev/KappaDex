@@ -1,5 +1,14 @@
 # 0.6.0 verification
-New browser assertions cover full preview bounds at desktop sizes, inspector collapse, guide/zoom and geometry lock controls, discovery/search, selected-slot editor and relocated poll. CI results must be checked before marking verified.
+Initial UI overhaul: https://github.com/Trevlabev/KappaDex/actions/runs/47432189321 — Windows and Linux 35/35, Chromium passed; screenshots visually reviewed. Initial 1366×768 stage was too small despite passing the container bounds check. Refined UI: https://github.com/Trevlabev/KappaDex/actions/runs/47432710060 — Windows and Linux 35/35; browser failed at the new stage-bounds assertion immediately after resizing; actual captured screenshot showed the larger stage. Corrected test waits for final dimensions and bounds together rather than checking an intermediate scale.
+Latest corrected QA run: https://github.com/Trevlabev/KappaDex/actions/runs/47433062398
+- Windows and Linux runtime: 35/35 each.
+- Browser: success at documentation check.
+- Packaging: in_progress at documentation check.
+2026-12-04T21:55:13.8362025Z PASS: settled single-screen composition { width: 549.3333740234375, height: 309, top: 364, bottom: 673 }
+2026-12-04T21:55:14.4015513Z PASS: real browser controls, library, draft isolation, SSE overlay, poll, profile and mobile width
+2026-12-04T21:55:15.4557550Z Artifact download URL: https://github.com/Trevlabev/KappaDex/actions/runs/47433062398/artifacts/15892969959
+
+New browser assertions cover full preview bounds at desktop sizes, inspector collapse, guide/zoom and geometry lock controls, discovery/search, selected-slot editor and relocated poll. Synthetic artwork only; physical OBS not tested.
 
 # Validation record — 2026-12-04
 ## 0.5.0 application commit
