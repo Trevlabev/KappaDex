@@ -1,0 +1,2 @@
+# Release gates
+Run npm test and Chromium workflow on exact commit. Verify real screenshots and no horizontal overflow at 1440, 820, 390 px. Verify clean installation, private pack compatibility, backup restoration, transparent OBS overlay, alignment/restore in a private recording. Never distribute copyrighted sprite pack. No release tag until evidence reviewed. Rollback: stop server, back up ~/.kappadex-live, use verified baseline checkout with exported schema-1 backup; new fields may be lost in older software. Keep old source intact until migration accepted.

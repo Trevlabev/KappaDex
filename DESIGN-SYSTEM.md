@@ -1,0 +1,2 @@
+# Design system
+Dark graphite/plum surface hierarchy, violet accent, legible neutral text, system typography, compact 8 px-based spacing. Keep the broadcast customizable separately from control room styling. Large Live Command controls, persistent publish action, visible focus and status text. Composition 1920×1080, transparent capture regions. The approved mascot is not currently included; integrate only verified authorized assets. Do not pretend schematic art is a screenshot.

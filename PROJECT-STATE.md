@@ -1,0 +1,2 @@
+# Project state — 2026-12-04
+Migrated standalone v0.3.2 and shared catalog source from GreenKappa-Labs 95c0faae. Original source remains intact. v0.4.0 development adds three task-specific workspaces, snap/aspect lock, alignment, layer ordering, layout history, archive summary, explicit Death, private custom rule notes, filtering and recap export. Existing profiles, checksums, artwork picker, party history, explicit publish and guarded OBS preserved. CI verification of this commit must be checked in Actions; no physical OBS acceptance. Do not label a production release yet.

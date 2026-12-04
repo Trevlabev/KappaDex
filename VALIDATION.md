@@ -1,0 +1,2 @@
+# Validation
+Inherited baseline evidence: GreenKappa-Labs Actions run 47255580725 passed 24 runtime tests and Chromium smoke test. This repository's workflow runs syntax, model, HTTP integration and Playwright tests; v0.4.0 adds geometry, layer, archive and responsive workspace tests. Verify the exact run for each commit before claiming results. Screenshots are uploaded by CI with seven-day retention. OBS protocol is simulated; Windows, physical capture, Twitch and actual private pack runtime are not validated here.

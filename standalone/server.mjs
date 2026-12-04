@@ -59,4 +59,4 @@ const server=http.createServer(async(req,res)=>{
 });
 setInterval(()=>{for(const c of clients.keys())c.write(': heartbeat\n\n')},15000).unref();
 server.on('error',e=>{console.error(e.message);process.exit(1)});
-server.listen(port,host,()=>{console.log('KappaDex Live v0.3.2\nControl room: http://'+host+':'+port+'/\nOverlay: http://'+host+':'+port+'/overlay\nLibrary: '+(library?library.species.length+' species':libraryError)+'\nKeep this process running during OBS capture.')});
+server.listen(port,host,()=>{console.log('KappaDex Live v0.4.0\nControl room: http://'+host+':'+port+'/\nOverlay: http://'+host+':'+port+'/overlay\nLibrary: '+(library?library.species.length+' species':libraryError)+'\nKeep this process running during OBS capture.')});
