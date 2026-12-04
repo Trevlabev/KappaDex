@@ -30,11 +30,11 @@ export class ObsClient{
  }
 }
 export async function inspectObs(client,targetScene){
- const [video,program]=await Promise.all([client.request('GetVideoSettings'),client.request('GetCurrentProgramScene')]);
+ const [video,program,collectionData]=await Promise.all([client.request('GetVideoSettings'),client.request('GetCurrentProgramScene'),client.request('GetSceneCollectionList')]);const collection=collectionData.currentSceneCollectionName;if(typeof collection!=='string'||!collection)throw Error('Current OBS scene collection unavailable');
  const scene=targetScene||program.sceneName||program.currentProgramSceneName;if(!scene)throw Error('Current scene unavailable');
  if(video.baseWidth!==1920||video.baseHeight!==1080)throw Error('OBS base canvas must be 1920 × 1080');
  const items=(await client.request('GetSceneItemList',{sceneName:scene})).sceneItems||[];
- return {scene,items:items.filter(i=>!i.isGroup&&i.sourceType!=='OBS_SOURCE_TYPE_SCENE'&&Number.isSafeInteger(i.sceneItemId)&&i.sceneItemLocked!==true)};
+ return {scene,collection,items:items.filter(i=>!i.isGroup&&i.sourceType!=='OBS_SOURCE_TYPE_SCENE'&&Number.isSafeInteger(i.sceneItemId)&&i.sceneItemLocked!==true)};
 }
 async function idle(client){const [s,r]=await Promise.all([client.request('GetStreamStatus'),client.request('GetRecordStatus')]);if(s.outputActive!==false||r.outputActive!==false)throw Error('Stop streaming and recording before changing OBS.')}
 export async function alignObs(client,inspection,mapping,layout,onSnapshot=()=>{}){
@@ -42,12 +42,12 @@ export async function alignObs(client,inspection,mapping,layout,onSnapshot=()=>{
  if(!entries.length)throw Error('Select at least one capture source');
  if(new Set(entries.map(([,id])=>id)).size!==entries.length)throw Error('Each region needs a distinct OBS source');
  await idle(client);
- const current=await inspectObs(client,inspection.explicit?inspection.scene:undefined);if(current.scene!==inspection.scene&&!inspection.explicit)throw Error('OBS scene changed; inspect again');
+ const current=await inspectObs(client,inspection.explicit?inspection.scene:undefined);if(current.collection!==inspection.collection||current.scene!==inspection.scene)throw Error('OBS scene or collection changed; inspect again');
  const plans=[];
- for(const [part,id] of entries){const before=inspection.items.find(x=>x.sceneItemId===id),item=current.items.find(x=>x.sceneItemId===id);if(!before||!item||before.sourceName!==item.sourceName)throw Error('Source changed or locked; inspect again');const data={sceneName:current.scene,sceneItemId:id};const original=(await client.request('GetSceneItemTransform',data)).sceneItemTransform;if(!original||Math.abs(original.rotation||0)>0.01)throw Error('Rotated sources must be aligned manually');plans.push({data,target:makeTransform(layout[part]),name:item.sourceName,original:restorableTransform(original)});}
- onSnapshot({scene:current.scene,plans:plans.map(p=>({data:p.data,name:p.name,transform:p.original}))});
+ for(const [part,id] of entries){const before=inspection.items.find(x=>x.sceneItemId===id),item=current.items.find(x=>x.sceneItemId===id);if(!before||!item||before.sourceName!==item.sourceName||(before.sourceUuid&&before.sourceUuid!==item.sourceUuid))throw Error('Source changed or locked; inspect again');const data={sceneName:current.scene,sceneItemId:id};const original=(await client.request('GetSceneItemTransform',data)).sceneItemTransform;if(!original||Math.abs(original.rotation||0)>0.01)throw Error('Rotated sources must be aligned manually');plans.push({data,target:makeTransform(layout[part]),name:item.sourceName,sourceUuid:item.sourceUuid||'',original:restorableTransform(original)});}
+ await onSnapshot(validateSnapshot({schema:1,collection:current.collection,scene:current.scene,at:new Date().toISOString(),plans:plans.map(p=>({data:p.data,name:p.name,sourceUuid:p.sourceUuid,transform:p.original}))}));
  const done=[];
- try{for(const p of plans){await idle(client);await client.request('SetSceneItemTransform',{...p.data,sceneItemTransform:p.target});done.push(p.name);const actual=(await client.request('GetSceneItemTransform',p.data)).sceneItemTransform;if(!actual||!transformMatches(actual,p.target))throw Error('Readback mismatch for '+p.name)}return done;}
+ try{for(const p of plans){await verifyWritable(client,current.collection,current.scene,p);await client.request('SetSceneItemTransform',{...p.data,sceneItemTransform:p.target});done.push(p.name);const actual=(await client.request('GetSceneItemTransform',p.data)).sceneItemTransform;if(!actual||!transformMatches(actual,p.target))throw Error('Readback mismatch for '+p.name)}return done;}
  catch(e){throw Error(e.message+'; alignment may be partial. Sources acknowledged by OBS: '+(done.join(', ')||'none')+'. Inspect OBS before continuing.')}
 }
 
@@ -55,11 +55,10 @@ const writableTransformKeys=['positionX','positionY','rotation','scaleX','scaleY
 export function restorableTransform(transform){return Object.fromEntries(writableTransformKeys.filter(k=>typeof transform[k]==='number'||typeof transform[k]==='string').map(k=>[k,transform[k]]))}
 export async function listObsScenes(client){const data=await client.request('GetSceneList');return (data.scenes||[]).filter(x=>typeof x.sceneName==='string').map(x=>x.sceneName)}
 export async function restoreObs(client,snapshot){
- if(!snapshot||!Array.isArray(snapshot.plans)||!snapshot.plans.length)throw Error('No saved alignment');
- await idle(client);const current=await inspectObs(client,snapshot.scene);
- for(const p of snapshot.plans){const item=current.items.find(x=>x.sceneItemId===p.data.sceneItemId);if(!item||item.sourceName!==p.name)throw Error('Source changed or locked; cannot restore');if(!Object.keys(p.transform).length)throw Error('Original transform unavailable')}
+ await idle(client);snapshot=validateSnapshot(snapshot);const current=await inspectObs(client,snapshot.scene);if(current.collection!==snapshot.collection)throw Error('OBS scene collection differs from recovery snapshot');
+ for(const p of snapshot.plans){const item=current.items.find(x=>x.sceneItemId===p.data.sceneItemId);if(!item||item.sourceName!==p.name||(p.sourceUuid&&item.sourceUuid!==p.sourceUuid))throw Error('Source changed or locked; cannot restore');if(!Object.keys(p.transform).length)throw Error('Original transform unavailable')}
  const done=[];
- try{for(const p of snapshot.plans){await idle(client);await client.request('SetSceneItemTransform',{...p.data,sceneItemTransform:p.transform});const actual=(await client.request('GetSceneItemTransform',p.data)).sceneItemTransform;if(!actual||!transformMatches(actual,p.transform))throw Error('Readback mismatch for '+p.name);done.push(p.name)}return done}catch(e){throw Error(e.message+'; restore may be partial. Verified: '+(done.join(', ')||'none'))}
+ try{for(const p of snapshot.plans){await verifyWritable(client,snapshot.collection,snapshot.scene,p);await client.request('SetSceneItemTransform',{...p.data,sceneItemTransform:p.transform});const actual=(await client.request('GetSceneItemTransform',p.data)).sceneItemTransform;if(!actual||!transformMatches(actual,p.transform))throw Error('Readback mismatch for '+p.name);done.push(p.name)}return done}catch(e){throw Error(e.message+'; restore may be partial. Verified: '+(done.join(', ')||'none'))}
 }
 export async function switchIdleScene(client,scene){await idle(client);if(!(await listObsScenes(client)).includes(scene))throw Error('Scene no longer exists');await client.request('SetCurrentProgramScene',{sceneName:scene});const p=await client.request('GetCurrentProgramScene');if((p.sceneName||p.currentProgramSceneName)!==scene)throw Error('Scene switch readback mismatch');return scene}
 
@@ -86,4 +85,21 @@ export async function createRehearsalScene(client,name,value){
   const actual=(await client.request('GetSceneItemTransform',data)).sceneItemTransform;if(!actual||!transformMatches(actual,target))throw Error('Overlay transform readback mismatch');
   return{scene,inputName,sceneItemId:input.sceneItemId};
  }catch(e){throw Error(e.message+'; rehearsal setup may be partial. Scene acknowledged: '+created+'; input acknowledged: '+inputCreated+'. Inspect OBS; no automatic deletion performed.')}
+}
+
+export function validateSnapshot(value){
+ if(!value||value.schema!==1||typeof value.collection!=='string'||!value.collection||value.collection.length>256||typeof value.scene!=='string'||!value.scene||value.scene.length>256||!Array.isArray(value.plans)||value.plans.length<1||value.plans.length>3)throw Error('Invalid recovery snapshot');
+ const ids=new Set(),plans=value.plans.map(p=>{if(!p||!p.data||p.data.sceneName!==value.scene||!Number.isSafeInteger(p.data.sceneItemId)||p.data.sceneItemId<0||ids.has(p.data.sceneItemId)||typeof p.name!=='string'||!p.name||p.name.length>256||!p.transform||typeof p.transform!=='object')throw Error('Invalid recovery source');ids.add(p.data.sceneItemId);
+ const transform={};for(const [k,v] of Object.entries(p.transform)){if(!writableTransformKeys.includes(k))throw Error('Invalid recovery transform');if(k==='boundsType'){if(!['OBS_BOUNDS_NONE','OBS_BOUNDS_STRETCH','OBS_BOUNDS_SCALE_INNER','OBS_BOUNDS_SCALE_OUTER','OBS_BOUNDS_SCALE_TO_WIDTH','OBS_BOUNDS_SCALE_TO_HEIGHT','OBS_BOUNDS_MAX_ONLY'].includes(v))throw Error('Invalid recovery bounds')}else if(typeof v!=='number'||!Number.isFinite(v)||Math.abs(v)>1e7)throw Error('Invalid recovery coordinate');transform[k]=v}
+ if(!Object.keys(transform).length)throw Error('Original transform unavailable');return{data:{sceneName:value.scene,sceneItemId:p.data.sceneItemId},name:p.name,sourceUuid:typeof p.sourceUuid==='string'?p.sourceUuid.slice(0,128):'',transform}});
+ return{schema:1,collection:value.collection,scene:value.scene,at:typeof value.at==='string'?value.at.slice(0,40):'',plans};
+}
+async function verifyWritable(client,collection,scene,p){
+ await idle(client);const current=await inspectObs(client,scene);
+ if(current.collection!==collection)throw Error('OBS scene collection changed');
+ const item=current.items.find(i=>i.sceneItemId===p.data.sceneItemId);
+ if(!item||item.sourceName!==p.name||(p.sourceUuid&&p.sourceUuid!==item.sourceUuid))throw Error('Source changed or locked');
+ const lock=await client.request('GetSceneItemLocked',p.data);
+ if(lock.sceneItemLocked!==false)throw Error('Source locked or lock status unavailable');
+ await idle(client);
 }
