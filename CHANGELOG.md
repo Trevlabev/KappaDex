@@ -1,4 +1,6 @@
 # Changelog
+## 0.5.0 — 2026-12-04
+Portable design-only files; draft/published preview with render deduplication; individual profile export, rename and delete; protected checkpoints; persistent OBS recovery and explicit import/export, scene collection and source lock validation, additional unit/browser tests.
 ## 0.4.2 — 2026-12-04
 Live desk moved above preview, responsive quick controls, layout overlap warning, representative screenshot regression, health-checked Windows launcher, Windows CI and validated source ZIP.
 ## 0.4.1

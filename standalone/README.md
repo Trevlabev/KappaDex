@@ -1,4 +1,4 @@
-# KappaDex Live 0.4.2 — standalone control room
+# KappaDex Live 0.5.0 — standalone control room
 
 Independent fan-oriented OBS companion. This is the standalone application in the independent KappaDex repository. The existing website preview is separate. Reconstructed from the original v0.1.0 implementation described in the studio conversation because its original ZIP was not available during consolidation. Existing schema-1 backups remain importable; this is not claimed to be a byte-identical migration.
 
@@ -41,3 +41,6 @@ Reload local library without restarting; filter only the returned variants by pa
 
 ## 0.4.2 operational polish
 Live party controls are above the preview. Design Studio reports overlapping visible regions without blocking intentional compositions. The Windows launcher checks Node version and waits for the KappaDex health endpoint before opening the control room. Source-only package generated after validation; Node remains required. No production release or physical hardware acceptance is implied.
+
+## 0.5.0 production workflow
+Use Draft/Published to compare the proposed and current published compositions; this is a KappaDex layout preview, not a video monitor of OBS. Design Studio exports/imports a versioned design-only JSON template, including user-supplied background artwork, but excluding adventure data and identity fields. Review background art before sharing. Projects supports exporting, renaming and explicitly deleting named profiles, with automatic checkpoints protected. OBS recovery persists in browser local storage before alignment begins; save a separate recovery JSON for durability. Restore requires matching collection, scene, source name/ID (UUID where supplied), unlocked sources and idle stream/record status. Do not use multiple operators or tabs concurrently. If the saved snapshot exists, restore it or export and explicitly discard it before another alignment. Source names alone are not a guarantee against reuse on older OBS versions. No real OBS hardware test has been performed.

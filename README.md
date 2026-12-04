@@ -1,11 +1,11 @@
 # KappaDex Live
 
-Local-first OBS companion for creature-collection game streams. Independent GreenKappa Labs product. Development version **0.4.2**; not yet certified for production use.
+Local-first OBS companion for creature-collection game streams. Independent GreenKappa Labs product. Development version **0.5.0**; not yet certified for production use.
 
 ## Quick start
 Install Node.js 20+ (22 recommended), download/clone this repository or extract the source-only CI package. Open standalone and double-click Start-KappaDex.cmd (Windows), or run `node server.mjs`. Open http://127.0.0.1:4180/. See [installation and OBS instructions](standalone/README.md). No runtime dependencies, accounts or AI services.
 
-Design Studio configures the broadcast layout. Live Command manages party and publishing. Adventure Archive stores private notes, encounter/death history and project profiles. Existing schema-1 backups remain supported.
+Design Studio configures the broadcast layout. Live Command manages party and publishing. Adventure Archive stores private notes, encounter/death history and project profiles. Existing schema-1 backups remain supported. Export/import portable design-only templates, manage named profiles, inspect published versus draft composition, and persist/export OBS alignment recovery.
 
 Game artwork is NOT included. Only install artwork you have permission to use. KappaDex is an unofficial, independent fan-oriented tool; no endorsement is implied.
 

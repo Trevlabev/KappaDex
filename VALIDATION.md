@@ -1,4 +1,15 @@
 # Validation record — 2026-12-04
+## 0.5.0 application commit
+5ac09c18c7fbf8f2efa466b9a70d485b0533cd24
+Actions: https://github.com/Trevlabev/KappaDex/actions/runs/47428389816
+- Ubuntu runtime: 35 tests passed, 0 failed.
+- Windows runtime: 35 tests passed, 0 failed; installer syntax validation passed.
+- Chromium: passed existing workflow, draft/published preview checks, profile export/delete and design template import/export, responsive viewport checks. Synthetic art only.
+- OBS simulated tests: recovery storage failure prevents transform writes; collection mismatch and locked sources prevent restoration; valid snapshot round-trip and restore; malformed transform rejected. Real hardware remains unverified.
+- Browser QA artifact: https://github.com/Trevlabev/KappaDex/actions/runs/47428389816/artifacts/15890601967
+- Source package: https://github.com/Trevlabev/KappaDex/actions/runs/47428389816/artifacts/15891301633 (CI archive integrity passed; package built before this documentation-only update, so repository documentation is authoritative). No independent post-download checksum verification in this pass.
+
+## Previous 0.4.2 baseline evidence (not rerun with actual packs in this pass)
 ## Application commit
 5d6976b3e67114b3121d29127869a7cf489e925a
 GitHub Actions: https://github.com/Trevlabev/KappaDex/actions/runs/47426856217
