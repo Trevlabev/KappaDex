@@ -1,0 +1,65 @@
+name: Windows setup validation
+on:
+  push:
+    branches: [main]
+    paths: ['installer/**', '.github/workflows/windows-setup.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: kappadex-windows-x64-v1.0.0-rc.1
+          run-id: '47439816336'
+          github-token: ${{ github.token }}
+          path: portable
+      - name: Build and test native installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Push-Location installer
+          go test ./...
+          if ($LASTEXITCODE -ne 0) { throw 'Installer unit tests failed' }
+          go build -trimpath -ldflags="-s -w -H=windowsgui" -o ../dist/SetupStub.exe .
+          if ($LASTEXITCODE -ne 0) { throw 'Windows build failed' }
+          $env:GOOS='linux'
+          $env:GOARCH='amd64'
+          $env:CGO_ENABLED='0'
+          go build -trimpath -ldflags="-s -w" -o ../dist/setup-linux-test .
+          if ($LASTEXITCODE -ne 0) { throw 'Linux test build failed' }
+          Remove-Item Env:GOOS,Env:GOARCH,Env:CGO_ENABLED
+          Pop-Location
+          python installer/pack.py --stub dist/SetupStub.exe --app portable/KappaDex-Live-1.0.0-rc.1-Windows-x64.zip --out dist/KappaDex-Setup.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Packing failed' }
+          $env:LOCALAPPDATA=Join-Path $env:RUNNER_TEMP 'kd-setup-local'
+          $env:KAPPADEX_DATA_DIR=Join-Path $env:RUNNER_TEMP 'kd-setup-data'
+          $env:PORT='4295'
+          $env:KAPPADEX_NO_PAUSE='1'
+          $p=Start-Process -FilePath (Resolve-Path dist/KappaDex-Setup.exe) -ArgumentList '--silent','--no-shortcuts','--no-launch' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Setup failed: $($p.ExitCode)" }
+          $app=Join-Path $env:LOCALAPPDATA 'GreenKappa Labs/KappaDex/versions/1.0.0-rc.1'
+          if (!(Test-Path "$app/runtime/node.exe")) { throw 'Missing installed runtime' }
+          Push-Location "$app/standalone"
+          cmd /d /c Start-KappaDex.cmd --check
+          if ($LASTEXITCODE -ne 0) { throw 'Installed launcher failed' }
+          Pop-Location
+          $p=Start-Process -FilePath (Resolve-Path dist/KappaDex-Setup.exe) -ArgumentList '--silent','--no-shortcuts','--no-launch' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw 'Repeat setup failed' }
+          Write-Host 'PASS: native installer, installed Windows launcher, idempotent reinstall'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kappadex-setup-public-and-stub
+          path: dist/
+          retention-days: 30
+          if-no-files-found: error
