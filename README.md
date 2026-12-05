@@ -1,36 +1,52 @@
 # KappaDex Live
 
-Local-first OBS companion for creature-collection game streams. Independent GreenKappa Labs product. Development version **1.0.0-rc.1**; not yet certified for production use.
+**Your Pokémon adventure. Your stream. One control room.**
 
-## Download KappaDex Live — Windows x64
+KappaDex Live is a Windows companion for Pokémon and creature-collection game streams, built by GreenKappa Labs. Design your overlay, manage your team while playing, and keep a record of your adventure.
 
-**Recommended: one-click Windows Setup.** No separate Node.js installation, manual ZIP extraction of the application, or administrator access is normally required.
+## Download & install
 
-| Edition | Download | Artwork |
-| --- | --- | --- |
-| Private creator edition | [**Download setup with Pokémon assets**](https://drive.google.com/file/d/1Qiua8u7-MZBCQ6M7Ylv5GZfsKWKtdz1P/view?usp=drivesdk) | Includes the v0.2 local sprite library. Restricted Google Drive access; request permission from the owner if needed. |
-| Public application | [**Download Windows Setup**](https://github.com/Trevlabev/KappaDex/actions/runs/47559677604/artifacts/15949306860) | No game artwork. Sign in to GitHub, extract the build artifact and run `KappaDex-Setup.exe`. |
+**Windows 64-bit · Version 1.0.0-rc.1 · 86 MiB**
 
-Private creator installer: 1.0.0-rc.1, 86 MiB, SHA-256 `12992b175b89b51cd5a5ea2312c8d70c09e8817ffa9022a4466cc187b3c8e5de`.
+[![Download KappaDex with Pokémon assets](https://img.shields.io/badge/Download-KappaDex%20Windows%20Setup-438763?style=for-the-badge&logo=windows)](https://drive.google.com/file/d/1Qiua8u7-MZBCQ6M7Ylv5GZfsKWKtdz1P/view?usp=drivesdk)
 
-1. Download and double-click the setup executable.
-2. Confirm installation and choose to open KappaDex.
-3. Follow the built-in Setup instructions for OBS. The private creator edition installs its artwork automatically on a fresh installation; existing libraries and saves are preserved.
+**[Download the complete Windows installer](https://drive.google.com/file/d/1Qiua8u7-MZBCQ6M7Ylv5GZfsKWKtdz1P/view?usp=drivesdk)** — private creator edition with Pokémon artwork included. If Google Drive asks for permission, request access from the owner.
 
-The installer is unsigned. Windows may show a security warning; follow your device's security policy. The candidate has passed automated Windows installation tests; physical OBS acceptance is pending. The public GitHub Actions artifact is retained for 30 days after its build and may expire. See [installer documentation](installer/README.md) and [release notes](RELEASE.md).
+1. Download and open `KappaDex-Live-Setup-Private-x64.exe`.
+2. Confirm installation.
+3. Choose to open KappaDex, or launch it from your desktop or Start Menu.
+4. Open the built-in Setup panel when you're ready to connect OBS.
 
-## Quick start — source alternative
+That's it. The installer includes the required runtime and automatically installs the artwork library on a fresh installation. Existing adventures and libraries are preserved. No separate software setup or command-line work is needed.
 
-Install a supported Node.js LTS release, download/clone this repository or extract the source-only CI package. Open standalone and double-click Start-KappaDex.cmd (Windows), or run `node server.mjs`. Open http://127.0.0.1:4180/. See [installation and OBS instructions](standalone/README.md). No runtime package dependencies, accounts or AI services.
+KappaDex opens in your default browser and runs locally on your computer. Keep its launcher window open while streaming. OBS is needed for broadcast integration, not for exploring KappaDex.
 
-Design Studio configures the broadcast layout. Live Command manages party and publishing. Adventure Archive stores private notes, encounter/death history and project profiles. Existing schema-1 backups remain supported. Export/import portable design-only templates, manage named profiles, inspect published versus draft composition, and persist/export OBS alignment recovery.
+> **Release candidate:** Automated installation and application tests have passed. Physical OBS testing is still pending. The installer is unsigned; follow your Windows device's security policy if a warning appears.
 
-Game artwork is NOT included in the public repository or public installer. The separate private creator edition is access-restricted and intended only for authorized use. Only install artwork you have permission to use. KappaDex is an unofficial, independent fan-oriented tool; no endorsement is implied.
+## Make your stream your own
 
-## Development
-Run `cd standalone && npm test`. Browser suite: install Playwright 1.56.1 and Chromium, then run `node tests/browser-smoke.mjs`. See [CI](https://github.com/Trevlabev/KappaDex/actions), [project state](PROJECT-STATE.md), [agent instructions](AGENTS.md), [architecture](ARCHITECTURE.md), [backlog](BACKLOG.md), [asset audit](ASSET-AUDIT.md).
+| Workspace | What you can do |
+| --- | --- |
+| **Design Studio** | Customize your stream layout, facecam, gameplay area, themes and reusable designs. |
+| **Live Command** | Manage your six Pokémon, select sprites, adjust levels and counters, and publish updates to your overlay. |
+| **Adventure Archive** | Track discoveries, encounters, challenge rules, milestones and saved adventures. |
 
-Source migration: GreenKappa-Labs commit 95c0faae0a67f6739d1ae547c02f1ab9acbd25fc, standalone v0.3.2. The studio retains its separate public demonstration.
+The private creator edition includes artwork for **1,025 catalogued species and 7,888 battle and egg sprites**. Spoiler-aware search helps protect blind playthroughs. Artwork is local; KappaDex does not automatically fetch new-game information.
 
-## Portable Windows preview
-Use the Windows x64 ZIP from the current validated Actions run. Extract the entire archive, read START-HERE.txt and launch standalone/Start-KappaDex.cmd. Bundled Node.js removes the need for a separate runtime installation. See WINDOWS.md. Unsigned development build; actual OBS and creator acceptance are still required.
+## Good to know
+
+- No subscription, KappaDex account or AI service required.
+- No administrator access normally required.
+- Your adventures and artwork stay on your computer.
+- Your stream overlay changes when you publish.
+- Uninstalling the application preserves your saved adventures and artwork.
+
+## Other downloads & help
+
+The [public Windows setup without game artwork](https://github.com/Trevlabev/KappaDex/actions/runs/47559677604/artifacts/15949306860) is also available. This GitHub Actions artifact requires GitHub sign-in and extraction before running `KappaDex-Setup.exe`; it may expire after its 30-day retention period.
+
+For technical help, see [Windows setup and troubleshooting](WINDOWS.md) and [release information](RELEASE.md). Developers can find source setup, testing, architecture and distribution details in the [developer guide](DEVELOPMENT.md).
+
+---
+
+A GreenKappa Labs product. KappaDex is an unofficial fan-oriented companion, not affiliated with or endorsed by the Pokémon rights holders. Game artwork is not included in the public repository or public installer. The private edition is restricted to authorized use; only use artwork you have permission to use.
