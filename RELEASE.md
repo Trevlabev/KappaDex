@@ -26,3 +26,6 @@ No physical OBS, target PC, actual private artwork installation using the new he
 
 ## Rollback
 Stop KappaDex, preserve the current data folder and export draft/recovery. Use verified 0.7.0 package in a separate directory. Do not run old and new servers against the same data. See WINDOWS.md for crash-lock handling. Source builds require supported Node.js. Unsigned portable x64 preview, not a final release.
+
+## Easier setup
+Use the native Windows setup when available. The public installer excludes artwork. A separately assembled private installer can include the approved v0.2 artwork ZIP without public redistribution; see installer/README.md. The installer preserves existing project data and libraries. Physical setup/OBS acceptance still required.
