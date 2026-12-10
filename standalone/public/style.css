@@ -386,3 +386,6 @@ body:not(.overlay) #media-preview-stop{border-color:#77e6c3;color:#d4f8e9;font-s
 
 /* Keep primary capture controls compact at narrow desktop widths. */
 @media(min-width:761px) and (max-width:1450px){body:not(.overlay) header button.media-primary{padding:6px 9px;font-size:11px}body:not(.overlay) header #local-output-open{padding:6px 9px;font-size:11px}}
+
+/* Keep capture controls in the scrollable inspector, preserving full-height composition. */
+#inspector #local-capture-panel{margin-top:0;gap:5px;padding:9px}#inspector #local-capture-panel .heading h3{font-size:12px}body[data-settings=open] #local-capture-panel{display:none!important}
