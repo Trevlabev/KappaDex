@@ -137,3 +137,5 @@ Follow-up: explicit connection-only path enables mixer without creating a scene;
 Added synthetic Lite browser assertions for retained camera after explicit use, re-render continuity, separate output isolation, stop and ordinary close cleanup. Test execution pending. Prior 628dca3 workflows all passed.
 
 Synthetic Lite browser regression extends camera lifecycle with simulated display sharing, live media popup camera/game, opt-in mixed audio, muted output default and cleanup. CI pending. Browser screen picker/audio support and physical devices unverified.
+
+Media 02 follow-up: retain old capture end handling when a replacement picker is canceled, accept same-origin clean-URL overlay redirect only with exact session fragment, clear audio enable on disconnect, and expose visible development build marker. CI pending.

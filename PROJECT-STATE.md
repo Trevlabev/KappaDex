@@ -103,3 +103,5 @@ Follow-up: explicit connection-only path enables mixer without creating a scene;
 
 ## Local media composition — 2026-12-10
 Added explicit browser game/window sharing, muted local game preview, local mic/game gain/mute and input meters via Web Audio, and opt-in Lite same-origin popup output with live camera/game and separately authorized mixed audio playback. Normal overlay stays graphics-only and Desktop uses OBS. No network media transfer, recording, persistent credentials or dependencies. Synthetic display capture via test adapter and popup regression added; actual browser picker, physical hardware and deployment pending. Bulk acquisition not required.
+
+Media 02 follow-up: retain old capture end handling when a replacement picker is canceled, accept same-origin clean-URL overlay redirect only with exact session fragment, clear audio enable on disconnect, and expose visible development build marker. CI pending.
