@@ -85,3 +85,5 @@ Standalone secondary pages /download/, /setup/, /showcase/, /support/ and browse
 
 
 Lite alpha follow-up: broadcast dirty-state comparison uses the same public snapshot as publication, so private journal edits alone do not incorrectly mark the overlay unpublished. Equivalent synthetic assertion passed; browser qualification pending. Homepage and desktop source unchanged.
+
+Vector library run 48619709151 completed all five jobs successfully. Lite downstream initial run 48622612477 superseded by 48622695250; generation and state regression checks completed successfully in both; actual Chromium test pending at initial review. No live provider verification or automatic drift-commit exercise yet.
