@@ -29,3 +29,5 @@ Product-specific navigation, footer, mobile menu and scoped shell CSS; original 
 Unreleased: configure studio-supplied public Twitch client ID by default; include authorization module in portable Windows packaging.
 
 Unreleased: six additional native color palettes; vendored ISC Canvas Confetti with opt-in published shiny celebration, local effect preview, reduced-motion and bounded cleanup. No schema version or installer change.
+
+Unreleased: data-only vector pack import, local Graphics library, search/favorites, editable matte graphic instances with provenance, undo/redo and schema-1 design persistence. External Tabler starter JSON pack prepared; no art bundled.
