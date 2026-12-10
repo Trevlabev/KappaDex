@@ -1,6 +1,6 @@
 # Changelog
 ## Unreleased — 2026-12-10
-Replace forest-green control-room chrome with graphite neutrals, restrained blue selection/focus and off-white primary actions. Preserve broadcast theme and layout/state behavior. Validation pending.
+Replace forest-green control-room chrome with graphite neutrals, restrained blue selection/focus and off-white primary actions. Preserve broadcast theme and layout/state behavior. Main build 48550457752 passed all five automated jobs; physical acceptance and native setup rebuild pending.
 
 ## 1.0.0-rc.1 — 2026-12-04
 Release candidate: exclusive writer lock, fsync-backed temporary writes, graceful shutdown, offline backup with checksums, offline draft preservation, restart-aware overlay, saved-base conflict fingerprint, HTTP origin limits, persistent storage warning, keyboard skip link. All five CI jobs passed. Physical acceptance pending.
