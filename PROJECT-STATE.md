@@ -36,3 +36,6 @@ Studio supplied a public client ID; default configured in server.mjs at 3f461ca6
 
 ## Overlay integration increment 1 — 2026-12-10
 Pinned ISC canvas-confetti 1.9.4 vendored with full license; native six new palette presets; opt-in shiny celebration on consecutive published revisions, local preview, reduced-motion and bounded cleanup. Old schema-1 project support and template roundtrip tests added. CI run 48616015027: Linux, Windows runtime and Chromium passed; package jobs queued at review. External Tabler staging ZIP contains 8 designs/16 adapted SVGs, no artwork committed. Kenney archives blocked by network. No version or native installer promotion.
+
+## Overlay integration increment 2 — 2026-12-10
+Native Graphics panel and data-only vector pack contract implemented on main. Local catalog/search/favorites, bounded X/Y/size/color/opacity, duplicate/remove and layout undo/redo; placed components persist through schema-1 state and design exports and render in shared matte without altering capture holes. External Tabler JSON pack (8 designs) assembled from staged SVGs with per-item source and MIT license; no artwork committed. CI run 48619709151 at 35778534a19542b430a3b3d45930bb0b32382c0b pending at initial review. No version/installer promotion. See docs/overlay-ecosystem/VECTOR-LIBRARY.md.
