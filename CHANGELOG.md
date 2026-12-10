@@ -92,3 +92,5 @@ Quick live scene switching, original starting/intermission/ending screens, sourc
 
 ## Unreleased — website tooling (2026-12-10)
 Broadened static audit coverage and introduced independent website QA CI and pinned studio asset dependency snapshot. No public HTML or runtime changes.
+
+Searchable Pokémon selection, palette controls, Lite local pack support, original bounded animated image preservation and automatic two-frame strip animation.

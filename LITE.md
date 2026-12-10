@@ -48,3 +48,5 @@ After a holding scene, local output audio stays muted until explicitly enabled a
 
 
 Website QA note (2026-12-10): new static inventory checks include generated Lite HTML/CSS, without changing generation, platform adapter, shared application, storage or deployment. Dedicated desktop/Lite browser and sync tests remain authoritative for application behavior.
+
+Lite supports searchable local authorized extracted catalog folders, connected for current page session. Assigned images are persisted in normal project data. Partial suggestions of unknown species require explicit browsing or disabled spoiler protection. No default proprietary sprite pack is distributed.

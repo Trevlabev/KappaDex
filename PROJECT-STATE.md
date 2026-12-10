@@ -116,3 +116,6 @@ Media 03 follow-up: fixed fake DOM dataset test, game preview track replacement,
 
 ## Website QA — 2026-12-10
 Expanded static website audit (all nine HTML pages and five local CSS files) passed source checks and one positive/three negative fixtures; added read-only website QA workflow and pinned studio CSS inventory. This does not establish current deployed behavior or complete browser QA. No docs, application source, storage, shared generated files, release markers or deployment configuration changed. See WEBSITE.md.
+
+## Party 01 — searchable Pokémon selector
+Shared quick picker and slot picker expose Normal/Shiny, native searchable suggestions, optional discovery browsing (default spoiler-safe), and manual name fallback. Lite can connect an authorized extracted catalog folder locally for the session; saved assigned images remain in projects. No private artwork distributed. Original bounded APNG/GIF preserved, two-frame strips auto-play if explicitly marked or manually chosen. Catalog metadata is unverified; no inference of frame layout. CI pending, physical pack and deployment unverified.

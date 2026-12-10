@@ -18,7 +18,7 @@ function buildIndex(catalog,files) {
     const form=Number.isSafeInteger(row.form_index)&&row.form_index>=0?row.form_index:"?";
     const palette=row.palette==="shiny"?"Shiny":row.palette==="normal"?"Normal":"Unknown palette";
     const pose=row.kind==="egg-sprite"?"Egg":row.pose==="front"?"Front":row.pose==="back"?"Back":"Unknown pose";
-    const variant={path:row.path,label:`Form ${form}${row.female_variant===true?" · Female":""} · ${pose} · ${palette}`,kind:row.kind,formIndex:form,palette,pose,sourceClass,preferred:row.kind==="battle-sprite"&&form===0&&row.female_variant!==true&&row.pose==="front"&&row.palette==="normal"};
+    const variant={path:row.path,label:`Form ${form}${row.female_variant===true?" · Female":""} · ${pose} · ${palette}`,kind:row.kind,formIndex:form,palette,pose,sourceClass,artFrames:row.frame_count===2&&row.frame_layout==="horizontal"?2:1,preferredShiny:row.kind==="battle-sprite"&&form===0&&row.female_variant!==true&&row.pose==="front"&&row.palette==="shiny",preferred:row.kind==="battle-sprite"&&form===0&&row.female_variant!==true&&row.pose==="front"&&row.palette==="normal"};
     byId.get(row.species).variants.push(variant);
   }
   const species=[...byId.values()].filter(s=>s.variants.length).sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
