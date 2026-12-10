@@ -22,3 +22,5 @@ P0 (expanded 1.0 scope): Twitch public-client registration, real device authoriz
 Website: verify desktop/mobile shell, arrival, preview, download guidance, cross-origin dependencies and canonical HTTPS before retiring fallback. Keep runtime acceptance and private-art boundary separate.
 
 Twitch public client ID supplied and configured; real authorization and chat/EventSub remain P0. Recheck Windows portable package after module manifest fix.
+
+Overlay integration increment 1: celebration engine and ten color presets implemented; next: actual asset pack acquisition, file-level review, local asset catalog/import, full theme layouts, modular widgets, Twitch events and physical OBS performance. Do not describe palettes as full themes or external icon staging as installed assets.
