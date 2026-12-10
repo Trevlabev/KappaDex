@@ -26,3 +26,6 @@ Implementation: `1ba31984ad313ab64e8ba3b7f66369456ece5887`. Test correction: `b5
 
 ## Bundled graphics — 2026-12-10
 30 MIT Tabler designs shipped in shared components.mjs; no account, import or network fetch needed. Same personal catalog storage key and existing placed state. Built-ins do not consume personal catalog limit; clear affects personal entries only. Both editions share canonical implementation. CI and deployed provider acceptance pending; no installer promotion.
+
+## Curated startup — 2026-12-10
+Shares new default composition and Settings disclosure with Desktop. Existing stored projects retain geometry and palette. No public Rejuvenation sprite distribution; manual party entry and authorized per-slot images remain supported. New shared modules and shell generated together; CI/browser/provider acceptance pending.

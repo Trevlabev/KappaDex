@@ -313,3 +313,17 @@ body:not(.overlay) .component-placed .fields label{min-width:0}
 
 /* Browser edition capability boundaries; shared shell and composition styles. */
 body[data-edition=lite] [data-tab=artwork],body[data-edition=lite] [data-tab=obs],body[data-edition=lite] [data-tab=twitch],body[data-edition=lite] [data-desk=artwork],body[data-edition=lite] [data-desk=obs],body[data-edition=lite] [data-desk=twitch]{display:none!important}
+
+/* Curated live workspace; advanced controls remain behind Settings. */
+body[data-settings=closed][data-workspace=live] #desk-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-settings=closed][data-workspace=archive] #desk-tabs{grid-template-columns:1fr}
+body[data-settings=open] #desk-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+body:not(.overlay) #workspace-nav [data-workspace=live]{order:-2}
+body:not(.overlay) #workspace-nav [data-workspace=archive]{order:-1}
+body:not(.overlay) #workspace-nav [data-workspace=design]{flex:.7}
+body[data-settings=closed][data-workspace=live] #quick-party .quick-mon[data-occupied=false] .quick-actions{display:none}
+body[data-settings=closed][data-workspace=live] #quick-party .quick-mon[data-occupied=false] .quick-find{min-height:34px;color:#d9fff3;border-color:#4b887b}
+body[data-settings=closed] .inspector-width{display:none!important}
+body[data-settings=closed][data-workspace=live] #live-party-panel .keyboard-hint{display:none}
+body[data-settings=open] #default-design{border-color:#77e6c3}
+@media(max-width:760px){body:not(.overlay) #workspace-nav small{display:none}body:not(.overlay) #workspace-nav button{flex:1;padding:8px 4px}body:not(.overlay) #workspace-nav strong{font-size:11px}}

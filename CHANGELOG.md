@@ -62,3 +62,8 @@ Replace simplified Lite editor with canonical KappaDex shell, workspace controls
 - Free-distribution product direction; 30 MIT broadcast graphics available without import in both editions.
 - Preserve existing personal assets, built-in favorites, optional import and placed graphics; clear only imported catalog.
 - No release version or installer promotion.
+
+## Curated startup (development) — 2026-12-10
+- New default adventure composition and Rejuvenation-inspired palette; no creator-specific defaults for new projects.
+- Live workflow simplified; advanced settings, layout presets and connections grouped behind Settings.
+- Default local Rejuvenation sprite workflow; successful sprite selection returns to Party. Existing saved projects preserved. No public game artwork bundled.

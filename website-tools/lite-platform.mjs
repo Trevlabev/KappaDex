@@ -3,7 +3,7 @@ import {cleanState,defaults,onAir} from './model.mjs';
 export const LEGACY_DRAFT='kappadex-lite:v1:draft',LEGACY_LIVE='kappadex-lite:v1:published';
 export const DRAFT='kappadex-lite:v2:draft',LIVE='kappadex-lite:v2:state',PROFILES='kappadex-lite:v2:profiles';
 const LIMIT=4_200_000;
-export const initial=()=>cleanState({...defaults(),creator:'Your channel',title:'The next adventure',game:'Adventure'});
+export const initial=()=>cleanState(defaults());
 const reply=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}});
 const encode=value=>{const s=JSON.stringify(value);if(s.length>LIMIT)throw Error('Project exceeds local size limit');return s};
 const decodeState=raw=>{if(raw.length>LIMIT)throw Error('Project exceeds local size limit');return cleanState(JSON.parse(raw))};
@@ -82,13 +82,13 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
   for(const name of ['artwork','obs','twitch']){const b=document.querySelector('[data-tab="'+name+'"]');b.hidden=true;b.disabled=true}
   const setup=document.querySelector('[data-desk=setup]');set('[data-desk=setup]>h3','Prepare your browser workspace');set('[data-desk=setup]>p','Projects and output stay in this browser profile. Export a backup before clearing site data.');
   set('#setup-steps article:nth-child(1) strong','01 · Browser storage');
-  set('#setup-steps article:nth-child(2) strong','02 · Your artwork');set('#setup-steps article:nth-child(2) p:not([id])','Import authorized local images directly into party slots. The desktop sprite library is not bundled.');
+  set('#setup-steps article:nth-child(2) strong','02 · Your artwork');set('#setup-steps article:nth-child(2) p:not([id])','The Rejuvenation sprite pack is available in the authorized private Windows edition. Enter Pokémon manually or select authorized local artwork in Lite.');
   set('#setup-artwork','Open party tools');$('setup-obs').closest('article').hidden=true;$('setup-twitch').closest('article').hidden=true;
   set('#setup-steps article:nth-child(5) p','Export the current project before clearing storage or changing browsers. No account or cross-device sync.');
   set('[data-desk=project]>p','No accounts · browser-local storage only.');
   const recoveryDetails=document.querySelector('[data-desk=project] details');if(recoveryDetails){const paragraphs=recoveryDetails.querySelectorAll('p');if(paragraphs[1])paragraphs[1].textContent='The local graphic catalog and saved profiles use this origin. Export important projects and recovery data separately.'}
   set('#copy-positions','Copy layout positions');set('#spoiler + span','Spoiler-free label');
-  const info=document.createElement('p');info.textContent='Same-browser output only. OBS, Twitch and private sprite-pack lookup require the Windows edition. ';const link=document.createElement('a');link.href='../download/';link.textContent='Get KappaDex Live';info.append(link);setup.append(info);
+  const info=document.createElement('p');info.textContent='Same-browser output only. OBS, Twitch and the default private Rejuvenation sprite lookup require the Windows edition. ';const link=document.createElement('a');link.href='../download/';link.textContent='Get KappaDex Live';info.append(link);setup.append(info);
   const b=document.createElement('button');b.type='button';b.textContent='Export raw recovery data';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(recovery(),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='kappadex-lite-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};setup.append(b);
  }
  return {desktop:false,application:'KappaDex Lite',initial,configure,request,events,loadDraft,saveDraft,recovery,

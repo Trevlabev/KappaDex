@@ -5,3 +5,6 @@ Three shared-state workspaces: Design Studio (composition, geometry, layer contr
 
 ## Distribution decision — 2026-12-10
 Free-to-use public product for GreenKappa Labs brand recognition. Both editions should ship a useful, immediately available licensed creative library. User-imported packs are optional customization, not prerequisite setup. Do not infer redistribution rights for Pokémon or fan-game artwork from free pricing. No premium-content gate proposed for the standard library.
+
+## Curated default / progressive disclosure — 2026-12-10
+Default experience is Play & stream: six party slots, spoiler-safe Pokémon search, counters, note, preview and explicit publication. Archive is a separate primary destination. Settings contains composition, style, graphics, OBS, Twitch, profiles and connection setup. Default 1920×1080 Rejuvenation-inspired layout and palette replace creator-specific defaults for new projects only. Existing projects retain saved geometry/theme; explicit Apply KappaDex default design changes draft appearance only. Rejuvenation is the preferred sprite pack for the authorized private Desktop edition; public redistribution remains blocked pending rights clearance. Lite manual entry/authorized image import remains available.

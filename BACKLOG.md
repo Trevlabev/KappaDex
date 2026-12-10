@@ -64,3 +64,8 @@ Concurrent with (not a substitute for) P0 release acceptance. Existing 1.0 promo
 - [ ] Grow the built-in library toward 500+ graphics via scalable indexed packs, categories and lazy/paged display; retain personal imports, placed state and license metadata.
 - [ ] Bundle reviewed CC0 textures and sounds, original complete scene templates and approved effects; acquisition tools are developer-only.
 - [ ] Verify fresh profiles, existing 64-entry personal catalogs, import collision/clear/favorites, offline operation, packaged Windows and live Lite; do not promote existing release artifacts without acceptance.
+
+## P0 curated first-run experience — 2026-12-10
+- [x] Implement default Rejuvenation-inspired composition, simpler live navigation and Settings disclosure; automatic local pack lookup and return to party after assigning sprite.
+- [ ] Validate browser UX, narrow screens, existing project preservation, private installer rebuild and physical OBS alignment. Add an in-app rights-cleared fallback artwork catalog and verify Rejuvenation redistribution before any public bundling.
+- [ ] Continue parallel bulk acquisition and integrate licensed content into curated defaults; no mandatory downloader for end users.

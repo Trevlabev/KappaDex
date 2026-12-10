@@ -50,3 +50,6 @@ Desktop workspaces fit the window and independently scroll the inspector and mai
 
 ## Release candidate
 Use the validated portable Windows package from RELEASE.md. Export unpublished draft and OBS recovery separately. Stop the server with Ctrl+C before Backup-Data.cmd. See WINDOWS.md for data lock and legacy draft recovery guidance. Physical OBS acceptance is not yet complete.
+
+## Curated startup — 2026-12-10
+Open Play & stream, add Pokémon to the party, review preview and publish explicitly. Layout, scene presets, style, graphics, OBS/Twitch and projects are grouped under Settings. The new default design is for new projects; Settings > Layout & style > Apply KappaDex default design applies it to the draft only. The authorized private v0.2 Rejuvenation pack is the preferred default library and loads automatically from the existing library-pack directory. Public sprite redistribution remains unverified; public source and portable builds remain artwork-free. Existing private installer is unchanged and does not yet contain this new frontend.
