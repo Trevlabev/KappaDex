@@ -444,3 +444,120 @@ body[data-workspace=live] .quick-actions{grid-template-columns:repeat(4,minmax(0
 @keyframes kd-event-fall{0%{opacity:0;transform:translateY(-12px) scale(.8)}20%{opacity:1;transform:none}75%{opacity:.9;transform:translateY(8px)}100%{opacity:.35;transform:translateY(28px)}}
 @keyframes kd-event-radiate{0%{opacity:0;transform:scale(.35) rotate(-35deg)}20%{opacity:1;transform:scale(1.18) rotate(8deg)}35%,100%{opacity:1;transform:scale(1) rotate(0)}}
 @media(prefers-reduced-motion:reduce){.kd-catch,.kd-catch-copy,.kd-catch[data-compact=true] .kd-catch-copy{animation:none!important;opacity:1}.kd-catch-visual{display:none!important}}
+
+/* Adventure Studio v1 — operator-only; composition and published output keep their colors. */
+body:not(.overlay):has(> #workspace-nav){color-scheme:light;--desk-bg:var(--ad-canvas);--desk-surface:var(--ad-cream);--desk-raised:var(--ad-sand);--desk-line:var(--ad-edge);--desk-text:var(--ad-ink);--desk-subtle:var(--ad-muted);--desk-accent:var(--ad-action);--desk-brand:var(--ad-action);--desk-success:var(--ad-action);--desk-danger:var(--ad-danger);--desk-primary:var(--ad-action);--ui:var(--ad-action);--text:var(--ad-ink);--muted:var(--ad-muted);--line:var(--ad-edge);--panel:var(--ad-cream);background:var(--ad-canvas);color:var(--ad-ink)}
+body:not(.overlay):has(> #workspace-nav) header,
+body:not(.overlay):has(> #workspace-nav) #workspace-nav,
+body:not(.overlay):has(> #workspace-nav) #inspector,
+body:not(.overlay):has(> #workspace-nav) #design-rail{background:var(--ad-canvas);border-color:var(--ad-edge)}
+body:not(.overlay):has(> #workspace-nav) header .app-brand img{object-fit:contain;padding:2px;width:42px;height:42px}
+body:not(.overlay):has(> #workspace-nav) .app-brand h1 span,
+body:not(.overlay):has(> #workspace-nav) .app-brand small,
+body:not(.overlay):has(> #workspace-nav) #workspace-kicker,
+body:not(.overlay):has(> #workspace-nav) .rail-label{color:var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) .panel,
+body:not(.overlay):has(> #workspace-nav) #archive-board,
+body:not(.overlay):has(> #workspace-nav) .party-card[open],
+body:not(.overlay):has(> #workspace-nav) #browser-library,
+body:not(.overlay):has(> #workspace-nav) .party-vitals,
+body:not(.overlay):has(> #workspace-nav) .connection-guide,
+body:not(.overlay):has(> #workspace-nav) #setup-steps article,
+body:not(.overlay):has(> #workspace-nav) .mixer-row,
+body:not(.overlay):has(> #workspace-nav) .discovery-card,
+body:not(.overlay):has(> #workspace-nav) .empty-state{background:var(--ad-cream);color:var(--ad-ink);border-color:var(--ad-edge);box-shadow:none;border-radius:10px}
+body:not(.overlay):has(> #workspace-nav) #desk-tabs,
+body:not(.overlay):has(> #workspace-nav) #design-rail #parts label,
+body:not(.overlay):has(> #workspace-nav) #art,
+body:not(.overlay):has(> #workspace-nav) .discovery-art,
+body:not(.overlay):has(> #workspace-nav) .quick-art,
+body:not(.overlay):has(> #workspace-nav) .archive-metrics>div,
+body:not(.overlay):has(> #workspace-nav) .counter{background:var(--ad-canvas);border-color:var(--ad-edge);color:var(--ad-ink)}
+body:not(.overlay):has(> #workspace-nav) :is(button:not(.primary),header a):not(#stage *){background:var(--ad-cream);color:var(--ad-ink);border-color:var(--ad-edge);border-radius:7px;box-shadow:none}
+body:not(.overlay):has(> #workspace-nav) :is(button:not(.primary),header a):hover:not(:disabled):not(#stage *){background:var(--ad-selected);color:var(--ad-ink);filter:none}
+body:not(.overlay):has(> #workspace-nav) :is(button:not(.primary).active,#desk-tabs button.active,#preview-mode button.active,#live-scenes button.active,[aria-pressed=true]):not(#stage *){background:var(--ad-selected);color:var(--ad-ink);border-color:var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) :is(button.primary,header .primary,header button.media-primary,#quick-add,#quick-stream,#media-use-preview,#media-obs-create,#stream-prepare,.party-vitals .catch-action):not(#stage *){background:var(--ad-action);color:var(--ad-cream);border-color:var(--ad-action);font-weight:750}
+body:not(.overlay):has(> #workspace-nav) :is(button.primary,header .primary,header button.media-primary,#quick-add,#quick-stream,#media-use-preview,#media-obs-create,#stream-prepare,.party-vitals .catch-action):hover:not(:disabled):not(#stage *){background:var(--ad-action-hover);border-color:var(--ad-action-hover);color:var(--ad-cream)}
+body:not(.overlay):has(> #workspace-nav) #media-obs-create{background:var(--ad-action)!important;color:var(--ad-cream)!important}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav button:not(.active){background:transparent;border-color:transparent;color:var(--ad-ink)}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav button:not(.active):hover{background:var(--ad-cream)}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav button.active{background:var(--ad-selected);border-color:var(--ad-action);color:var(--ad-ink);box-shadow:inset 0 -3px var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav [data-workspace=design].active{background:#C9BCDE;border-color:var(--ad-violet-ink);box-shadow:inset 0 -3px var(--ad-violet-ink)}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav [data-workspace=archive].active{background:#D9C28C;border-color:var(--ad-warn);box-shadow:inset 0 -3px var(--ad-warn)}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav .kd-icon{width:21px;height:21px}
+body:not(.overlay):has(> #workspace-nav) :is(input:not([type=checkbox]),select,textarea):not(#stage *){background:var(--ad-cream);color:var(--ad-ink);border-color:var(--ad-edge);border-radius:6px}
+body:not(.overlay):has(> #workspace-nav) :is(input,textarea)::placeholder{color:var(--ad-muted);opacity:1}
+body:not(.overlay):has(> #workspace-nav) :is(input[type=checkbox],input[type=range],meter):not(#stage *){accent-color:var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) :is(button,a,input,select,textarea,summary):focus-visible:not(#stage *){outline:2px solid var(--ad-action);outline-offset:2px}
+body:not(.overlay):has(> #workspace-nav) a:not(#stage *){color:var(--ad-link)}
+body:not(.overlay):has(> #workspace-nav) header a:not(#stage *){color:var(--ad-ink)}
+body:not(.overlay):has(> #workspace-nav) .quick-mon,
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=false]{background:var(--ad-cream);border-color:var(--ad-edge)}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=false] .quick-find{background:var(--ad-selected);color:var(--ad-ink);border-color:var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) .quick-edit,
+body:not(.overlay):has(> #workspace-nav) .quick-edit:hover:not(:disabled){background:transparent;border:0}
+body:not(.overlay):has(> #workspace-nav) .quick-find,
+body:not(.overlay):has(> #workspace-nav) .quick-art,
+body:not(.overlay):has(> #workspace-nav) .quick-meta,
+body:not(.overlay):has(> #workspace-nav) .quick-vitals,
+body:not(.overlay):has(> #workspace-nav) .quick-ball-name,
+body:not(.overlay):has(> #workspace-nav) .quick-browse,
+body:not(.overlay):has(> #workspace-nav) .quick-actions button:last-child,
+body:not(.overlay):has(> #workspace-nav) .vital-heading,
+body:not(.overlay):has(> #workspace-nav) .party-card summary{color:var(--ad-ink)}
+body:not(.overlay):has(> #workspace-nav) .quick-hp-track{background:#A7B09E}
+body:not(.overlay):has(> #workspace-nav) #quick-start{background:linear-gradient(145deg,#C4D8B5,var(--ad-cream) 75%);border-color:#7B9B7B}
+body:not(.overlay):has(> #workspace-nav) #quick-start .quick-start-heading small,
+body:not(.overlay):has(> #workspace-nav) #quick-party-count,
+body:not(.overlay):has(> #workspace-nav) #quick-add-feedback,
+body:not(.overlay):has(> #workspace-nav) .connection-strip small,
+body:not(.overlay):has(> #workspace-nav) #live-scene-status,
+body:not(.overlay):has(> #workspace-nav) #popup-live-status,
+body:not(.overlay):has(> #workspace-nav) .popup-setting output{color:var(--ad-muted)}
+body:not(.overlay):has(> #workspace-nav) #quick-party-count{background:var(--ad-cream);border-color:var(--ad-edge)}
+body:not(.overlay):has(> #workspace-nav) .connection-strip,
+body:not(.overlay):has(> #workspace-nav) #media-obs-section{border-color:var(--ad-edge)}
+body:not(.overlay):has(> #workspace-nav) .connection-strip button,
+body:not(.overlay):has(> #workspace-nav) #source-dashboard button{background:var(--ad-cream);color:var(--ad-ink);border-color:var(--ad-edge)}
+body:not(.overlay):has(> #workspace-nav) .connection-strip [data-state=ready] strong:before{background:var(--ad-green)}
+body:not(.overlay):has(> #workspace-nav) #source-dashboard button strong,
+body:not(.overlay):has(> #workspace-nav) #source-dashboard button small{color:var(--ad-muted)}
+body:not(.overlay):has(> #workspace-nav) #source-dashboard button[data-state=ready]{border-color:var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) #source-dashboard button[data-state=ready] strong,
+body:not(.overlay):has(> #workspace-nav) #quick-connect-library,
+body:not(.overlay):has(> #workspace-nav) #media-preview-stop,
+body:not(.overlay):has(> #workspace-nav) #first-run-setup{color:var(--ad-action);border-color:var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) #scene-safety{color:var(--ad-warn)}
+body:not(.overlay):has(> #workspace-nav) .archive-hero{background:linear-gradient(110deg,#D9C28C,var(--ad-cream) 70%);color:var(--ad-ink);border-color:var(--ad-edge)}
+body:not(.overlay):has(> #workspace-nav) .archive-metrics>div:nth-child(3n+1),
+body:not(.overlay):has(> #workspace-nav) #counters .counter:nth-child(3n+1){box-shadow:inset 0 3px var(--ad-green)}
+body:not(.overlay):has(> #workspace-nav) .archive-metrics>div:nth-child(3n+2),
+body:not(.overlay):has(> #workspace-nav) #counters .counter:nth-child(3n+2){box-shadow:inset 0 3px var(--ad-amber)}
+body:not(.overlay):has(> #workspace-nav) .archive-metrics>div:nth-child(3n),
+body:not(.overlay):has(> #workspace-nav) #counters .counter:nth-child(3n){box-shadow:inset 0 3px var(--ad-lagoon)}
+body:not(.overlay):has(> #workspace-nav) .archive-metrics strong,
+body:not(.overlay):has(> #workspace-nav) .timeline-index,
+body:not(.overlay):has(> #workspace-nav) .timeline-meta small,
+body:not(.overlay):has(> #workspace-nav) .discovery-card small,
+body:not(.overlay):has(> #workspace-nav) .discovery-art,
+body:not(.overlay):has(> #workspace-nav) .counter small,
+body:not(.overlay):has(> #workspace-nav) .counter output{color:var(--ad-ink)}
+body:not(.overlay):has(> #workspace-nav) .log-row{border-color:var(--ad-edge)}
+body:not(.overlay):has(> #workspace-nav) .timeline-outcome{color:var(--ad-action);border-color:var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) .log-row[data-outcome=Death] .timeline-outcome,
+body:not(.overlay):has(> #workspace-nav) .log-row[data-outcome=Missed] .timeline-outcome{color:var(--ad-danger);border-color:var(--ad-danger)}
+body:not(.overlay):has(> #workspace-nav) #toast,
+body:not(.overlay):has(> #workspace-nav) #media-dialog,
+body:not(.overlay):has(> #workspace-nav) .stream-dialog{background:var(--ad-cream);color:var(--ad-ink);border-color:var(--ad-edge);box-shadow:0 12px 40px #263B3230}
+body:not(.overlay):has(> #workspace-nav) #media-dialog .media-heading small,
+body:not(.overlay):has(> #workspace-nav) #media-dialog>small,
+body:not(.overlay):has(> #workspace-nav) .stream-dialog .media-heading small,
+body:not(.overlay):has(> #workspace-nav) .stream-dialog>small{color:var(--ad-muted)}
+body:not(.overlay):has(> #workspace-nav) .popup-phrase{background:var(--ad-canvas);color:var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) .stage-toolbar,
+body:not(.overlay):has(> #workspace-nav) .stage-indicator{color:var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) .preview{border-color:var(--ad-edge);box-shadow:none;border-radius:8px}
+body:not(.overlay):has(> #workspace-nav) .skip-link{background:var(--ad-action);color:var(--ad-cream)}
+body[data-draft=dirty]:not(.overlay):has(> #workspace-nav) .stage-indicator{color:var(--ad-warn)}
+body[data-draft=conflict]:not(.overlay):has(> #workspace-nav) .stage-indicator{color:var(--ad-danger)}
+@media(max-width:760px){body:not(.overlay):has(> #workspace-nav) #workspace-nav .kd-icon{width:18px;height:18px}body:not(.overlay):has(> #workspace-nav) header .app-brand img{width:34px;height:34px}}

@@ -4,11 +4,11 @@ import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
-export const shared=['components.mjs','model.mjs','sprite-index.mjs','default-sprites.mjs','render.mjs','component-panel.mjs','effects.mjs','vendor-confetti.mjs','app.mjs','desk.mjs','media.mjs','capture.mjs','local-output.mjs','overlay.mjs','style.css','pixelify-sans.ttf','pixelify-sans-OFL.txt','brand-tokens.css','brand-mark.svg','mascot.svg','platform.mjs'];
+export const shared=['components.mjs','model.mjs','sprite-index.mjs','default-sprites.mjs','render.mjs','component-panel.mjs','effects.mjs','vendor-confetti.mjs','app.mjs','desk.mjs','media.mjs','capture.mjs','local-output.mjs','overlay.mjs','style.css','pixelify-sans.ttf','pixelify-sans-OFL.txt','brand-tokens.css','brand-mark.svg','studio-mark.svg','brand-icons.svg','mascot.svg','platform.mjs'];
 const source=join(root,'standalone/public'),target=join(root,'docs/lite'),sharedDir=join(target,'shared');
 const write=process.argv.includes('--write');
 function shell(html,overlay=false){
- const output=html.replace(/\b(href|src)="\/(brand-mark\.svg|mascot\.svg|brand-tokens\.css|style\.css|app\.mjs|overlay\.mjs)"/g,'$1="./shared/$2"').replace('href="/overlay"','href="./overlay.html"');
+ const output=html.replace(/\b(href|src)="\/(brand-mark\.svg|studio-mark\.svg|brand-icons\.svg|mascot\.svg|brand-tokens\.css|style\.css|app\.mjs|overlay\.mjs)(#[a-z-]+)?"/g,'$1="./shared/$2$3"').replace('href="/overlay"','href="./overlay.html"');
  if(overlay)return output.replace('<title>KappaDex Live · OBS Overlay</title>','<title>KappaDex Lite · Published output</title>').replace('<head>','<head><meta name="robots" content="noindex">');
  return output.replace('<body>','<body data-edition="lite">').replace('<title>KappaDex Live · Control Room</title>','<title>KappaDex Lite · Control Room</title><link rel="canonical" href="https://kappadex.site/lite/">').replace('GREENKAPPA LABS / LIVE','GREENKAPPA LABS / BROWSER').replace('<span>Live</span>','<span>Lite</span>').replace('>Publish to OBS</button>','>Publish locally</button>');
 }

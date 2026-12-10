@@ -1,0 +1,103 @@
+{
+  "name": "Adventure Studio",
+  "version": "1.0",
+  "date": "2026-12-10",
+  "palette": {
+    "canvas": "#D4CDBD",
+    "cream": "#DED7C7",
+    "sand": "#C3BBA9",
+    "ink": "#263B32",
+    "green": "#218F53",
+    "mint": "#79BD89",
+    "amber": "#D9A638",
+    "lagoon": "#38A3B0",
+    "orchid": "#9B80C4",
+    "action": "#17613B",
+    "action-hover": "#104E30",
+    "muted": "#46584D",
+    "edge": "#89917F",
+    "selected": "#B8D3B4",
+    "danger": "#86352F",
+    "warn": "#704709",
+    "link": "#195B3B",
+    "teal-ink": "#165862",
+    "violet-ink": "#533D78"
+  },
+  "contrast": [
+    {
+      "foreground": "ink",
+      "background": "canvas",
+      "ratio": 7.56
+    },
+    {
+      "foreground": "ink",
+      "background": "cream",
+      "ratio": 8.35
+    },
+    {
+      "foreground": "muted",
+      "background": "canvas",
+      "ratio": 4.8
+    },
+    {
+      "foreground": "muted",
+      "background": "cream",
+      "ratio": 5.3
+    },
+    {
+      "foreground": "cream",
+      "background": "action",
+      "ratio": 5.21
+    },
+    {
+      "foreground": "link",
+      "background": "canvas",
+      "ratio": 5.1
+    },
+    {
+      "foreground": "danger",
+      "background": "canvas",
+      "ratio": 5.17
+    },
+    {
+      "foreground": "warn",
+      "background": "canvas",
+      "ratio": 5.11
+    },
+    {
+      "foreground": "teal-ink",
+      "background": "cream",
+      "ratio": 5.62
+    },
+    {
+      "foreground": "violet-ink",
+      "background": "cream",
+      "ratio": 6.35
+    }
+  ],
+  "emblem": {
+    "source": "Trevlabev/GreenKappa-Labs@acb6c0b0dd3fea33d68f58a9dde50219473cf3b4:assets/brand/GK-BR-005_Emblem.svg",
+    "blob": "7353ec1735d0d3471f9a1da5b9e3b309a28e415f",
+    "local": "standalone/public/studio-mark.svg"
+  },
+  "icons": {
+    "source": "Original KappaDex design",
+    "file": "standalone/public/brand-icons.svg",
+    "viewBox": "0 0 24 24",
+    "symbols": [
+      "settings",
+      "play",
+      "archive",
+      "party",
+      "encounter",
+      "shiny",
+      "milestone",
+      "camera",
+      "audio",
+      "graphics",
+      "publish",
+      "local"
+    ]
+  },
+  "scope": "operator shell and product website; existing broadcast theme independent"
+}

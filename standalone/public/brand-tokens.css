@@ -13,3 +13,27 @@
   --kd-radius: 12px;
 }
 .kd-icon { width: 1.25em; height: 1.25em; color: var(--kd-mint); }
+
+/* Adventure Studio v1: independent operator and marketing tokens. */
+:root{
+  --ad-canvas:#D4CDBD;
+  --ad-cream:#DED7C7;
+  --ad-sand:#C3BBA9;
+  --ad-ink:#263B32;
+  --ad-green:#218F53;
+  --ad-mint:#79BD89;
+  --ad-amber:#D9A638;
+  --ad-lagoon:#38A3B0;
+  --ad-orchid:#9B80C4;
+  --ad-action:#17613B;
+  --ad-action-hover:#104E30;
+  --ad-muted:#46584D;
+  --ad-edge:#89917F;
+  --ad-selected:#B8D3B4;
+  --ad-danger:#86352F;
+  --ad-warn:#704709;
+  --ad-link:#195B3B;
+  --ad-teal-ink:#165862;
+  --ad-violet-ink:#533D78;
+  --ad-radius-sm:6px;--ad-radius-md:10px;--ad-radius-lg:16px;--ad-gap:8px;
+}
