@@ -163,3 +163,6 @@ Party 03 tree audit: 1,025/1,025 base normal and shiny, 1,347/1,351 normal and s
 
 ## Website v2 — 2026-12-10
 Equivalent expanded static checks on five changed pages/CSS and three negative fixtures passed. Preview syntax and absence of storage/media APIs checked. Full CI and actual Chromium/HTTPS delivery pending; no runtime acceptance claimed.
+
+## Pokémon UI intake — 2026-12-10
+Local archive integrity checks passed; 71 non-preview PNGs opened as RGBA. Drive listing confirmed all three archive sizes and not-shared state. No remote hash readback, comprehensive visual QA, runtime integration or license clearance. Documentation-only change; see docs/overlay-ecosystem/provenance/POKEMON-UI-ASSETS.md.

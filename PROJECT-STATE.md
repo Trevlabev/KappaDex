@@ -129,3 +129,6 @@ Party 03 default online Lite catalog and optional sprite-folder settings impleme
 
 ## Website v2 — 2026-12-10
 Creator-first product hub and isolated shared-renderer sample, current Lite/media descriptions and revised guides; no application/runtime changes. Static checks passed; browser/provider pending. See WEBSITE.md.
+
+## Pokémon UI candidate assets — 2026-12-10
+Three packs archived and verified by Drive listing and local ZIP checks. Public Git contains inventory/provenance only; rights, visual QA and runtime integration pending. See docs/overlay-ecosystem/provenance/POKEMON-UI-ASSETS.md.

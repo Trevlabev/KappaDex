@@ -16,3 +16,6 @@ Tabler Icons, MIT, Paweł Kuna, same pinned commit 39628b9e7bed71aa7a75afb565fae
 
 ## Bundled broadcast graphics — 2026-12-10
 User authorized distribution of rights-cleared standard content. The same 30 Tabler outline designs from the previously acquired MIT pack are embedded as path-only data in standalone/public/components.mjs and generated docs/lite/shared/components.mjs. Complete MIT license constant is included in both and each placed asset retains its notice/source. Pinned source commit and license blob are recorded above. No new executable third-party dependency, raw archive or private artwork. No claim of broader Pokémon artwork rights.
+
+## Pokémon UI candidate artwork — 2026-12-10
+User-provided badge and battle UI source images and mixed Poké Ball derivatives remain unverified for redistribution. Private intake only. See [asset intake](POKEMON-UI-ASSETS.md). No new public licensed artwork or runtime dependencies.

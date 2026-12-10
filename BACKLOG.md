@@ -102,3 +102,7 @@ Party 03: verify actual pinned source requests, default shiny add and animation,
 
 
 Website v2: verify sample scene/theme/counter/reset controls, mobile/desktop frame, arrival and official HTTPS. Capture genuine application screenshots separately. Preserve user projects.
+
+## Pokémon UI assets
+- [x] Archive candidate badges, ball icons and battle UI assets; record checksums and provenance.
+- [ ] Verify rights, source fidelity and naming; design original or cleared defaults; implement optional local imports and semantic UI controls. Do not ship unreviewed assets. See docs/overlay-ecosystem/provenance/POKEMON-UI-ASSETS.md.

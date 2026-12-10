@@ -100,3 +100,6 @@ Party 03: default searchable online sprite catalog for Lite, animation-first fal
 
 ## Unreleased — product website v2 (2026-12-10)
 Product homepage, real shared-renderer sample, free distribution, edition comparison, FAQ and onboarding updates. No app/installer release.
+
+## Unreleased — Pokémon UI asset intake (2026-12-10)
+Documented 71 archived candidate PNGs, provenance and release restrictions; no public artwork or runtime changes.
