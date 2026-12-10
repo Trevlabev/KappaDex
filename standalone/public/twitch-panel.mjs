@@ -5,7 +5,7 @@ export function mountTwitchPanel(){
  if(!status||!start||!cancel||!link||!code||!help)return;
  let pending=false,inFlight=false,delay=5000,nextCheck=0;
  function render(s){
-  pending=s.state==='pending';delay=Math.max(1000,(s.retryIn||0)*1000);nextCheck=Date.now()+delay;
+  pending=s.state==='pending';delay=Math.max(pending?1000:5000,(s.retryIn||0)*1000);nextCheck=Date.now()+delay;
   start.disabled=!s.configured||s.busy||pending||s.state==='connected';
   cancel.disabled=s.busy||(!pending&&s.state!=='connected');
   link.hidden=!pending;code.hidden=!pending;
@@ -16,7 +16,7 @@ export function mountTwitchPanel(){
  }
  async function action(name){
   if(inFlight)return;inFlight=true;
-  try{const res=await fetch('/api/twitch/'+name,name==='status'?{cache:'no-store',signal:AbortSignal.timeout(12000)}:{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(12000)});
+  try{const res=await fetch('/api/twitch/'+name,name==='status'?{cache:'no-store',signal:AbortSignal.timeout(20000)}:{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(20000)});
    if(!res.ok)throw Error('Local integration unavailable');render(await res.json());
   }catch{status.textContent='Local integration unavailable';help.textContent='Check KappaDex is running, then try again.';}
   finally{inFlight=false}
@@ -25,5 +25,5 @@ export function mountTwitchPanel(){
  const refresh=()=>action('status');
  document.querySelector('[data-tab="twitch"]')?.addEventListener('click',refresh);
  refresh();
- setInterval(()=>{if(pending&&Date.now()>=nextCheck)action('check');else if(!pending&&!$('twitch-panel').hidden)refresh()},1000);
+ setInterval(()=>{if(pending&&Date.now()>=nextCheck)action('check');else if(!pending&&!$('twitch-panel').hidden&&Date.now()>=nextCheck){nextCheck=Date.now()+5000;refresh()}},1000);
 }
