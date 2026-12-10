@@ -32,7 +32,7 @@ function audit(pages,files,config,parseScript){
  if(s.sections!==config.sections||s.scripts.length!==config.scripts)errors.push(path+": section/script baseline mismatch");
  if(!s.scriptSources.includes("assets/motion/arrival/arrival.js"))errors.push(path+": arrival controller missing");
  }
- if(path==="start/index.html"&&s.canonical!=="https://"+config.domain+"/start/")errors.push(path+": canonical mismatch");
+ if(path!=="index.html"&&path.endsWith("/index.html")&&s.canonical!=="https://"+config.domain+"/"+path.replace(/index\.html$/,""))errors.push(path+": canonical mismatch");
  if(path==="404.html"&&!/<meta\s+name="robots"\s+content="noindex"/i.test(html))errors.push(path+": noindex missing");
  for(const script of s.scripts)try{parseScript(script);}catch(e){errors.push(path+": script syntax "+(script.source||"inline")+": "+String(e));}
  for(const r of s.refs){
@@ -50,7 +50,7 @@ const root=fileURLToPath(new URL("../docs/",import.meta.url));
 const baseline=JSON.parse(readFileSync(new URL("./baseline.json",import.meta.url),"utf8"));
 function walk(dir,prefix=""){return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(join(dir,e.name),prefix+e.name+"/"):e.isFile()?[prefix+e.name]:[]);}
 const files=new Set(walk(root));
-const paths=["index.html","start/index.html","404.html"];
+const paths=["index.html","start/index.html","404.html","download/index.html","setup/index.html","showcase/index.html","support/index.html","lite/index.html","lite/overlay.html"];
 const pages=Object.fromEntries(paths.map(p=>[p,readFileSync(resolve(root,p),"utf8")]));
 const bytes=readFileSync(resolve(root,"index.html"));
 const blob=createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");

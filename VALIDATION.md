@@ -89,3 +89,7 @@ Lite alpha follow-up: broadcast dirty-state comparison uses the same public snap
 Vector library run 48619709151 completed all five jobs successfully. Lite downstream initial run 48622612477 superseded by 48622695250; generation and state regression checks completed successfully in both; actual Chromium test pending at initial review. No live provider verification or automatic drift-commit exercise yet.
 
 Verification update: Lite run [48622801116](https://github.com/Trevlabev/KappaDex/actions/runs/48622801116) passed generation, state tests and Chromium regression against combined graphics/effects and publication-state changes; same-profile output, graphics import/edit, celebration, reload and mobile width tested. No drift meant the write path was a no-op. Workflow conflict protection refined at 760c882523c4249bf4e6ec80f0e0c6fa5895e386; run 48623124554 pending at this check. Provider delivery not verified. For every shared change, prefer committing regenerated Lite modules together with canonical sources; automated sync is a recovery mechanism, not a replacement for provider build-time sync.
+
+
+## Official product hub — 2026-12-10
+Equivalent static checks on four changed HTML documents and missing-route/duplicate-ID negative controls passed. New homepage baseline pinned; full Node CLI and provider/browser validation pending. Prior Lite downstream Chromium run 48623124554 passed before this change. No OBS, Twitch, installer or app release acceptance claimed.

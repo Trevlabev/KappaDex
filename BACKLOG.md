@@ -38,3 +38,6 @@ Standalone secondary pages /download/, /setup/, /showcase/, /support/ and browse
 Lite alpha follow-up: broadcast dirty-state comparison uses the same public snapshot as publication, so private journal edits alone do not incorrectly mark the overlay unpublished. Equivalent synthetic assertion passed; browser qualification pending. Homepage and desktop source unchanged.
 
 Cross-edition gate: all new browser-safe features must share canonical modules and receive Lite UI/adapter tests; no competing model/renderer. Verify provider build-time sync and live Lite deployment. Next common feature: scene templates and raster/audio asset framework; retain desktop-specific OBS/Twitch boundaries.
+
+
+Website: verify new product hub and Lite launch at desktop/mobile, run website-tools/audit.mjs, confirm custom-domain HTTPS and artifact availability. Preserve browser-local data and all other homepages.
