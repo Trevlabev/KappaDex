@@ -1,12 +1,12 @@
 import platform from './platform.mjs';
-import {celebrate,shouldCelebrate,showCatch,shouldShowCatch} from './effects.mjs';
+import {celebrate,shouldCelebrate,showCatch,shouldShowCatch,positionCatch} from './effects.mjs';
 import {cleanState,scenes,holdingScenes} from './model.mjs';
 import {renderStage,fit} from './render.mjs';
 import {mountLocalOutput} from './local-output.mjs';
 const wrap=document.querySelector('#output'),stage=document.querySelector('#stage'),scene=new URLSearchParams(location.search).get('scene');
 const local=mountLocalOutput({desktop:platform.desktop,stage});
-let revision=-1,instance='',previous=null;
+let revision=-1,instance='',previous=null,activeLayout=null;
 const events=platform.events(true);
 events.onerror=()=>{previous=null;wrap.querySelector(':scope > .kd-catch')?.remove()};
-events.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.instance===instance&&d.revision<revision)return;const s=cleanState(d.state);instance=d.instance||'';revision=d.revision;renderStage(stage,s,false,'',scenes.includes(scene)?scene:s.scene);local.attach();fit(wrap,stage);const current={instance,revision,shiny:s.shiny,enabled:s.decor.celebrate,catchEnabled:s.decor.catchAlerts,catchEvent:s.catchEvent,holding:holdingScenes.includes(scenes.includes(scene)?scene:s.scene)};if(!current.catchEnabled||current.holding)wrap.querySelector(':scope > .kd-catch')?.remove();if(shouldShowCatch(previous,current))showCatch(wrap,current.catchEvent,s.theme);if(shouldCelebrate(previous,current))celebrate(wrap,s.theme);previous=current;document.documentElement.dataset.revision=String(revision)}catch(err){console.error(err)}};
-new ResizeObserver(()=>fit(wrap,stage)).observe(wrap);
+events.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.instance===instance&&d.revision<revision)return;const s=cleanState(d.state);instance=d.instance||'';revision=d.revision;renderStage(stage,s,false,'',scenes.includes(scene)?scene:s.scene);local.attach();fit(wrap,stage);activeLayout=s.layouts[scenes.includes(scene)?scene:s.scene];const current={instance,revision,shiny:s.shiny,enabled:s.decor.celebrate,catchEnabled:s.decor.catchAlerts,catchEvent:s.catchEvent,holding:holdingScenes.includes(scenes.includes(scene)?scene:s.scene)};if(!current.catchEnabled||current.holding)wrap.querySelector(':scope > .kd-catch')?.remove();if(shouldShowCatch(previous,current))showCatch(wrap,current.catchEvent,s.theme,activeLayout);else if(current.catchEnabled&&!current.holding)positionCatch(wrap,activeLayout);if(shouldCelebrate(previous,current))celebrate(wrap,s.theme);previous=current;document.documentElement.dataset.revision=String(revision)}catch(err){console.error(err)}};
+new ResizeObserver(()=>{fit(wrap,stage);positionCatch(wrap,activeLayout)}).observe(wrap);

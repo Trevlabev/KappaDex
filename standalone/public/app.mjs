@@ -1,5 +1,6 @@
 import {defaults,cleanState,preset,clampRect,emptySlot,scenes,parts,themes,statuses,updatePartyField,adjustLevel,createPartyHistory,editRect,moveLayer,archiveSummary,layoutOverlaps,exportDesign,importDesign} from './model.mjs';
 import {renderStage,fit} from './render.mjs';
+import {positionCatch} from './effects.mjs';
 import platform from './platform.mjs';
 import {mountDesk} from './desk.mjs';
 import {mountMedia} from './media.mjs';
@@ -41,7 +42,7 @@ function preview(){
  const mode=previewMode==='live'?'live':'draft',state=mode==='live'?live:draft,interactive=mode==='draft'&&document.body.dataset.workspace==='design';
  const key=JSON.stringify([state.scene,state.layouts[state.scene],state.layers[state.scene],state.theme,state.decor,state.party,state.creator,state.title,state.game,state.episode,state.note,state.poll,state.encounters,state.shiny,state.milestones,state.spoiler,interactive,interactive?selected:'']);
  if(key!==previewKey){renderStage(stage,state,true,selected,state.scene,interactive);media.attachPreview();capture.attachPreview();previewKey=key}
- scale=fitPreview();document.querySelector('.stage-indicator').textContent=mode==='live'?'PUBLISHED REVISION '+rev:'EDITING PREVIEW';document.querySelectorAll('[data-preview]').forEach(b=>{b.classList.toggle('active',b.dataset.preview===mode);b.setAttribute('aria-pressed',String(b.dataset.preview===mode))})
+ scale=fitPreview();positionCatch(wrap,state.layouts[state.scene]);document.querySelector('.stage-indicator').textContent=mode==='live'?'PUBLISHED REVISION '+rev:'EDITING PREVIEW';document.querySelectorAll('[data-preview]').forEach(b=>{b.classList.toggle('active',b.dataset.preview===mode);b.setAttribute('aria-pressed',String(b.dataset.preview===mode))})
 }
 $('preview-mode').onclick=e=>{const mode=e.target.dataset.preview;if(mode==='draft'||mode==='live'){previewMode=mode;preview()}};
 function designOnly(next){const valid=importDesign(next.format==='kappadex-design'?next:exportDesign(next));rememberLayout();draft.layouts=valid.layouts;draft.layers=valid.layers;draft.theme=valid.theme;draft.decor=valid.decor;controls();identity();desk.sync();changed();persist()}
@@ -87,7 +88,7 @@ $('reset-layout').onclick=()=>{if(confirm('Reset this scene?')){rememberLayout()
 wrap.addEventListener('pointerdown',e=>{if(previewMode==='live'||document.body.dataset.workspace!=='design')return;const b=e.target.closest('[data-part]'),handle=e.target.closest('[data-drag]');if(!b)return;selected=b.dataset.part;controls();if(layerLocked()){preview();return}if(!handle){preview();return}e.preventDefault();rememberLayout();drag={id:e.pointerId,part:selected,scene:draft.scene,type:handle.dataset.drag,x:e.clientX,y:e.clientY,origin:{...draft.layouts[draft.scene][selected]},scale};wrap.setPointerCapture(e.pointerId)});
 wrap.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const a=drag.origin,dx=(e.clientX-drag.x)/drag.scale,dy=(e.clientY-drag.y)/drag.scale;draft.layouts[drag.scene][drag.part]=geometry(a,drag.type==='move'?{x:a.x+dx,y:a.y+dy}:{w:Math.min(1920-a.x,a.w+dx),h:Math.min(1080-a.y,a.h+dy)});preview()});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])wrap.addEventListener(type,e=>{if(drag&&e.pointerId===drag.id){drag=null;controls();changed()}});
-new ResizeObserver(()=>{scale=fitPreview()}).observe(wrap);
+new ResizeObserver(()=>{scale=fitPreview();const state=previewMode==='live'?live:draft;positionCatch(wrap,state.layouts[state.scene])}).observe(wrap);
 for(const k of ['creator','title','game','episode','note'])$(k).oninput=e=>{draft[k]=k==='episode'?Math.min(999999,Math.max(0,Math.round(Number(e.target.value)||0))):e.target.value;changed()};
 $('spoiler').onchange=e=>{draft.spoiler=e.target.checked;$('reveal-variants').checked=false;clearSearch();changed()};
 $('themes').onclick=e=>{const k=e.target.dataset.theme;if(k){draft.theme={...themes[k],style:k};identity();changed()}};

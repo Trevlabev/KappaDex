@@ -138,3 +138,6 @@ Added shared schema-1 fields hp, ball, ballLabel, catchEvent and decor.catchAler
 
 ## Popup typography — 2026-12-10
 Bundled unmodified Pixelify Sans variable font (OFL 1.1) and full notice in canonical and generated shared assets. Catch popup uses weight 600; no global UI change. Desktop local font route; no remote font requests. CI pending.
+
+## Capture popup v2 — 2026-12-10
+Four-second transparent procedural capture alert with independent latch token, three shakes, ring, bounded particles, and delayed Pixelify Sans 600 `Caught {name}!` text. No private ball or sparkle assets committed; this is a new original theme-colored procedural approximation of the documented prior effect, not a frame-exact conversion. Dynamic text matches the popup raster library style without importing 10,274 PNGs. Canonical-stage placement prefers upper-right gameplay, tests alternate positions and empty regions, uses compact graphic-rail fallback when no safe full zone exists, and omits alert if no safe region. Camera/chat/party protected; holding output suppressed. Reduced motion shows static text. Explicit publish remains required. Corrected first Lite legacy migration publication event gate and test server TTF MIME. Tests added; new CI pending.
