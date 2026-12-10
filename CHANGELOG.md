@@ -21,3 +21,8 @@ Migrated verified baseline: 12-step party history, local art, profiles/checkpoin
 - Six selectable broadcast themes and new static starfield pattern.
 - Theme selection participates in design undo/redo; selected theme has aria-pressed state.
 - Added focused model/render tests and external asset provenance. No new runtime dependencies or public artwork.
+
+### Decorative component library — development
+- Independent capture frames, ornaments and panel treatments; three new background patterns.
+- Optional local nine-slice PNG panel skin, with bounded import and design undo/redo.
+- Preserved schema 1 and added targeted and browser regression coverage; no new runtime dependencies.
