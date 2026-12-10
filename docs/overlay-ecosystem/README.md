@@ -21,3 +21,6 @@ Status: scaffold only; downloader not executed against live sources. No runtime 
 
 ## First runtime integration — 2026-12-10
 Pinned Canvas Confetti code is integrated with an optional shiny celebration, manual preview and six original palette presets. External Tabler starter ZIP assembled from eight fetched outline paths; not bundled. Direct Kenney archive download blocked by network restrictions. No other repository imported. See provenance notices and current CI.
+
+## Increment 2
+Native data-only vector library supports external licensed JSON packs, local catalog/search/favorites, and bounded editable matte graphics persisted with design templates and published state. External Tabler vector pack prepared; see VECTOR-LIBRARY.md. No additional third-party runtime code or bundled artwork.
