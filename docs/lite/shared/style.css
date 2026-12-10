@@ -613,3 +613,36 @@ body:not(.overlay):has(> #workspace-nav) #workspace-kicker{font-size:10px;letter
 body:not(.overlay):has(> #workspace-nav) #workspace-title{font-size:21px;letter-spacing:-.045em}
 body:not(.overlay):has(> #workspace-nav) .inspector-head{color:var(--ad-muted);font-weight:700}
 @media(max-width:1000px){body:not(.overlay):has(> #workspace-nav) header .app-brand h1{font-size:20px}body:not(.overlay):has(> #workspace-nav) #workspace-nav button{justify-content:center;padding-inline:8px}}@media(max-width:760px){body:not(.overlay):has(> #workspace-nav) header .header-tools{flex-basis:100%;justify-content:flex-start}body:not(.overlay):has(> #workspace-nav) header #connection{flex-basis:auto;text-align:left}body:not(.overlay):has(> #workspace-nav) header .build-label{display:none}body:not(.overlay):has(> #workspace-nav) #workspace-nav{padding:5px;gap:4px}body:not(.overlay):has(> #workspace-nav) #workspace-nav button{min-height:42px;padding-inline:5px}body:not(.overlay):has(> #workspace-nav) #workspace-nav strong{font-size:11px}body:not(.overlay):has(> #workspace-nav) #workspace-nav small{display:none}body:not(.overlay):has(> #workspace-nav) header .app-brand h1{font-size:21px}body:not(.overlay):has(> #workspace-nav) #workspace-title{font-size:18px}}
+
+/* Party 05: open broadcast roster; operator controls remain in Adventure Studio. */
+.team.projected-team{display:flex;align-items:stretch;justify-content:center;gap:0;height:100%;padding:2px 6px 5px;overflow:hidden;min-width:0}
+.projected-mon{flex:0 1 var(--party-cell);max-width:var(--party-cell);height:100%;min-width:0;padding:0 clamp(4px,1%,13px) var(--arc-offset);display:flex;flex-direction:column;align-items:center;gap:1px;box-sizing:border-box;color:var(--fg);background:none;border:0;position:relative}
+.projected-figure{position:relative;flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;isolation:isolate}
+.projected-art{position:relative;z-index:1;flex:1 1 0;min-height:0;width:min(100%,220px);max-height:100%;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.projected-art img{display:block;width:min(100%,calc(90% * var(--sprite-scale)));height:min(100%,calc(90% * var(--sprite-scale)));object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+.projected-art.projected-strip{width:min(100%,calc(var(--party-art) * var(--sprite-scale)));height:auto;aspect-ratio:1;max-height:100%;flex:0 1 auto;justify-content:flex-start}
+.projected-strip img{width:200%;max-width:none;height:100%;flex:none;object-fit:fill;animation:kd-frames .7s steps(1,end) infinite}
+.projected-placeholder svg{width:50%;height:75%;color:var(--accent);opacity:.32}
+.projected-base{flex:0 0 clamp(8px,12%,23px);width:min(90%,190px);height:clamp(8px,12%,23px);color:var(--accent);opacity:calc(.32 + var(--party-glow)*.65);filter:drop-shadow(0 0 5px currentColor);margin-top:-2px}
+.projected-hud{width:100%;max-width:290px;display:flex;flex-direction:column;gap:3px;min-width:0;flex:none;padding:0 1px 2px}
+.projected-identity{display:flex;gap:5px;align-items:center;min-width:0;line-height:1.15}
+.projected-identity strong{flex:1;min-width:0;font-size:var(--party-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg);text-shadow:0 1px 4px #000}
+.projected-ball{width:calc(var(--party-font)*1.15);height:calc(var(--party-font)*1.15);flex:none;filter:drop-shadow(0 1px 2px #0008)}
+.projected-status{flex:none;font-size:calc(var(--party-font)*.67);font-weight:800;letter-spacing:.02em;padding:2px 4px;background:#505960;color:white;border-radius:3px;line-height:1.1}
+.projected-status[data-condition="Poisoned"]{background:#77459a}.projected-status[data-condition="Burned"]{background:#a74027}.projected-status[data-condition="Paralyzed"]{background:#80651d}.projected-status[data-condition="Asleep"]{background:#4d6279}.projected-status[data-condition="Frozen"]{background:#286b82}
+.projected-shiny{font-size:var(--party-font);color:#ffe17a;flex:none;text-shadow:0 0 5px #d5a83a}
+.projected-meter-row{display:flex;align-items:center;gap:5px;min-width:0}
+.projected-meter{height:clamp(4px,calc(var(--party-font)*.29),8px);min-width:0;flex:1;border-radius:20px;overflow:hidden;background:#101b23;border:1px solid #ffffff38}
+.projected-meter>span{height:100%;display:block;background:#78d59e;transition:width .22s ease,background-color .22s;border-radius:inherit}
+.projected-meter>span[data-tone=medium]{background:#e7be58}.projected-meter>span[data-tone=low]{background:#e97979}
+.projected-meter[data-unknown=true]{background:repeating-linear-gradient(135deg,#51616a 0 3px,#283842 3px 6px)}
+.projected-percent,.projected-meta{font-size:calc(var(--party-font)*.68);color:var(--fg);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.projected-mon.is-fainted .projected-art{filter:grayscale(1);opacity:.46}.projected-mon.is-fainted .projected-base{opacity:.18}.projected-mon.is-fainted .projected-strip img{animation:none}
+.projected-team[data-style=ribbon] .projected-hud{background:var(--surface);padding:4px 8px 5px;max-width:none}.projected-team[data-style=ribbon] .projected-mon{padding-left:0;padding-right:0}
+.projected-team[data-style=minimal] .projected-hud{max-width:150px}.projected-team[data-style=minimal] .projected-art{width:min(100%,230px)}
+.animate-party .projected-art:not(.projected-strip) img{animation:kd-project-float 2.4s ease-in-out infinite}
+.animate-party .projected-mon.is-fainted img{animation:none}
+@keyframes kd-project-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.projected-art img{animation:none!important}.projected-meter>span{transition:none}}
+#party-display-settings{display:grid;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+#party-display-settings legend{font-weight:700;padding:0 5px}

@@ -22,3 +22,21 @@ test('pinned online sprite catalog has base coverage and palette-specific prefer
 
 test('party vitals migrate, clamp, reset on species change and preserve custom ball labels',async()=>{const {emptySlot,ballName,hpTone}=await import('../public/model.mjs');const d=defaults();delete d.party[0].hp;delete d.party[0].ball;delete d.party[0].ballLabel;d.party[0].status='Fainted';const p=cleanState(d).party[0];assert.equal(p.hp,0);assert.equal(p.ball,'Not set');let n=updatePartyField(p,'hp','125');assert.equal(n.hp,100);assert.equal(n.status,'Healthy');n=updatePartyField(n,'status','Poisoned');assert.equal(n.hp,100);n=updatePartyField(n,'hp','-10');assert.equal(n.hp,0);assert.equal(n.status,'Fainted');n=updatePartyField(n,'status','Healthy');assert.equal(n.hp,1);n=updatePartyField(n,'ball','Custom');n=updatePartyField(n,'ballLabel','Aevian Ball');assert.equal(ballName(n),'Aevian Ball');assert.equal(hpTone(25),'low');assert.equal(hpTone(50),'medium');assert.equal(updatePartyField(n,'name','Eevee').hp,null);assert.equal(updatePartyField(n,'name','Eevee').ball,emptySlot().ball);assert.equal(cleanState(defaults()).decor.catchAlerts,true)});
 test('catch popup is explicit, consecutive, recent and not replayed on initial snapshot or holding scene',async()=>{const {cleanCatchEvent}=await import('../public/model.mjs');const {shouldShowCatch}=await import('../public/effects.mjs');const now=1000000,e={id:'11111111-1111-4111-8111-111111111111',name:'Synthetic',at:now};assert.deepEqual(cleanCatchEvent(e),e);assert.equal(cleanCatchEvent({...e,id:'bad'}),null);const p={instance:'a',revision:2,catchEvent:null},n={instance:'a',revision:3,catchEnabled:true,holding:false,catchEvent:e};assert.equal(shouldShowCatch(p,n,now),true);assert.equal(shouldShowCatch(null,n,now),false);assert.equal(shouldShowCatch({...p,catchEvent:e},n,now),false);assert.equal(shouldShowCatch(p,{...n,holding:true},now),false);assert.equal(shouldShowCatch(p,{...n,catchEnabled:false},now),false);assert.equal(shouldShowCatch(p,{...n,revision:5},now),false);assert.equal(shouldShowCatch(p,n,now+120001),false)});
+
+test('projected party migrates, exports and renders nickname, status and unknown HP',async()=>{
+ const {cleanPartyDisplay,exportDesign,importDesign}=await import('../public/model.mjs');
+ const {partyMarkup}=await import('../public/render.mjs');
+ const d=defaults();delete d.decor.partyDisplay;const m=cleanState(d);
+ assert.deepEqual(m.decor.partyDisplay,cleanPartyDisplay());assert.equal(cleanPartyDisplay({scale:999,glow:-10}).scale,150);assert.equal(cleanPartyDisplay({glow:-10}).glow,0);
+ assert.equal(importDesign(exportDesign(m)).decor.partyDisplay.style,'projected');
+ m.party[1]={...m.party[1],name:'Synthetic',nickname:'Orbit',hp:50,status:'Poisoned',ball:'Custom',ballLabel:'Test Ball'};
+ m.party[3]={...m.party[3],name:'Unknown HP'};
+ const html=partyMarkup(m,m.layouts.balanced.party);
+ assert.match(html,/data-count="2"/);assert.match(html,/data-party-slot="1"/);assert.doesNotMatch(html,/data-party-slot="0"/);
+ assert.match(html,/>Orbit<\/strong>/);assert.doesNotMatch(html,/>Synthetic<\/strong>/);
+ assert.match(html,/aria-label="Test Ball"/);assert.match(html,/aria-label="Poisoned">PSN/);assert.match(html,/aria-valuenow="50"/);
+ assert.match(html,/data-unknown="true"/);assert.doesNotMatch(html,/>HP 50%<\/span>/);
+ m.decor.partyDisplay.percent=true;assert.match(partyMarkup(m,m.layouts.balanced.party),/>HP 50%<\/span>/);
+ m.decor.partyDisplay.style='classic';assert.match(partyMarkup(m,m.layouts.balanced.party),/class="mon /);
+ m.decor.partyDisplay=cleanPartyDisplay({empty:true});assert.match(partyMarkup(m,m.layouts.balanced.party),/data-count="6"/);
+});
