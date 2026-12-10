@@ -14,3 +14,12 @@
 - SPDX: CC0-1.0 per bundled License.txt. Adapted by recoloring, tiling and encoding transparent 1280x720 WebP backgrounds in external design template JSON files. Full license and per-file hashes included in external package. No artwork committed to GitHub.
 
 Other source archives remain candidates, not blanket-cleared for redistribution. Review dependency and per-file licenses before importing; retain required notices.
+
+
+## Additional Clawmark adaptation
+- Source: same revision and archive above, src/ornaments.js radialPath numeric polygon loop. Adapted in render.mjs as radialOrnament for fixed gear/bloom shapes; omitted general feature vector, smoothing, phrase interpreter and animation. Original MIT notice remains in module. Other frame, corner and panel controls are native KappaDex CSS/SVG.
+
+## External Kenney panel skins (prototype)
+- Source packs: https://kenney.nl/assets/ui-pack (2.0), https://kenney.nl/assets/ui-pack-sci-fi (2.0), https://kenney.nl/assets/ui-pack-rpg-expansion.
+- 12 square PNG members copied byte-for-byte and renamed; per-file source archive SHA-256, member name, hash, dimensions and original CC0 licenses included in external ZIP manifest. No fonts or audio included. ZIP SHA-256: 5858ce84957239c335f72b47a77691f1a314e6e4e28e786a3acf9fd1ebffaab2.
+- Nine-slice treatment in KappaDex is a prototype; individual scaling/appearance still requires visual review. No artwork or private links committed.
