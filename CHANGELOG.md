@@ -105,3 +105,6 @@ Product homepage, real shared-renderer sample, free distribution, edition compar
 Documented 71 archived candidate PNGs, provenance and release restrictions; no public artwork or runtime changes.
 
 Party 04: HP percentage sliders/presets, status and ball selection with custom names, compact party health meters, opt-in encounter announcement and configurable explicitly published named catch popup.
+
+## Unreleased — popup typography
+Use bundled Pixelify Sans SemiBold for catch announcement text in both editions.

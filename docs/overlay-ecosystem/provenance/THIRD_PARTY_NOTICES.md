@@ -19,3 +19,6 @@ User authorized distribution of rights-cleared standard content. The same 30 Tab
 
 ## Pokémon UI candidate artwork — 2026-12-10
 User-provided badge and battle UI source images and mixed Poké Ball derivatives remain unverified for redistribution. Private intake only. See [asset intake](POKEMON-UI-ASSETS.md). No new public licensed artwork or runtime dependencies.
+
+## Pixelify Sans — 2026-12-10
+SIL Open Font License 1.1; Copyright 2021 The Pixelify Sans Project Authors. Google Fonts revision 0971bed9ebd93c249db44ee5a31ec097da47fe24; font blob 2d7eb388ee499fbcf3e992723ec409c095640104; license blob 6aa5bfbae9e8654b83e5fff942b9540830403022. Unmodified 79,160-byte variable TTF, weight 400–700; shipped as pixelify-sans.ttf and full pixelify-sans-OFL.txt in canonical/shared Lite paths. No new runtime dependency. Used for catch popup weight 600.

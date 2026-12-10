@@ -168,3 +168,5 @@ Equivalent expanded static checks on five changed pages/CSS and three negative f
 Local archive integrity checks passed; 71 non-preview PNGs opened as RGBA. Drive listing confirmed all three archive sizes and not-shared state. No remote hash readback, comprehensive visual QA, runtime integration or license clearance. Documentation-only change; see docs/overlay-ecosystem/provenance/POKEMON-UI-ASSETS.md.
 
 Party 03 prior runtime/Lite and static QA succeeded (5292219). Party 04 adds model migration/clamp, catch event gating and Lite browser draft-vs-published vitals/catch/initial reload assertions. CI pending; no real capture or actual deployed browser acceptance. No image packs committed.
+
+Popup font: exact upstream blob verified during import; unmodified font and full OFL bundled. Browser assertion added for computed font family and loaded font. Baseline Lite run 48662821118 failed waiting for catch popup before typography change; subsequent acceptance pending. No live deployment claim.

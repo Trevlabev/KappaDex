@@ -135,3 +135,6 @@ Three packs archived and verified by Drive listing and local ZIP checks. Public 
 
 ## Party 04 — live party vitals and catch announcements
 Added shared schema-1 fields hp, ball, ballLabel, catchEvent and decor.catchAlerts; unknown HP for old slots, fainted migration to 0, native operator controls and overlay meters. Explicit latest catch queue, no initial replay, no announcement on holding screens; name only, no encounter area. No imported third-party image bytes. Unit/browser regressions added; CI pending.
+
+## Popup typography — 2026-12-10
+Bundled unmodified Pixelify Sans variable font (OFL 1.1) and full notice in canonical and generated shared assets. Catch popup uses weight 600; no global UI change. Desktop local font route; no remote font requests. CI pending.
