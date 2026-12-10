@@ -15,3 +15,5 @@ P0 next: physical creator rehearsal and defect correction, actual authorized pri
 P0 UI acceptance: verify graphite operator design across all three workspaces at desktop and narrow widths; check focus, contrast, active/disabled states, preview and transparent OBS output. Candidate branch fix/control-room-visual-system; do not promote before validation.
 
 P0: rebuild native setup for a distinct version with a newly validated portable ZIP checksum; verify coexistence/upgrade and private artwork preservation before publishing. Graphite portable build passed CI; do not replace existing native installer link with an unverified payload. Consolidated overlay acquisition remains research-only.
+
+P0 (expanded 1.0 scope): Twitch public-client registration, real device authorization acceptance, read-only EventSub chat with reconnect and deduplication, chat-based audience voting, basic audience event widgets. Authentication foundation implemented but unconfigured; docs/TWITCH.md. P0 creator-experience and physical OBS/Windows acceptance remain. Keep all changes on main.
