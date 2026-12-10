@@ -132,3 +132,6 @@ Creator-first product hub and isolated shared-renderer sample, current Lite/medi
 
 ## Pokémon UI candidate assets — 2026-12-10
 Three packs archived and verified by Drive listing and local ZIP checks. Public Git contains inventory/provenance only; rights, visual QA and runtime integration pending. See docs/overlay-ecosystem/provenance/POKEMON-UI-ASSETS.md.
+
+## Party 04 — live party vitals and catch announcements
+Added shared schema-1 fields hp, ball, ballLabel, catchEvent and decor.catchAlerts; unknown HP for old slots, fainted migration to 0, native operator controls and overlay meters. Explicit latest catch queue, no initial replay, no announcement on holding screens; name only, no encounter area. No imported third-party image bytes. Unit/browser regressions added; CI pending.

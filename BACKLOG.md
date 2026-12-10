@@ -106,3 +106,5 @@ Website v2: verify sample scene/theme/counter/reset controls, mobile/desktop fra
 ## Pokémon UI assets
 - [x] Archive candidate badges, ball icons and battle UI assets; record checksums and provenance.
 - [ ] Verify rights, source fidelity and naming; design original or cleared defaults; implement optional local imports and semantic UI controls. Do not ship unreviewed assets. See docs/overlay-ecosystem/provenance/POKEMON-UI-ASSETS.md.
+
+Party 04 follow-up: verify both editions' vitals and catch event lifecycle, accessibility and compact 1366×768 display. Future exact current/max HP, game-specific integration, custom ball image import and catch queue (multiple catches) subject to validation and asset clearance.

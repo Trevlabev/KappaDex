@@ -52,3 +52,5 @@ Website QA note (2026-12-10): new static inventory checks include generated Lite
 Lite supports searchable local authorized extracted catalog folders, connected for current page session. Assigned images are persisted in normal project data. Partial suggestions of unknown species require explicit browsing or disabled spoiler protection. No default proprietary sprite pack is distributed.
 
 Default online sprites are available without folder setup. Settings → Sprites optionally connects a local authorized folder, which takes precedence for matching preferred palettes. No bundled Pokémon image bytes; external image requests occur for selected artwork, while assigned artwork persists locally. Offline fresh lookup requires local folder. See SPRITE-LIBRARY.md for provenance and coverage.
+
+Party 04 uses the shared native health, status, level and capture ball controls. Caught! queues the latest named popup for the next explicit publish; Settings toggle defaults enabled, preview is local, no replay on initial output/reconnect or holding screen. Manual game tracking, no game integration; ball choices use labels, not unreviewed artwork.
