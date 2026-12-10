@@ -78,3 +78,7 @@ Quick Start follow-up: manual name fallback, asynchronous assignment guards, saf
 ## Media Quick Connect (development)
 - Visible camera/audio setup action with real local preview and microphone meter, device selectors and lifecycle cleanup.
 - Desktop: confirmed idle-only creation of native Windows camera/mic rehearsal scene, existing source reuse and overlay. Lite: local preview only.
+
+## Stream preparation and audio mixer (development)
+- Prominent live setup and mixer actions, new OBS rehearsal scene with selected game capture, camera, microphone and optional desktop audio. Native window capture requires explicit selection; never capture arbitrary display by default.
+- Scoped OBS source volume/mute controls, idle-only confirmed writes, readback. Lite does not expose unsupported integrations.

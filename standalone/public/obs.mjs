@@ -106,7 +106,7 @@ async function verifyWritable(client,collection,scene,p){
 }
 
 // Windows native source setup. Existing sources are reused, never reconfigured.
-export async function createMediaRehearsalScene(client,name,url,cameraRect,choose=async items=>items.length===1?items[0]:null){
+export async function createMediaRehearsalScene(client,name,url,cameraRect,choose=async items=>items.length===1?items[0]:null,{prepareAdditional=null}={}){
  if(!cameraRect?.visible||!['x','y','w','h'].every(k=>Number.isFinite(cameraRect[k])))throw Error('The published layout must have a visible camera region');
  await idle(client);
  const [kinds,inputs,special]=await Promise.all([client.request('GetInputKindList',{unversioned:true}),client.request('GetInputList'),client.request('GetSpecialInputs')]);
@@ -140,8 +140,9 @@ export async function createMediaRehearsalScene(client,name,url,cameraRect,choos
   await idle(client);await client.request('SetSceneItemTransform',{...data,sceneItemTransform:target});
   if(!transformMatches((await client.request('GetSceneItemTransform',data)).sceneItemTransform||{},target))throw Error('Camera transform readback mismatch');
   if(!globalMic){if(micChoice)await attach(micName);else{await idle(client);await client.request('CreateInput',{sceneName:scene,inputName:micName,inputKind:'wasapi_input_capture',inputSettings:{device_id:'default'},sceneItemEnabled:true});const settings=(await client.request('GetInputSettings',{inputName:micName})).inputSettings;if(settings?.device_id!=='default')throw Error('Default microphone readback mismatch')}}
+  const additional=prepareAdditional?await prepareAdditional(scene):null;
   const items=(await client.request('GetSceneItemList',{sceneName:scene})).sceneItems||[];
   if(!items.some(x=>x.sourceName===cameraName&&x.sceneItemEnabled!==false)||(!globalMic&&!items.some(x=>x.sourceName===micName&&x.sceneItemEnabled!==false)))throw Error('Media scene item readback mismatch');
-  return {cameraName,micName,globalMic:!!globalMic};
+  return {cameraName,micName,globalMic:!!globalMic,...(additional||{})};
  }});
 }

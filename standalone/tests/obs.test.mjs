@@ -67,3 +67,27 @@ test('media rehearsal creates Windows camera and default microphone, validates s
  const active={request:async(t)=>{if(t==='GetStreamStatus')return{outputActive:true};if(t==='GetRecordStatus')return{outputActive:false};throw Error('Unexpected '+t)}};
  await assert.rejects(createMediaRehearsalScene(active,'Media','http://127.0.0.1:4180/overlay',rect),/Stop streaming/);
 });
+
+import {createStreamRehearsal,readMixer,writeMixer} from '../public/obs-stream.mjs';
+test('full stream setup provisions selected window and default desktop audio before overlay',async()=>{
+ const calls=[],items=[],transforms=new Map(),settings=new Map();let id=0;
+ const client={request:async(t,d={})=>{calls.push(t);switch(t){
+ case 'GetStreamStatus':case 'GetRecordStatus':return{outputActive:false};case 'GetVideoSettings':return{baseWidth:1920,baseHeight:1080};
+ case 'GetInputKindList':return{inputKinds:['browser_source','dshow_input','wasapi_input_capture','wasapi_output_capture','window_capture']};
+ case 'GetInputList':return{inputs:[{inputName:'Webcam',inputKind:'dshow_input'}]};case 'GetSpecialInputs':return{mic1:'Mic/Aux'};
+ case 'GetSceneList':return{scenes:[]};case 'CreateScene':return{};
+ case 'CreateSceneItem':items.push({sourceName:d.sourceName,sceneItemEnabled:true,sceneItemId:++id});return{sceneItemId:id};
+ case 'CreateInput':settings.set(d.inputName,d.inputSettings);items.push({sourceName:d.inputName,sceneItemEnabled:d.sceneItemEnabled,sceneItemId:++id});return{sceneItemId:id};
+ case 'GetInputPropertiesListPropertyItems':assert.equal(d.propertyName,'window');return{propertyItems:[{itemName:'Synthetic game',itemValue:'test:class:game.exe',itemEnabled:true}]};
+ case 'SetInputSettings':settings.set(d.inputName,{...settings.get(d.inputName),...d.inputSettings});return{};
+ case 'SetSceneItemEnabled':items.find(x=>x.sceneItemId===d.sceneItemId).sceneItemEnabled=d.sceneItemEnabled;return{};
+ case 'GetInputSettings':return{inputSettings:settings.get(d.inputName)};case 'SetSceneItemTransform':transforms.set(d.sceneItemId,d.sceneItemTransform);return{};case 'GetSceneItemTransform':return{sceneItemTransform:transforms.get(d.sceneItemId)};case 'GetSceneItemList':return{sceneItems:items};default:throw Error(t)}}};
+ const layout={camera:{x:1320,y:96,w:576,h:324,visible:true},game:{x:24,y:96,w:1280,h:720,visible:true}};
+ const result=await createStreamRehearsal(client,'Stream','http://127.0.0.1:4180/overlay',layout,async items=>items[0]);
+ assert.equal(result.media.gameName,'Stream — Game');assert.equal(settings.get('Stream — Game').window,'test:class:game.exe');assert.equal(settings.get('Stream — Game').capture_audio,false);assert.equal(settings.get('Stream — Desktop audio').device_id,'default');assert.equal(items.at(-1).sourceName,'Stream — KappaDex Overlay');assert.ok(!calls.includes('StartStream'));assert.ok(!calls.includes('SetCurrentProgramScene'));
+});
+test('mixer reads scoped audio and verifies confirmed idle writes',async()=>{
+ let volume=.7,muted=false,active=false;const calls=[];
+ const client={request:async(t,d={})=>{calls.push(t);switch(t){case 'GetInputList':return{inputs:[{inputName:'Mic',inputKind:'wasapi_input_capture',inputUuid:'m'},{inputName:'Other',inputKind:'wasapi_output_capture'}]};case 'GetSpecialInputs':return{mic1:'Mic'};case 'GetCurrentProgramScene':return{sceneName:'Test'};case 'GetSceneCollectionList':return{currentSceneCollectionName:'Collection'};case 'GetSceneItemList':return{sceneItems:[]};case 'GetInputVolume':return{inputVolumeMul:volume};case 'GetInputMute':return{inputMuted:muted};case 'GetStreamStatus':return{outputActive:active};case 'GetRecordStatus':return{outputActive:false};case 'SetInputVolume':volume=d.inputVolumeMul;return{};case 'SetInputMute':muted=d.inputMuted;return{};default:throw Error(t)}}};
+ const snap=await readMixer(client);assert.equal(snap.rows.length,1);assert.equal(snap.rows[0].name,'Mic');assert.equal(await writeMixer(client,snap,snap.rows[0],{key:'volume',value:.4}),.4);assert.equal(await writeMixer(client,snap,snap.rows[0],{key:'muted',value:true}),true);active=true;await assert.rejects(writeMixer(client,snap,snap.rows[0],{key:'volume',value:.5}),/Stop streaming/);assert.equal(volume,.4);
+});

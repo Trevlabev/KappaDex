@@ -1,3 +1,4 @@
+import {mountStreamControls} from './obs-stream.mjs';
 import {ObsClient,inspectObs,alignObs,listObsScenes,restoreObs,switchIdleScene,createRehearsalScene,createMediaRehearsalScene,validateSnapshot} from './obs.mjs';
 export function mountObsPanel(getLayout,{releaseMedia=()=>{}}={}){
  const $=id=>document.getElementById(id),client=new ObsClient();
@@ -35,5 +36,6 @@ export function mountObsPanel(getLayout,{releaseMedia=()=>{}}={}){
    const scenes=await listObsScenes(client);$('obs-scene-select').replaceChildren(new Option('Current program scene',''));for(const s of scenes)$('obs-scene-select').add(new Option(s,s));$('obs-scene-select').value=done.scene;await inspect(done.scene);
   }catch(e){result.textContent=e.message;announce(e.message)}
  });
+ mountStreamControls({client,getLayout,releaseMedia,run,getScene:()=>inspection?.scene,connect:async password=>{if(client.ready)return;await client.connect(password);const socket=client.socket;socket?.addEventListener('close',()=>{if(client.socket&&client.socket!==socket)return;clear();announce('OBS connection closed')},{once:true})},selectScene:async name=>{const scenes=await listObsScenes(client);$('obs-scene-select').replaceChildren(new Option('Current program scene',''));for(const s of scenes)$('obs-scene-select').add(new Option(s,s));$('obs-scene-select').value=name;await inspect(name)}});
  enabled();window.addEventListener('pagehide',()=>client.close());
 }

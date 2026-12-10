@@ -14,3 +14,5 @@ Routine live actions accessible from primary workspace: add discovered Pokémon 
 
 ## Immediate media setup
 Primary header exposes camera/audio setup in both editions; local camera and mic test uses explicit permission and releases on close. Windows Desktop can create a new OBS media rehearsal scene with native camera/mic and overlay after explicit confirmation, only idle. Lite does not broadcast media. Game and system audio remain OBS-managed.
+
+Full stream setup: explicitly select game capture or game window; reuse/provision camera and mic, optional desktop audio, add published overlay, verify settings, leave output stopped. Mixer controls real OBS source gain and mute, only with idle confirmation; signal monitoring remains a future increment.
