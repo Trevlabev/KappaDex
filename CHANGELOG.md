@@ -27,3 +27,5 @@ Optional local Twitch account authorization, setup shortcut, identity/status dis
 Product-specific navigation, footer, mobile menu and scoped shell CSS; original exhibits/scripts unchanged. No application or installer release.
 
 Unreleased: configure studio-supplied public Twitch client ID by default; include authorization module in portable Windows packaging.
+
+Unreleased: six additional native color palettes; vendored ISC Canvas Confetti with opt-in published shiny celebration, local effect preview, reduced-motion and bounded cleanup. No schema version or installer change.
