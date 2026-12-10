@@ -141,3 +141,5 @@ Synthetic Lite browser regression extends camera lifecycle with simulated displa
 Media 02 follow-up: retain old capture end handling when a replacement picker is canceled, accept same-origin clean-URL overlay redirect only with exact session fragment, clear audio enable on disconnect, and expose visible development build marker. CI pending.
 
 Validation update: f21f77d Lite synthetic media regression (48640559057) and Pages (48640553747) passed; Linux/Windows runtime passed but Desktop browser-smoke (48640558961) failed the existing 1366×768 composition size/visibility assertion. The new mixer occupied the left preview column; moved it into scrollable inspector and retained original assertion. Revalidation pending; package was skipped on failed run.
+
+Added schema-1 migration test and Lite browser holding-scene selection, media exclusion and muted output regression. CI pending. Physical capture/OBS and provider delivery not verified.

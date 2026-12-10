@@ -86,3 +86,5 @@ Quick Start follow-up: manual name fallback, asynchronous assignment guards, saf
 Local webcam can now remain visible in the primary composition preview after device setup; explicit stop, cancellation and OBS handoff release capture.
 
 Browser game capture, local audio mixing and explicit same-origin Lite media output. Normal overlay unchanged; Desktop native OBS routing preserved.
+
+Quick live scene switching, original starting/intermission/ending screens, source dashboard, Lite holding-screen audio suppression, backward-compatible scene defaults.

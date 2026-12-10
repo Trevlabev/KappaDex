@@ -90,3 +90,5 @@ Quick Start follow-up: new-adventure save-before-reset and missing-sprite manual
 Main preview camera implemented; verify actual camera, hidden camera region, preview re-render, stop/reopen and provider delivery. Game preview and audio routing remain outstanding.
 
 Local game sharing, preview mixer and same-origin Lite media output implemented; validate physical capture/audio availability, popup lifecycle, permissions, performance, mobile and actual output. Twitch EventSub and OBS signal metrics remain subsequent work.
+
+Scene bank and source dashboard implemented. Next: validate actual devices and layout, expose actual OBS audio signal events, complete Twitch chat/alerts; improve original theme families. Do not confuse holding screen in overlay with OBS audio mute.

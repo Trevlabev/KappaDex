@@ -107,3 +107,6 @@ Added explicit browser game/window sharing, muted local game preview, local mic/
 Media 02 follow-up: retain old capture end handling when a replacement picker is canceled, accept same-origin clean-URL overlay redirect only with exact session fragment, clear audio enable on disconnect, and expose visible development build marker. CI pending.
 
 Validation update: f21f77d Lite synthetic media regression (48640559057) and Pages (48640553747) passed; Linux/Windows runtime passed but Desktop browser-smoke (48640558961) failed the existing 1366×768 composition size/visibility assertion. The new mixer occupied the left preview column; moved it into scrollable inspector and retained original assertion. Revalidation pending; package was skipped on failed run.
+
+## Unified source dashboard / scene bank — 2026-12-10
+Added live inspector source status controls and seven quick scenes with three original holding screens. Schema 1 preserved, existing geometry retained, new scenes filled by defaults. Holding render suppresses all capture/party windows even if configured visible. Lite media output suppresses audio on published holding screens; OBS remains independent. Draft selection does not publish. Browser migration, scene and media-output assertions added; latest CI pending, no hardware or custom-domain claim.

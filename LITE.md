@@ -41,3 +41,5 @@ Stream setup and audio mixer are desktop-only; shared shell hides actions in Lit
 Local camera is available in the primary composition via Use in main preview. Video is muted, session-only and never serialized or sent to separate published output. Explicit stop/cancel releases tracks.
 
 Explicit Share game window and Open live media output actions allow local session media in a same-origin popup only. Gain/mute controls affect local mixed audio; output audio defaults muted and must be enabled in the popup. No external WebRTC, recording or streaming service, no media persistence. Ordinary published output remains graphics-only. Browser capture and shared audio depend on platform permissions and selected surface.
+
+Quick scene bank supports Starting soon, Be right back and Stream ended. Published holding screens hide all local video regions and suppress mixed audio even if output audio was enabled. Selecting a draft alone does not change published output.

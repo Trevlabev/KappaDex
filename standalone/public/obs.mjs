@@ -63,7 +63,7 @@ export async function restoreObs(client,snapshot){
 export async function switchIdleScene(client,scene){await idle(client);if(!(await listObsScenes(client)).includes(scene))throw Error('Scene no longer exists');await client.request('SetCurrentProgramScene',{sceneName:scene});const p=await client.request('GetCurrentProgramScene');if((p.sceneName||p.currentProgramSceneName)!==scene)throw Error('Scene switch readback mismatch');return scene}
 
 export function validateOverlayUrl(value){
- const u=new URL(value);if(u.protocol!=='http:'||!['127.0.0.1','localhost'].includes(u.hostname)||!u.port||u.username||u.password||u.hash||u.pathname!=='/overlay'||[...u.searchParams.keys()].some(k=>k!=='scene')||u.searchParams.getAll('scene').length>1||(u.searchParams.has('scene')&&!['balanced','gameplay','reaction','chatting'].includes(u.searchParams.get('scene'))))throw Error('Expected a KappaDex loopback overlay URL');return u.href;
+ const u=new URL(value);if(u.protocol!=='http:'||!['127.0.0.1','localhost'].includes(u.hostname)||!u.port||u.username||u.password||u.hash||u.pathname!=='/overlay'||[...u.searchParams.keys()].some(k=>k!=='scene')||u.searchParams.getAll('scene').length>1||(u.searchParams.has('scene')&&!['balanced','gameplay','reaction','chatting','starting','intermission','ending'].includes(u.searchParams.get('scene'))))throw Error('Expected a KappaDex loopback overlay URL');return u.href;
 }
 export async function createRehearsalScene(client,name,value,{prepare=null}={}){
  const scene=String(name).trim(),url=validateOverlayUrl(value),inputName=scene+' — KappaDex Overlay';
