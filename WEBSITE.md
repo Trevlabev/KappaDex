@@ -26,3 +26,7 @@ Source 7510e0666b0a7d9142199e1a6ae4f965ebd33163. Expanded static website audit (
 
 ## Product site v2 — 2026-12-10
 KappaDex-only redesign based on 529221983ad04056ad77347ae2dbc43674d40072; canonical brand mark and tokens, actual shared-renderer preview /preview/, current browser media/workspace descriptions, free distribution, edition matrix, quick start and FAQ; updated setup/start/showcase routes. Disposable sample uses model/render only; no app/platform adapter, storage, media or network APIs. Original arrival script byte-identical and existing external arrival media retained. No app or installer changes. Baseline b64dd6849e00f02db97c1d126c93ed8a075135ab. Five changed pages/CSS passed equivalent expanded static audit and three negative fixtures; preview syntax checked after stripping imports. Actual browser, current provider, full CI and visual acceptance pending. Rollback by forward-revert website-only commit.
+
+
+## Adventure Studio 1.1 — product-facing refinement (2026-12-10)
+Follow-up user review of official product: creator-first hero copy, less development-oriented labels, stronger edition and feature presentation, warm-neutral surfaces and colored accents, original graphics and interactive actual renderer demo with fictional name-only sample party. Homepage arrival unchanged. No real user data, app model, capture, output or installer changed. Equivalent static page/CSS audit, fixtures and preview module syntax passed; actual visual/provider acceptance pending.

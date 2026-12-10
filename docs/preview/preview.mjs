@@ -2,8 +2,9 @@
 import {defaults,scenes,themes,cleanState} from '../lite/shared/model.mjs';
 import {renderStage,fit} from '../lite/shared/render.mjs';
 const $=id=>document.getElementById(id),scene=$('sample-scene'),theme=$('sample-theme'),count=$('sample-count'),reset=$('sample-reset'),wrapper=$('sample-wrapper'),stage=$('sample-stage'),status=$('sample-status');
-const label=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const initial=()=>{const s=defaults();s.creator='KappaDex sample';s.title='A new adventure';s.game='Sample journey';s.note='Disposable preview';s.encounters=12;s.milestones=2;s.decor.motion=false;return s;};
+const sceneLabels={balanced:'KappaDex default',gameplay:'Gameplay focus',reaction:'Reaction focus',chatting:'Just chatting',starting:'Starting soon',intermission:'Be right back',ending:'Stream ended'};
+const label=s=>sceneLabels[s]||s.charAt(0).toUpperCase()+s.slice(1);
+const initial=()=>{const s=defaults();s.creator='Your channel';s.title='A new adventure';s.game='Sample journey';s.note='Every adventure begins somewhere';s.encounters=12;s.milestones=2;s.shiny=1;s.party[0]={...s.party[0],name:'Sample partner',level:12,hp:86};s.party[1]={...s.party[1],name:'Sample discovery',level:9,hp:64,shiny:true};s.decor.motion=false;return s;};
 let sample=initial();
 for(const v of scenes)scene.add(new Option(label(v),v));
 for(const v of Object.keys(themes))theme.add(new Option(label(v),v));
