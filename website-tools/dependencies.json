@@ -1,11 +1,12 @@
 {
   "schema": 1,
   "observedAt": "2026-12-10",
-  "productSourceCommit": "529221983ad04056ad77347ae2dbc43674d40072",
+  "productSourceCommit": "26c34861d3d8d4a4b5ef49e2643f5600d07d12ad",
   "studioSourceRepository": "Trevlabev/GreenKappa-Labs",
   "studioSourceCommit": "acb6c0b0dd3fea33d68f58a9dde50219473cf3b4",
   "requiredPages": [
     "404.html",
+    "brand/index.html",
     "download/index.html",
     "index.html",
     "lite/index.html",
@@ -120,13 +121,27 @@
         "studioResources": [],
         "externalStyles": [],
         "inlineScriptLiteralCandidates": []
+      },
+      "brand/index.html": {
+        "studioNavigation": [
+          "https://greenkappalabs.art/"
+        ],
+        "studioResources": [],
+        "externalStyles": [],
+        "inlineScriptLiteralCandidates": []
       }
     },
     "css": {
       "lite/shared/brand-tokens.css": [],
       "lite/shared/style.css": [],
       "product-hub.css": [],
-      "start/guide.css": [],
+      "start/guide.css": [
+        {
+          "reference": "../lite/shared/brand-tokens.css",
+          "file": "lite/shared/brand-tokens.css",
+          "fragment": ""
+        }
+      ],
       "website-shell.css": [],
       "404.html": [],
       "preview/preview.css": []
@@ -136,6 +151,7 @@
     "Static lexical inventory, not a browser network trace.",
     "Studio CSS verified from pinned Git source, not live HTTP. Dynamic scripts, computed selectors, srcset and external embeds are not fully expanded.",
     "No asset rights or live delivery attestation; no assets copied.",
-    "Preview imports shared renderer/model only; browser behavior not verified by lexical inventory."
+    "Preview imports shared renderer/model only; browser behavior not verified by lexical inventory.",
+    "Adventure Studio original vector assets stored locally; exact studio emblem provenance in design/adventure-studio.json. Static inventory only."
   ]
 }

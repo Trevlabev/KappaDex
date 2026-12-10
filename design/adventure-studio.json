@@ -97,7 +97,18 @@
       "graphics",
       "publish",
       "local"
+    ],
+    "exports": "docs/brand/icons/"
+  },
+  "scope": "operator shell and product website; existing broadcast theme independent",
+  "graphics": {
+    "source": "Original KappaDex Adventure Studio illustrations",
+    "directory": "docs/brand/graphics/",
+    "files": [
+      "adventure-compass.svg",
+      "signal-bloom.svg",
+      "discovery-stamp.svg"
     ]
   },
-  "scope": "operator shell and product website; existing broadcast theme independent"
+  "reference": "https://kappadex.site/brand/"
 }
