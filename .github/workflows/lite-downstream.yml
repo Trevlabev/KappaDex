@@ -1,0 +1,63 @@
+name: KappaDex Lite downstream
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'standalone/public/**'
+      - 'docs/lite/**'
+      - 'website-tools/sync-lite.mjs'
+      - 'website-tools/lite-test.mjs'
+      - 'standalone/tests/lite-browser.mjs'
+      - '.github/workflows/lite-downstream.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kappadex-lite-downstream-main
+  cancel-in-progress: true
+jobs:
+  sync-and-test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate and verify downstream modules
+        run: |
+          node website-tools/sync-lite.mjs --write
+          node website-tools/sync-lite.mjs
+          node website-tools/lite-test.mjs
+      - name: Install Chromium test dependency
+        working-directory: standalone
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install chromium --with-deps
+      - name: Browser Lite regression
+        working-directory: standalone
+        run: node tests/lite-browser.mjs
+      - name: Save browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kappadex-lite-browser-qa
+          path: standalone/kappadex-lite-*.png
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Commit generated modules only if main has not advanced
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- docs/lite/shared && test -z "$(git ls-files --others --exclude-standard docs/lite/shared)"; then
+            echo 'Shared modules are already current.'
+            exit 0
+          fi
+          git add -- docs/lite/shared/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Sync tested KappaDex Lite shared modules'
+          git push origin HEAD:main
