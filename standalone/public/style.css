@@ -266,3 +266,11 @@ body:not(.overlay) input[type=range]{accent-color:var(--kd-mint)}
 #decor-components{display:grid;gap:8px;min-width:0;border:1px solid var(--line);padding:10px;border-radius:6px;margin:0}
 #decor-components legend{color:var(--text);font-size:12px;font-weight:700;padding:0 5px}
 #decor-components label{min-width:0}
+
+/* Local 9-slice PNG skin uses only the edge slices; no artwork is bundled.
+   Information panel centers retain theme fill. Capture windows are untouched. */
+.stage[data-panel-art=true] .graphic::after,.stage[data-panel-art=true] .mon::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ border:8px solid transparent;border-image-source:var(--kd-panel-art);
+ border-image-slice:24%;border-image-width:8px;border-image-repeat:stretch;
+}
