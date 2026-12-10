@@ -48,3 +48,7 @@ Unreleased: browser Lite adopts the canonical graphics library and effects engin
 
 ## Unreleased — official product hub (2026-12-10)
 Replace standalone clone with edition-centric landing page, real Lite launch, Windows download guidance, comparison, updated start/showcase. Original arrival controller retained; no app or installer release.
+
+
+## Unreleased — canonical Lite recovery (2026-12-10)
+Replace simplified Lite editor with canonical KappaDex shell, workspace controls, styling and frontend behavior. Browser adapter retains legacy keys, supports explicit publication, named profiles, local file import and raw recovery export. Generated public files exclude native OBS/Twitch implementations and private artwork. Desktop and Lite CI passed; provider revision not independently confirmed. Installer and version unchanged.

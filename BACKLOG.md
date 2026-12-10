@@ -41,3 +41,7 @@ Cross-edition gate: all new browser-safe features must share canonical modules a
 
 
 Website: verify new product hub and Lite launch at desktop/mobile, run website-tools/audit.mjs, confirm custom-domain HTTPS and artifact availability. Preserve browser-local data and all other homepages.
+
+
+## Canonical frontend gate — 2026-12-10
+Core browser recovery implemented and desktop/Lite CI green at b500d47. P0: verify Cloudflare deployment SHA and build configuration; validate current origin storage with creator acceptance; exercise full recovery import, remaining canvas/keyboard/artwork edge cases and accessibility. Keep browser-supported enhancements canonical; platform-only features must remain explicitly capability-gated. No new installer/version promotion. See LITE.md.
