@@ -90,3 +90,5 @@ Quick Start initial increment CI passed on 8032caf (Desktop 48635611063; Lite 48
 
 ## Immediate media setup — 2026-12-10
 Previous Quick Start 5cf3d25 passed Desktop 48636173469, Lite 48636173535 and Pages 48636170479. Prominent header camera/audio button now opens permission-based local device preview, selectors, microphone meter, mute, stop and retry; closing releases devices. No recording, network transfer or speaker monitoring. Desktop also has explicit idle-only OBS media rehearsal creation: reuse existing camera/mic or configure Windows DirectShow and WASAPI default input, avoid duplicating global microphone, add overlay last and verify configuration. Multiple camera options require choice. No automatic scene switching, streaming or recording. Lite local test only. Shared module synced; physical device and OBS validation outstanding; no installer promotion.
+
+Media follow-up: synthetic browser and OBS new-source tests added; local test status now reflects release before OBS handoff. CI pending.

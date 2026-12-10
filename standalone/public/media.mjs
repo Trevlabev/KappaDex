@@ -23,5 +23,5 @@ export function mountMedia({desktop=true,devices=globalThis.navigator?.mediaDevi
  $('media-mute').onclick=()=>{const tracks=stream?.getAudioTracks()||[];if(!tracks.length)return;const muted=tracks.some(t=>t.enabled);for(const t of tracks)t.enabled=!muted;$('media-mute').setAttribute('aria-pressed',String(muted));$('media-mute').textContent=muted?'Unmute test mic':'Mute test mic';if(muted)meter.value=0};
  if(!desktop){$('media-obs-section').hidden=true;$('media-lite-note').hidden=false}
  window.addEventListener('pagehide',stop);
- return {stop};
+ return {stop:()=>{stop();say('Local test stopped; OBS can access your devices.')}};
 }

@@ -10,7 +10,7 @@ const child=spawn(process.execPath,['server.mjs'],{cwd:new URL('..',import.meta.
 let browser;
 try{
  for(let i=0;i<100;i++){if(child.exitCode!==null)throw Error('Desktop server exited');try{if((await fetch(desktopURL+'/api/state')).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
- browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:1366,height:768},reducedMotion:'no-preference'});
+ browser=await chromium.launch({headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});const context=await browser.newContext({viewport:{width:1366,height:768},reducedMotion:'no-preference'});
  const legacy=initial(),published=initial();legacy.title='Synthetic parity adventure';legacy.party[0].name='Draft creature';legacy.journal=[{text:'Private migration note',at:''}];legacy.encounterLog=[{area:'Route 1',species:'Draft creature',outcome:'Caught',at:''}];published.party[0].name='Published creature';
  const oldDraft=JSON.stringify(legacy),oldLive=JSON.stringify(published);
  await context.addInitScript(({base,oldDraft,oldLive,keys})=>{if(location.origin===base&&localStorage.getItem(keys[0])===null){localStorage.setItem(keys[0],oldDraft);localStorage.setItem(keys[1],oldLive)}},{base,oldDraft,oldLive,keys:[LEGACY_DRAFT,LEGACY_LIVE]});
@@ -33,6 +33,13 @@ try{
  await page.locator('[data-workspace=design]').click();await page.locator('[data-tab=project]').click();await page.locator('#profile-name').fill('Test profile');await page.locator('#profile-save').click();await page.waitForFunction(()=>Array.from(document.querySelector('#profile-list').options).some(o=>o.text.includes('Test profile')));const dl=page.waitForEvent('download');await page.locator('#export').click();assert.equal((await dl).suggestedFilename(),'kappadex-project.json');
  await page.reload();await page.waitForFunction(()=>document.querySelector('#connection').textContent==='Browser storage ready');assert.match(await page.locator('#quick-party').innerText(),/Orbit/);assert.equal(await page.evaluate(k=>localStorage.getItem(k),LEGACY_DRAFT),oldDraft);assert.equal(await page.evaluate(k=>localStorage.getItem(k),LEGACY_LIVE),oldLive);
  await page.locator('[data-workspace=archive]').click();assert.match(await page.locator('#journal').innerText(),/Private migration note/);
+ // Media permissions and local-only capture using Chromium synthetic devices.
+ const mediaContext=await browser.newContext({permissions:['camera','microphone'],viewport:{width:1366,height:768}});const mediaPage=await mediaContext.newPage();mediaPage.on('pageerror',e=>errors.push(e.message));
+ await mediaPage.goto(base+'/lite/');await mediaPage.locator('#media-start').click();await mediaPage.waitForFunction(()=>document.querySelector('#media-status').textContent.includes('Camera ready · Microphone ready'));
+ assert.ok(await mediaPage.locator('#media-video').isVisible());assert.ok(await mediaPage.locator('#media-video').evaluate(v=>v.muted&&v.srcObject.getVideoTracks().length===1&&v.srcObject.getAudioTracks().length===1));assert.equal(await mediaPage.locator('#media-obs-section').isVisible(),false);
+ await mediaPage.locator('#media-mute').click();assert.equal(await mediaPage.locator('#media-video').evaluate(v=>v.srcObject.getAudioTracks()[0].enabled),false);
+ await mediaPage.evaluate(()=>{window.testMediaTracks=document.querySelector('#media-video').srcObject.getTracks()});await mediaPage.locator('#media-close').click();await mediaPage.waitForFunction(()=>window.testMediaTracks.every(t=>t.readyState==='ended'));assert.equal(await mediaPage.locator('#media-dialog').isVisible(),false);
+ await mediaContext.close();console.log('PASS synthetic camera and microphone, mute, local-only UI and release on close');
  const fixture=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,LIVE);
  const set=await fetch(desktopURL+'/api/state',{method:'PUT',headers:{'Content-Type':'application/json',Origin:desktopURL},body:JSON.stringify({state:fixture,revision:0})});assert.ok(set.ok);
  const desktop=await browser.newPage({viewport:{width:1366,height:768}});desktop.on('pageerror',e=>errors.push(e.message));await desktop.goto(desktopURL);await desktop.waitForFunction(()=>document.querySelector('#connection').textContent==='Local server connected');

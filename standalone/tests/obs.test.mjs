@@ -44,3 +44,26 @@ test('media rehearsal reuses native camera and global mic, places camera before 
  assert.equal(result.media.cameraName,'Webcam');assert.equal(result.media.micName,'Mic/Aux');assert.equal(result.media.globalMic,true);assert.equal(items[0].sourceName,'Webcam');assert.equal(items[1].sourceName,'Media — KappaDex Overlay');
  assert.ok(!calls.includes('SetInputSettings'));assert.ok(!calls.includes('StartStream'));assert.ok(!calls.includes('SetCurrentProgramScene'));
 });
+
+test('media rehearsal creates Windows camera and default microphone, validates settings and rejects active outputs',async()=>{
+ const calls=[],items=[],transforms=new Map(),settings=new Map();let id=0;
+ const client={request:async(t,d={})=>{calls.push(t);switch(t){
+ case 'GetStreamStatus':case 'GetRecordStatus':return{outputActive:false};
+ case 'GetVideoSettings':return{baseWidth:1920,baseHeight:1080};
+ case 'GetInputKindList':return{inputKinds:['browser_source','dshow_input','wasapi_input_capture']};
+ case 'GetInputList':return{inputs:[]};case 'GetSpecialInputs':return{};
+ case 'GetSceneList':return{scenes:[]};case 'CreateScene':return{};
+ case 'CreateInput':settings.set(d.inputName,d.inputSettings);items.push({sourceName:d.inputName,sceneItemEnabled:d.sceneItemEnabled,sceneItemId:++id});return{sceneItemId:id};
+ case 'GetInputPropertiesListPropertyItems':return{propertyItems:[{itemName:'Test camera',itemValue:'synthetic-id',itemEnabled:true}]};
+ case 'SetInputSettings':settings.set(d.inputName,{...settings.get(d.inputName),...d.inputSettings});return{};
+ case 'SetSceneItemEnabled':items.find(x=>x.sceneItemId===d.sceneItemId).sceneItemEnabled=d.sceneItemEnabled;return{};
+ case 'GetInputSettings':return{inputSettings:settings.get(d.inputName)};
+ case 'SetSceneItemTransform':transforms.set(d.sceneItemId,d.sceneItemTransform);return{};
+ case 'GetSceneItemTransform':return{sceneItemTransform:transforms.get(d.sceneItemId)};
+ case 'GetSceneItemList':return{sceneItems:items};default:throw Error(t)}}};
+ const rect={x:1320,y:96,w:576,h:324,visible:true};
+ const result=await createMediaRehearsalScene(client,'Media','http://127.0.0.1:4180/overlay',rect);
+ assert.equal(result.media.globalMic,false);assert.equal(settings.get('Media — Camera').video_device_id,'synthetic-id');assert.equal(settings.get('Media — Microphone').device_id,'default');assert.equal(items[2].sourceName,'Media — KappaDex Overlay');assert.ok(items.every(x=>x.sceneItemEnabled));
+ const active={request:async(t)=>{if(t==='GetStreamStatus')return{outputActive:true};if(t==='GetRecordStatus')return{outputActive:false};throw Error('Unexpected '+t)}};
+ await assert.rejects(createMediaRehearsalScene(active,'Media','http://127.0.0.1:4180/overlay',rect),/Stop streaming/);
+});

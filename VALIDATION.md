@@ -126,3 +126,5 @@ Added Lite browser regression for save-before-reset: original party and journal 
 
 ## Media Quick Connect implementation
 Added mock OBS test for reused camera/global microphone, overlay ordering, no existing input mutation and no output start. Browser tests assert prominent action; full CI and real devices pending. OBS protocol/property names based on upstream OBS WebSocket protocol and Windows DirectShow source. No physical device or live provider verification; no release promotion.
+
+Follow-up coverage: Chromium synthetic devices exercise actual permission-based video/audio, local mute and track cleanup on modal close. Added mock new-camera/default-mic setup and active-output rejection. CI pending; no physical media or OBS claims.
