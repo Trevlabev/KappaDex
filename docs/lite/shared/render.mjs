@@ -54,6 +54,8 @@ function patchParty(old,next){
  if(handles.length===newHandles.length)for(let i=0;i<handles.length;i++)patchNode(handles[i],newHandles[i]);else{for(const h of handles)h.remove();for(const h of newHandles)old.append(h)}
 }
 function installStage(el,html){
+ // The string-only render harness has no DOM; retain its existing contract.
+ if(!el.ownerDocument){el.innerHTML=html;return}
  const t=el.ownerDocument.createElement('template');t.innerHTML=html;
  const old=Array.from(el.children),next=Array.from(t.content.children);
  if(old.length===next.length&&old.every((x,i)=>x.nodeName===next[i].nodeName&&x.getAttribute('data-part')===next[i].getAttribute('data-part'))){
