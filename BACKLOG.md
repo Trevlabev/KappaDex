@@ -11,3 +11,11 @@ UI follow-up: actual creator usability rehearsal, full accessibility audit, adva
 Verify portable package CI, physical Windows and OBS rehearsal, creator acceptance, accessibility and security review. Native signed installer and ARM64 are optional future work.
 
 P0 next: physical creator rehearsal and defect correction, actual authorized private pack installation, keyboard/screen-reader review, further focused security review, public distribution licensing and final release decision. Automated candidate gate passed; do not expand features before acceptance.
+
+
+## Overlay ecosystem follow-up
+- [ ] Run full runtime/browser validation and physical OBS transparency/performance rehearsal for six new theme treatments.
+- [ ] Review imported Kenney templates visually and confirm design-only import/publish/undo against actual application.
+- [ ] Audit Clawmark ornament/rendering candidates and Pokemon-specific party presentation before further code reuse.
+- [ ] Acquire missing tsParticles snapshot only if native effects prove insufficient; no new dependency without benchmark.
+- [ ] Review separate artwork, fonts, audio, and dependency licenses before any further imports.
