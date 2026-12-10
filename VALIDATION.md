@@ -119,3 +119,5 @@ Model test added for default geometry, 16:9 facecam, neutral channel, palette an
 
 ## Quick Start / Smart Connect implementation — 2026-12-10
 Added browser assertions for initial local library readiness, exact-name preferred sprite assignment, unpublished state, undo, Lite manual quick-add and hidden unsupported integrations. Shared canonical modules mirrored into Lite. New CI results not yet observed; physical OBS, Twitch authorization, live provider, actual Rejuvenation pack and visual creator acceptance remain unverified. Prior curated startup CI passed.
+
+Follow-up adds Desktop browser regression for missing preferred sprite and explicit manual fallback. New-adventure path implemented but not yet specifically exercised; verify named backup and unchanged published output before release. CI pending.

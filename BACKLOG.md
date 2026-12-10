@@ -75,3 +75,5 @@ Concurrent with (not a substitute for) P0 release acceptance. Existing 1.0 promo
 - [ ] Validate browser flows, offline/empty pack/full party/ambiguous search, keyboard focus, mobile and physical OBS/Twitch.
 - [ ] Add explicit create-new-adventure workflow with save/export guard; live EventSub voting, scoped audience alerts and licensed audio library remain subsequent work.
 - [ ] Review acquisition manifest after user-side download; no private pack redistribution without clearance.
+
+Quick Start follow-up: new-adventure save-before-reset and missing-sprite manual fallback implemented; verify new-adventure rollback, profile capacity, and live isolation. Browser regression added for missing-sprite fallback; no physical acceptance yet.

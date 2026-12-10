@@ -353,3 +353,5 @@ body:not(.overlay) .connection-strip button{flex:1;min-width:0;text-align:left;p
 body[data-settings=closed][data-workspace=live] #quick-party .quick-mon[data-occupied=false]{border-color:#54746d}
 body[data-settings=closed][data-workspace=live] #quick-party .quick-mon[data-occupied=false] .quick-find{background:#253e39}
 @media(max-width:760px){#quick-start .quick-start-actions button{min-height:40px}.connection-strip button{min-height:44px}}
+
+#quick-manual{font-size:11px;min-height:32px;border-color:#54746d}#new-adventure{margin-bottom:4px}

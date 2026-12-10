@@ -72,3 +72,5 @@ Replace simplified Lite editor with canonical KappaDex shell, workspace controls
 - One-step exact-name preferred sprite add on Desktop; manual quick add in Lite.
 - Live quick actions, party occupancy, library/OBS/Twitch connection indicators, refined operator panel and guided OBS setup.
 - Preserved draft/publish boundary, party history, settings and platform capabilities.
+
+Quick Start follow-up: manual name fallback, asynchronous assignment guards, safe new-adventure action retaining design, OBS close-event guard.
