@@ -119,3 +119,5 @@ Expanded static website audit (all nine HTML pages and five local CSS files) pas
 
 ## Party 01 — searchable Pokémon selector
 Shared quick picker and slot picker expose Normal/Shiny, native searchable suggestions, optional discovery browsing (default spoiler-safe), and manual name fallback. Lite can connect an authorized extracted catalog folder locally for the session; saved assigned images remain in projects. No private artwork distributed. Original bounded APNG/GIF preserved, two-frame strips auto-play if explicitly marked or manually chosen. Catalog metadata is unverified; no inference of frame layout. CI pending, physical pack and deployment unverified.
+
+Party 01 follow-up: synthetic browser folder fixture exercises partial search, explicit shiny, original APNG byte preservation, undo; guard picker palette and stale suggestions. Camera preview defaults to full-frame fit; optional crop for operator preview. Local popup defaults to full-frame fit. CI pending.

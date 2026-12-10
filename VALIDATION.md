@@ -151,3 +151,5 @@ Media 03 initial Lite state test failed on synthetic renderer fixture lacking da
 At 7510e0666b0a7d9142199e1a6ae4f965ebd33163 expanded in-turn source checks found zero errors across nine HTML and five local CSS files; one positive and three deliberate missing-target/required-page/CSS negative fixtures passed. Actual new Node CLI and GitHub Actions workflow execution pending at commit. Live deployment not verified.
 
 Schema compatibility, catalog parity and spoiler-safe palette tests added. No actual private artwork used. CI pending.
+
+Party 01 follow-up: synthetic browser folder fixture exercises partial search, explicit shiny, original APNG byte preservation, undo; guard picker palette and stale suggestions. Camera preview defaults to full-frame fit; optional crop for operator preview. Local popup defaults to full-frame fit. CI pending.

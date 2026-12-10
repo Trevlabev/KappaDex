@@ -400,3 +400,6 @@ body:not(.overlay) #media-preview-stop{border-color:#77e6c3;color:#d4f8e9;font-s
 body:not(.overlay) .quick-add-row{grid-template-columns:minmax(0,1fr) 78px auto;align-items:center}.quick-add-row select{min-width:0;width:100%;padding:6px 3px;font-size:11px}.quick-browse{font-size:10px;color:var(--desk-subtle)}#browser-library{padding:9px;border:1px solid var(--desk-line);border-radius:6px}#browser-library input{width:100%;max-width:100%}
 .mon .art-box.two-frame img,.quick-art img.strip,.discovery-art img.strip{animation:kd-frames .7s steps(1,end) infinite;flex-shrink:0}
 @media(prefers-reduced-motion:reduce){.mon .art-box.two-frame img,.quick-art img.strip,.discovery-art img.strip{animation:none!important;transform:none!important}}
+
+/* Full camera framing by default; crop only on explicit choice. */
+#stage .local-camera-video,#stage [data-part=camera] .local-output-video{object-fit:contain}html[data-camera-fit=cover] #stage .local-camera-video,html[data-camera-fit=cover] #stage [data-part=camera] .local-output-video{object-fit:cover}
