@@ -55,3 +55,6 @@ Ran downloaded source package on Node 22.16.0 with temporary state and separatel
 
 ## Unverified
 Physical Windows launcher execution, private pack installer extraction on Windows, actual OBS authentication/browser-source settings/capture transforms/recording on target machine, Twitch, new-game discovery assets, full accessibility audit and creator acceptance. OBS request behavior is simulated in automated tests. No claim of production release.
+
+## Graphite operator revision — 2026-12-10
+Candidate commit baca0b5e9e9c95debe78fe91515e79dfebcdc8bf. Static check: shared stylesheet prefix (14,498 characters) unchanged; transparent overlay body declaration retained; no runtime dependencies added. No browser screenshot, physical OBS or installer test performed in this pass. CI and visual acceptance required before merge/repackage.

@@ -11,3 +11,5 @@ UI follow-up: actual creator usability rehearsal, full accessibility audit, adva
 Verify portable package CI, physical Windows and OBS rehearsal, creator acceptance, accessibility and security review. Native signed installer and ARM64 are optional future work.
 
 P0 next: physical creator rehearsal and defect correction, actual authorized private pack installation, keyboard/screen-reader review, further focused security review, public distribution licensing and final release decision. Automated candidate gate passed; do not expand features before acceptance.
+
+P0 UI acceptance: verify graphite operator design across all three workspaces at desktop and narrow widths; check focus, contrast, active/disabled states, preview and transparent OBS output. Candidate branch fix/control-room-visual-system; do not promote before validation.
