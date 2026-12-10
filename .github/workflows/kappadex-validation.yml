@@ -126,7 +126,7 @@ jobs:
           New-Item -ItemType Directory -Path $stage,(Join-Path $stage 'runtime'),(Join-Path $stage 'standalone') -Force | Out-Null
           Copy-Item "$node/node.exe","$node/LICENSE" (Join-Path $stage 'runtime')
           Copy-Item standalone/public (Join-Path $stage 'standalone') -Recurse
-          Copy-Item standalone/server.mjs,standalone/vault.mjs,standalone/storage.mjs,standalone/backup.mjs,standalone/Backup-Data.cmd,standalone/package.json,standalone/launcher.mjs,standalone/install-artwork.mjs,standalone/Start-KappaDex.cmd,standalone/Install-Artwork.cmd,standalone/Install-Library.ps1,standalone/README.md (Join-Path $stage 'standalone')
+          Copy-Item standalone/server.mjs,standalone/twitch-session.mjs,standalone/vault.mjs,standalone/storage.mjs,standalone/backup.mjs,standalone/Backup-Data.cmd,standalone/package.json,standalone/launcher.mjs,standalone/install-artwork.mjs,standalone/Start-KappaDex.cmd,standalone/Install-Artwork.cmd,standalone/Install-Library.ps1,standalone/README.md (Join-Path $stage 'standalone')
           Copy-Item sprite-library.js,README.md,WINDOWS.md,START-HERE.txt,RELEASE.md,ASSET-AUDIT.md $stage
           $runtime = Join-Path $stage 'runtime/node.exe'
           if ((& $runtime --version) -ne "v$version") { throw 'Bundled runtime version mismatch' }
