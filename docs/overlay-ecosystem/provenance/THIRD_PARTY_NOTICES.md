@@ -13,3 +13,6 @@
 
 ## External broadcast pack — 2026-12-10
 Tabler Icons, MIT, Paweł Kuna, same pinned commit 39628b9e7bed71aa7a75afb565faeadc6ce9c272; license blob 3e82379dab3fe93d9ee22251949604ed63ddea39. 30 outline designs retrieved via GitHub and adapted into external KappaDex-Tabler-Broadcast-Pack-v1.json. Exact upstream source URL and full notice on each entry; separate manifest lists per-file upstream blob IDs and extracted path checksums. JSON SHA-256 3c64186a9564bfe30a35b0e7fd5a174d4a3f694ecbd355280cfa0f1b7eeffe6e. No raw SVG markup is imported; runtime provides viewBox and styling. Import and markup tests passed; no browser acceptance or prior-pack deduplication. No artwork or archive committed. No additional third-party runtime code approved or integrated.
+
+## Bundled broadcast graphics — 2026-12-10
+User authorized distribution of rights-cleared standard content. The same 30 Tabler outline designs from the previously acquired MIT pack are embedded as path-only data in standalone/public/components.mjs and generated docs/lite/shared/components.mjs. Complete MIT license constant is included in both and each placed asset retains its notice/source. Pinned source commit and license blob are recorded above. No new executable third-party dependency, raw archive or private artwork. No claim of broader Pokémon artwork rights.

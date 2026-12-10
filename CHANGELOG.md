@@ -57,3 +57,8 @@ Replace simplified Lite editor with canonical KappaDex shell, workspace controls
 - Expanded optional external acquisition catalog for composition, video, audio and motion; MediaPipe separately opt-in.
 - External 30-design Tabler broadcast pack staged and validated against shared vector contract; not bundled.
 - Formalized acquisition as a parallel high-priority workstream. No application runtime or installer changes.
+
+## Bundled graphics (development) — 2026-12-10
+- Free-distribution product direction; 30 MIT broadcast graphics available without import in both editions.
+- Preserve existing personal assets, built-in favorites, optional import and placed graphics; clear only imported catalog.
+- No release version or installer promotion.

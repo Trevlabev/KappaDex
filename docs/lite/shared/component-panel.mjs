@@ -1,19 +1,20 @@
-import {importAssetPack,cleanComponents,MAX_ASSETS,MAX_COMPONENTS} from './components.mjs';
+import {importAssetPack,cleanComponents,MAX_COMPONENTS,bundledAssets,libraryAssets,mergePersonalAssets} from './components.mjs';
 const KEY='kappadex-vector-library-v1';
 export function mountComponents(api){
  const $=id=>document.getElementById(id),root=$('component-catalog'),list=$('component-list'),file=$('component-file'),search=$('component-search'),status=$('component-status');
  let assets=[],favorite=new Set(),only=false;
- try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved){assets=importAssetPack(saved.pack);favorite=new Set((Array.isArray(saved.favorite)?saved.favorite:[]).filter(x=>assets.some(a=>a.id===x)))}}catch{}
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved){assets=Array.isArray(saved.pack?.assets)&&saved.pack.assets.length===0?[]:importAssetPack(saved.pack);favorite=new Set((Array.isArray(saved.favorite)?saved.favorite:[]).filter(x=>libraryAssets(assets).some(a=>a.id===x)))}}catch{}
+ function report(note=''){const n=libraryAssets(assets).length;status.textContent=n+' available · '+bundledAssets().length+' built-in · '+assets.length+' personal'+(note?' · '+note:'')}
  function save(){try{localStorage.setItem(KEY,JSON.stringify({pack:{format:'kappadex-vector-pack',version:1,assets},favorite:[...favorite]}));return true}catch{return false}}
  function el(tag,txt){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e}
  function btn(txt,fn){const b=el('button',txt);b.type='button';b.onclick=fn;return b}
  function change(fn){api.mutateDesign(s=>{const c=cleanComponents(s.decor.components);fn(c);s.decor.components=cleanComponents(c)});sync()}
  function icon(a){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24',fill:'none',stroke:'currentColor','stroke-width':'2','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);for(const d of a.paths){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p)}return svg}
  function catalog(){
-  const q=search.value.trim().toLowerCase(),visible=assets.filter(a=>(!only||favorite.has(a.id))&&(a.name+' '+a.id).toLowerCase().includes(q));
+  const q=search.value.trim().toLowerCase(),visible=libraryAssets(assets).filter(a=>(!only||favorite.has(a.id))&&(a.name+' '+a.id).toLowerCase().includes(q));
   root.replaceChildren();
   for(const a of visible){const card=el('div');card.className='component-card';const add=btn(a.name,()=>{if(cleanComponents(api.get().decor.components).length>=MAX_COMPONENTS){api.notify('Composition is limited to '+MAX_COMPONENTS+' components');return}change(c=>c.push({asset:a,x:4,y:120+c.length*40,size:24,color:'accent',opacity:100}));});add.prepend(icon(a));add.title='Add '+a.name+' to draft';const fav=btn(favorite.has(a.id)?'★':'☆',()=>{if(favorite.has(a.id))favorite.delete(a.id);else favorite.add(a.id);if(!save())api.notify('Library could not be saved locally');catalog()});fav.setAttribute('aria-label','Favorite '+a.name);fav.setAttribute('aria-pressed',String(favorite.has(a.id)));card.append(add,fav);root.append(card)}
-  if(!visible.length)root.append(el('p',assets.length?'No matching graphics.':'Import a KappaDex vector pack to populate the library.'));
+  if(!visible.length)root.append(el('p','No matching graphics.'));
  }
  function sync(){
   const focused=document.activeElement?.dataset?.componentField;
@@ -31,7 +32,7 @@ export function mountComponents(api){
   if(focused)list.querySelector('[data-component-field="'+focused+'"]')?.focus({preventScroll:true});
  }
  search.oninput=catalog;$('component-favorites').onchange=e=>{only=e.target.checked;catalog()};
- file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>512000)throw Error('Pack exceeds 512 KB');const incoming=importAssetPack(JSON.parse(await f.text())),next=new Map(assets.map(a=>[a.id,a]));for(const a of incoming){const old=next.get(a.id);if(old&&JSON.stringify(old)!==JSON.stringify(a))throw Error('Conflicting asset ID: '+a.id);next.set(a.id,a)}if(next.size>MAX_ASSETS)throw Error('Library limit is '+MAX_ASSETS+' graphics');assets=[...next.values()];status.textContent=assets.length+' graphics · '+(save()?'saved in this browser':'session only; local storage unavailable');catalog()}catch(e){status.textContent=e.message}finally{file.value=''}};
- $('component-clear-library').onclick=()=>{if(!confirm('Clear the local graphic catalog? Placed project graphics remain intact.'))return;assets=[];favorite.clear();save();status.textContent='Catalog cleared; placed graphics retained.';catalog()};
- status.textContent=assets.length+' graphics in local catalog';catalog();sync();return {sync};
+ file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>512000)throw Error('Pack exceeds 512 KB');const incoming=importAssetPack(JSON.parse(await f.text()));assets=mergePersonalAssets(assets,incoming);report(save()?'personal library saved':'session only; local storage unavailable');catalog()}catch(e){status.textContent=e.message}finally{file.value=''}};
+ $('component-clear-library').onclick=()=>{if(!confirm('Clear imported graphics? Built-in graphics and placed project graphics remain intact.'))return;assets=[];const ids=new Set(bundledAssets().map(a=>a.id));favorite=new Set([...favorite].filter(id=>ids.has(id)));report(save()?'personal graphics cleared':'session only; local storage unavailable');catalog()};
+ report();catalog();sync();return {sync};
 }

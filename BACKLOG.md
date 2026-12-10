@@ -58,3 +58,9 @@ Concurrent with (not a substitute for) P0 release acceptance. Existing 1.0 promo
 - [ ] Expand library beyond current 64-graphic catalog to indexed packs with bounded persistence, safe raster/audio formats, scene templates, provenance, portability and cross-edition testing.
 - [ ] Evaluate older draft PR #3 against canonical frontend; no blind merge or unique-work deletion.
 - [ ] Proposed content targets remain planning targets, not installed counts. No release promotion on acquisition evidence alone.
+
+## P0 bundled content — 2026-12-10
+- [x] Source implementation: 30 built-in MIT Tabler graphics, separate personal catalog, built-in favorites and clear-imports behavior; full CI/creator acceptance pending.
+- [ ] Grow the built-in library toward 500+ graphics via scalable indexed packs, categories and lazy/paged display; retain personal imports, placed state and license metadata.
+- [ ] Bundle reviewed CC0 textures and sounds, original complete scene templates and approved effects; acquisition tools are developer-only.
+- [ ] Verify fresh profiles, existing 64-entry personal catalogs, import collision/clear/favorites, offline operation, packaged Windows and live Lite; do not promote existing release artifacts without acceptance.

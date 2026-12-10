@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {importAssetPack,cleanComponents,componentMarkup,MAX_COMPONENTS} from '../public/components.mjs';
+import {importAssetPack,cleanComponents,componentMarkup,MAX_COMPONENTS,bundledAssets,libraryAssets,mergePersonalAssets} from '../public/components.mjs';
 import {defaults,cleanState,exportDesign,importDesign,onAir} from '../public/model.mjs';
 const asset={id:'test-graphic',name:'Synthetic graphic',paths:['M2 2 L22 22 Z'],license:'Synthetic test fixture',source:'Internal test'};
 const pack={format:'kappadex-vector-pack',version:1,assets:[asset]};
@@ -21,4 +21,18 @@ test('clamps component dimensions and drops untrusted assets',()=>{
  const c=cleanComponents(Array(20).fill({asset,x:99999,y:-40,size:1000,color:'red',opacity:200}));
  assert.equal(c.length,MAX_COMPONENTS);assert.equal(c[0].size,320);assert.equal(c[0].x,1600);assert.equal(c[0].y,0);assert.equal(c[0].color,'accent');assert.equal(c[0].opacity,100);
  assert.deepEqual(cleanComponents([{asset:{...asset,paths:['M0 0"']}}]),[]);
+});
+
+test('bundled graphics are licensed, unique, usable and separate from personal quota',()=>{
+ const builtin=bundledAssets();assert.equal(builtin.length,30);assert.equal(new Set(builtin.map(a=>a.id)).size,30);
+ for(const a of builtin){assert.match(a.license,/Paweł Kuna/);assert.match(a.source,/39628b9e7bed71aa7a75afb565faeadc6ce9c272/);assert.ok(componentMarkup([{asset:a}],'#ffffff').includes('<path'))}
+ assert.deepEqual(libraryAssets([]),builtin);assert.deepEqual(mergePersonalAssets([],builtin),[]);
+ assert.equal(libraryAssets([asset]).length,31);assert.deepEqual(mergePersonalAssets([],[asset]),[asset]);
+ const collision={...builtin[0],name:'Personal variation'};
+ assert.equal(libraryAssets([collision]).find(a=>a.id===collision.id).name,collision.name);
+ assert.throws(()=>mergePersonalAssets([],[collision]),/Conflicting asset ID/);
+ const full=Array.from({length:64},(_,i)=>({...asset,id:'personal-'+i}));
+ assert.equal(libraryAssets(mergePersonalAssets([],full)).length,94);
+ assert.throws(()=>mergePersonalAssets(full,[asset]),/Personal library limit/);
+ assert.deepEqual(libraryAssets([]),builtin);
 });
