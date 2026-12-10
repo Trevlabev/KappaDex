@@ -6,7 +6,7 @@
 
 ## External staging only
 
-- Tabler Icons MIT, Paweł Kuna, commit `39628b9e7bed71aa7a75afb565faeadc6ce9c272`: eight verified outline path designs, adapted as 16 light/dark SVGs in external starter ZIP with license and upstream blob manifest; not bundled or imported into runtime. https://github.com/tabler/tabler-icons/tree/39628b9e7bed71aa7a75afb565faeadc6ce9c272 .
+- Tabler Icons MIT, Paweł Kuna, commit `39628b9e7bed71aa7a75afb565faeadc6ce9c272`: eight verified outline path designs, adapted as 16 light/dark SVGs in external starter ZIP with license and upstream blob manifest; not bundled; converted externally to an importable vector JSON pack with the complete MIT notice and pinned source URL on each item. Runtime supports user-selected pack import; no Tabler artwork committed. https://github.com/tabler/tabler-icons/tree/39628b9e7bed71aa7a75afb565faeadc6ce9c272 .
 - Kenney: Pattern Pack publisher page indicates CC0; archive download failed in available environment. No pack acquisition or individual file verification claimed.
 
  Do not treat candidate repositories or downloaded archives as approved. For each approved source record upstream URL, exact commit or archive SHA-256, file path, authors, license text and SPDX identifier, modifications, dependency review, rights decision and required notices. Retain original license text with any future distribution.
