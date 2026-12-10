@@ -2,13 +2,13 @@ import {mountComponents} from './shared/component-panel.mjs';
 import {celebrate} from './shared/effects.mjs';
 import {cleanState,scenes,themes,statuses,updatePartyField,adjustLevel,emptySlot,recordEncounter,archiveSummary} from './shared/model.mjs';
 import {renderStage,fit} from './shared/render.mjs';
-import {DRAFT_KEY,LIVE_KEY,initial,decode,encode,read,save,publish,adjustCounter,MAX_JSON} from './state.mjs';
+import {DRAFT_KEY,LIVE_KEY,initial,decode,encode,read,save,publish,broadcastSnapshot,adjustCounter,MAX_JSON} from './state.mjs';
 const $=id=>document.getElementById(id),status=$('status'),stage=$('stage'),wrap=$('preview');
 let draft=initial(),live=initial(),storageOK=true,showLive=false,history=[],restoreFocus=null;
 function say(t,error=false){status.textContent=t;status.classList.toggle('error',error);}
 try{draft=read(localStorage,DRAFT_KEY);live=read(localStorage,LIVE_KEY);}catch(e){storageOK=false;say('Saved project could not be read. Work is in memory; export a backup before reloading.',true);}
-const fingerprint=s=>encode(s);
-function redraw(){const current=showLive?live:draft;renderStage(stage,current,true,'',current.scene,false);fit(wrap,stage);$('preview-label').textContent=showLive?'Published preview':'Draft preview';$('dirty').textContent=fingerprint(draft)===fingerprint(live)?'Matches published state':'Draft has unpublished changes';}
+const fingerprint=s=>encode(broadcastSnapshot(s));
+function redraw(){const current=showLive?live:draft;renderStage(stage,current,true,'',current.scene,false);fit(wrap,stage);$('preview-label').textContent=showLive?'Published preview':'Draft preview';$('dirty').textContent=fingerprint(draft)===fingerprint(live)?'Broadcast matches published state':'Broadcast has unpublished changes';}
 function saveDraft(){try{save(localStorage,DRAFT_KEY,draft);storageOK=true;say('Draft saved on this browser.');}catch(e){storageOK=false;say('Browser storage failed. Draft remains in memory. Export a JSON backup now.',true);}redraw();}
 function change(fn,record=true){if(record){history.push(encode(draft));if(history.length>12)history.shift();}const candidate=cleanState(fn(structuredClone(draft)));draft=candidate;saveDraft();}
 function option(value,label=value){const el=document.createElement('option');el.value=value;el.textContent=label;return el;}

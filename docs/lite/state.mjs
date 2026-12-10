@@ -6,5 +6,6 @@ export function decode(text){if(typeof text!=='string'||text.length>MAX_JSON)thr
 export function encode(state){const text=JSON.stringify(cleanState(state));if(text.length>MAX_JSON)throw Error('Project exceeds size limit');return text;}
 export function read(store,key,fallback=initial()){const value=store.getItem(key);return value===null?fallback:decode(value);}
 export function save(store,key,state){store.setItem(key,encode(state));}
-export function publish(store,state){const live=cleanState(onAir(cleanState(state)));live.journal=[];live.encounterLog=[];live.challengeRules='';save(store,LIVE_KEY,live);return live;}
+export function broadcastSnapshot(state){const live=cleanState(onAir(cleanState(state)));live.journal=[];live.encounterLog=[];live.challengeRules='';return live;}
+export function publish(store,state){const live=broadcastSnapshot(state);save(store,LIVE_KEY,live);return live;}
 export function adjustCounter(value,delta){return Math.max(0,Math.min(999999,Math.round(Number(value)||0)+delta));}
