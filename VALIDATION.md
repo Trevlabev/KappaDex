@@ -55,3 +55,9 @@ Ran downloaded source package on Node 22.16.0 with temporary state and separatel
 
 ## Unverified
 Physical Windows launcher execution, private pack installer extraction on Windows, actual OBS authentication/browser-source settings/capture transforms/recording on target machine, Twitch, new-game discovery assets, full accessibility audit and creator acceptance. OBS request behavior is simulated in automated tests. No claim of production release.
+
+
+## Overlay ecosystem initial integration — 2026-12-10
+- 20 supplied ZIP archives opened, CRC and path checks passed, 15 repository filename SHA-256 values matched local bytes. External template bundle CRC, JSON sizes, WebP decoding and alpha checked. Six design files are below existing 350,000-character image and 1 MB template limits.
+- Added standalone/tests/overlay-ecosystem.test.mjs to verify six schema-1 theme round trips, safe fallbacks, deterministic bounded starfield, capture mask and absence of interactive handles in broadcast output.
+- Full runtime and browser CI, manual template import, visual fidelity and physical OBS not yet verified. Do not promote from feature branch on this evidence alone.
