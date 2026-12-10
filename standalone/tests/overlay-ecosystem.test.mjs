@@ -58,3 +58,19 @@ test('ornaments scale inside minimum capture geometry and honor visible scene wi
  for(const [,x,y,w,h] of inside[1].matchAll(/<svg x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"/g)){assert.ok(+x>=0&&+y>=0&&+x+ +w<=80&&+y+ +h<=42)}
  renderStage(a,cleanState(s),false,'','chatting');assert.equal((a.innerHTML.match(/class="kd-capture-ornaments"/g)||[]).length,2);
 });
+
+import {setPanelArt,validPanelArt} from '../public/model.mjs';
+test('panel skin is bounded, local-only, canonical and survives design templates',()=>{
+ const d=defaults(),old=JSON.stringify(d.decor),art='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAM0lEQVR4nO3OQQEAMAjEsGMeZ2ia8Ddk8EkNNPVu/yx2NucAAAAAAAAAAAAAAAAAAABJMgChAspxR4k7AAAAAElFTkSuQmCC';
+ assert.equal(validPanelArt(art),true);
+ assert.equal(setPanelArt(d.decor,art),true);setDecorComponent(d.decor,'frame','double');
+ assert.deepEqual(cleanState(d),d);assert.equal(importDesign(exportDesign(d)).decor.panelArt,art);
+ const el={style:{},dataset:{}};renderStage(el,cleanState(d));
+ assert.equal(el.dataset.panelArt,'true');assert.ok(el.style.cssText.includes('--kd-panel-art:url("'+art+'")'));
+ for(const value of ['data:image/svg+xml;base64,AAAA','https://example.com/image.png','data:image/png;base64,'+'A'.repeat(180000),'data:image/png;base64,A" onload="x']){
+  assert.equal(setPanelArt(d.decor,value),false);assert.ok(!('panelArt' in cleanState({...d,decor:{...d.decor,panelArt:value}}).decor));
+ }
+ setDecorComponent(d.decor,'frame','auto');assert.equal(setPanelArt(d.decor,''),true);
+ assert.equal(JSON.stringify(d.decor),old);renderStage(el,cleanState(d));
+ assert.equal(el.dataset.panelArt,'false');assert.ok(!el.style.cssText.includes('kd-panel-art'));
+});
