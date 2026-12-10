@@ -30,3 +30,6 @@ Main now includes a public-client device authorization module, local same-origin
 
 ## Product website shell — 2026-12-10
 Static website navigation, mobile disclosure menu, footer and local graphite/blue shell CSS implemented; no local application behavior or installer promotion. Static preservation checks passed; browser/provider verification pending. See WEBSITE.md. Existing runtime CI failure remains separate and unresolved.
+
+## Twitch configuration — 2026-12-10
+Studio supplied a public client ID; default configured in server.mjs at 3f461ca6fe21e545ef7ac2c1e8991f5d392ea604. Prior integrated run 48609816828 passed Linux, Windows runtime, browser and source packaging but Windows portable failed because twitch-session.mjs was absent from the explicit copy list. Corrected at 2525ceba5d0ec7abdcab0b82726217c366450b87. Fresh CI and live account authorization pending; existing installer unchanged.
