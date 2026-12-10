@@ -7,6 +7,9 @@ import os from 'node:os';
 import {createVault} from './vault.mjs';
 import {acquireDataLock,atomicJson} from './storage.mjs';
 import {randomUUID} from 'node:crypto';
+import {createTwitchSession} from './twitch-session.mjs';
+const twitch=createTwitchSession({clientId:process.env.KAPPADEX_TWITCH_CLIENT_ID||''});
+setInterval(()=>{void twitch.validate()},60000).unref();
 import {defaults,cleanState,onAir,exactQuery,safeVariants} from './public/model.mjs';
 const require=createRequire(import.meta.url),{buildIndex,searchIndex}=require('../sprite-library.js');
 const root=path.dirname(fileURLToPath(import.meta.url));
@@ -38,7 +41,7 @@ async function loadLibrary(){
  finally{loading=false}
 }
 await loadLibrary();
-const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/render.mjs':'render.mjs','/app.mjs':'app.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/desk.mjs':'desk.mjs','/brand-mark.svg':'brand-mark.svg','/mascot.svg':'mascot.svg','/brand-tokens.css':'brand-tokens.css'};
+const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/render.mjs':'render.mjs','/app.mjs':'app.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/desk.mjs':'desk.mjs','/twitch-panel.mjs':'twitch-panel.mjs','/brand-mark.svg':'brand-mark.svg','/mascot.svg':'mascot.svg','/brand-tokens.css':'brand-tokens.css'};
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
 const data=(broadcast=false)=>({state:broadcast?onAir(live):live,revision,instance});
 const event=(broadcast)=>'data: '+JSON.stringify(data(broadcast))+'\n\n';
@@ -53,6 +56,12 @@ const server=http.createServer(async(req,res)=>{
  if(req.method==='GET'&&p==='/api/profiles'){const id=u.searchParams.get('id');return json(res,id&&!vault.get(id)?404:200,id?(vault.get(id)||{error:'Snapshot not found'}):{entries:vault.list()})}
  if(req.method==='POST'&&p==='/api/profiles'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4200000)return json(res,413,{error:'Profile too large'});chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString());if(typeof body.name!=='string'||!body.name.trim())return json(res,400,{error:'Profile name required'});const entry=await vault.save(body.name,cleanState(body.state),'named');return json(res,201,{id:entry.id})}
  if(req.method==='PATCH'&&p==='/api/profiles'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4096)return json(res,413,{error:'Request too large'});chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString());if(typeof body.id!=='string'||!['rename','delete'].includes(body.action))return json(res,400,{error:'Invalid profile action'});try{await vault.modify(body.id,body.action,body.name);return json(res,200,{ok:true})}catch(e){return json(res,400,{error:['Named profile not found','Profile name required','Profile name already exists','Invalid profile action'].includes(e.message)?e.message:'Profile update could not be saved'})}}
+ if(req.method==='GET'&&p==='/api/twitch/status')return json(res,200,twitch.status());
+ if(req.method==='POST'&&['/api/twitch/start','/api/twitch/check','/api/twitch/disconnect'].includes(p)){
+  if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});
+  let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>1024)return json(res,413,{error:'Request too large'})}
+  const action=p.split('/').pop();return json(res,200,await twitch[action]());
+ }
  if(req.method==='GET'&&p==='/api/health')return json(res,200,{application:'KappaDex Live',version:'1.0.0-rc.1',runtime:process.versions.node,instance,revision,libraryReady:!!library,libraryLoading:loading,speciesCount:library?.species.length||0,variantCount:library?.variantCount||0});
  if(req.method==='GET'&&p==='/api/state')return json(res,200,data(u.searchParams.get('broadcast')==='1'));
  if(req.method==='GET'&&p==='/api/events'){if(clients.size>=32)return json(res,503,{error:'Too many clients'});const broadcast=u.searchParams.get('broadcast')==='1';res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive'});res.write(event(broadcast));clients.set(res,broadcast);res.on('close',()=>clients.delete(res));return}
