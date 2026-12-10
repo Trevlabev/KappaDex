@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
-export const shared=['components.mjs','model.mjs','render.mjs','component-panel.mjs','effects.mjs','vendor-confetti.mjs','app.mjs','desk.mjs','media.mjs','overlay.mjs','style.css','brand-tokens.css','brand-mark.svg','mascot.svg','platform.mjs'];
+export const shared=['components.mjs','model.mjs','render.mjs','component-panel.mjs','effects.mjs','vendor-confetti.mjs','app.mjs','desk.mjs','media.mjs','capture.mjs','local-output.mjs','overlay.mjs','style.css','brand-tokens.css','brand-mark.svg','mascot.svg','platform.mjs'];
 const source=join(root,'standalone/public'),target=join(root,'docs/lite'),sharedDir=join(target,'shared');
 const write=process.argv.includes('--write');
 function shell(html,overlay=false){

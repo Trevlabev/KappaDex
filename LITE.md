@@ -39,3 +39,5 @@ Shared camera/audio button uses browser permissions, muted local video and Web A
 Stream setup and audio mixer are desktop-only; shared shell hides actions in Lite and does not load obs-stream.mjs. Local webcam/microphone test remains available.
 
 Local camera is available in the primary composition via Use in main preview. Video is muted, session-only and never serialized or sent to separate published output. Explicit stop/cancel releases tracks.
+
+Explicit Share game window and Open live media output actions allow local session media in a same-origin popup only. Gain/mute controls affect local mixed audio; output audio defaults muted and must be enabled in the popup. No external WebRTC, recording or streaming service, no media persistence. Ordinary published output remains graphics-only. Browser capture and shared audio depend on platform permissions and selected surface.

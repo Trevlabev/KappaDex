@@ -100,3 +100,6 @@ Follow-up: explicit connection-only path enables mixer without creating a scene;
 
 ## Main preview camera — 2026-12-10
 628dca3 Desktop 48639456936, Lite 48639457371 and Pages 48639454457 passed. User reported face absent on live Lite; inspected existing browser tab confirming setup controls and facecam placeholder. Added explicit Use in main preview action, session-only muted video in camera region, persistent capture after setup close, stop control and renderer reattachment. Cancel/close or OBS handoff releases tracks. Published output remains media-free. New synthetic regression pending; custom-domain delivery not verified.
+
+## Local media composition — 2026-12-10
+Added explicit browser game/window sharing, muted local game preview, local mic/game gain/mute and input meters via Web Audio, and opt-in Lite same-origin popup output with live camera/game and separately authorized mixed audio playback. Normal overlay stays graphics-only and Desktop uses OBS. No network media transfer, recording, persistent credentials or dependencies. Synthetic display capture via test adapter and popup regression added; actual browser picker, physical hardware and deployment pending. Bulk acquisition not required.

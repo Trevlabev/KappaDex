@@ -18,3 +18,5 @@ Primary header exposes camera/audio setup in both editions; local camera and mic
 Full stream setup: explicitly select game capture or game window; reuse/provision camera and mic, optional desktop audio, add published overlay, verify settings, leave output stopped. Mixer controls real OBS source gain and mute, only with idle confirmation; signal monitoring remains a future increment.
 
 Main composition local webcam preview uses explicit permission and explicit Use in main preview. It is independent of the published overlay and stops on explicit stop, cancellation, device disconnect, navigation or OBS handoff.
+
+Local preview supports game window sharing and local mic/game mixer. Lite may open an explicitly authorized same-origin output window; audio is opt-in and requires playback action. Desktop native OBS remains broadcast engine; no capture sent to third-party services.

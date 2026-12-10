@@ -84,3 +84,5 @@ Quick Start follow-up: manual name fallback, asynchronous assignment guards, saf
 - Scoped OBS source volume/mute controls, idle-only confirmed writes, readback. Lite does not expose unsupported integrations.
 
 Local webcam can now remain visible in the primary composition preview after device setup; explicit stop, cancellation and OBS handoff release capture.
+
+Browser game capture, local audio mixing and explicit same-origin Lite media output. Normal overlay unchanged; Desktop native OBS routing preserved.

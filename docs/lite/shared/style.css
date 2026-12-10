@@ -374,3 +374,12 @@ body:not(.overlay) #quick-stream{background:#77e6c3;color:#102821;border-color:#
 #stage .local-camera-label{position:absolute;left:8px;bottom:8px;padding:5px 9px;border-radius:4px;background:#111d20df;color:#d5fff0;font-size:17px;line-height:1.2;letter-spacing:.04em;pointer-events:none}
 body:not(.overlay) #media-preview-stop{border-color:#77e6c3;color:#d4f8e9;font-size:12px}
 #media-use-preview{background:#77e6c3;color:#102821;border-color:#77e6c3;font-weight:700}
+
+/* Live local media, never part of exported state. */
+#stage [data-local-game=active] .placeholder{visibility:hidden}
+#stage .local-game-video,#stage .local-output-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#10191c;pointer-events:none}
+#stage [data-part=camera] .local-output-video{object-fit:cover}
+#local-capture-panel{margin-top:8px}#local-capture-panel p{font-size:11px;line-height:1.4;color:var(--desk-subtle)}
+.local-audio-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,.6fr) auto;gap:6px;align-items:end;margin:7px 0}.local-audio-row label{display:grid;gap:3px;font-size:11px}.local-audio-row input,.local-audio-row meter{width:100%;min-width:0;accent-color:#77e6c3}.local-audio-row button{font-size:10px}
+.local-output-controls{position:fixed;z-index:100;top:6px;right:6px;background:#172825e8;color:#d5fff0;display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:5px;font-size:11px}.local-output-controls button{background:#77e6c3;color:#102821;border:0;padding:5px 8px;border-radius:4px;font-size:11px;cursor:pointer}
+@media(max-width:760px){.local-audio-row{grid-template-columns:1fr 80px auto}#game-capture{min-height:42px}}
