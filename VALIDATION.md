@@ -153,3 +153,5 @@ At 7510e0666b0a7d9142199e1a6ae4f965ebd33163 expanded in-turn source checks found
 Schema compatibility, catalog parity and spoiler-safe palette tests added. No actual private artwork used. CI pending.
 
 Party 01 follow-up: synthetic browser folder fixture exercises partial search, explicit shiny, original APNG byte preservation, undo; guard picker palette and stale suggestions. Camera preview defaults to full-frame fit; optional crop for operator preview. Local popup defaults to full-frame fit. CI pending.
+
+Party 01 initial Lite regression failed because legacy CSS hid the artwork panel despite selector support; removed the obsolete artwork-only hiding selectors, keeping OBS/Twitch exclusions. Revalidation pending.

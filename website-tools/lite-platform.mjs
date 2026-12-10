@@ -83,7 +83,7 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
   const setup=document.querySelector('[data-desk=setup]');set('[data-desk=setup]>h3','Prepare your browser workspace');set('[data-desk=setup]>p','Projects and output stay in this browser profile. Export a backup before clearing site data.');
   set('#setup-steps article:nth-child(1) strong','01 · Browser storage');
   set('#setup-steps article:nth-child(2) strong','02 · Your artwork');set('#setup-steps article:nth-child(2) p:not([id])','The Rejuvenation sprite pack is available in the authorized private Windows edition. Enter Pokémon manually or select authorized local artwork in Lite.');
-  set('#setup-artwork','Open party tools');$('setup-obs').closest('article').hidden=true;$('setup-twitch').closest('article').hidden=true;
+  set('#setup-artwork','Open Pokémon selector');$('setup-obs').closest('article').hidden=true;$('setup-twitch').closest('article').hidden=true;
   set('#setup-steps article:nth-child(5) p','Export the current project before clearing storage or changing browsers. No account or cross-device sync.');
   set('[data-desk=project]>p','No accounts · browser-local storage only.');
   const recoveryDetails=document.querySelector('[data-desk=project] details');if(recoveryDetails){const paragraphs=recoveryDetails.querySelectorAll('p');if(paragraphs[1])paragraphs[1].textContent='The local graphic catalog and saved profiles use this origin. Export important projects and recovery data separately.'}
