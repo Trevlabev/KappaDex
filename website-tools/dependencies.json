@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-10",
+  "productSourceCommit": "7510e0666b0a7d9142199e1a6ae4f965ebd33163",
+  "studioSourceRepository": "Trevlabev/GreenKappa-Labs",
+  "studioSourceCommit": "acb6c0b0dd3fea33d68f58a9dde50219473cf3b4",
+  "requiredPages": [
+    "404.html",
+    "download/index.html",
+    "index.html",
+    "lite/index.html",
+    "lite/overlay.html",
+    "setup/index.html",
+    "showcase/index.html",
+    "start/index.html",
+    "support/index.html"
+  ],
+  "roots": [
+    "https://greenkappalabs.art/assets/motion/arrival/arrival.css?v=1"
+  ],
+  "graph": {
+    "assets/motion/arrival/arrival.css": {
+      "blob": "3ab8c5e47fce3966ac2135afcad30290a0f03dc8",
+      "references": []
+    }
+  },
+  "unreviewed": [],
+  "dependencies": {
+    "pages": {
+      "404.html": {
+        "studioNavigation": [
+          "https://greenkappalabs.art/"
+        ],
+        "studioResources": [],
+        "externalStyles": [],
+        "inlineScriptLiteralCandidates": []
+      },
+      "download/index.html": {
+        "studioNavigation": [
+          "https://greenkappalabs.art/",
+          "https://greenkappalabs.art/privacy.html"
+        ],
+        "studioResources": [],
+        "externalStyles": [],
+        "inlineScriptLiteralCandidates": []
+      },
+      "index.html": {
+        "studioNavigation": [
+          "https://greenkappalabs.art/",
+          "https://greenkappalabs.art/privacy.html",
+          "https://greenkappalabs.art/tools/kappadex/"
+        ],
+        "studioResources": [
+          "https://greenkappalabs.art/assets/kappadex/brand/kappadex-icon-tile.svg",
+          "https://greenkappalabs.art/assets/kappadex/brand/kappadex-live-logo.webp",
+          "https://greenkappalabs.art/assets/kappadex/illustrations/broadcast-showcase.svg",
+          "https://greenkappalabs.art/assets/kappadex/illustrations/encounter-tracking.svg",
+          "https://greenkappalabs.art/assets/kappadex/illustrations/overlay-studio.svg",
+          "https://greenkappalabs.art/assets/kappadex/illustrations/party-management.svg",
+          "https://greenkappalabs.art/assets/motion/arrival/arrival.css?v=1"
+        ],
+        "externalStyles": [
+          "https://greenkappalabs.art/assets/motion/arrival/arrival.css?v=1"
+        ],
+        "inlineScriptLiteralCandidates": [
+          "https://greenkappalabs.art/assets/brand/GK-BR-005_Emblem.svg",
+          "https://greenkappalabs.art/assets/motion/arrival/",
+          "https://greenkappalabs.art/card-games/assets/no-such-room-vertical-promo-approved-20261118.jpg",
+          "https://greenkappalabs.art/card-games/assets/sgld-20261120/gilt.webp",
+          "https://greenkappalabs.art/card-games/assets/sgld-20261120/hourglass-card-back.webp",
+          "https://greenkappalabs.art/card-games/assets/sgld-20261120/nulve.webp",
+          "https://greenkappalabs.art/card-games/bi-panic/assets/die.png"
+        ]
+      },
+      "lite/index.html": {
+        "studioNavigation": [],
+        "studioResources": [],
+        "externalStyles": [],
+        "inlineScriptLiteralCandidates": []
+      },
+      "lite/overlay.html": {
+        "studioNavigation": [],
+        "studioResources": [],
+        "externalStyles": [],
+        "inlineScriptLiteralCandidates": []
+      },
+      "setup/index.html": {
+        "studioNavigation": [
+          "https://greenkappalabs.art/"
+        ],
+        "studioResources": [],
+        "externalStyles": [],
+        "inlineScriptLiteralCandidates": []
+      },
+      "showcase/index.html": {
+        "studioNavigation": [
+          "https://greenkappalabs.art/",
+          "https://greenkappalabs.art/privacy.html",
+          "https://greenkappalabs.art/tools/kappadex/#preview",
+          "https://greenkappalabs.art/tools/kappadex/#showcase"
+        ],
+        "studioResources": [],
+        "externalStyles": [],
+        "inlineScriptLiteralCandidates": []
+      },
+      "start/index.html": {
+        "studioNavigation": [
+          "https://greenkappalabs.art/",
+          "https://greenkappalabs.art/privacy.html"
+        ],
+        "studioResources": [],
+        "externalStyles": [],
+        "inlineScriptLiteralCandidates": []
+      },
+      "support/index.html": {
+        "studioNavigation": [
+          "https://greenkappalabs.art/"
+        ],
+        "studioResources": [],
+        "externalStyles": [],
+        "inlineScriptLiteralCandidates": []
+      }
+    },
+    "css": {
+      "lite/shared/brand-tokens.css": [],
+      "lite/shared/style.css": [],
+      "product-hub.css": [],
+      "start/guide.css": [],
+      "website-shell.css": [],
+      "404.html": []
+    }
+  },
+  "limitations": [
+    "Static lexical inventory, not a browser network trace.",
+    "Studio CSS verified from pinned Git source, not live HTTP. Dynamic scripts, computed selectors, srcset and external embeds are not fully expanded.",
+    "No asset rights or live delivery attestation; no assets copied."
+  ]
+}

@@ -92,3 +92,6 @@ Main preview camera implemented; verify actual camera, hidden camera region, pre
 Local game sharing, preview mixer and same-origin Lite media output implemented; validate physical capture/audio availability, popup lifecycle, permissions, performance, mobile and actual output. Twitch EventSub and OBS signal metrics remain subsequent work.
 
 Scene bank and source dashboard implemented. Next: validate actual devices and layout, expose actual OBS audio signal events, complete Twitch chat/alerts; improve original theme families. Do not confuse holding screen in overlay with OBS audio mute.
+
+
+Website QA follow-up (2026-12-10): run and inspect the new read-only CI gate; verify official-domain delivery, runtime requests, accessibility and performance; review shared arrival/media dependencies before migration. Application and release workstreams remain separate.

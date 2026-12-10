@@ -145,3 +145,7 @@ Validation update: f21f77d Lite synthetic media regression (48640559057) and Pag
 Added schema-1 migration test and Lite browser holding-scene selection, media exclusion and muted output regression. CI pending. Physical capture/OBS and provider delivery not verified.
 
 Media 03 initial Lite state test failed on synthetic renderer fixture lacking dataset; fixed fixture. Added explicit audio-enable assertion before holding and disabled resume assertion after. Corrected game preview track replacement and microphone-only activation. CI pending; not physical acceptance.
+
+
+## Website QA — 2026-12-10
+At 7510e0666b0a7d9142199e1a6ae4f965ebd33163 expanded in-turn source checks found zero errors across nine HTML and five local CSS files; one positive and three deliberate missing-target/required-page/CSS negative fixtures passed. Actual new Node CLI and GitHub Actions workflow execution pending at commit. Live deployment not verified.

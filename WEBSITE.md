@@ -18,3 +18,7 @@ User authorized replacing the cloned standalone homepage with the official produ
 
 ## Lite deployment checkpoint — 2026-12-10
 Canonical app recovery at 1ba31984, test correction b500d47, both CI suites passed. Public custom-domain /lite/ observed in the user's browser with the new Control Room and storage ready; exact Cloudflare deployment SHA and build command remain to be verified. No marketing homepage, DNS or provider settings changed. See LITE.md.
+
+
+## WEB-01–03 / static website QA — 2026-12-10
+Source 7510e0666b0a7d9142199e1a6ae4f965ebd33163. Expanded static website audit (all nine HTML pages and five local CSS files) passed source checks and one positive/three negative fixtures; added read-only website QA workflow and pinned studio CSS inventory. This does not establish current deployed behavior or complete browser QA. No docs, application source, storage, shared generated files, release markers or deployment configuration changed. Audit discovers all HTML/CSS and requires nine existing pages, validates nested canonicals, same-origin absolute targets and literal CSS resource paths, preserves baseline and classifies navigation vs studio resources. dependencies.json records the one direct shared arrival stylesheet and source blob, plus per-page reference candidates. No asset migration or license assumptions. Inventory is static, not a network trace; review when sources change. Node CLI and new workflow execution pending at commit. Run node website-tools/audit.mjs. Forward-revert tooling/docs only to roll back.

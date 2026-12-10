@@ -45,3 +45,6 @@ Explicit Share game window and Open live media output actions allow local sessio
 Quick scene bank supports Starting soon, Be right back and Stream ended. Published holding screens hide all local video regions and suppress mixed audio even if output audio was enabled. Selecting a draft alone does not change published output.
 
 After a holding scene, local output audio stays muted until explicitly enabled again. Microphone-only local setup supported; opening a media output still requires a camera or game video source.
+
+
+Website QA note (2026-12-10): new static inventory checks include generated Lite HTML/CSS, without changing generation, platform adapter, shared application, storage or deployment. Dedicated desktop/Lite browser and sync tests remain authoritative for application behavior.

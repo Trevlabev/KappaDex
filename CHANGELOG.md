@@ -88,3 +88,7 @@ Local webcam can now remain visible in the primary composition preview after dev
 Browser game capture, local audio mixing and explicit same-origin Lite media output. Normal overlay unchanged; Desktop native OBS routing preserved.
 
 Quick live scene switching, original starting/intermission/ending screens, source dashboard, Lite holding-screen audio suppression, backward-compatible scene defaults.
+
+
+## Unreleased — website tooling (2026-12-10)
+Broadened static audit coverage and introduced independent website QA CI and pinned studio asset dependency snapshot. No public HTML or runtime changes.
