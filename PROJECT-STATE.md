@@ -50,3 +50,6 @@ Standalone secondary pages /download/, /setup/, /showcase/, /support/ and browse
 
 
 Lite alpha follow-up: broadcast dirty-state comparison uses the same public snapshot as publication, so private journal edits alone do not incorrectly mark the overlay unpublished. Equivalent synthetic assertion passed; browser qualification pending. Homepage and desktop source unchanged.
+
+## Unified desktop and Lite — 2026-12-10
+Desktop vector library run 48619709151 completed successfully across all five jobs. Lite now consumes six canonical modules via synchronized copies, shares the graphics panel and celebration effect, and retains its existing local project data/storage. Dedicated downstream workflow commit 21d004bd64275de30bbecfe3da3b4da18a17f826; generation and state checks successful in runs 48622612477 (superseded) and 48622695250, browser regression pending at review. No homepage, hosting, installer or public release changes. Live website and automated write path not yet verified. See LITE.md.
