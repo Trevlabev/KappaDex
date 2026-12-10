@@ -1,6 +1,6 @@
 {
   "name": "Adventure Studio",
-  "version": "1.0",
+  "version": "1.2",
   "date": "2026-12-10",
   "palette": {
     "canvas": "#D4CDBD",
@@ -21,7 +21,11 @@
     "warn": "#704709",
     "link": "#195B3B",
     "teal-ink": "#165862",
-    "violet-ink": "#533D78"
+    "violet-ink": "#533D78",
+    "dex-red": "#913A37",
+    "dex-deep": "#692C32",
+    "dex-seam": "#A8756B",
+    "dex-tint": "#D3B7A6"
   },
   "contrast": [
     {
@@ -73,6 +77,26 @@
       "foreground": "violet-ink",
       "background": "cream",
       "ratio": 6.35
+    },
+    {
+      "foreground": "dex-red",
+      "background": "canvas",
+      "ratio": 4.63
+    },
+    {
+      "foreground": "dex-red",
+      "background": "cream",
+      "ratio": 5.11
+    },
+    {
+      "foreground": "dex-deep",
+      "background": "sand",
+      "ratio": 5.48
+    },
+    {
+      "foreground": "cream",
+      "background": "dex-red",
+      "ratio": 5.11
     }
   ],
   "emblem": {
@@ -110,5 +134,14 @@
       "discovery-stamp.svg"
     ]
   },
-  "reference": "https://kappadex.site/brand/"
+  "reference": "https://kappadex.site/brand/",
+  "casing": {
+    "role": "Decorative enclosure edges and hierarchy; not a warning/error token",
+    "strong": "dex-red",
+    "depth": "dex-deep",
+    "secondary": "dex-seam",
+    "tint": "dex-tint",
+    "application": "operator shell only; never stage/overlay or saved theme",
+    "radius": "9–22px by enclosure size"
+  }
 }

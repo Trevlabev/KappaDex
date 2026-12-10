@@ -71,3 +71,7 @@ Follow-up to user review of deployed Lite: refine operator hierarchy, reduce com
 
 ## Party 05 — Projected Party
 Party 05 — Projected Party (2026-12-10): integrated into current Adventure Studio shell; shared unboxed sprite roster, shallow arc, holographic bases, nickname-first labels, schematic capture symbols, active-condition codes and neutral unknown HP. Empty slots hidden by default; legacy Classic Cards available. Settings under Layout & style persist in schema-1 decor/design exports. Same-structure stage reconciliation preserves attached unchanged projected sprite nodes during routine updates. Native animated image playback is not forcibly paused; fainted strips stop and artwork is subdued. No private artwork, type metadata, new audio or automatic event triggers added. Existing scene geometry retained. Model and browser regression assertions added; CI and live validation pending.
+
+
+## Adventure Studio 1.2 — Dex casing (2026-12-10)
+User requested deep Pokédex-inspired rounded red border accents to reduce the light/ephemeral feel. Four distinct casing tokens, structural red around major operator enclosures and public demo/feature/edition cards; restrained secondary seams; green action/brand and color-coded workspace identities preserved. Shared tokens and CSS synchronized byte-for-byte to Lite. No stage/render/model, existing broadcast theme, project, or media logic changes. Brand kit and manifest updated; four selected red contrast pairs meet 4.5:1. Visual QA and current Cloudflare delivery pending; no installer release.

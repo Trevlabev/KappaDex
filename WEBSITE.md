@@ -30,3 +30,7 @@ KappaDex-only redesign based on 529221983ad04056ad77347ae2dbc43674d40072; canoni
 
 ## Adventure Studio 1.1 — product-facing refinement (2026-12-10)
 Follow-up user review of official product: creator-first hero copy, less development-oriented labels, stronger edition and feature presentation, warm-neutral surfaces and colored accents, original graphics and interactive actual renderer demo with fictional name-only sample party. Homepage arrival unchanged. No real user data, app model, capture, output or installer changed. Equivalent static page/CSS audit, fixtures and preview module syntax passed; actual visual/provider acceptance pending.
+
+
+## Adventure Studio 1.2 — Dex casing (2026-12-10)
+User requested deep Pokédex-inspired rounded red border accents to reduce the light/ephemeral feel. Four distinct casing tokens, structural red around major operator enclosures and public demo/feature/edition cards; restrained secondary seams; green action/brand and color-coded workspace identities preserved. Shared tokens and CSS synchronized byte-for-byte to Lite. No stage/render/model, existing broadcast theme, project, or media logic changes. Brand kit and manifest updated; four selected red contrast pairs meet 4.5:1. Visual QA and current Cloudflare delivery pending; no installer release.

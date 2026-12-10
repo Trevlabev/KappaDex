@@ -37,3 +37,11 @@
   --ad-violet-ink:#533D78;
   --ad-radius-sm:6px;--ad-radius-md:10px;--ad-radius-lg:16px;--ad-gap:8px;
 }
+
+/* Adventure Studio 1.2: Dex casing accents, separate from error/status colors. */
+:root{
+  --ad-dex-red:#913A37;
+  --ad-dex-deep:#692C32;
+  --ad-dex-seam:#A8756B;
+  --ad-dex-tint:#D3B7A6;
+}

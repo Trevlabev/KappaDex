@@ -646,3 +646,27 @@ body:not(.overlay):has(> #workspace-nav) .inspector-head{color:var(--ad-muted);f
 @media(prefers-reduced-motion:reduce){.projected-art img{animation:none!important}.projected-meter>span{transition:none}}
 #party-display-settings{display:grid;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
 #party-display-settings legend{font-weight:700;padding:0 5px}
+
+/* Adventure Studio 1.2 — Dex casing. Structural red, not status color. Operator shell only. */
+body:not(.overlay):has(> #workspace-nav) header{box-shadow:inset 0 -3px var(--ad-dex-red);border-bottom-color:var(--ad-dex-deep)}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav{border-bottom-color:var(--ad-dex-seam)}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav button{border-radius:11px}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav button:not(.active){border-color:var(--ad-dex-seam)}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav button.active{border-color:var(--ad-dex-red);outline:1px solid var(--ad-dex-red);outline-offset:-2px}
+body:not(.overlay):has(> #workspace-nav) #live-party-panel,
+body:not(.overlay):has(> #workspace-nav) #live-controls,
+body:not(.overlay):has(> #workspace-nav) #archive-board,
+body:not(.overlay):has(> #workspace-nav) #quick-start{border-color:var(--ad-dex-seam);border-radius:13px;box-shadow:inset 0 0 0 1px var(--ad-dex-red)}
+body:not(.overlay):has(> #workspace-nav) #live-party-panel{border-top-color:var(--ad-green)}
+body:not(.overlay):has(> #workspace-nav) #live-controls{border-top-color:var(--ad-lagoon)}
+body:not(.overlay):has(> #workspace-nav) #quick-start{border-top-color:var(--ad-green)}
+body:not(.overlay):has(> #workspace-nav) #inspector,
+body:not(.overlay):has(> #workspace-nav) #design-rail{border-radius:14px;box-shadow:inset 0 0 0 2px var(--ad-dex-red)}
+body:not(.overlay):has(> #workspace-nav) #preview{border-radius:13px;border-color:var(--ad-dex-deep);outline:2px solid var(--ad-dex-red);outline-offset:0;box-shadow:0 3px 0 var(--ad-dex-deep)}
+body:not(.overlay):has(> #workspace-nav) .stage-toolbar{border-radius:9px;box-shadow:inset 0 0 0 1px var(--ad-dex-seam)}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=true]{border-color:var(--ad-dex-seam);border-radius:11px}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=false]{border-color:var(--ad-dex-seam);border-radius:11px}
+body:not(.overlay):has(> #workspace-nav) #desk-tabs{border-radius:10px}
+body:not(.overlay):has(> #workspace-nav) #media-dialog,
+body:not(.overlay):has(> #workspace-nav) .stream-dialog{border-color:var(--ad-dex-red);border-radius:16px;box-shadow:0 0 0 2px var(--ad-dex-red),0 12px 40px #263B3230}
+body:not(.overlay):has(> #workspace-nav) #archive-board .archive-hero{border-radius:11px;border-color:var(--ad-dex-seam)}
