@@ -6,6 +6,7 @@ on:
       - 'standalone/public/**'
       - 'docs/lite/**'
       - 'website-tools/sync-lite.mjs'
+      - 'website-tools/lite-platform.mjs'
       - 'website-tools/lite-test.mjs'
       - 'standalone/tests/lite-browser.mjs'
       - '.github/workflows/lite-downstream.yml'
@@ -45,26 +46,26 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: kappadex-lite-browser-qa
-          path: standalone/kappadex-lite-*.png
+          path: standalone/kappadex-parity-*.png
           if-no-files-found: ignore
           retention-days: 7
       - name: Commit tested generated modules with non-force conflict protection
         shell: bash
         run: |
           set -euo pipefail
-          if git diff --quiet -- docs/lite/shared && test -z "$(git ls-files --others --exclude-standard docs/lite/shared)"; then
+          if git diff --quiet -- docs/lite/shared docs/lite/index.html docs/lite/overlay.html && test -z "$(git ls-files --others --exclude-standard docs/lite/shared docs/lite/index.html docs/lite/overlay.html)"; then
             echo 'Shared modules are already current.'
             exit 0
           fi
           tested=$(git rev-parse HEAD)
-          git add -- docs/lite/shared/
+          git add -- docs/lite/shared/ docs/lite/index.html docs/lite/overlay.html
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git diff --cached --binary -- docs/lite/shared/ > "$RUNNER_TEMP/lite-sync.patch"
+          git diff --cached --binary -- docs/lite/shared/ docs/lite/index.html docs/lite/overlay.html > "$RUNNER_TEMP/lite-sync.patch"
           for attempt in 1 2 3; do
             git fetch --depth=1 origin main
             latest=$(git rev-parse FETCH_HEAD)
-            if ! git diff --quiet "$tested" "$latest" -- standalone/public docs/lite website-tools/sync-lite.mjs website-tools/lite-test.mjs standalone/tests/lite-browser.mjs .github/workflows/lite-downstream.yml; then
+            if ! git diff --quiet "$tested" "$latest" -- standalone/public docs/lite website-tools/sync-lite.mjs website-tools/lite-platform.mjs website-tools/lite-test.mjs standalone/tests/lite-browser.mjs .github/workflows/lite-downstream.yml; then
               echo 'Relevant source changed during validation; a newer workflow must validate it.'
               exit 1
             fi

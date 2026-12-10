@@ -1,39 +1,46 @@
 import {chromium} from 'playwright';
-import assert from 'node:assert/strict';
-import http from 'node:http';
-import {readFile} from 'node:fs/promises';
-import {fileURLToPath} from 'node:url';
-import path from 'node:path';
-const root=fileURLToPath(new URL('../../docs/lite/',import.meta.url));
-const mime={'.html':'text/html','.mjs':'text/javascript','.css':'text/css'};
-const server=http.createServer(async(req,res)=>{
- try{const u=new URL(req.url,'http://127.0.0.1');const name=u.pathname==='/'?'index.html':u.pathname.slice(1);const file=path.resolve(root,name);
- if(!file.startsWith(root+path.sep)&&!file.startsWith(root.endsWith(path.sep)?root:root+path.sep))throw Error('outside root');
- if(!mime[path.extname(file)])throw Error('unknown type');
- const bytes=await readFile(file);res.writeHead(200,{'Content-Type':mime[path.extname(file)],'Cache-Control':'no-store'});res.end(bytes);
- }catch{res.writeHead(404);res.end('Not found')}
-});
-await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const base='http://127.0.0.1:'+server.address().port;
+import assert from 'node:assert/strict';import http from 'node:http';import {spawn} from 'node:child_process';import {readFile,mkdtemp,rm} from 'node:fs/promises';import {fileURLToPath} from 'node:url';import path from 'node:path';import os from 'node:os';
+import {initial,LEGACY_DRAFT,LEGACY_LIVE,DRAFT,LIVE} from '../../docs/lite/shared/platform.mjs';
+const root=path.resolve(fileURLToPath(new URL('../../docs/lite/',import.meta.url)));
+const mime={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
+const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://127.0.0.1');if(!u.pathname.startsWith('/lite/'))throw Error('unknown route');const name=u.pathname==='/lite/'?'index.html':u.pathname.slice(6);const file=path.resolve(root,name);if(!file.startsWith(root+path.sep)||!mime[path.extname(file)])throw Error('unknown type');res.writeHead(200,{'Content-Type':mime[path.extname(file)],'Cache-Control':'no-store'});res.end(await readFile(file))}catch{if(!res.headersSent)res.writeHead(404);res.end()}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+const dir=await mkdtemp(path.join(os.tmpdir(),'kd-parity-'));const desktopURL='http://127.0.0.1:4295';
+const child=spawn(process.execPath,['server.mjs'],{cwd:new URL('..',import.meta.url),env:{...process.env,PORT:'4295',KAPPADEX_DATA_DIR:dir},stdio:['ignore','inherit','inherit','ipc']});
 let browser;
 try{
- browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'no-preference'});
- const page=await context.newPage(),out=await context.newPage(),errors=[];
- for(const p of [page,out]){p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(12000)}
- await page.goto(base);await out.goto(base+'/overlay.html');await page.locator('#component-status').waitFor();await out.locator('.team').waitFor();
- const pack={format:'kappadex-vector-pack',version:1,assets:[{id:'test-line',name:'Test line',paths:['M2 2 L22 22'],license:'Synthetic test',source:'Internal test'}]};
+ for(let i=0;i<100;i++){if(child.exitCode!==null)throw Error('Desktop server exited');try{if((await fetch(desktopURL+'/api/state')).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
+ browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:1366,height:768},reducedMotion:'no-preference'});
+ const legacy=initial(),published=initial();legacy.title='Synthetic parity adventure';legacy.party[0].name='Draft creature';legacy.journal=[{text:'Private migration note',at:''}];legacy.encounterLog=[{area:'Route 1',species:'Draft creature',outcome:'Caught',at:''}];published.party[0].name='Published creature';
+ const oldDraft=JSON.stringify(legacy),oldLive=JSON.stringify(published);
+ await context.addInitScript(({base,oldDraft,oldLive,keys})=>{if(location.origin===base&&localStorage.getItem(keys[0])===null){localStorage.setItem(keys[0],oldDraft);localStorage.setItem(keys[1],oldLive)}},{base,oldDraft,oldLive,keys:[LEGACY_DRAFT,LEGACY_LIVE]});
+ const page=await context.newPage(),out=await context.newPage(),errors=[],requests=[];
+ for(const p of [page,out]){p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>requests.push(r.url()));p.setDefaultTimeout(12000);p.on('dialog',d=>d.accept())}
+ await page.goto(base+'/lite/');await page.waitForFunction(()=>document.querySelector('#connection').textContent==='Browser storage ready');
+ await out.goto(base+'/lite/overlay.html');await out.locator('.team').waitFor();assert.match(await out.locator('.team').innerText(),/Published creature/);assert.match(await page.locator('#quick-party').innerText(),/Draft creature/);
+ assert.equal(await page.locator('[data-tab=obs]').isVisible(),false);assert.equal(await page.locator('[data-tab=twitch]').isVisible(),false);assert.equal(await page.locator('[data-tab=artwork]').isVisible(),false);
+ await page.locator('[data-workspace=design]').click();assert.equal(await page.locator('#workspace-title').innerText(),'Design Studio');await page.locator('[data-scene=gameplay]').click();await page.locator('[data-part-select=camera]').click();const oldX=await page.locator('#coords [data-coordinate=x]').inputValue();await page.locator('#align-tools [data-align=left]').click();assert.equal(await page.locator('#coords [data-coordinate=x]').inputValue(),'0');await page.locator('#layout-undo').click();assert.equal(await page.locator('#coords [data-coordinate=x]').inputValue(),oldX);await page.locator('#layout-redo').click();await page.locator('#layout-undo').click();
+ await page.locator('#lock-position').check();assert.ok(await page.locator('#coords input').first().isDisabled());await page.locator('#lock-position').uncheck();await page.locator('#show-guides').check();await page.locator('#canvas-zoom').selectOption('.75');await page.locator('#canvas-zoom').selectOption('1');await page.locator('#show-guides').uncheck();
+ await page.locator('#preview').focus();await page.keyboard.press('ArrowRight');assert.equal(Number(await page.locator('#coords [data-coordinate=x]').inputValue()),Number(oldX)+1);await page.locator('#layout-undo').click();
+ await page.locator('[data-tab=components]').click();const pack={format:'kappadex-vector-pack',version:1,assets:[{id:'test-line',name:'Test line',paths:['M2 2 L22 22'],license:'Synthetic test',source:'Internal test'}]};
  await page.locator('#component-file').setInputFiles({name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(pack))});
- await page.locator('#component-catalog button').first().click();await page.locator('#stage [data-component="0"]').waitFor({state:'attached'});
- assert.equal(await out.locator('[data-component]').count(),0);
- await page.locator('[data-component-field="0:x"]').fill('6');await page.locator('[data-component-field="0:x"]').blur();
- assert.equal(await page.locator('#stage [data-component="0"]').getAttribute('x'),'6');
- await page.locator('#publish').click();await out.locator('[data-component="0"]').waitFor({state:'attached'});assert.equal(await out.locator('[data-component="0"]').getAttribute('x'),'6');
- await page.locator('#decor-preview-effect').click();await page.locator('#preview > .kd-celebration').waitFor({state:'attached'});await page.locator('#preview > .kd-celebration').waitFor({state:'detached',timeout:8000});
- await page.locator('#decor-celebrate').check();await page.locator('#publish').click();await out.waitForFunction(()=>JSON.parse(localStorage.getItem('kappadex-lite:v1:published')).decor.celebrate===true);
- await page.locator('#shiny-plus').click();assert.equal(await out.locator('.kd-celebration').count(),0);
- await page.locator('#publish').click();await out.locator('.kd-celebration').waitFor({state:'attached'});await out.locator('.kd-celebration').waitFor({state:'detached',timeout:8000});
- await out.reload();assert.equal(await out.locator('.kd-celebration').count(),0);
- await page.reload();await page.locator('#stage [data-component="0"]').waitFor({state:'attached'});assert.equal(await page.locator('#component-catalog button').count(),2);
- await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- await page.screenshot({path:'kappadex-lite-mobile.png',fullPage:true});assert.deepEqual(errors,[]);console.log('PASS Lite vector library, same-profile publication, effect and reload');
-}finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
+ await page.locator('#component-catalog button').first().click();await page.locator('#stage [data-component="0"]').waitFor({state:'attached'});await page.locator('[data-component-field="0:x"]').fill('6');await page.locator('[data-component-field="0:x"]').blur();assert.equal(await page.locator('#stage [data-component="0"]').getAttribute('x'),'6');assert.equal(await out.locator('[data-component]').count(),0);
+ await page.locator('[data-tab=style]').click();await page.locator('#decor-preview-effect').click();await page.locator('#preview > .kd-celebration').waitFor({state:'attached'});await page.locator('#preview > .kd-celebration').waitFor({state:'detached',timeout:8000});await page.locator('#decor-celebrate').check();
+ await page.locator('[data-workspace=live]').click();await page.locator('#quick-party .quick-edit').first().click();await page.locator('#party [data-slot="0"] [data-field=nickname]').fill('Orbit');await page.locator('#party [data-slot="0"] [data-field=nickname]').blur();
+ await page.locator('#publish').click();await out.waitForFunction(()=>document.querySelector('.team').textContent.includes('Orbit'));assert.equal(await out.locator('[data-component="0"]').getAttribute('x'),'6');assert.doesNotMatch(await out.locator('body').innerText(),/Private migration note|Route 1/);
+ await page.locator('[data-count=shiny][data-delta="1"]').click();assert.equal(await out.locator('.kd-celebration').count(),0);await page.locator('#publish').click();await out.locator('.kd-celebration').waitFor({state:'attached'});await out.locator('.kd-celebration').waitFor({state:'detached',timeout:8000});await out.reload();assert.equal(await out.locator('.kd-celebration').count(),0);
+ await page.locator('[data-workspace=archive]').click();assert.match(await page.locator('#journal').innerText(),/Private migration note/);assert.match(await page.locator('#encounter-log').innerText(),/Route 1/);await page.locator('#archive-search').fill('not-found');assert.equal(await page.locator('.log-row:visible').count(),0);await page.locator('#archive-search').fill('');
+ await page.locator('[data-tab=project]').click();await page.locator('#profile-name').fill('Test profile');await page.locator('#profile-save').click();await page.waitForFunction(()=>Array.from(document.querySelector('#profile-list').options).some(o=>o.text.includes('Test profile')));const dl=page.waitForEvent('download');await page.locator('#export').click();assert.equal((await dl).suggestedFilename(),'kappadex-project.json');
+ await page.reload();await page.waitForFunction(()=>document.querySelector('#connection').textContent==='Browser storage ready');assert.match(await page.locator('#quick-party').innerText(),/Orbit/);assert.equal(await page.evaluate(k=>localStorage.getItem(k),LEGACY_DRAFT),oldDraft);assert.equal(await page.evaluate(k=>localStorage.getItem(k),LEGACY_LIVE),oldLive);
+ await page.locator('[data-workspace=archive]').click();assert.match(await page.locator('#journal').innerText(),/Private migration note/);
+ const fixture=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).state,LIVE);
+ const set=await fetch(desktopURL+'/api/state',{method:'PUT',headers:{'Content-Type':'application/json',Origin:desktopURL},body:JSON.stringify({state:fixture,revision:0})});assert.ok(set.ok);
+ const desktop=await browser.newPage({viewport:{width:1366,height:768}});desktop.on('pageerror',e=>errors.push(e.message));await desktop.goto(desktopURL);await desktop.waitForFunction(()=>document.querySelector('#connection').textContent==='Local server connected');
+ for(const [width,height] of [[1366,768],[1920,1080],[820,1180],[390,844]]){
+  for(const [edition,p] of [['lite',page],['desktop',desktop]]){await p.setViewportSize({width,height});for(const workspace of ['design','live','archive']){await p.locator('[data-workspace='+workspace+']').click();await p.evaluate(()=>window.scrollTo(0,0));assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),edition+' '+workspace+' overflow '+width);await p.screenshot({path:'kappadex-parity-'+edition+'-'+workspace+'-'+width+'.png'});}}
+ }
+ await page.locator('[data-workspace=live]').click();await page.locator('#inspector-toggle').click();assert.ok(!(await page.locator('#inspector').isVisible()));await page.locator('#inspector-toggle').click();
+ await page.evaluate(({draft,live})=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===draft||k===live)throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)}},{draft:DRAFT,live:LIVE});await page.locator('[data-count=shiny][data-delta="1"]').click();await page.waitForFunction(()=>document.querySelector('#draft-status').textContent.includes('BACKUP REQUIRED'));await page.locator('#publish').click();await page.waitForFunction(()=>document.querySelector('#toast').textContent.includes('storage full'));
+ assert.deepEqual(errors,[]);assert.ok(requests.every(u=>u.startsWith(base+'/lite/')||u.startsWith('data:')||u.startsWith('blob:')),requests.join('\n'));assert.ok(!requests.some(u=>u.includes('/api/')||u.includes('obs-panel.mjs')||u.includes('twitch-panel.mjs')));
+ console.log('PASS shared workspace parity, legacy preservation, layout history, graphics, local publication, effects, archive, profiles, reload, quota, four viewport pairs and no external requests');
+}finally{if(browser)await browser.close();if(child.exitCode===null){const ended=new Promise(r=>child.once('exit',r));child.send('shutdown');await ended}await rm(dir,{recursive:true,force:true});await new Promise(r=>server.close(r))}

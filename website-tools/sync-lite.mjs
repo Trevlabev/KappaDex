@@ -1,23 +1,32 @@
-// Canonical browser-safe modules are authored once in standalone/public.
-import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs';
+// Generated Lite is the canonical desktop frontend plus a single browser adapter.
+// Run from any directory. This is also the Cloudflare Pages build step.
+import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
-export const shared=['components.mjs','model.mjs','render.mjs','component-panel.mjs','effects.mjs','vendor-confetti.mjs'];
-const source=join(root,'standalone/public'),target=join(root,'docs/lite/shared');
+export const shared=['components.mjs','model.mjs','render.mjs','component-panel.mjs','effects.mjs','vendor-confetti.mjs','app.mjs','desk.mjs','overlay.mjs','style.css','brand-tokens.css','brand-mark.svg','mascot.svg','platform.mjs'];
+const source=join(root,'standalone/public'),target=join(root,'docs/lite'),sharedDir=join(target,'shared');
 const write=process.argv.includes('--write');
-if(write)mkdirSync(target,{recursive:true});
-let drift=0;
-for(const name of shared){
- const bytes=readFileSync(join(source,name));let dest;
- try{dest=readFileSync(join(target,name))}catch{}
- if(!dest||!bytes.equals(dest)){drift++;if(write){writeFileSync(join(target,name),bytes);console.log('Synced '+name)}else console.error('Lite drift: '+name)}
- // Reject shared imports that are not explicitly included in the public allowlist.
- for(const m of bytes.toString('utf8').matchAll(/(?:from\s*|import\s*)['"]\.\/([^'"]+)['"]/g)){
-  if(!shared.includes(m[1]))throw Error(name+' has unsynchronized dependency '+m[1]);
- }
+function shell(html,overlay=false){
+ const output=html.replace(/\b(href|src)="\/(brand-mark\.svg|mascot\.svg|brand-tokens\.css|style\.css|app\.mjs|overlay\.mjs)"/g,'$1="./shared/$2"').replace('href="/overlay"','href="./overlay.html"');
+ if(overlay)return output.replace('<title>KappaDex Live · OBS Overlay</title>','<title>KappaDex Lite · Published output</title>').replace('<head>','<head><meta name="robots" content="noindex">');
+ return output.replace('<body>','<body data-edition="lite">').replace('<title>KappaDex Live · Control Room</title>','<title>KappaDex Lite · Control Room</title><link rel="canonical" href="https://kappadex.site/lite/">').replace('GREENKAPPA LABS / LIVE','GREENKAPPA LABS / BROWSER').replace('<span>Live</span>','<span>Lite</span>').replace('>Publish to OBS</button>','>Publish locally</button>');
 }
-const extras=readdirSync(target).filter(n=>!shared.includes(n));
+if(write)mkdirSync(sharedDir,{recursive:true});
+let drift=0;
+function sync(relative,bytes){
+ const dest=join(target,relative);let current;try{current=readFileSync(dest)}catch{}
+ if(!current||!bytes.equals(current)){drift++;if(write){writeFileSync(dest,bytes);console.log('Synced '+relative)}else console.error('Lite drift: '+relative)}
+}
+for(const name of shared){
+ const bytes=readFileSync(name==='platform.mjs'?join(root,'website-tools/lite-platform.mjs'):join(source,name));
+ if(name.endsWith('.mjs'))for(const m of bytes.toString('utf8').matchAll(/(?:from\s*|import\s*)['"]\.\/([^'"]+)['"]/g)){
+  if(!shared.includes(m[1]))throw Error(name+' has unsynchronized static dependency '+m[1]);
+ }
+ sync('shared/'+name,bytes);
+}
+for(const name of ['index.html','overlay.html'])sync(name,Buffer.from(shell(readFileSync(join(source,name),'utf8'),name==='overlay.html')));
+const extras=readdirSync(sharedDir).filter(n=>!shared.includes(n));
 if(extras.length)throw Error('Unexpected Lite shared files: '+extras.join(', '));
-console.log('Lite shared modules: '+shared.length+'; '+(write?'updated ':'drift ')+drift);
+console.log('Lite canonical files: '+(shared.length+2)+'; '+(write?'updated ':'drift ')+drift);
 if(drift&&!write)process.exitCode=1;

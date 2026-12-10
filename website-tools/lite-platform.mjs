@@ -1,0 +1,98 @@
+// Browser platform implementation; no server requests or desktop credentials.
+import {cleanState,defaults,onAir} from './model.mjs';
+export const LEGACY_DRAFT='kappadex-lite:v1:draft',LEGACY_LIVE='kappadex-lite:v1:published';
+export const DRAFT='kappadex-lite:v2:draft',LIVE='kappadex-lite:v2:state',PROFILES='kappadex-lite:v2:profiles';
+const LIMIT=4_200_000;
+export const initial=()=>cleanState({...defaults(),creator:'Your channel',title:'The next adventure',game:'Adventure'});
+const reply=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}});
+const encode=value=>{const s=JSON.stringify(value);if(s.length>LIMIT)throw Error('Project exceeds local size limit');return s};
+const decodeState=raw=>{if(raw.length>LIMIT)throw Error('Project exceeds local size limit');return cleanState(JSON.parse(raw))};
+const uid=()=>globalThis.crypto.randomUUID();
+export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(fn)=>globalThis.addEventListener('storage',fn),lock=(fn)=>globalThis.navigator?.locks?globalThis.navigator.locks.request('kappadex-lite-v2',fn):fn()}={}){
+ let draftObserved,blocked=false;
+ function readLive(broadcast=false){
+  const store=storage(),raw=store.getItem(LIVE);let entry;
+  if(raw!==null){const v=JSON.parse(raw);if(v.version!==2||!Number.isSafeInteger(v.revision)||v.revision<1||typeof v.instance!=='string'||!v.instance)throw Error('Invalid stored publication');entry={state:cleanState(v.state),revision:v.revision,instance:v.instance}}
+  else{const old=store.getItem(LEGACY_LIVE);entry={state:old===null?initial():decodeState(old),revision:0,instance:'lite-v1'}}
+  if(broadcast)entry.state=onAir(entry.state);return entry;
+ }
+ function loadDraft(fingerprint){
+  try{
+   const store=storage();draftObserved=store.getItem(DRAFT);
+   if(draftObserved!==null){const saved=JSON.parse(draftObserved);if(saved.version!==2||typeof saved.dirty!=='boolean'||!Number.isSafeInteger(saved.baseRevision)||typeof saved.baseFingerprint!=='string')throw Error('Invalid saved draft');return {...saved,draft:cleanState(saved.draft)}}
+   const old=store.getItem(LEGACY_DRAFT);if(old===null)return null;
+   const draft=decodeState(old);let live;
+   try{live=readLive()}catch{blocked=true;return{draft,dirty:true,baseRevision:-1,baseFingerprint:''}}
+   return {draft,dirty:JSON.stringify(draft)!==JSON.stringify(live.state),baseRevision:live.revision,baseFingerprint:fingerprint(live.state)};
+  }catch(e){blocked=true;throw Error('Saved project needs recovery. Original storage is retained; export recovery data before resetting anything.')}
+ }
+ function saveDraft(value){
+  if(blocked)throw Error('Recovery required');
+  const store=storage();if(store.getItem(DRAFT)!==draftObserved)throw Error('Another tab changed the draft; export your work before reloading.');
+  const raw=encode({version:2,...value,draft:cleanState(value.draft)});store.setItem(DRAFT,raw);draftObserved=raw;
+ }
+ function readProfiles(){
+  const raw=storage().getItem(PROFILES);if(raw===null)return [];
+  const rows=JSON.parse(raw);if(!Array.isArray(rows)||rows.length>12)throw Error('Invalid profiles; export recovery data');
+  return rows.map(x=>{if(!x||typeof x.id!=='string'||typeof x.name!=='string'||typeof x.at!=='string'||x.kind!=='named')throw Error('Invalid saved profile');return {...x,state:cleanState(x.state)}});
+ }
+ function profileWrite(rows){storage().setItem(PROFILES,encode(rows))}
+ async function request(url,options={}){
+  const u=new URL(url,'https://local.invalid'),method=options.method||'GET';
+  try{
+   if(u.pathname==='/api/state'&&method==='GET')return reply(readLive(u.searchParams.get('broadcast')==='1'));
+   if(u.pathname==='/api/state'&&method==='PUT'){
+    return await lock(()=>{
+     if(blocked)throw Error('Recovery required; publication not changed');
+     const current=readLive(),body=JSON.parse(options.body);
+     if(body.revision!==current.revision)return reply({error:'Published state changed. Export draft and reload first.'},409);
+     // Preserve the entire private project in the editor store; only onAir is emitted to output.
+     const next={version:2,revision:current.revision+1,instance:current.instance==='lite-v1'?uid():current.instance,state:cleanState(body.state)};
+     storage().setItem(LIVE,encode(next));return reply({revision:next.revision,instance:next.instance,state:next.state});
+    });
+   }
+   if(u.pathname==='/api/health'&&method==='GET'){readLive();return reply({application:'KappaDex Lite',version:'1.0.0-rc.1',runtime:'Browser',libraryReady:false,libraryLoading:false,speciesCount:0,variantCount:0})}
+   if(u.pathname==='/api/profiles'){
+    if(method==='GET'){const rows=readProfiles(),id=u.searchParams.get('id');return id?rows.some(x=>x.id===id)?reply(rows.find(x=>x.id===id)):reply({error:'Snapshot not found'},404):reply({entries:rows.map(({state,...meta})=>meta)})}
+    return await lock(()=>{
+     if(blocked)throw Error('Recovery required');
+     const rows=readProfiles(),b=JSON.parse(options.body);
+     if(method==='POST'){const name=typeof b.name==='string'?b.name.trim().slice(0,60):'';if(!name)throw Error('Profile name required');const rest=rows.filter(x=>x.name.toLowerCase()!==name.toLowerCase());if(rest.length>=12)throw Error('Named profile limit reached');const p={id:uid(),name,at:new Date().toISOString(),kind:'named',state:cleanState(b.state)};profileWrite([p,...rest]);return reply({id:p.id},201)}
+     if(method==='PATCH'){const p=rows.find(x=>x.id===b.id);if(!p)throw Error('Named profile not found');if(b.action==='delete'){profileWrite(rows.filter(x=>x.id!==b.id));return reply({ok:true})}if(b.action==='rename'){const name=typeof b.name==='string'?b.name.trim().slice(0,60):'';if(!name||rows.some(x=>x.id!==p.id&&x.name.toLowerCase()===name.toLowerCase()))throw Error('Name missing or already exists');profileWrite(rows.map(x=>x.id===p.id?{...x,name}:x));return reply({ok:true})}}
+     return reply({error:'Unsupported local profile action'},400);
+    });
+   }
+   return reply({error:'This capability requires KappaDex Live for Windows'},404);
+  }catch(e){return reply({error:e?.name==='QuotaExceededError'?'Browser storage full. Export a backup; prior state is unchanged.':e.message||'Browser storage unavailable'},503)}
+ }
+ function events(broadcast=false){
+  const e={};
+  const emit=()=>{try{e.onmessage?.({data:JSON.stringify(readLive(broadcast))})}catch{e.onerror?.()}};
+  listen(event=>{if(event.key===LIVE||event.key===LEGACY_LIVE||event.key===null)emit();});
+  queueMicrotask(()=>{e.onopen?.();emit()});return e;
+ }
+ function recovery(){
+  const records={};for(const key of [LEGACY_DRAFT,LEGACY_LIVE,DRAFT,LIVE,PROFILES,'kappadex-vector-library-v1']){try{records[key]=storage().getItem(key)}catch{}}
+  return {format:'kappadex-lite-recovery',version:1,records};
+ }
+ function configure(){
+  const $=id=>document.getElementById(id),set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value};
+  document.body.dataset.edition='lite';document.title='KappaDex Lite · Control Room';
+  set('.app-brand h1 span','Lite');set('.app-brand small','GREENKAPPA LABS / BROWSER');set('#publish','Publish locally');
+  for(const name of ['artwork','obs','twitch']){const b=document.querySelector('[data-tab="'+name+'"]');b.hidden=true;b.disabled=true}
+  const setup=document.querySelector('[data-desk=setup]');set('[data-desk=setup]>h3','Prepare your browser workspace');set('[data-desk=setup]>p','Projects and output stay in this browser profile. Export a backup before clearing site data.');
+  set('#setup-steps article:nth-child(1) strong','01 · Browser storage');
+  set('#setup-steps article:nth-child(2) strong','02 · Your artwork');set('#setup-steps article:nth-child(2) p:not([id])','Import authorized local images directly into party slots. The desktop sprite library is not bundled.');
+  set('#setup-artwork','Open party tools');$('setup-obs').closest('article').hidden=true;$('setup-twitch').closest('article').hidden=true;
+  set('#setup-steps article:nth-child(5) p','Export the current project before clearing storage or changing browsers. No account or cross-device sync.');
+  set('[data-desk=project]>p','No accounts · browser-local storage only.');
+  const recoveryDetails=document.querySelector('[data-desk=project] details');if(recoveryDetails){const paragraphs=recoveryDetails.querySelectorAll('p');if(paragraphs[1])paragraphs[1].textContent='The local graphic catalog and saved profiles use this origin. Export important projects and recovery data separately.'}
+  set('#copy-positions','Copy layout positions');set('#spoiler + span','Spoiler-free label');
+  const info=document.createElement('p');info.textContent='Same-browser output only. OBS, Twitch and private sprite-pack lookup require the Windows edition. ';const link=document.createElement('a');link.href='../download/';link.textContent='Get KappaDex Live';info.append(link);setup.append(info);
+  const b=document.createElement('button');b.type='button';b.textContent='Export raw recovery data';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(recovery(),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='kappadex-lite-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};setup.append(b);
+ }
+ return {desktop:false,application:'KappaDex Lite',initial,configure,request,events,loadDraft,saveDraft,recovery,
+ outputUrl:scene=>{const u=new URL('../overlay.html',import.meta.url);if(scene)u.searchParams.set('scene',scene);return u.href},
+ connection:online=>online?'Browser storage ready':'Storage unavailable',publishLabel:'Publish locally',publishedLabel:'Published to browser output',profileLimit:'12 named profiles max · browser quota applies'};
+}
+export default createLitePlatform();

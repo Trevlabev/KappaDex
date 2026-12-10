@@ -1,0 +1,15 @@
+:root {
+  --kd-ink: #101A15;
+  --kd-forest: #438763;
+  --kd-mint: #79C991;
+  --kd-lime: #C8E7A2;
+  --kd-gold: #E4C977;
+  --kd-ivory: #F4F1E4;
+  --kd-panel: #1A2C25;
+  --kd-line: #335345;
+  --kd-red: #F07172;
+  --kd-blue: #75C9D5;
+  --kd-violet: #B6A0E7;
+  --kd-radius: 12px;
+}
+.kd-icon { width: 1.25em; height: 1.25em; color: var(--kd-mint); }

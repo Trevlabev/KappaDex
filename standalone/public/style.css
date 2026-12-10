@@ -310,3 +310,6 @@ body:not(.overlay) .component-placed{border:1px solid var(--desk-line);border-ra
 body:not(.overlay) .component-placed legend{color:var(--desk-text);font-size:12px;font-weight:600}
 body:not(.overlay) .component-placed .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 body:not(.overlay) .component-placed .fields label{min-width:0}
+
+/* Browser edition capability boundaries; shared shell and composition styles. */
+body[data-edition=lite] [data-tab=artwork],body[data-edition=lite] [data-tab=obs],body[data-edition=lite] [data-tab=twitch],body[data-edition=lite] [data-desk=artwork],body[data-edition=lite] [data-desk=obs],body[data-edition=lite] [data-desk=twitch]{display:none!important}
