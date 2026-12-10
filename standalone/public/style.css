@@ -236,3 +236,18 @@ body:not(.overlay) input[type=range]{accent-color:var(--kd-mint)}
 #setup-steps{display:grid;gap:8px}#setup-steps article{display:flex;flex-direction:column;gap:6px;padding:10px;background:#12221a;border:1px solid var(--desk-line);border-radius:6px}#setup-steps article>strong{color:var(--kd-lime);font-size:13px}#setup-steps article button{align-self:flex-start}#first-run-setup{font-size:11px;padding:4px 7px;color:var(--kd-lime)}#setup-result{overflow-wrap:anywhere}
 
 .skip-link{position:fixed;left:10px;top:10px;transform:translateY(-200%);z-index:100;padding:10px 14px;background:#c8e7a2;color:#102419;border-radius:5px;font-weight:700}.skip-link:focus{transform:none}body:not(.overlay) #main-content:focus-visible{outline:2px solid var(--kd-lime);outline-offset:-3px}
+
+/* Broadcast-only native treatments; no opaque fill added to capture windows. */
+#themes button[aria-pressed="true"]{outline:2px solid var(--ui);outline-offset:1px}
+.stage[data-theme=terminal] .capture{border:3px solid var(--accent);box-shadow:inset 0 0 0 2px var(--bg)}
+.stage[data-theme=terminal] .graphic,.stage[data-theme=terminal] .mon{border-radius:2px;border-left:5px solid var(--accent)}
+.stage[data-theme=cartridge] .capture,.stage[data-theme=cartridge] .graphic,.stage[data-theme=cartridge] .mon{border-radius:0;border-width:4px}
+.stage[data-theme=cartridge] .brand strong,.stage[data-theme=cartridge] .mon strong,.stage[data-theme=cartridge] .ticker{font-family:ui-monospace,Consolas,monospace}
+.stage[data-theme=expedition] .graphic,.stage[data-theme=expedition] .mon{border-radius:12px;border-style:double;border-width:4px}
+.stage[data-theme=expedition] .brand strong,.stage[data-theme=expedition] .stream strong{font-family:Georgia,serif}
+.stage[data-theme=distortion] .graphic,.stage[data-theme=distortion] .mon{border-radius:0;border-left-width:6px;border-right-width:2px}
+.stage[data-theme=distortion] .capture{border-style:dashed}
+.stage[data-theme=league] .graphic,.stage[data-theme=league] .mon{border-radius:0;border-top-width:5px}
+.stage[data-theme=league] .brand strong,.stage[data-theme=league] .stream strong{font-weight:850;letter-spacing:.015em}
+.stage[data-theme=sakura] .graphic,.stage[data-theme=sakura] .mon{border-radius:18px;border-width:2px}
+.stage[data-theme=sakura] .tag{border-radius:18px}
