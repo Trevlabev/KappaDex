@@ -86,12 +86,23 @@ export function decorComponentValue(decor,key){
 }
 function copyDecorComponents(target,source){
  const entries=Object.keys(decorComponents).map(key=>[key,decorComponentValue(source,key)]);
+ const art=validPanelArt(source?.panelArt)?source.panelArt:'';
  for(const [key,value] of entries)delete target[key];
+ delete target.panelArt;
  for(const [key,value] of entries)if(value!==decorComponents[key][0])target[key]=value;
+ if(art)target.panelArt=art;
  return target;
 }
 export function setDecorComponent(decor,key,value){
  if(!Object.hasOwn(decorComponents,key)||!decorComponents[key].includes(value))return false;
  copyDecorComponents(decor,{...decor,[key]:value});
  return true;
+}
+
+export function validPanelArt(value){
+ return typeof value==='string'&&value.length<=180000&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(value);
+}
+export function setPanelArt(decor,value){
+ if(value!==''&&!validPanelArt(value))return false;
+ copyDecorComponents(decor,{...decor,panelArt:value});return true;
 }
