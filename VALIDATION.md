@@ -68,3 +68,5 @@ Five synthetic tests covering unconfigured state, rate-limited device polling, n
 
 ## Product website shell — 2026-12-10
 Source-level checks: all original section/script blocks identical, seven scripts parse, all static fragment targets exist, CTA/setup destinations preserved. No browser/device/Cloudflare or physical OBS validation performed. Pre-existing runtime run 48609816828 failed; no claim of resolution. See WEBSITE.md.
+
+Twitch integrated run 48609816828: Linux, Windows runtime, browser-smoke and source package passed; Windows portable failed ERR_MODULE_NOT_FOUND (twitch-session.mjs omitted from copy manifest). Packaging fix 2525ceba5d0ec7abdcab0b82726217c366450b87; configured default 3f461ca6fe21e545ef7ac2c1e8991f5d392ea604. Retest required. No real account authorized.
