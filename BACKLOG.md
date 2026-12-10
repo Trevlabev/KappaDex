@@ -86,3 +86,5 @@ Quick Start follow-up: new-adventure save-before-reset and missing-sprite manual
 - [x] Full rehearsal scene setup including explicit game window/source selection, camera/mic, optional desktop audio, and scoped OBS gain/mute mixer.
 - [ ] Physical OBS acceptance: camera/game/audio capture, duplication, source visibility, audio tracks and hardware device choice; actual signal meters, active-output read-only diagnostics, browser permission failure paths and game-only audio remain.
 - [ ] Acquisition deferred by user; no dependency on raw archives for current sprint. Resume only as useful.
+
+Main preview camera implemented; verify actual camera, hidden camera region, preview re-render, stop/reopen and provider delivery. Game preview and audio routing remain outstanding.

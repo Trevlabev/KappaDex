@@ -37,3 +37,5 @@ Shared live panel adds manual Pokémon names to first empty slot; optional local
 Shared camera/audio button uses browser permissions, muted local video and Web Audio analyser without speaker connection. No camera/mic included in published Lite output; no stream/record or OBS controls. Close stops local devices. Browser secure context required.
 
 Stream setup and audio mixer are desktop-only; shared shell hides actions in Lite and does not load obs-stream.mjs. Local webcam/microphone test remains available.
+
+Local camera is available in the primary composition via Use in main preview. Video is muted, session-only and never serialized or sent to separate published output. Explicit stop/cancel releases tracks.

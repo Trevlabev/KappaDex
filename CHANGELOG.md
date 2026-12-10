@@ -82,3 +82,5 @@ Quick Start follow-up: manual name fallback, asynchronous assignment guards, saf
 ## Stream preparation and audio mixer (development)
 - Prominent live setup and mixer actions, new OBS rehearsal scene with selected game capture, camera, microphone and optional desktop audio. Native window capture requires explicit selection; never capture arbitrary display by default.
 - Scoped OBS source volume/mute controls, idle-only confirmed writes, readback. Lite does not expose unsupported integrations.
+
+Local webcam can now remain visible in the primary composition preview after device setup; explicit stop, cancellation and OBS handoff release capture.

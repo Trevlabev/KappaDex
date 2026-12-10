@@ -34,7 +34,7 @@ function status(){const conflict=conflictNow();document.body.dataset.draft=confl
 function preview(){
  const mode=previewMode==='live'?'live':'draft',state=mode==='live'?live:draft,interactive=mode==='draft'&&document.body.dataset.workspace==='design';
  const key=JSON.stringify([state.layouts[state.scene],state.layers[state.scene],state.theme,state.decor,state.party,state.creator,state.title,state.game,state.episode,state.note,state.poll,state.encounters,state.shiny,state.milestones,state.spoiler,interactive,interactive?selected:'']);
- if(key!==previewKey){renderStage(stage,state,true,selected,state.scene,interactive);previewKey=key}
+ if(key!==previewKey){renderStage(stage,state,true,selected,state.scene,interactive);media.attachPreview();previewKey=key}
  scale=fitPreview();document.querySelector('.stage-indicator').textContent=mode==='live'?'PUBLISHED REVISION '+rev:'EDITING PREVIEW';document.querySelectorAll('[data-preview]').forEach(b=>{b.classList.toggle('active',b.dataset.preview===mode);b.setAttribute('aria-pressed',String(b.dataset.preview===mode))})
 }
 $('preview-mode').onclick=e=>{const mode=e.target.dataset.preview;if(mode==='draft'||mode==='live'){previewMode=mode;preview()}};
