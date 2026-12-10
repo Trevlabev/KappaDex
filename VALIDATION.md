@@ -131,3 +131,5 @@ Follow-up coverage: Chromium synthetic devices exercise actual permission-based 
 
 ## Stream preparation and mixer
 Prior bdcfc44 all workflows passed. Added mock OBS full scene provisioning and scoped mixer tests plus desktop browser modal visibility and Lite capability checks. No new runtime dependencies; current CI pending. No physical OBS, game capture, audio signal or provider deployment claims. Existing native installer unchanged.
+
+Follow-up: explicit connection-only path enables mixer without creating a scene; warns about desktop-wide audio and possible existing-source duplication. Browser modal checks run after existing keyboard skip-link assertion. CI pending.
