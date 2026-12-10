@@ -251,3 +251,18 @@ body:not(.overlay) input[type=range]{accent-color:var(--kd-mint)}
 .stage[data-theme=league] .brand strong,.stage[data-theme=league] .stream strong{font-weight:850;letter-spacing:.015em}
 .stage[data-theme=sakura] .graphic,.stage[data-theme=sakura] .mon{border-radius:18px;border-width:2px}
 .stage[data-theme=sakura] .tag{border-radius:18px}
+
+/* Independent broadcast components: auto follows theme; explicit choices override.
+   Capture surfaces remain transparent. Ornaments are confined to edge regions. */
+.stage[data-frame=none] .capture{border:0;box-shadow:none}
+.stage[data-frame=hairline] .capture{border:2px solid var(--accent);border-radius:0;box-shadow:none}
+.stage[data-frame=double] .capture{border:6px double var(--accent);border-radius:0;box-shadow:none}
+.stage[data-frame=industrial] .capture{border:2px solid var(--accent);border-left-width:8px;border-right-width:8px;border-radius:0;box-shadow:none}
+.stage .kd-capture-ornaments{position:absolute;inset:0;width:100%;height:100%;color:var(--accent);pointer-events:none;z-index:1;overflow:hidden}
+.stage[data-panel=flat] .graphic,.stage[data-panel=flat] .mon{border:1px solid var(--accent);border-radius:0;box-shadow:none}
+.stage[data-panel=bevel] .graphic,.stage[data-panel=bevel] .mon{border:2px solid var(--accent);border-radius:8px;box-shadow:inset 0 4px 0 #ffffff20,inset 0 -4px 0 #00000045}
+.stage[data-panel=outline] .graphic,.stage[data-panel=outline] .mon{border:3px solid var(--accent);border-radius:12px;box-shadow:none}
+.stage[data-panel=segmented] .graphic,.stage[data-panel=segmented] .mon{border:1px solid var(--accent);border-top-width:5px;border-bottom-width:3px;border-radius:0;box-shadow:none}
+#decor-components{display:grid;gap:8px;min-width:0;border:1px solid var(--line);padding:10px;border-radius:6px;margin:0}
+#decor-components legend{color:var(--text);font-size:12px;font-weight:700;padding:0 5px}
+#decor-components label{min-width:0}
