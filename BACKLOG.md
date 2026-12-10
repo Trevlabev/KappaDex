@@ -69,3 +69,9 @@ Concurrent with (not a substitute for) P0 release acceptance. Existing 1.0 promo
 - [x] Implement default Rejuvenation-inspired composition, simpler live navigation and Settings disclosure; automatic local pack lookup and return to party after assigning sprite.
 - [ ] Validate browser UX, narrow screens, existing project preservation, private installer rebuild and physical OBS alignment. Add an in-app rights-cleared fallback artwork catalog and verify Rejuvenation redistribution before any public bundling.
 - [ ] Continue parallel bulk acquisition and integrate licensed content into curated defaults; no mandatory downloader for end users.
+
+## Quick Start / Smart Connect — 2026-12-10
+- [x] Shared quick action panel, exact-name preferred sprite quick add, manual Lite add, connection indicators, compact visual treatment and OBS connection guidance.
+- [ ] Validate browser flows, offline/empty pack/full party/ambiguous search, keyboard focus, mobile and physical OBS/Twitch.
+- [ ] Add explicit create-new-adventure workflow with save/export guard; live EventSub voting, scoped audience alerts and licensed audio library remain subsequent work.
+- [ ] Review acquisition manifest after user-side download; no private pack redistribution without clearance.

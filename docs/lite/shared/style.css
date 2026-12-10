@@ -327,3 +327,29 @@ body[data-settings=closed] .inspector-width{display:none!important}
 body[data-settings=closed][data-workspace=live] #live-party-panel .keyboard-hint{display:none}
 body[data-settings=open] #default-design{border-color:#77e6c3}
 @media(max-width:760px){body:not(.overlay) #workspace-nav small{display:none}body:not(.overlay) #workspace-nav button{flex:1;padding:8px 4px}body:not(.overlay) #workspace-nav strong{font-size:11px}}
+
+/* Quick Start: compact operator actions and honest connection status. */
+body:not(.overlay) #quick-start{padding:12px;display:grid;gap:9px;background:linear-gradient(155deg,#253b3c 0%,#20292d 62%,#202328 100%);border-color:#476963}
+#quick-start .quick-start-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#quick-start .quick-start-heading small{font-size:9px;letter-spacing:.13em;color:#a5d8cc}
+#quick-start .quick-start-heading h3{margin:2px 0 0;font-size:17px;letter-spacing:-.03em}
+#quick-party-count{padding:4px 8px;border-radius:20px;background:#142724;border:1px solid #476963;color:#bcebdc;font-size:11px;white-space:nowrap}
+#quick-add-form{display:grid;gap:5px}
+.quick-add-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+.quick-add-row input{width:100%;min-width:0}
+body:not(.overlay) #quick-add{min-width:54px;background:#77e6c3;color:#102821;border-color:#77e6c3}
+#quick-add-feedback{margin:0;font-size:11px;color:#c7d9d5;min-height:2.6em}
+.quick-start-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.quick-start-actions button{font-size:11px;min-height:34px;white-space:normal;line-height:1.2}
+.connection-strip{display:flex;gap:4px;border-top:1px solid #45625d;padding-top:8px}
+body:not(.overlay) .connection-strip button{flex:1;min-width:0;text-align:left;padding:6px;display:grid;gap:3px;background:#182124;border-color:#43534f;font-size:10px}
+.connection-strip strong{display:flex;gap:4px;align-items:center}
+.connection-strip strong:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#9b8e73;flex:none}
+.connection-strip [data-state=ready] strong:before{background:#77e6c3}
+.connection-strip [data-state=checking] strong:before{background:#e5c57f}
+.connection-strip small{font-size:9px;color:#c1cfca;overflow-wrap:anywhere}
+.connection-guide{border:1px solid var(--desk-line);border-radius:7px;padding:10px;background:#20292d}
+.connection-guide ol{padding-left:20px;font-size:12px;line-height:1.5}
+body[data-settings=closed][data-workspace=live] #quick-party .quick-mon[data-occupied=false]{border-color:#54746d}
+body[data-settings=closed][data-workspace=live] #quick-party .quick-mon[data-occupied=false] .quick-find{background:#253e39}
+@media(max-width:760px){#quick-start .quick-start-actions button{min-height:40px}.connection-strip button{min-height:44px}}

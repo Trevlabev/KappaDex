@@ -67,3 +67,8 @@ Replace simplified Lite editor with canonical KappaDex shell, workspace controls
 - New default adventure composition and Rejuvenation-inspired palette; no creator-specific defaults for new projects.
 - Live workflow simplified; advanced settings, layout presets and connections grouped behind Settings.
 - Default local Rejuvenation sprite workflow; successful sprite selection returns to Party. Existing saved projects preserved. No public game artwork bundled.
+
+## Quick Start and Smart Connect (development) — 2026-12-10
+- One-step exact-name preferred sprite add on Desktop; manual quick add in Lite.
+- Live quick actions, party occupancy, library/OBS/Twitch connection indicators, refined operator panel and guided OBS setup.
+- Preserved draft/publish boundary, party history, settings and platform capabilities.

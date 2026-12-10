@@ -29,3 +29,6 @@ Implementation: `1ba31984ad313ab64e8ba3b7f66369456ece5887`. Test correction: `b5
 
 ## Curated startup — 2026-12-10
 Shares new default composition and Settings disclosure with Desktop. Existing stored projects retain geometry and palette. No public Rejuvenation sprite distribution; manual party entry and authorized per-slot images remain supported. New shared modules and shell generated together; CI/browser/provider acceptance pending.
+
+## Quick Start — 2026-12-10
+Shared live panel adds manual Pokémon names to first empty slot; optional local artwork remains per-slot. OBS and Twitch chips hidden in Lite. Other quick actions use shared draft, archive and profile interfaces. No external services or private sprites added. Browser CI pending.

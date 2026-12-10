@@ -116,3 +116,6 @@ Upstream geometry recheck: all 30 pinned SVGs fetched independently; 29 matched 
 
 ## Curated startup implementation — 2026-12-10
 Model test added for default geometry, 16:9 facecam, neutral channel, palette and saved-design round trip. Desktop/Lite browser assertions updated for settings visibility and workflow navigation. Canonical source and generated Lite files changed together. Test execution and live provider acceptance pending; no physical Windows/OBS or private package rebuild claimed. Existing installer unchanged.
+
+## Quick Start / Smart Connect implementation — 2026-12-10
+Added browser assertions for initial local library readiness, exact-name preferred sprite assignment, unpublished state, undo, Lite manual quick-add and hidden unsupported integrations. Shared canonical modules mirrored into Lite. New CI results not yet observed; physical OBS, Twitch authorization, live provider, actual Rejuvenation pack and visual creator acceptance remain unverified. Prior curated startup CI passed.

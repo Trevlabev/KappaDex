@@ -8,3 +8,6 @@ Free-to-use public product for GreenKappa Labs brand recognition. Both editions 
 
 ## Curated default / progressive disclosure — 2026-12-10
 Default experience is Play & stream: six party slots, spoiler-safe Pokémon search, counters, note, preview and explicit publication. Archive is a separate primary destination. Settings contains composition, style, graphics, OBS, Twitch, profiles and connection setup. Default 1920×1080 Rejuvenation-inspired layout and palette replace creator-specific defaults for new projects only. Existing projects retain saved geometry/theme; explicit Apply KappaDex default design changes draft appearance only. Rejuvenation is the preferred sprite pack for the authorized private Desktop edition; public redistribution remains blocked pending rights clearance. Lite manual entry/authorized image import remains available.
+
+## Quick Start / Smart Connect
+Routine live actions accessible from primary workspace: add discovered Pokémon to first empty slot (exact preferred sprite on Desktop, manual entry on Lite), record encounter, increment shiny counter, polls, profiles and honest connection status. All mutations are draft-only until explicit publication. OBS scene creation/alignment remains explicitly confirmed and idle-only.
