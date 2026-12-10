@@ -61,3 +61,6 @@ Candidate commit baca0b5e9e9c95debe78fe91515e79dfebcdc8bf. Static check: shared 
 
 ## Main graphite build — 2026-12-10
 Run 48550457752 on fd8d43445330aeaab451043fb3576b1e07cc00e4: windows-runtime, browser-smoke, runtime, package, windows-portable all successful. Portable artifact 16407042593; browser QA artifact 16408333247. Screenshot artifact exists; independent visual review and physical OBS still pending. Native setup was not rebuilt; existing fixed version/checksum cannot safely replace a differently hashed installation.
+
+## Twitch authorization foundation — 2026-12-10
+Five synthetic tests covering unconfigured state, rate-limited device polling, no credential exposure, expiration/invalid activation URL, disconnect, wrong-client token rejection. Initial module CI run 48609559675 Linux and Windows runtime jobs successful; integrated application run 48609717136 initially in progress. No live Twitch account, client ID, real network authorization or EventSub testing. No release promotion.
