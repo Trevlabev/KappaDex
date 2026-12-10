@@ -64,3 +64,7 @@ Animation & Popups settings: nine named event types, per-event enable/color/dura
 
 ## Adventure Studio v1 (2026-12-10)
 Approved warm-neutral canvas and vivid accents, distinct --ad tokens (existing tokens unchanged). Original studio K emblem copied locally from verified source blob 7353ec1735d0d3471f9a1da5b9e3b309a28e415f; original mascot retained. Twelve original SVG symbols; three used in workspace navigation. Shared operator-only CSS scoped to workspace shell. Canonical and generated Lite updated together, SVG server routes added. Ten specified token contrast pairs >=4.5:1; generation checked from canonical shell. No project state, renderer, overlay logic or installer changes. Browser and provider acceptance pending. See design/adventure-studio.json.
+
+
+## Adventure Studio 1.1 — 2026-12-10
+Follow-up to user review of deployed Lite: refine operator hierarchy, reduce competing header action emphasis, distinguish panels and party states, use original functional icons, shorten capture labels with accessible names, keep build information available. Canonical source and generated Lite shell/style updated together. No runtime state, renderer, capture, published output, storage or broadcast theme modifications. Control ID inventory and generated paths checked; full browser/runtime CI and visual acceptance pending.

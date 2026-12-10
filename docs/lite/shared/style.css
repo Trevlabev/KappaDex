@@ -561,3 +561,55 @@ body:not(.overlay):has(> #workspace-nav) .skip-link{background:var(--ad-action);
 body[data-draft=dirty]:not(.overlay):has(> #workspace-nav) .stage-indicator{color:var(--ad-warn)}
 body[data-draft=conflict]:not(.overlay):has(> #workspace-nav) .stage-indicator{color:var(--ad-danger)}
 @media(max-width:760px){body:not(.overlay):has(> #workspace-nav) #workspace-nav .kd-icon{width:18px;height:18px}body:not(.overlay):has(> #workspace-nav) header .app-brand img{width:34px;height:34px}}
+
+/* Adventure Studio 1.1: hierarchy, less visual noise, operator-only. */
+body:not(.overlay):has(> #workspace-nav) header{background:var(--ad-cream);border-bottom:1px solid #A99F8A;padding-inline:14px;gap:12px}
+body:not(.overlay):has(> #workspace-nav) header .app-brand{gap:10px;flex:none}
+body:not(.overlay):has(> #workspace-nav) header .app-brand h1{font-size:24px;line-height:1.06;letter-spacing:-.05em}
+body:not(.overlay):has(> #workspace-nav) header .app-brand small{font-size:9px;letter-spacing:.12em;color:var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) header .build-label{display:block;font-size:9px;letter-spacing:.015em;font-weight:550;margin-top:3px;color:var(--ad-muted)}
+body:not(.overlay):has(> #workspace-nav) header .header-tools{gap:6px;justify-content:flex-end;min-width:0;flex:1}
+body:not(.overlay):has(> #workspace-nav) header #connection{font-size:10px;font-weight:650;color:var(--ad-muted);padding:4px 7px;background:#C9D4BE;border-radius:20px}
+body:not(.overlay):has(> #workspace-nav) header #connection:before{content:'';display:inline-block;width:6px;height:6px;border:1px solid currentColor;border-radius:50%;margin-right:4px;vertical-align:1px}
+body:not(.overlay):has(> #workspace-nav) header :is(#media-start,#game-capture){background:#C8DAD5;color:#165862;border-color:#789D99;box-shadow:none;font-weight:700}
+body:not(.overlay):has(> #workspace-nav) header :is(#media-start,#game-capture):hover:not(:disabled){background:#B2D1D0;color:#165862;border-color:#165862}
+body:not(.overlay):has(> #workspace-nav) header #publish{background:var(--ad-action);color:var(--ad-cream);border-color:var(--ad-action);min-height:38px}
+body:not(.overlay):has(> #workspace-nav) header #publish:disabled{opacity:.65}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav{background:var(--ad-sand);gap:7px;padding:6px 12px;border-color:#A99F8A}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav button{min-height:38px;justify-content:flex-start;padding-inline:14px;gap:10px;border-radius:8px}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav button:not(.active){background:var(--ad-canvas);border-color:#ABA38F}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav button.active{box-shadow:inset 0 -3px var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav strong{font-size:13px}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav small{font-size:10px;color:var(--ad-muted)}
+body:not(.overlay):has(> #workspace-nav) #inspector{background:var(--ad-sand);border:0;border-radius:12px;padding:8px}
+body:not(.overlay):has(> #workspace-nav) #design-rail{background:var(--ad-sand);border:0}
+body:not(.overlay):has(> #workspace-nav) .panel{border-color:#B6AE9A;box-shadow:0 1px 2px #263B320C;border-radius:11px}
+body:not(.overlay):has(> #workspace-nav) .heading h3 .section-icon{width:19px;height:19px;margin-right:2px}
+body:not(.overlay):has(> #workspace-nav) #live-party-panel{border-top:3px solid var(--ad-green)}
+body:not(.overlay):has(> #workspace-nav) #live-controls{border-top:3px solid var(--ad-lagoon)}
+body:not(.overlay):has(> #workspace-nav) #quick-start{background:var(--ad-cream);border-top:3px solid var(--ad-green);border-color:#A0AA8F;border-top-color:var(--ad-green)}
+body:not(.overlay):has(> #workspace-nav) #quick-start .quick-start-heading h3{font-size:18px;letter-spacing:-.035em;color:var(--ad-ink)}
+body:not(.overlay):has(> #workspace-nav) #quick-start .quick-start-heading small{font-weight:750;color:var(--ad-action);letter-spacing:.1em}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=true]{background:#D7DFC8;border-color:#8EA38A}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=false]{background:var(--ad-canvas);border-color:#9DA48E}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=false] .quick-find{background:transparent;border-color:#8EA38A;color:var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=false] .quick-find:hover{background:var(--ad-selected)}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-art{background:transparent}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-actions button{background:var(--ad-cream);border-color:#A4AC97}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-actions button:last-child{background:#D9C28C;border-color:#A98A43;color:#543A10}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-actions button:last-child:hover{background:#D9A638}
+body:not(.overlay):has(> #workspace-nav) #desk-tabs{background:var(--ad-sand);border:0;padding:4px;gap:4px}
+body:not(.overlay):has(> #workspace-nav) #desk-tabs button{min-height:32px;background:var(--ad-cream);border-color:transparent}
+body:not(.overlay):has(> #workspace-nav) #desk-tabs button.active{border-color:var(--ad-action);background:var(--ad-selected)}
+body:not(.overlay):has(> #workspace-nav) #live-scene-panel{border-top:3px solid var(--ad-orchid)}
+body:not(.overlay):has(> #workspace-nav) #popup-live-panel{border-top:3px solid var(--ad-amber)}
+body:not(.overlay):has(> #workspace-nav) #local-capture-panel{border-top:3px solid var(--ad-lagoon)}
+body:not(.overlay):has(> #workspace-nav) #source-dashboard button{background:var(--ad-canvas);border-color:#B6AE9A}
+body:not(.overlay):has(> #workspace-nav) .stage-toolbar{background:var(--ad-sand);padding:4px 8px;border-radius:7px}
+body:not(.overlay):has(> #workspace-nav) #preview-mode button{padding:4px 9px}
+body:not(.overlay):has(> #workspace-nav) #draft-status{font-weight:650;color:var(--ad-muted)}
+body:not(.overlay):has(> #workspace-nav) .archive-hero{background:linear-gradient(105deg,#D9C28C,var(--ad-cream) 75%);border-color:#B6AE9A}
+body:not(.overlay):has(> #workspace-nav) #workspace-kicker{font-size:10px;letter-spacing:.06em}
+body:not(.overlay):has(> #workspace-nav) #workspace-title{font-size:21px;letter-spacing:-.045em}
+body:not(.overlay):has(> #workspace-nav) .inspector-head{color:var(--ad-muted);font-weight:700}
+@media(max-width:1000px){body:not(.overlay):has(> #workspace-nav) header .app-brand h1{font-size:20px}body:not(.overlay):has(> #workspace-nav) #workspace-nav button{justify-content:center;padding-inline:8px}}@media(max-width:760px){body:not(.overlay):has(> #workspace-nav) header .header-tools{flex-basis:100%;justify-content:flex-start}body:not(.overlay):has(> #workspace-nav) header #connection{flex-basis:auto;text-align:left}body:not(.overlay):has(> #workspace-nav) header .build-label{display:none}body:not(.overlay):has(> #workspace-nav) #workspace-nav{padding:5px;gap:4px}body:not(.overlay):has(> #workspace-nav) #workspace-nav button{min-height:42px;padding-inline:5px}body:not(.overlay):has(> #workspace-nav) #workspace-nav strong{font-size:11px}body:not(.overlay):has(> #workspace-nav) #workspace-nav small{display:none}body:not(.overlay):has(> #workspace-nav) header .app-brand h1{font-size:21px}body:not(.overlay):has(> #workspace-nav) #workspace-title{font-size:18px}}

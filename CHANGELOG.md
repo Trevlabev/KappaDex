@@ -114,3 +114,7 @@ Four-second transparent procedural capture alert with independent latch token, t
 
 ## Motion 01 — 2026-12-10
 Animation & Popups settings: nine named event types, per-event enable/color/duration (2–6 s)/size (75–125%)/particle count (0–20)/preferred safe gameplay anchor, private composition preview, stop and reset. Schema-1 compatible design export; legacy catchEvent preserved with optional kind. Live composer selects a party species or typed name, queues one explicit event per publish (latest selection; cancel supported). Published output FIFO holds up to five waiting events, no overlapping named alerts; clears on holding/scene changes, disconnect or disable. Original procedural capture token and distinct event glyphs, dynamic Pixelify Sans, no private artwork or sound. Other events are manually triggered, not game detection; no local asset import yet. Previous capture baseline 2a26dd9 all four CI workflows passed. New unit/browser tests added; pending new CI and live verification.
+
+
+## Adventure Studio 1.1 — 2026-12-10
+Follow-up to user review of deployed Lite: refine operator hierarchy, reduce competing header action emphasis, distinguish panels and party states, use original functional icons, shorten capture labels with accessible names, keep build information available. Canonical source and generated Lite shell/style updated together. No runtime state, renderer, capture, published output, storage or broadcast theme modifications. Control ID inventory and generated paths checked; full browser/runtime CI and visual acceptance pending.
