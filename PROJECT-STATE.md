@@ -26,3 +26,7 @@ Main build fd8d43445330aeaab451043fb3576b1e07cc00e4 passed all five CI jobs (run
 
 ## Twitch foundation — 2026-12-10
 Main now includes a public-client device authorization module, local same-origin routes and Twitch account panel accessible from Setup and Live Command. Development configuration: KAPPADEX_TWITCH_CLIENT_ID. No production client ID, no real channel authorization or EventSub/chat/alerts yet. In-memory credentials only; reauthorize after exit/expiry. Five synthetic authorization tests added. Initial module tests passed Linux and Windows CI jobs in run 48609559675; integrated run 48609717136 pending at initial review. Source includes first-run shortcut at f7432ec3ff4acf17ecfa3e216b0141895fa53864. See docs/TWITCH.md. No version or installer promotion; main-only development.
+
+
+## Product website shell — 2026-12-10
+Static website navigation, mobile disclosure menu, footer and local graphite/blue shell CSS implemented; no local application behavior or installer promotion. Static preservation checks passed; browser/provider verification pending. See WEBSITE.md. Existing runtime CI failure remains separate and unresolved.

@@ -64,3 +64,7 @@ Run 48550457752 on fd8d43445330aeaab451043fb3576b1e07cc00e4: windows-runtime, br
 
 ## Twitch authorization foundation — 2026-12-10
 Five synthetic tests covering unconfigured state, rate-limited device polling, no credential exposure, expiration/invalid activation URL, disconnect, wrong-client token rejection. Initial module CI run 48609559675 Linux and Windows runtime jobs successful; integrated application run 48609717136 initially in progress. No live Twitch account, client ID, real network authorization or EventSub testing. No release promotion.
+
+
+## Product website shell — 2026-12-10
+Source-level checks: all original section/script blocks identical, seven scripts parse, all static fragment targets exist, CTA/setup destinations preserved. No browser/device/Cloudflare or physical OBS validation performed. Pre-existing runtime run 48609816828 failed; no claim of resolution. See WEBSITE.md.

@@ -21,3 +21,7 @@ Migrated verified baseline: 12-step party history, local art, profiles/checkpoin
 
 ## Unreleased — Twitch foundation (2026-12-10)
 Optional local Twitch account authorization, setup shortcut, identity/status display and five synthetic tests. Requires registered public client ID; no live chat or alerts yet. No installer or version change.
+
+
+## Unreleased — product website (2026-12-10)
+Product-specific navigation, footer, mobile menu and scoped shell CSS; original exhibits/scripts unchanged. No application or installer release.
