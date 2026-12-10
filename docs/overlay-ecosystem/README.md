@@ -17,4 +17,4 @@ GitHub holds only source catalogs, code, specifications, public notices and synt
 
 Design integration target: standalone/public/model.mjs, render.mjs, app.mjs and overlay.mjs, preserving schema 1 and shared draft/publish isolation. Prefer native CSS/SVG and no new runtime dependencies until benchmarked. No OBS writes or release promotion in this phase.
 
-Status: scaffold only; downloader not executed against live sources. No runtime testing claimed.
+Status: initial native theme integration on feature branch; see PROJECT-STATE.md. Original archive acquisition is complete for the 20 supplied files; tsParticles was not supplied. First external design pack is in the private prototype workspace. No production release or runtime validation claimed.
