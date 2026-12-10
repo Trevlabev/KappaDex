@@ -35,3 +35,7 @@ Unreleased: data-only vector pack import, local Graphics library, search/favorit
 
 ## Unreleased — product website increment 02 (2026-12-10)
 Standalone start guide, branded 404, dependency inventory and static audit. Homepage unchanged; no application or installer release.
+
+
+## Website increment 03 — 2026-12-10
+Standalone secondary pages /download/, /setup/, /showcase/, /support/ and browser Lite alpha /lite/ implemented. Shared desktop schema/model/renderer snapshots with local storage adapter, six slots, scenes, themes, counters, private journal, local draft/publish and same-browser output. No network or OBS/Twitch integration. In-turn equivalent state/renderer/syntax tests passed; checked-in Node test and live browser/provider verification pending. Homepage and desktop runtime untouched. See LITE.md.

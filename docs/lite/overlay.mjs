@@ -1,0 +1,2 @@
+import {renderStage,fit} from './shared/render.mjs';import {LIVE_KEY,read,initial} from './state.mjs';
+const wrap=document.getElementById('output'),stage=document.getElementById('stage');function draw(){try{const state=read(localStorage,LIVE_KEY,initial());renderStage(stage,state,false,'',state.scene,false);fit(wrap,stage);}catch(e){document.getElementById('error').textContent='Published state unavailable in this browser context.';}}window.addEventListener('storage',e=>{if(e.key===LIVE_KEY)draw();});new ResizeObserver(()=>fit(wrap,stage)).observe(wrap);draw();

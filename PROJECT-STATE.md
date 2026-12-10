@@ -43,3 +43,7 @@ Native Graphics panel and data-only vector pack contract implemented on main. Lo
 
 ## Product website increment 02 — 2026-12-10
 Homepage byte freeze; standalone /start/ and 404 pages, dependency inventory and repeatable static audit. Equivalent source checks passed; provider/browser/Node CLI verification pending. No runtime or installer release. See WEBSITE.md.
+
+
+## Website increment 03 — 2026-12-10
+Standalone secondary pages /download/, /setup/, /showcase/, /support/ and browser Lite alpha /lite/ implemented. Shared desktop schema/model/renderer snapshots with local storage adapter, six slots, scenes, themes, counters, private journal, local draft/publish and same-browser output. No network or OBS/Twitch integration. In-turn equivalent state/renderer/syntax tests passed; checked-in Node test and live browser/provider verification pending. Homepage and desktop runtime untouched. See LITE.md.

@@ -29,3 +29,7 @@ Overlay increment 2: vector graphic pack import and local catalog implemented. N
 
 
 Website: run the checked-in audit, verify /start/ and actual HTTP 404/mobile behavior, and map transitive CSS/runtime dependencies. Preserve homepage unless authorized.
+
+
+## Website increment 03 — 2026-12-10
+Standalone secondary pages /download/, /setup/, /showcase/, /support/ and browser Lite alpha /lite/ implemented. Shared desktop schema/model/renderer snapshots with local storage adapter, six slots, scenes, themes, counters, private journal, local draft/publish and same-browser output. No network or OBS/Twitch integration. In-turn equivalent state/renderer/syntax tests passed; checked-in Node test and live browser/provider verification pending. Homepage and desktop runtime untouched. See LITE.md.

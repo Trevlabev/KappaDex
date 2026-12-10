@@ -78,3 +78,7 @@ Overlay increment 2: CI run 48619709151 at 35778534a19542b430a3b3d45930bb0b32382
 
 ## Product website increment 02 — 2026-12-10
 Equivalent static checks passed on three HTML documents; injected broken-link, duplicate-ID and invalid-JS cases detected. Exact homepage blob retained. Node CLI and live browser/provider checks pending. No runtime acceptance claimed. See WEBSITE.md.
+
+
+## Website increment 03 — 2026-12-10
+Standalone secondary pages /download/, /setup/, /showcase/, /support/ and browser Lite alpha /lite/ implemented. Shared desktop schema/model/renderer snapshots with local storage adapter, six slots, scenes, themes, counters, private journal, local draft/publish and same-browser output. No network or OBS/Twitch integration. In-turn equivalent state/renderer/syntax tests passed; checked-in Node test and live browser/provider verification pending. Homepage and desktop runtime untouched. See LITE.md.
