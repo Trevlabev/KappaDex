@@ -1,10 +1,10 @@
-import {ObsClient,inspectObs,alignObs,listObsScenes,restoreObs,switchIdleScene,createRehearsalScene,validateSnapshot} from './obs.mjs';
-export function mountObsPanel(getLayout){
+import {ObsClient,inspectObs,alignObs,listObsScenes,restoreObs,switchIdleScene,createRehearsalScene,createMediaRehearsalScene,validateSnapshot} from './obs.mjs';
+export function mountObsPanel(getLayout,{releaseMedia=()=>{}}={}){
  const $=id=>document.getElementById(id),client=new ObsClient();
  let inspection=null,busy=false,snapshot=null;const recoveryKey='kappadex-obs-recovery-v1';try{const raw=localStorage.getItem(recoveryKey);if(raw)snapshot=validateSnapshot(JSON.parse(raw))}catch{}
  const announce=t=>{$('obs-status').textContent=t;connectionIndicator()};
  function connectionIndicator(){const el=$('quick-obs'),label=$('quick-obs-status');if(el&&label){el.dataset.state=client.ready?'ready':busy?'checking':'idle';label.textContent=client.ready?'Connected':busy?'Connecting…':'Not connected'}}
- function enabled(){connectionIndicator();$('obs-recovery-label').textContent=snapshot?'Saved recovery: '+snapshot.collection+' / '+snapshot.scene+' · '+snapshot.plans.length+' source(s)':'No saved OBS recovery';$('obs-recovery-export').disabled=busy||!snapshot;$('obs-recovery-clear').disabled=busy||!snapshot;$('obs-recovery-import').disabled=busy;$('obs-connect').disabled=busy;$('obs-disconnect').disabled=busy;$('obs-scene-select').disabled=busy||!client.ready;$('obs-align').disabled=busy||!inspection||!client.ready;$('obs-switch').disabled=busy||!inspection||!client.ready;$('obs-restore').disabled=busy||!snapshot||!client.ready;$('obs-create-scene').disabled=busy||!client.ready}
+ function enabled(){connectionIndicator();$('obs-recovery-label').textContent=snapshot?'Saved recovery: '+snapshot.collection+' / '+snapshot.scene+' · '+snapshot.plans.length+' source(s)':'No saved OBS recovery';$('obs-recovery-export').disabled=busy||!snapshot;$('obs-recovery-clear').disabled=busy||!snapshot;$('obs-recovery-import').disabled=busy;$('obs-connect').disabled=busy;$('obs-disconnect').disabled=busy;$('obs-scene-select').disabled=busy||!client.ready;$('obs-align').disabled=busy||!inspection||!client.ready;$('obs-switch').disabled=busy||!inspection||!client.ready;$('obs-restore').disabled=busy||!snapshot||!client.ready;$('obs-create-scene').disabled=busy||!client.ready;$('media-obs-create').disabled=busy}
  function clear(){inspection=null;$('obs-mapping').hidden=true;$('obs-sources').replaceChildren();enabled()}
  async function inspect(name){clear();const found=await inspectObs(client,name||undefined);inspection={...found,explicit:!!name};$('obs-scene').textContent='Selected OBS scene: '+found.scene;for(const [part,label] of [['game','Gameplay'],['camera','Facecam'],['chat','Optional chat']]){const field=document.createElement('label');field.textContent=label;const select=document.createElement('select');select.dataset.obsPart=part;select.add(new Option('Do not change',''));for(const item of found.items)select.add(new Option(item.sourceName+' (#'+item.sceneItemId+')',String(item.sceneItemId)));field.append(select);$('obs-sources').append(field)}$('obs-mapping').hidden=false;announce('Inspect complete. Map existing sources explicitly.')}
  async function run(fn){if(busy)return;busy=true;enabled();try{await fn()}catch(e){announce(e.message)}finally{busy=false;enabled()}}
@@ -21,5 +21,19 @@ export function mountObsPanel(getLayout){
  $('obs-recovery-import').onclick=()=>$('obs-recovery-file').click();
  $('obs-recovery-file').onchange=e=>run(async()=>{const file=e.target.files[0];try{if(!file)return;if(file.size>32768)throw Error('Recovery file too large');const next=validateSnapshot(JSON.parse(await file.text()));if(snapshot&&!confirm('Replace the saved recovery snapshot? Export it first if needed.'))return;saveRecovery(next);announce('Recovery loaded; no OBS changes made')}finally{e.target.value=''}});
  $('obs-recovery-clear').onclick=()=>{if(snapshot&&confirm('Discard saved OBS recovery without restoring transforms?')){try{clearRecovery();announce('Recovery discarded; OBS unchanged')}catch(e){announce(e.message)}}};
+ $('media-obs-create').onclick=()=>run(async()=>{
+  const result=$('media-obs-result'),state=getLayout();if(!state.published){result.textContent='Publish your current layout before setting up OBS.';return}
+  if(!confirm('Create a new OBS rehearsal scene with a camera, microphone and overlay? Existing sources are not changed. Streaming and recording must be stopped.'))return;
+  releaseMedia();const password=$('media-obs-password').value;$('media-obs-password').value='';
+  result.textContent='Connecting to OBS and preparing media…';
+  try{
+   if(!client.ready){await client.connect(password);const socket=client.socket;socket?.addEventListener('close',()=>{if(client.socket&&client.socket!==socket)return;clear();announce('OBS connection closed')},{once:true})}
+   const name='KappaDex Media '+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,17);
+   const choose=async (items,label)=>{if(items.length===1)return items[0];if(!items.length)return null;const raw=prompt(label+' (enter number):\n'+items.map((x,i)=>(i+1)+'. '+x.name).join('\n'),'1');if(raw===null||!/^\d+$/.test(raw))return null;return items[Number(raw)-1]||null};
+   const done=await createMediaRehearsalScene(client,name,state.overlayUrl,state.layout.camera,choose);
+   result.textContent='Created '+done.scene+' · '+done.media.cameraName+' · '+done.media.micName+(done.media.globalMic?' (existing global mic)':'')+'. Open the scene in OBS, confirm camera and audio signal, and add game capture. No output started.';
+   const scenes=await listObsScenes(client);$('obs-scene-select').replaceChildren(new Option('Current program scene',''));for(const s of scenes)$('obs-scene-select').add(new Option(s,s));$('obs-scene-select').value=done.scene;await inspect(done.scene);
+  }catch(e){result.textContent=e.message;announce(e.message)}
+ });
  enabled();window.addEventListener('pagehide',()=>client.close());
 }

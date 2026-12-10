@@ -11,3 +11,6 @@ Default experience is Play & stream: six party slots, spoiler-safe Pokémon sear
 
 ## Quick Start / Smart Connect
 Routine live actions accessible from primary workspace: add discovered Pokémon to first empty slot (exact preferred sprite on Desktop, manual entry on Lite), record encounter, increment shiny counter, polls, profiles and honest connection status. All mutations are draft-only until explicit publication. OBS scene creation/alignment remains explicitly confirmed and idle-only.
+
+## Immediate media setup
+Primary header exposes camera/audio setup in both editions; local camera and mic test uses explicit permission and releases on close. Windows Desktop can create a new OBS media rehearsal scene with native camera/mic and overlay after explicit confirmation, only idle. Lite does not broadcast media. Game and system audio remain OBS-managed.

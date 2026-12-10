@@ -32,3 +32,6 @@ Shares new default composition and Settings disclosure with Desktop. Existing st
 
 ## Quick Start — 2026-12-10
 Shared live panel adds manual Pokémon names to first empty slot; optional local artwork remains per-slot. OBS and Twitch chips hidden in Lite. Other quick actions use shared draft, archive and profile interfaces. No external services or private sprites added. Browser CI pending.
+
+## Local media test
+Shared camera/audio button uses browser permissions, muted local video and Web Audio analyser without speaker connection. No camera/mic included in published Lite output; no stream/record or OBS controls. Close stops local devices. Browser secure context required.

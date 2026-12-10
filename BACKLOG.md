@@ -77,3 +77,7 @@ Concurrent with (not a substitute for) P0 release acceptance. Existing 1.0 promo
 - [ ] Review acquisition manifest after user-side download; no private pack redistribution without clearance.
 
 Quick Start follow-up: new-adventure save-before-reset and missing-sprite manual fallback implemented; verify new-adventure rollback, profile capacity, and live isolation. Browser regression added for missing-sprite fallback; no physical acceptance yet.
+
+## P0 immediate media setup
+- [x] Prominent camera/audio action, local preview/meter, device selection, stop/mute and OBS native capture rehearsal.
+- [ ] Validate fake and physical device permissions, multiple/no devices, Windows OBS source selection, global mic/mixer duplication, game/system audio capture and physical rehearsal. No claim of live routing in Lite.

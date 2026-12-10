@@ -65,7 +65,7 @@ export async function switchIdleScene(client,scene){await idle(client);if(!(awai
 export function validateOverlayUrl(value){
  const u=new URL(value);if(u.protocol!=='http:'||!['127.0.0.1','localhost'].includes(u.hostname)||!u.port||u.username||u.password||u.hash||u.pathname!=='/overlay'||[...u.searchParams.keys()].some(k=>k!=='scene')||u.searchParams.getAll('scene').length>1||(u.searchParams.has('scene')&&!['balanced','gameplay','reaction','chatting'].includes(u.searchParams.get('scene'))))throw Error('Expected a KappaDex loopback overlay URL');return u.href;
 }
-export async function createRehearsalScene(client,name,value){
+export async function createRehearsalScene(client,name,value,{prepare=null}={}){
  const scene=String(name).trim(),url=validateOverlayUrl(value),inputName=scene+' — KappaDex Overlay';
  if(!/^[A-Za-z0-9 _.-]{1,64}$/.test(scene))throw Error('Use a scene name with 1–64 letters, digits, spaces, underscores, periods or hyphens');
  await idle(client);
@@ -76,6 +76,7 @@ export async function createRehearsalScene(client,name,value){
  let created=false,inputCreated=false;
  try{
   await idle(client);await client.request('CreateScene',{sceneName:scene});created=true;
+  const media=prepare?await prepare(scene):null;
   await idle(client);const input=await client.request('CreateInput',{sceneName:scene,inputName,inputKind:'browser_source',inputSettings:{is_local_file:false,url,width:1920,height:1080},sceneItemEnabled:true});inputCreated=true;
   if(!Number.isSafeInteger(input.sceneItemId))throw Error('OBS did not return an item ID');
   const settings=(await client.request('GetInputSettings',{inputName})).inputSettings;
@@ -83,7 +84,7 @@ export async function createRehearsalScene(client,name,value){
   const data={sceneName:scene,sceneItemId:input.sceneItemId},target=makeTransform({x:0,y:0,w:1920,h:1080});
   await idle(client);await client.request('SetSceneItemTransform',{...data,sceneItemTransform:target});
   const actual=(await client.request('GetSceneItemTransform',data)).sceneItemTransform;if(!actual||!transformMatches(actual,target))throw Error('Overlay transform readback mismatch');
-  return{scene,inputName,sceneItemId:input.sceneItemId};
+  return{scene,inputName,sceneItemId:input.sceneItemId,...(media?{media}:{})};
  }catch(e){throw Error(e.message+'; rehearsal setup may be partial. Scene acknowledged: '+created+'; input acknowledged: '+inputCreated+'. Inspect OBS; no automatic deletion performed.')}
 }
 
@@ -102,4 +103,45 @@ async function verifyWritable(client,collection,scene,p){
  const lock=await client.request('GetSceneItemLocked',p.data);
  if(lock.sceneItemLocked!==false)throw Error('Source locked or lock status unavailable');
  await idle(client);
+}
+
+// Windows native source setup. Existing sources are reused, never reconfigured.
+export async function createMediaRehearsalScene(client,name,url,cameraRect,choose=async items=>items.length===1?items[0]:null){
+ if(!cameraRect?.visible||!['x','y','w','h'].every(k=>Number.isFinite(cameraRect[k])))throw Error('The published layout must have a visible camera region');
+ await idle(client);
+ const [kinds,inputs,special]=await Promise.all([client.request('GetInputKindList',{unversioned:true}),client.request('GetInputList'),client.request('GetSpecialInputs')]);
+ const supported=kinds.inputKinds||[],existing=inputs.inputs||[],kind=x=>x.unversionedInputKind||x.inputKind;
+ const cameras=existing.filter(x=>kind(x)==='dshow_input'),globalMic=[special.mic1,special.mic2,special.mic3,special.mic4].find(x=>typeof x==='string'&&x);
+ const microphones=existing.filter(x=>kind(x)==='wasapi_input_capture');
+ if(!cameras.length&&!supported.includes('dshow_input'))throw Error('Windows OBS video capture source unavailable');
+ if(!globalMic&&!microphones.length&&!supported.includes('wasapi_input_capture'))throw Error('Windows OBS audio input source unavailable');
+ const camChoice=cameras.length?await choose(cameras.map(x=>({name:x.inputName,value:x.inputName})),'Select an existing OBS camera'):null;
+ if(cameras.length&&!camChoice)throw Error('Camera selection canceled');
+ const micChoice=!globalMic&&microphones.length?await choose(microphones.map(x=>({name:x.inputName,value:x.inputName})),'Select an existing OBS microphone'):null;
+ if(!globalMic&&microphones.length&&!micChoice)throw Error('Microphone selection canceled');
+ const cameraName=camChoice?.value||name+' — Camera',micName=globalMic||micChoice?.value||name+' — Microphone';
+ if((!camChoice&&existing.some(x=>x.inputName===cameraName))||(!globalMic&&!micChoice&&existing.some(x=>x.inputName===micName)))throw Error('Media source name already exists; choose a new scene name');
+ return createRehearsalScene(client,name,url,{prepare:async scene=>{
+  const attach=async sourceName=>{await idle(client);return client.request('CreateSceneItem',{sceneName:scene,sourceName,sceneItemEnabled:true})};
+  let cameraItem;
+  if(camChoice)cameraItem=await attach(cameraName);
+  else{
+   await idle(client);cameraItem=await client.request('CreateInput',{sceneName:scene,inputName:cameraName,inputKind:'dshow_input',inputSettings:{deactivate_when_not_showing:true},sceneItemEnabled:false});
+   const props=await client.request('GetInputPropertiesListPropertyItems',{inputName:cameraName,propertyName:'video_device_id'});
+   const devices=(props.propertyItems||[]).filter(x=>x.itemEnabled!==false&&typeof x.itemValue==='string'&&x.itemValue).map(x=>({name:x.itemName,value:x.itemValue}));
+   const chosen=await choose(devices,'Select webcam for OBS');if(!chosen||!devices.some(x=>x.value===chosen.value))throw Error('No webcam selected; inspect the new rehearsal scene');
+   await idle(client);await client.request('SetInputSettings',{inputName:cameraName,inputSettings:{video_device_id:chosen.value},overlay:true});
+   const settings=(await client.request('GetInputSettings',{inputName:cameraName})).inputSettings;
+   if(settings?.video_device_id!==chosen.value)throw Error('Camera device readback mismatch');
+   await idle(client);await client.request('SetSceneItemEnabled',{sceneName:scene,sceneItemId:cameraItem.sceneItemId,sceneItemEnabled:true});
+  }
+  if(!Number.isSafeInteger(cameraItem.sceneItemId))throw Error('Camera item ID unavailable');
+  const data={sceneName:scene,sceneItemId:cameraItem.sceneItemId},target=makeTransform(cameraRect);
+  await idle(client);await client.request('SetSceneItemTransform',{...data,sceneItemTransform:target});
+  if(!transformMatches((await client.request('GetSceneItemTransform',data)).sceneItemTransform||{},target))throw Error('Camera transform readback mismatch');
+  if(!globalMic){if(micChoice)await attach(micName);else{await idle(client);await client.request('CreateInput',{sceneName:scene,inputName:micName,inputKind:'wasapi_input_capture',inputSettings:{device_id:'default'},sceneItemEnabled:true});const settings=(await client.request('GetInputSettings',{inputName:micName})).inputSettings;if(settings?.device_id!=='default')throw Error('Default microphone readback mismatch')}}
+  const items=(await client.request('GetSceneItemList',{sceneName:scene})).sceneItems||[];
+  if(!items.some(x=>x.sourceName===cameraName&&x.sceneItemEnabled!==false)||(!globalMic&&!items.some(x=>x.sourceName===micName&&x.sceneItemEnabled!==false)))throw Error('Media scene item readback mismatch');
+  return {cameraName,micName,globalMic:!!globalMic};
+ }});
 }

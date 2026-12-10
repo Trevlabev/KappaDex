@@ -74,3 +74,7 @@ Replace simplified Lite editor with canonical KappaDex shell, workspace controls
 - Preserved draft/publish boundary, party history, settings and platform capabilities.
 
 Quick Start follow-up: manual name fallback, asynchronous assignment guards, safe new-adventure action retaining design, OBS close-event guard.
+
+## Media Quick Connect (development)
+- Visible camera/audio setup action with real local preview and microphone meter, device selectors and lifecycle cleanup.
+- Desktop: confirmed idle-only creation of native Windows camera/mic rehearsal scene, existing source reuse and overlay. Lite: local preview only.

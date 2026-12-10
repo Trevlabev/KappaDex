@@ -123,3 +123,6 @@ Added browser assertions for initial local library readiness, exact-name preferr
 Follow-up adds Desktop browser regression for missing preferred sprite and explicit manual fallback. New-adventure path implemented but not yet specifically exercised; verify named backup and unchanged published output before release. CI pending.
 
 Added Lite browser regression for save-before-reset: original party and journal restored from generated backup, design retained and published output unchanged. Test execution pending on this commit. Quick Start initial commit 8032caf passed Desktop 48635611063, Lite 48635611095 and Pages 48635609536.
+
+## Media Quick Connect implementation
+Added mock OBS test for reused camera/global microphone, overlay ordering, no existing input mutation and no output start. Browser tests assert prominent action; full CI and real devices pending. OBS protocol/property names based on upstream OBS WebSocket protocol and Windows DirectShow source. No physical device or live provider verification; no release promotion.

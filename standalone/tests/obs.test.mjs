@@ -23,3 +23,24 @@ test('rehearsal scene checks local URL, collisions, idle state and settings read
 import {validateSnapshot} from '../public/obs.mjs';
 test('recovery storage failure prevents all alignment writes',async()=>{const c=fake();await assert.rejects(alignObs(c,await inspectObs(c),{camera:1},layout,()=>{throw Error('storage failure')}),/storage failure/);assert.ok(!c.calls.includes('SetSceneItemTransform'))});
 test('persisted recovery checks collection and source lock before writing',async()=>{const c=fake();let snap;await alignObs(c,await inspectObs(c),{camera:1},layout,s=>snap=s);const saved=validateSnapshot(JSON.parse(JSON.stringify(snap)));assert.equal(saved.collection,'Collection');const d=fake();await assert.rejects(restoreObs(d,{...saved,collection:'Other'}),/collection differs/);assert.ok(!d.calls.includes('SetSceneItemTransform'));const locked=fake({locked:true});await assert.rejects(restoreObs(locked,saved),/locked/);assert.ok(!locked.calls.includes('SetSceneItemTransform'));assert.throws(()=>validateSnapshot({...saved,plans:[{...saved.plans[0],transform:{positionX:'bad'}}]}),/Invalid recovery coordinate/);assert.deepEqual(await restoreObs(d,saved),['Camera'])});
+
+import {createMediaRehearsalScene} from '../public/obs.mjs';
+test('media rehearsal reuses native camera and global mic, places camera before overlay, never starts output',async()=>{
+ const calls=[],items=[],transforms=new Map(),settings=new Map();let id=0;
+ const client={request:async(t,d={})=>{calls.push(t);switch(t){
+ case 'GetStreamStatus':case 'GetRecordStatus':return{outputActive:false};
+ case 'GetVideoSettings':return{baseWidth:1920,baseHeight:1080};
+ case 'GetInputKindList':return{inputKinds:['browser_source','dshow_input','wasapi_input_capture']};
+ case 'GetInputList':return{inputs:[{inputName:'Webcam',inputKind:'dshow_input'}]};
+ case 'GetSpecialInputs':return{mic1:'Mic/Aux'};
+ case 'GetSceneList':return{scenes:[{sceneName:'Existing'}]};case 'CreateScene':return{};
+ case 'CreateSceneItem':items.push({sourceName:d.sourceName,sceneItemEnabled:true});return{sceneItemId:++id};
+ case 'CreateInput':settings.set(d.inputName,d.inputSettings);items.push({sourceName:d.inputName,sceneItemEnabled:true});return{sceneItemId:++id};
+ case 'GetInputSettings':return{inputSettings:settings.get(d.inputName)};
+ case 'SetSceneItemTransform':transforms.set(d.sceneItemId,d.sceneItemTransform);return{};
+ case 'GetSceneItemTransform':return{sceneItemTransform:transforms.get(d.sceneItemId)};
+ case 'GetSceneItemList':return{sceneItems:items};default:throw Error(t)}}};
+ const result=await createMediaRehearsalScene(client,'Media','http://127.0.0.1:4180/overlay',{x:1320,y:96,w:576,h:324,visible:true});
+ assert.equal(result.media.cameraName,'Webcam');assert.equal(result.media.micName,'Mic/Aux');assert.equal(result.media.globalMic,true);assert.equal(items[0].sourceName,'Webcam');assert.equal(items[1].sourceName,'Media — KappaDex Overlay');
+ assert.ok(!calls.includes('SetInputSettings'));assert.ok(!calls.includes('StartStream'));assert.ok(!calls.includes('SetCurrentProgramScene'));
+});
