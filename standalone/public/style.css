@@ -298,3 +298,15 @@ body:not(.overlay) #workspace-nav button:not(.active):hover{background:#292d33}
 /* Local celebration canvas, independent of the composited stage. */
 .kd-celebration{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;background:transparent}
 @media(prefers-reduced-motion:reduce){.kd-celebration{display:none!important}}
+
+/* Operator-only asset library. */
+body:not(.overlay) #component-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+body:not(.overlay) .component-card{display:flex;gap:3px;min-width:0}
+body:not(.overlay) .component-card>button:first-child{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}
+body:not(.overlay) .component-card>button:last-child{padding:4px 6px;align-self:flex-start}
+body:not(.overlay) .component-card>button[aria-pressed=true]{color:var(--desk-accent)}
+body:not(.overlay) #component-list{display:grid;gap:8px}
+body:not(.overlay) .component-placed{border:1px solid var(--desk-line);border-radius:6px;min-width:0;display:grid;gap:8px;padding:10px}
+body:not(.overlay) .component-placed legend{color:var(--desk-text);font-size:12px;font-weight:600}
+body:not(.overlay) .component-placed .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+body:not(.overlay) .component-placed .fields label{min-width:0}
