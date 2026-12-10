@@ -1,4 +1,4 @@
-import {recordEncounter,cleanPoll,decorComponents,decorComponentValue,setDecorComponent} from './model.mjs';
+import {recordEncounter,cleanPoll,decorComponents,decorComponentValue,setDecorComponent,setPanelArt} from './model.mjs';
 export function mountDesk(api){
  const $=id=>document.getElementById(id),get=api.get,notify=api.notify;
  let active='party',aliases={},lastParty='',profileEntries=[],profileBusy=false;try{aliases=JSON.parse(localStorage.getItem('kd-form-labels')||'{}')||{}}catch{}
@@ -14,9 +14,28 @@ export function mountDesk(api){
  function gallery(variants,selected){const root=$('variant-gallery');root.replaceChildren();variants.slice(0,48).forEach(v=>{const b=button('',()=>api.chooseVariant(v.path));b.className=v.path===selected?'active':'';const im=element('img');im.src='/api/art?path='+encodeURIComponent(v.path);im.alt='';im.loading='lazy';b.append(im,element('span',alias(v.path)||v.label));root.append(b)});if(variants.length>48)root.append(element('small','First 48 shown; dropdown includes all.'))}
  function alias(path){return Object.hasOwn(aliases,path)&&typeof aliases[path]==='string'?aliases[path]:''}
  function saveAlias(path,label){if(!path||!label)return;aliases[path]=label.slice(0,60);try{localStorage.setItem('kd-form-labels',JSON.stringify(aliases))}catch{}}
- function decor(){const d=get().decor;$('decor-pattern').value=d.pattern;$('decor-opacity').value=d.opacity;$('decor-motion').checked=d.motion;for(const key of Object.keys(decorComponents))$('decor-'+key).value=decorComponentValue(d,key)}
+ function decor(){const d=get().decor;$('decor-pattern').value=d.pattern;$('decor-opacity').value=d.opacity;$('decor-motion').checked=d.motion;for(const key of Object.keys(decorComponents))$('decor-'+key).value=decorComponentValue(d,key);panelSkinStatus()}
+ function panelSkinStatus(){const on=!!get().decor.panelArt;$('decor-panel-status').textContent=on?'Local panel skin loaded.':'No local panel skin.';$('decor-panel-clear').disabled=!on}
  for(const key of Object.keys(decorComponents))$('decor-'+key).onchange=e=>api.mutateDesign(s=>setDecorComponent(s.decor,key,e.target.value));
- $('decor-pattern').onchange=e=>api.mutateDesign(s=>s.decor.pattern=e.target.value);$('decor-opacity').oninput=e=>api.mutate(s=>s.decor.opacity=Number(e.target.value));$('decor-motion').onchange=e=>api.mutate(s=>s.decor.motion=e.target.checked);$('decor-clear').onclick=()=>api.mutate(s=>s.decor.art='');
+ $('decor-pattern').onchange=e=>api.mutateDesign(s=>s.decor.pattern=e.target.value);
+ let panelImport=0;
+ $('decor-panel-clear').onclick=()=>{panelImport++;api.mutateDesign(s=>setPanelArt(s.decor,''));panelSkinStatus()};
+ $('decor-panel-file').onchange=async e=>{
+  const file=e.target.files[0],token=++panelImport;
+  try{
+   if(!file)return;
+   if(file.type!=='image/png'||file.size>4000000)throw Error('Choose a PNG under 4 MB');
+   const original=get(),decor=original.decor,previous=decor.panelArt;
+   const im=await createImageBitmap(file);let url;
+   try{
+    if(im.width!==im.height||im.width<24||im.width>2048)throw Error('Use a square PNG, 24–2048 pixels');
+    const c=document.createElement('canvas');c.width=c.height=Math.min(256,im.width);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    url=c.toDataURL('image/png');if(url.length>180000)throw Error('Panel skin too detailed; resize externally');
+   }finally{im.close()}
+   if(token!==panelImport||get()!==original||get().decor!==decor||get().decor.panelArt!==previous)throw Error('Design changed during panel import');
+   api.mutateDesign(s=>setPanelArt(s.decor,url));panelSkinStatus();
+  }catch(err){notify(err.message)}finally{if(token===panelImport)e.target.value=''}
+ };$('decor-opacity').oninput=e=>api.mutate(s=>s.decor.opacity=Number(e.target.value));$('decor-motion').onchange=e=>api.mutate(s=>s.decor.motion=e.target.checked);$('decor-clear').onclick=()=>api.mutate(s=>s.decor.art='');
  $('decor-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>12000000||!['image/png','image/jpeg','image/webp'].includes(f.type))throw Error('Use an image under 12 MB');const original=get(),im=await createImageBitmap(f);let url;try{const c=document.createElement('canvas'),scale=Math.min(1,1280/im.width,720/im.height);c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext('2d').drawImage(im,0,0,c.width,c.height);for(const q of [.85,.65,.45,.25]){url=c.toDataURL('image/webp',q);if(url.length<=350000)break}if(url.length>350000)throw Error('Image too detailed; resize externally')}finally{im.close()}if(get()!==original)throw Error('Project changed during import');api.mutate(s=>s.decor.art=url)}catch(err){notify(err.message)}finally{e.target.value=''}};
  function encounter(){const s=get();$('challenge').checked=s.challenge;$('challenge-limit').value=s.challengeLimit;$('challenge-missed').checked=s.challengeMissed;const root=$('encounter-log');root.replaceChildren();for(const [i,x] of [...s.encounterLog.entries()].reverse()){const d=element('div',undefined,'log-row');const text=element('div',undefined,'timeline-meta');text.append(element('strong',x.species),element('small',x.area+(x.at&&!Number.isNaN(Date.parse(x.at))?' · '+new Date(x.at).toLocaleDateString():'')));d.dataset.outcome=x.outcome;const marker=element('span',String(i+1).padStart(2,'0'),'timeline-index');d.append(marker,text,element('span',x.outcome,'timeline-outcome'));const remove=button('Remove',()=>{if(confirm('Remove this private encounter record?')){api.mutate(s=>s.encounterLog.splice(i,1));encounter()}});remove.setAttribute('aria-label','Remove encounter '+x.species+' at '+x.area);d.append(remove);root.append(d)}if(!root.children.length)root.append(element('p','No encounters recorded. Record your first discovery in the Journal inspector.','empty-state'));const q=$('archive-search').value.trim().toLowerCase();for(const row of root.querySelectorAll('.log-row'))row.hidden=!!q&&!row.textContent.toLowerCase().includes(q)}
  $('challenge').onchange=e=>api.mutate(s=>s.challenge=e.target.checked);
