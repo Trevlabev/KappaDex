@@ -1,5 +1,7 @@
+import {mountTwitchPanel} from './twitch-panel.mjs';
 import {recordEncounter,cleanPoll} from './model.mjs';
 export function mountDesk(api){
+ mountTwitchPanel();
  const $=id=>document.getElementById(id),get=api.get,notify=api.notify;
  let active='party',aliases={},lastParty='',profileEntries=[],profileBusy=false;try{aliases=JSON.parse(localStorage.getItem('kd-form-labels')||'{}')||{}}catch{}
  function setInspector(open){document.body.dataset.inspector=open?'open':'closed';$('inspector-toggle').setAttribute('aria-expanded',String(open))}
