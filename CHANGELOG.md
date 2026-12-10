@@ -15,3 +15,9 @@ Explicit unverified artwork provenance, palette/pose filtering, strict ambiguous
 Independent repository, three workspaces, layout snap/aspect lock/alignment/keyboard nudges/layer order/20-step history, private archive summary/search/recap/death records and custom rules; original studio brand assets, configurable encounter allowance and design-only profile reuse.
 ## 0.3.2
 Migrated verified baseline: 12-step party history, local art, profiles/checkpoints, OBS v5 inspection/idle alignment/restore, manual polls and explicit publish. Original studio copy preserved for rollback.
+
+
+## Unreleased — feature/overlay-ecosystem
+- Six selectable broadcast themes and new static starfield pattern.
+- Theme selection participates in design undo/redo; selected theme has aria-pressed state.
+- Added focused model/render tests and external asset provenance. No new runtime dependencies or public artwork.
