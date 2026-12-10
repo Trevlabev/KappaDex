@@ -42,3 +42,5 @@ Standalone secondary pages /download/, /setup/, /showcase/, /support/ and browse
 
 
 Lite alpha follow-up: broadcast dirty-state comparison uses the same public snapshot as publication, so private journal edits alone do not incorrectly mark the overlay unpublished. Equivalent synthetic assertion passed; browser qualification pending. Homepage and desktop source unchanged.
+
+Unreleased: browser Lite adopts the canonical graphics library and effects engine, adds same-profile published celebration and a main-only automated shared-module synchronization and browser QA workflow.
