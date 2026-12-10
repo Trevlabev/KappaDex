@@ -96,3 +96,7 @@ Broadened static audit coverage and introduced independent website QA CI and pin
 Searchable Pokémon selection, palette controls, Lite local pack support, original bounded animated image preservation and automatic two-frame strip animation.
 
 Party 03: default searchable online sprite catalog for Lite, animation-first fallback, local override in Settings, and fill missing existing party art.
+
+
+## Unreleased — product website v2 (2026-12-10)
+Product homepage, real shared-renderer sample, free distribution, edition comparison, FAQ and onboarding updates. No app/installer release.

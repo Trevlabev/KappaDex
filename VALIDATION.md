@@ -159,3 +159,7 @@ Party 01 initial Lite regression failed because legacy CSS hid the artwork panel
 Party 02: a6e5bd9 Desktop/runtime, static QA and Pages passed; Lite regression failed because the platform adapter still disabled Artwork even after CSS correction (run 48647024805, job 149511832086). Removed that disabled state; added explicit no-library fallback regression. Coverage export and fill-missing implementation not yet directly browser-tested. New CI pending.
 
 Party 03 tree audit: 1,025/1,025 base normal and shiny, 1,347/1,351 normal and shiny form records; 1,025 base species with animated-file entries for both palettes; four Koraidon/Miraidon ride variants absent. Tree presence only, not decoded or license clearance. Unit coverage and synthetic browser default shiny and optional local import tests added. CI pending. No private archive access.
+
+
+## Website v2 — 2026-12-10
+Equivalent expanded static checks on five changed pages/CSS and three negative fixtures passed. Preview syntax and absence of storage/media APIs checked. Full CI and actual Chromium/HTTPS delivery pending; no runtime acceptance claimed.

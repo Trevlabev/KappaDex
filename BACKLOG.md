@@ -99,3 +99,6 @@ Website QA follow-up (2026-12-10): run and inspect the new read-only CI gate; ve
 Party 01: test real Rejuvenation metadata and animation formats; verify local folder and selector ergonomics. Browser folder reconnect required on reload; future durable permission/storage work optional. Public default pack rights unresolved.
 
 Party 03: verify actual pinned source requests, default shiny add and animation, local override, per-file Rejuvenation audit when private catalog accessible; resolve rights before bundling public artwork. Four ride-variant gaps documented.
+
+
+Website v2: verify sample scene/theme/counter/reset controls, mobile/desktop frame, arrival and official HTTPS. Capture genuine application screenshots separately. Preserve user projects.

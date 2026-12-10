@@ -125,3 +125,7 @@ Party 01 follow-up: synthetic browser folder fixture exercises partial search, e
 Party 02: user browser inspection confirmed two name-only shiny Eevee slots and no connected pack. Existing private pack 1,025 species / 7,888 variants verified in historical installer record, not on current device. Removed remaining Lite artwork disable flag, made library connection prominent, prevented silent manual add, added coverage report and missing-party-art fill. No private assets committed; new CI pending.
 
 Party 03 default online Lite catalog and optional sprite-folder settings implemented. 1,025/1,025 base normal and shiny, 1,347/1,351 normal and shiny form records; 1,025 base species with animated-file entries for both palettes; four Koraidon/Miraidon ride variants absent. Tree presence only, not decoded or license clearance. Private artwork remains outside public deploy; no bulk binary downloads. Actual provider browser, image decoding and CI pending.
+
+
+## Website v2 — 2026-12-10
+Creator-first product hub and isolated shared-renderer sample, current Lite/media descriptions and revised guides; no application/runtime changes. Static checks passed; browser/provider pending. See WEBSITE.md.
