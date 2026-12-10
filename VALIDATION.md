@@ -121,3 +121,5 @@ Model test added for default geometry, 16:9 facecam, neutral channel, palette an
 Added browser assertions for initial local library readiness, exact-name preferred sprite assignment, unpublished state, undo, Lite manual quick-add and hidden unsupported integrations. Shared canonical modules mirrored into Lite. New CI results not yet observed; physical OBS, Twitch authorization, live provider, actual Rejuvenation pack and visual creator acceptance remain unverified. Prior curated startup CI passed.
 
 Follow-up adds Desktop browser regression for missing preferred sprite and explicit manual fallback. New-adventure path implemented but not yet specifically exercised; verify named backup and unchanged published output before release. CI pending.
+
+Added Lite browser regression for save-before-reset: original party and journal restored from generated backup, design retained and published output unchanged. Test execution pending on this commit. Quick Start initial commit 8032caf passed Desktop 48635611063, Lite 48635611095 and Pages 48635609536.
