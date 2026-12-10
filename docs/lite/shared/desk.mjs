@@ -70,11 +70,11 @@ export function mountDesk(api){
  $('quick-shiny').onclick=api.incrementShiny;
  $('quick-poll').onclick=()=>tab('poll');
  $('quick-projects').onclick=()=>tab('project');
- $('quick-library').onclick=()=>tab('artwork');
+ $('quick-library').onclick=()=>tab('artwork');$('quick-connect-library').onclick=()=>{tab('artwork');$('browser-library-folder').focus()};
  $('quick-obs').onclick=()=>{tab('obs');$('obs-panel').open=true;$('obs-password').focus()};
  $('quick-twitch').onclick=()=>tab('twitch');
  $('obs-open-guide').onclick=()=>{$('obs-panel').open=true;$('obs-password').focus()};
- if(!platform.desktop){$('quick-obs').hidden=true;$('quick-twitch').hidden=true;$('quick-library-status').textContent='Connect sprite folder';$('quick-library').dataset.state='idle';$('quick-add-feedback').textContent='Adds to the first empty slot. Artwork is optional.'}
+ if(!platform.desktop){$('quick-obs').hidden=true;$('quick-twitch').hidden=true;$('quick-library-status').textContent='Connect sprite folder';$('quick-library').dataset.state='idle';$('quick-add-feedback').textContent='Connect your sprite library to add Pokémon with artwork.';$('quick-connect-library').hidden=false}
  async function refreshQuickHealth(){if(!platform.desktop||healthBusy||document.visibilityState==='hidden')return;healthBusy=true;try{const res=await platform.request('/api/health',{cache:'no-store',signal:AbortSignal.timeout(3000)});if(!res.ok)throw Error('Unavailable');const v=await res.json();if(v.application!==platform.application)throw Error('Unavailable');$('quick-library-status').textContent=v.libraryReady?(v.librarySource==='rejuvenation'?'Rejuvenation ready':'Local pack ready'):v.libraryLoading?'Indexing…':'Pack missing';$('quick-library').dataset.state=v.libraryReady?'ready':v.libraryLoading?'checking':'idle'}catch{$('quick-library-status').textContent='Unavailable';$('quick-library').dataset.state='idle'}finally{healthBusy=false}}
  void refreshQuickHealth();const quickHealthTimer=setInterval(refreshQuickHealth,20000);document.addEventListener('visibilitychange',refreshQuickHealth);window.addEventListener('pagehide',()=>{clearInterval(quickHealthTimer);document.removeEventListener('visibilitychange',refreshQuickHealth)},{once:true});
 

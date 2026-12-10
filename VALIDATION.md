@@ -155,3 +155,5 @@ Schema compatibility, catalog parity and spoiler-safe palette tests added. No ac
 Party 01 follow-up: synthetic browser folder fixture exercises partial search, explicit shiny, original APNG byte preservation, undo; guard picker palette and stale suggestions. Camera preview defaults to full-frame fit; optional crop for operator preview. Local popup defaults to full-frame fit. CI pending.
 
 Party 01 initial Lite regression failed because legacy CSS hid the artwork panel despite selector support; removed the obsolete artwork-only hiding selectors, keeping OBS/Twitch exclusions. Revalidation pending.
+
+Party 02: a6e5bd9 Desktop/runtime, static QA and Pages passed; Lite regression failed because the platform adapter still disabled Artwork even after CSS correction (run 48647024805, job 149511832086). Removed that disabled state; added explicit no-library fallback regression. Coverage export and fill-missing implementation not yet directly browser-tested. New CI pending.

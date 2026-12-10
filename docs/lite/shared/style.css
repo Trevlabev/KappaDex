@@ -403,3 +403,5 @@ body:not(.overlay) .quick-add-row{grid-template-columns:minmax(0,1fr) 78px auto;
 
 /* Full camera framing by default; crop only on explicit choice. */
 #stage .local-camera-video,#stage [data-part=camera] .local-output-video{object-fit:contain}html[data-camera-fit=cover] #stage .local-camera-video,html[data-camera-fit=cover] #stage [data-part=camera] .local-output-video{object-fit:cover}
+
+#quick-connect-library{border-color:#77e6c3;color:#d5fff0;font-weight:700}#browser-library-coverage{font-size:12px;line-height:1.4}#browser-library button{margin-top:6px}

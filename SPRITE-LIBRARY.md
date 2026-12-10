@@ -9,3 +9,6 @@ This is a real library integration for the **website preview**, not the standalo
 Rights: the pack is optional, user-supplied and not licensed for redistribution by this project. Keep source art outside the repository and public deploy output. Do not commit extracted files, catalog, archives or private Drive links.
 
 Test: node --test tools/kappadex/sprite-library.test.cjs
+
+## Party 02 — Lite control room
+The private v14 pack was verified at 1,025 species / 7,888 battle and egg variants (installer/README.md). This does not certify every normal/shiny/form combination. Connect the existing extracted pack, use Export coverage report to audit indexed species and missing base normal/shiny artwork, and Fill missing party sprites to repair name-only entries without duplication. Unconnected Add now refuses silent name-only creation; explicit manual fallback remains. Local files only. The report is a local export and does not compare IDs against an external canonical roster.
