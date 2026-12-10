@@ -18,3 +18,6 @@ GitHub holds only source catalogs, code, specifications, public notices and synt
 Design integration target: standalone/public/model.mjs, render.mjs, app.mjs and overlay.mjs, preserving schema 1 and shared draft/publish isolation. Prefer native CSS/SVG and no new runtime dependencies until benchmarked. No OBS writes or release promotion in this phase.
 
 Status: initial native theme integration on feature branch; see PROJECT-STATE.md. Original archive acquisition is complete for the 20 supplied files; tsParticles was not supplied. First external design pack is in the private prototype workspace. No production release or runtime validation claimed.
+
+
+Decorative component library implemented on feature branch: independent frame, ornament and panel styles, three additional patterns, and local PNG edge skins. See themes/README.md and validation. External Kenney Panel Skins v0.1 contains twelve source PNGs and provenance; import through Design Studio > Decorative components > Local panel edge skin (PNG). No public artwork or promotion.
