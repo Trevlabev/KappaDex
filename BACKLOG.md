@@ -45,3 +45,16 @@ Website: verify new product hub and Lite launch at desktop/mobile, run website-t
 
 ## Canonical frontend gate — 2026-12-10
 Core browser recovery implemented and desktop/Lite CI green at b500d47. P0: verify Cloudflare deployment SHA and build configuration; validate current origin storage with creator acceptance; exercise full recovery import, remaining canvas/keyboard/artwork edge cases and accessibility. Keep browser-supported enhancements canonical; platform-only features must remain explicitly capability-gated. No new installer/version promotion. See LITE.md.
+
+## P0 parallel acquisition program — 2026-12-10
+Concurrent with (not a substitute for) P0 release acceptance. Existing 1.0 promotion gates remain.
+- [x] Expand optional source acquisition across composition, video, audio and animation.
+- [x] Retrieve and adapt a 30-design Tabler broadcast vector pack externally; importer/markup tested; real browser import and duplicate comparison pending.
+- [ ] Execute bulk snapshot downloader on a network-capable host; preserve per-source success/failure CSV and hashes. Review archive contents and exact license before any adaptation. Kenney downloads remain blocked in chat environment.
+- [ ] Composition: compare DOM/SVG interaction adapter with Moveable; benchmark Konva/Fabric only if existing renderer is insufficient.
+- [ ] Audio: compare Howler for alert playback, native Web Audio for routing/levels/DSP, WaveSurfer only for waveform editing.
+- [ ] Camera: browser capture lifecycle and permissions; evaluate PixiJS or other GPU compositing only for a measured gap; MediaPipe opt-in, not a required dependency.
+- [ ] Twitch: compare Twurple EventSub WebSocket against existing public-client session; retain read-only authorization, deduplication and bounded reconnect. OBS client replacement only if existing safety/behavior parity is demonstrated.
+- [ ] Expand library beyond current 64-graphic catalog to indexed packs with bounded persistence, safe raster/audio formats, scene templates, provenance, portability and cross-edition testing.
+- [ ] Evaluate older draft PR #3 against canonical frontend; no blind merge or unique-work deletion.
+- [ ] Proposed content targets remain planning targets, not installed counts. No release promotion on acquisition evidence alone.

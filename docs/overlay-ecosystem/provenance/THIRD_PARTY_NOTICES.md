@@ -10,3 +10,6 @@
 - Kenney: Pattern Pack publisher page indicates CC0; archive download failed in available environment. No pack acquisition or individual file verification claimed.
 
  Do not treat candidate repositories or downloaded archives as approved. For each approved source record upstream URL, exact commit or archive SHA-256, file path, authors, license text and SPDX identifier, modifications, dependency review, rights decision and required notices. Retain original license text with any future distribution.
+
+## External broadcast pack — 2026-12-10
+Tabler Icons, MIT, Paweł Kuna, same pinned commit 39628b9e7bed71aa7a75afb565faeadc6ce9c272; license blob 3e82379dab3fe93d9ee22251949604ed63ddea39. 30 outline designs retrieved via GitHub and adapted into external KappaDex-Tabler-Broadcast-Pack-v1.json. Exact upstream source URL and full notice on each entry; separate manifest lists per-file upstream blob IDs and extracted path checksums. JSON SHA-256 3c64186a9564bfe30a35b0e7fd5a174d4a3f694ecbd355280cfa0f1b7eeffe6e. No raw SVG markup is imported; runtime provides viewBox and styling. Import and markup tests passed; no browser acceptance or prior-pack deduplication. No artwork or archive committed. No additional third-party runtime code approved or integrated.

@@ -6,3 +6,6 @@ Desktop and browser Lite are one product. Canonical shared browser-safe modules 
 
 ## Canonical frontend gate
 The same canonical shell, CSS and controllers must serve Live and Lite; do not recreate a separate browser UI. Browser-specific logic belongs in the explicit platform adapter. Generate and commit Lite output alongside canonical changes, validate both editions and preserve old browser storage/recovery paths. Maintain public asset boundary and record actual browser and provider evidence separately. See LITE.md.
+
+## Parallel acquisition gate — 2026-12-10
+Asset and code acquisition is a permanent high-priority workstream, concurrent with original feature development and physical release acceptance. Existing release gates are unchanged. Prefer acquiring and evaluating mature implementations before building commodity media, audio, interaction or broadcast tooling. Keep raw snapshots and assets outside Git; distinguish discovery, downloaded, rights-reviewed, import-ready, integrated, tested and release-approved. Use explicit platform adapters and retain the shared canonical frontend. Record exact upstream revision, applicable file-level license, dependency/security review, modifications, performance and rollback. No automatic runtime import, private artwork distribution, or blanket approval of third-party repositories.

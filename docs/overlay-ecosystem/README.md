@@ -24,3 +24,11 @@ Pinned Canvas Confetti code is integrated with an optional shiny celebration, ma
 
 ## Increment 2
 Native data-only vector library supports external licensed JSON packs, local catalog/search/favorites, and bounded editable matte graphics persisted with design templates and published state. External Tabler vector pack prepared; see VECTOR-LIBRARY.md. No additional third-party runtime code or bundled artwork.
+
+## Parallel acquisition increment — 2026-12-10
+Run on a network-capable workstation from repo root:
+```powershell
+.\tools\overlay-acquisition\Get-OverlaySources.ps1 -IncludeLibraries
+```
+The optional catalog now includes Konva, Fabric.js, Moveable, Seriously.js, Tone.js, Howler.js, WaveSurfer.js and Lottie Web in addition to existing sources. Add -IncludeMediaPipe only when a large source snapshot is justified. Raw archives and manifests stay outside Git; use -SkipRepositories for asset-only acquisition or -SkipKenney for source-only acquisition. All archives remain pending review and are never executed automatically. PowerShell and live download execution are unverified in this chat environment.
+The external KappaDex-Tabler-Broadcast-Pack-v1.json contains 30 outline designs and is compatible with the existing vector pack contract; prior starter pack overlap unknown. Importer and markup checks passed; browser acceptance pending. Acquisition remains concurrent with original feature work and release qualification. See BACKLOG.md and third-party notices.

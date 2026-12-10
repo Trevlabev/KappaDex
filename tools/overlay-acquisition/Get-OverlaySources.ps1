@@ -4,6 +4,7 @@
 param(
     [string]$Root = (Join-Path $HOME 'Downloads\KappaDex\Overlay Ecosystem'),
     [switch]$IncludeLibraries,
+    [switch]$IncludeMediaPipe,
     [switch]$SkipRepositories,
     [switch]$SkipKenney
 )
@@ -41,8 +42,13 @@ $repos = @(
 if ($IncludeLibraries) {
     $repos += @('tabler/tabler-icons','lucide-icons/lucide','juliangarnier/anime',
         'tsparticles/tsparticles','pixijs/pixijs','catdad/canvas-confetti',
-        'twurple/twurple','obs-websocket-community-projects/obs-websocket-js')
+        'twurple/twurple','obs-websocket-community-projects/obs-websocket-js',
+        'konvajs/konva','fabricjs/fabric.js','daybrush/moveable',
+        'brianchirls/Seriously.js','Tonejs/Tone.js','goldfire/howler.js',
+        'katspaugh/wavesurfer.js','airbnb/lottie-web')
 }
+# MediaPipe is a large multi-platform source tree; acquire only by explicit opt-in.
+if ($IncludeMediaPipe) { $repos += 'google-ai-edge/mediapipe' }
 $packs = @(
     @{Slug='ui-pack-sci-fi'; Url='https://kenney.nl/media/pages/assets/ui-pack-sci-fi/b67c2acd31-1724181109/kenney_ui-pack-space-expansion.zip'},
     @{Slug='pattern-pack'; Url='https://kenney.nl/media/pages/assets/pattern-pack/e787377a73-1721940715/kenney_pattern-pack.zip'},

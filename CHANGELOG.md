@@ -52,3 +52,8 @@ Replace standalone clone with edition-centric landing page, real Lite launch, Wi
 
 ## Unreleased — canonical Lite recovery (2026-12-10)
 Replace simplified Lite editor with canonical KappaDex shell, workspace controls, styling and frontend behavior. Browser adapter retains legacy keys, supports explicit publication, named profiles, local file import and raw recovery export. Generated public files exclude native OBS/Twitch implementations and private artwork. Desktop and Lite CI passed; provider revision not independently confirmed. Installer and version unchanged.
+
+## Development acquisition — 2026-12-10 (no release version change)
+- Expanded optional external acquisition catalog for composition, video, audio and motion; MediaPipe separately opt-in.
+- External 30-design Tabler broadcast pack staged and validated against shared vector contract; not bundled.
+- Formalized acquisition as a parallel high-priority workstream. No application runtime or installer changes.
