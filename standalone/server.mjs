@@ -8,7 +8,7 @@ import {createVault} from './vault.mjs';
 import {acquireDataLock,atomicJson} from './storage.mjs';
 import {randomUUID} from 'node:crypto';
 import {createTwitchSession} from './twitch-session.mjs';
-const twitch=createTwitchSession({clientId:process.env.KAPPADEX_TWITCH_CLIENT_ID||''});
+const twitch=createTwitchSession({clientId:process.env.KAPPADEX_TWITCH_CLIENT_ID??'edfkjoqlh6ew1839orgy6gq0ncafxz'});
 setInterval(()=>{void twitch.validate()},60000).unref();
 import {defaults,cleanState,onAir,exactQuery,safeVariants} from './public/model.mjs';
 const require=createRequire(import.meta.url),{buildIndex,searchIndex}=require('../sprite-library.js');
