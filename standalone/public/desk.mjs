@@ -1,3 +1,4 @@
+import {mountComponents} from './component-panel.mjs';
 import {celebrate} from './effects.mjs';
 import {mountTwitchPanel} from './twitch-panel.mjs';
 import {recordEncounter,cleanPoll} from './model.mjs';
@@ -8,7 +9,7 @@ export function mountDesk(api){
  function setInspector(open){document.body.dataset.inspector=open?'open':'closed';$('inspector-toggle').setAttribute('aria-expanded',String(open))}
  $('inspector-toggle').onclick=()=>setInspector(document.body.dataset.inspector==='closed');
  $('inspector-width').oninput=e=>document.body.style.setProperty('--inspector-size',e.target.value+'px');
- function tab(name,reveal=true){active=name;const workspace=name==='style'?'design':name==='project'||name==='adventure'?'archive':'live';if(reveal)setInspector(true);document.body.dataset.workspace=workspace;const titles={design:'Design Studio',live:'Live Command',archive:'Adventure Archive'};$('workspace-title').textContent=titles[workspace];$('workspace-kicker').textContent={design:'COMPOSITION / PREPARE',live:'OPERATOR / BROADCAST',archive:'JOURNAL / PRIVATE'}[workspace];document.querySelectorAll('[data-workspace]').forEach(b=>{const on=b.dataset.workspace===workspace;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});document.querySelectorAll('[data-workspaces]').forEach(e=>e.hidden=!e.dataset.workspaces.split(' ').includes(workspace));document.querySelectorAll('[data-desk]').forEach(e=>e.hidden=e.dataset.desk!==name);document.querySelectorAll('[data-tab]').forEach(e=>{e.classList.toggle('active',e.dataset.tab===name);e.setAttribute('aria-pressed',String(e.dataset.tab===name))});api.workspaceChanged?.();if(name==='setup')refreshSetup()}
+ function tab(name,reveal=true){active=name;const workspace=['style','components'].includes(name)?'design':name==='project'||name==='adventure'?'archive':'live';if(reveal)setInspector(true);document.body.dataset.workspace=workspace;const titles={design:'Design Studio',live:'Live Command',archive:'Adventure Archive'};$('workspace-title').textContent=titles[workspace];$('workspace-kicker').textContent={design:'COMPOSITION / PREPARE',live:'OPERATOR / BROADCAST',archive:'JOURNAL / PRIVATE'}[workspace];document.querySelectorAll('[data-workspace]').forEach(b=>{const on=b.dataset.workspace===workspace;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});document.querySelectorAll('[data-workspaces]').forEach(e=>e.hidden=!e.dataset.workspaces.split(' ').includes(workspace));document.querySelectorAll('[data-desk]').forEach(e=>e.hidden=e.dataset.desk!==name);document.querySelectorAll('[data-tab]').forEach(e=>{e.classList.toggle('active',e.dataset.tab===name);e.setAttribute('aria-pressed',String(e.dataset.tab===name))});api.workspaceChanged?.();if(name==='setup')refreshSetup();if(name==='components')components.sync()}
  $('workspace-nav').onclick=e=>{const k=e.target.closest('[data-workspace]')?.dataset.workspace;if(k)tab({design:'style',live:'party',archive:'adventure'}[k])};
  $('desk-tabs').onclick=e=>{const t=e.target.dataset.tab;if(t)tab(t)};
  $('setup-twitch')?.addEventListener('click',()=>{$('desk-tabs').querySelector('[data-tab="twitch"]')?.click()});
@@ -50,7 +51,8 @@ export function mountDesk(api){
  $('setup-rehearsed').onchange=e=>{try{localStorage.setItem('kd-rehearsed-v1',e.target.checked?'yes':'no')}catch{}};
  $('setup-done').onclick=()=>{try{localStorage.setItem('kd-setup-seen-v1','yes')}catch{}$('first-run-setup').hidden=true;tab('party')};
  $('setup-diagnostics').onclick=async()=>{const v=await refreshSetup();const data={format:'kappadex-diagnostics',version:1,application:v?.application||'KappaDex Live',appVersion:v?.version||null,runtime:v?.runtime||null,connected:!!v,libraryReady:!!v?.libraryReady,libraryLoading:!!v?.libraryLoading,speciesCount:v?.speciesCount||0,variantCount:v?.variantCount||0,viewport:{width:innerWidth,height:innerHeight},rehearsalSelfReported:$('setup-rehearsed').checked};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=element('a');a.href=url;a.download='kappadex-diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('setup-result').textContent='Diagnostics exported; no private project content included.'};
- function sync(){quick();decor();encounter();poll();tab(active,false)}
+ const components=mountComponents(api);
+ function sync(){quick();decor();encounter();poll();components.sync();tab(active,false)}
  try{$('first-run-setup').hidden=localStorage.getItem('kd-setup-seen-v1')==='yes'}catch{$('first-run-setup').hidden=false} $('first-run-setup').onclick=()=>tab('setup');
  tab(active);profiles();return{tab,quick,gallery,alias,saveAlias,sync,profiles}
 }
