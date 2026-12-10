@@ -31,3 +31,7 @@ Unreleased: configure studio-supplied public Twitch client ID by default; includ
 Unreleased: six additional native color palettes; vendored ISC Canvas Confetti with opt-in published shiny celebration, local effect preview, reduced-motion and bounded cleanup. No schema version or installer change.
 
 Unreleased: data-only vector pack import, local Graphics library, search/favorites, editable matte graphic instances with provenance, undo/redo and schema-1 design persistence. External Tabler starter JSON pack prepared; no art bundled.
+
+
+## Unreleased — product website increment 02 (2026-12-10)
+Standalone start guide, branded 404, dependency inventory and static audit. Homepage unchanged; no application or installer release.

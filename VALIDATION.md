@@ -74,3 +74,7 @@ Twitch integrated run 48609816828: Linux, Windows runtime, browser-smoke and sou
 Overlay increment 1 CI run 48616015027 at commit 93a37862fd86c96a58b847ea2600bf7799e141af: Linux runtime, Windows runtime and Chromium smoke passed; package jobs queued at review. Tests cover opt-in backward compatibility, design roundtrip, replay prevention and actual browser preview/cleanup. Physical OBS effects and performance not verified. External Tabler starter ZIP CRC and SVG XML parsing passed; no runtime import. Kenney ZIP retrieval failed due to network.
 
 Overlay increment 2: CI run 48619709151 at 35778534a19542b430a3b3d45930bb0b32382c0b triggered with synthetic vector sanitizer/geometry/template tests and browser import, search, favorites, placement, undo/redo, draft isolation and published SVG assertions. Pending at initial review. External starter pack generated from CRC-checked ZIP; parsed 8 light SVGs and preserved MIT notice; real pack browser import and physical OBS not verified in this pass.
+
+
+## Product website increment 02 — 2026-12-10
+Equivalent static checks passed on three HTML documents; injected broken-link, duplicate-ID and invalid-JS cases detected. Exact homepage blob retained. Node CLI and live browser/provider checks pending. No runtime acceptance claimed. See WEBSITE.md.

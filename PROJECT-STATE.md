@@ -39,3 +39,7 @@ Pinned ISC canvas-confetti 1.9.4 vendored with full license; native six new pale
 
 ## Overlay integration increment 2 — 2026-12-10
 Native Graphics panel and data-only vector pack contract implemented on main. Local catalog/search/favorites, bounded X/Y/size/color/opacity, duplicate/remove and layout undo/redo; placed components persist through schema-1 state and design exports and render in shared matte without altering capture holes. External Tabler JSON pack (8 designs) assembled from staged SVGs with per-item source and MIT license; no artwork committed. CI run 48619709151 at 35778534a19542b430a3b3d45930bb0b32382c0b pending at initial review. No version/installer promotion. See docs/overlay-ecosystem/VECTOR-LIBRARY.md.
+
+
+## Product website increment 02 — 2026-12-10
+Homepage byte freeze; standalone /start/ and 404 pages, dependency inventory and repeatable static audit. Equivalent source checks passed; provider/browser/Node CLI verification pending. No runtime or installer release. See WEBSITE.md.
