@@ -82,13 +82,13 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
   for(const name of ['obs','twitch']){const b=document.querySelector('[data-tab="'+name+'"]');b.hidden=true;b.disabled=true}
   const setup=document.querySelector('[data-desk=setup]');set('[data-desk=setup]>h3','Prepare your browser workspace');set('[data-desk=setup]>p','Projects and output stay in this browser profile. Export a backup before clearing site data.');
   set('#setup-steps article:nth-child(1) strong','01 · Browser storage');
-  set('#setup-steps article:nth-child(2) strong','02 · Your artwork');set('#setup-steps article:nth-child(2) p:not([id])','Connect your extracted, authorized sprite pack once per browser session. The private Windows edition already includes the prepared library.');
+  set('#setup-steps article:nth-child(2) strong','02 · Your artwork');set('#setup-steps article:nth-child(2) p:not([id])','Default online sprites are available without setup. Optional game-specific artwork folders can be loaded in Settings → Sprites.');
   set('#setup-artwork','Open Pokémon selector');$('setup-obs').closest('article').hidden=true;$('setup-twitch').closest('article').hidden=true;
   set('#setup-steps article:nth-child(5) p','Export the current project before clearing storage or changing browsers. No account or cross-device sync.');
   set('[data-desk=project]>p','No accounts · browser-local storage only.');
   const recoveryDetails=document.querySelector('[data-desk=project] details');if(recoveryDetails){const paragraphs=recoveryDetails.querySelectorAll('p');if(paragraphs[1])paragraphs[1].textContent='The local graphic catalog and saved profiles use this origin. Export important projects and recovery data separately.'}
   set('#copy-positions','Copy layout positions');set('#spoiler + span','Spoiler-free label');
-  const info=document.createElement('p');info.textContent='Same-browser output only. Connect a local sprite folder for sprite lookup in Lite; OBS and Twitch integrations require the Windows edition. ';const link=document.createElement('a');link.href='../download/';link.textContent='Get KappaDex Live';info.append(link);setup.append(info);
+  const info=document.createElement('p');info.textContent='Same-browser output only. Default online sprites available; optional local folder in Settings. OBS and Twitch integrations require the Windows edition. ';const link=document.createElement('a');link.href='../download/';link.textContent='Get KappaDex Live';info.append(link);setup.append(info);
   const b=document.createElement('button');b.type='button';b.textContent='Export raw recovery data';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(recovery(),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='kappadex-lite-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};setup.append(b);
  }
  return {desktop:false,application:'KappaDex Lite',initial,configure,request,events,loadDraft,saveDraft,recovery,

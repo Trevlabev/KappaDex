@@ -97,3 +97,5 @@ Scene bank and source dashboard implemented. Next: validate actual devices and l
 Website QA follow-up (2026-12-10): run and inspect the new read-only CI gate; verify official-domain delivery, runtime requests, accessibility and performance; review shared arrival/media dependencies before migration. Application and release workstreams remain separate.
 
 Party 01: test real Rejuvenation metadata and animation formats; verify local folder and selector ergonomics. Browser folder reconnect required on reload; future durable permission/storage work optional. Public default pack rights unresolved.
+
+Party 03: verify actual pinned source requests, default shiny add and animation, local override, per-file Rejuvenation audit when private catalog accessible; resolve rights before bundling public artwork. Four ride-variant gaps documented.
