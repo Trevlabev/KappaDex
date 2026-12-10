@@ -61,3 +61,9 @@ Physical Windows launcher execution, private pack installer extraction on Window
 - 20 supplied ZIP archives opened, CRC and path checks passed, 15 repository filename SHA-256 values matched local bytes. External template bundle CRC, JSON sizes, WebP decoding and alpha checked. Six design files are below existing 350,000-character image and 1 MB template limits.
 - Added standalone/tests/overlay-ecosystem.test.mjs to verify six schema-1 theme round trips, safe fallbacks, deterministic bounded starfield, capture mask and absence of interactive handles in broadcast output.
 - Full runtime and browser CI, manual template import, visual fidelity and physical OBS not yet verified. Do not promote from feature branch on this evidence alone.
+
+
+## Decorative component library — 2026-12-10
+- Fetched branch model/render sources; executed six regression test bodies through a JavaScript assertion harness after removing module import/export syntax. All passed, including 1,000 decor combinations, canonical state ordering, legacy defaults, valid/invalid panel skin serialization, mask markup, and minimum geometry. This is not a full Node test-runner or browser execution.
+- Parsed edited JS module bodies for syntax in the harness. Added persistent Node tests and Playwright smoke assertions for local panel import, clear/undo, draft/publish isolation and capture transparency. Actual browser run and CI result pending; no actual OBS performance or visual QA claimed.
+- External Kenney panel pack: 12/12 square PNGs decoded and source-member hashes verified, ZIP CRC passed; three bundled CC0 licenses retained. Source dimensions 64 or 100 px. Pack is a prototype, not visually approved for nine-slice scaling.
