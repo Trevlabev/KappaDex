@@ -19,3 +19,10 @@ P0 next: physical creator rehearsal and defect correction, actual authorized pri
 - [ ] Audit Clawmark ornament/rendering candidates and Pokemon-specific party presentation before further code reuse.
 - [ ] Acquire missing tsParticles snapshot only if native effects prove insufficient; no new dependency without benchmark.
 - [ ] Review separate artwork, fonts, audio, and dependency licenses before any further imports.
+
+
+### Decorative components follow-up
+- [ ] Full CI and actual OBS validation, including capture transparency, responsive controls and imported panel edges on small regions.
+- [ ] Visual audit the twelve external Kenney skins; refine slice geometry per source if needed.
+- [ ] Consider per-layer overrides and independently positioned decorative layers after creator acceptance; current controls are global across scenes.
+- [ ] Next integration: adventure-specific widgets after targeted code and rights review.
