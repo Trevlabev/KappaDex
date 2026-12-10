@@ -20,3 +20,5 @@ P0 (expanded 1.0 scope): Twitch public-client registration, real device authoriz
 
 
 Website: verify desktop/mobile shell, arrival, preview, download guidance, cross-origin dependencies and canonical HTTPS before retiring fallback. Keep runtime acceptance and private-art boundary separate.
+
+Twitch public client ID supplied and configured; real authorization and chat/EventSub remain P0. Recheck Windows portable package after module manifest fix.
