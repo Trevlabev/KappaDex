@@ -58,3 +58,6 @@ Physical Windows launcher execution, private pack installer extraction on Window
 
 ## Graphite operator revision — 2026-12-10
 Candidate commit baca0b5e9e9c95debe78fe91515e79dfebcdc8bf. Static check: shared stylesheet prefix (14,498 characters) unchanged; transparent overlay body declaration retained; no runtime dependencies added. No browser screenshot, physical OBS or installer test performed in this pass. CI and visual acceptance required before merge/repackage.
+
+## Main graphite build — 2026-12-10
+Run 48550457752 on fd8d43445330aeaab451043fb3576b1e07cc00e4: windows-runtime, browser-smoke, runtime, package, windows-portable all successful. Portable artifact 16407042593; browser QA artifact 16408333247. Screenshot artifact exists; independent visual review and physical OBS still pending. Native setup was not rebuilt; existing fixed version/checksum cannot safely replace a differently hashed installation.
