@@ -20,3 +20,6 @@ Installer source commit 83f111326adbcf288b16d01ef9acc9ddade74bae. Windows instal
 
 ## Operator UI revision — 2026-12-10 (merged)
 Graphite control-room stylesheet replaces forest-green chrome with neutral surfaces, off-white primary actions, muted blue focus/selection, and semantic green status/branding. CSS-only, no dependencies or save-schema changes. Candidate commit baca0b5e9e9c95debe78fe91515e79dfebcdc8bf. Pull request CI passed (run 48550121279); merged into main at fd8d43445330aeaab451043fb3576b1e07cc00e4. Independent screenshot and creator acceptance pending; existing installer unchanged.
+
+## Graphite build and overlay consolidation — 2026-12-10
+Main build fd8d43445330aeaab451043fb3576b1e07cc00e4 passed all five CI jobs (run 48550457752). Portable Windows artifact: https://github.com/Trevlabev/KappaDex/actions/runs/48550457752/artifacts/16407042593. Browser QA: https://github.com/Trevlabev/KappaDex/actions/runs/48550457752/artifacts/16408333247. Existing overlay research consolidated into main at 11123b9db6fb0df788040bebd11116162a53b986; no runtime imports. Native installer still pins the prior payload and rejects a different payload in the same version directory; release version and checksum update plus Windows installer verification required. No new development branches.
