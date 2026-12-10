@@ -111,3 +111,5 @@ Source baseline 3dbedb2; components.mjs exact Git blob 887998bd15be73aa26e72e5e5
 
 ## Bundled graphics implementation — 2026-12-10
 Added model tests for 30 licensed unique graphics, combined catalog, duplicate/collision behavior, independent personal quota and fresh catalog; added desktop/Lite browser assertions for built-in availability and adjusted Lite synthetic selection. Exact canonical shared modules committed with downstream copies. Full CI not yet observed; browser, packaging and live deployment not claimed at this checkpoint. Previous baseline remains 8b1ea9b. No private artwork or new executable dependency.
+
+Upstream geometry recheck: all 30 pinned SVGs fetched independently; 29 matched initial source, trophy arc flags corrected directly from upstream, resulting 30/30 path-array matches. Complete embedded license compared against pinned LICENSE text after trimming terminal whitespace. Canonical and generated Lite module updated identically. Full CI remains pending at this checkpoint.
