@@ -48,7 +48,7 @@ jobs:
           path: standalone/kappadex-lite-*.png
           if-no-files-found: ignore
           retention-days: 7
-      - name: Commit generated modules only if main has not advanced
+      - name: Commit tested generated modules with non-force conflict protection
         shell: bash
         run: |
           set -euo pipefail
@@ -56,8 +56,24 @@ jobs:
             echo 'Shared modules are already current.'
             exit 0
           fi
+          tested=$(git rev-parse HEAD)
           git add -- docs/lite/shared/
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Sync tested KappaDex Lite shared modules'
-          git push origin HEAD:main
+          git diff --cached --binary -- docs/lite/shared/ > "$RUNNER_TEMP/lite-sync.patch"
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            latest=$(git rev-parse FETCH_HEAD)
+            if ! git diff --quiet "$tested" "$latest" -- standalone/public docs/lite website-tools/sync-lite.mjs website-tools/lite-test.mjs standalone/tests/lite-browser.mjs .github/workflows/lite-downstream.yml; then
+              echo 'Relevant source changed during validation; a newer workflow must validate it.'
+              exit 1
+            fi
+            # This checkout is disposable CI storage, not a user's working tree.
+            git reset --hard "$latest"
+            git apply --index "$RUNNER_TEMP/lite-sync.patch"
+            node website-tools/sync-lite.mjs
+            git commit -m 'Sync tested KappaDex Lite shared modules'
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          echo 'Main advanced or the repository rejected the write; rerun downstream validation.'
+          exit 1
