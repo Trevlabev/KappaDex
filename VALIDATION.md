@@ -143,3 +143,5 @@ Media 02 follow-up: retain old capture end handling when a replacement picker is
 Validation update: f21f77d Lite synthetic media regression (48640559057) and Pages (48640553747) passed; Linux/Windows runtime passed but Desktop browser-smoke (48640558961) failed the existing 1366×768 composition size/visibility assertion. The new mixer occupied the left preview column; moved it into scrollable inspector and retained original assertion. Revalidation pending; package was skipped on failed run.
 
 Added schema-1 migration test and Lite browser holding-scene selection, media exclusion and muted output regression. CI pending. Physical capture/OBS and provider delivery not verified.
+
+Media 03 initial Lite state test failed on synthetic renderer fixture lacking dataset; fixed fixture. Added explicit audio-enable assertion before holding and disabled resume assertion after. Corrected game preview track replacement and microphone-only activation. CI pending; not physical acceptance.

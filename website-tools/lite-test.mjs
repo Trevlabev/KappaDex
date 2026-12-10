@@ -16,7 +16,7 @@ const pub=(await (await read('/api/state?broadcast=1')).json()).state;assert.equ
 const before=mem.get(LIVE);assert.equal((await put(0,published)).status,409);assert.equal(mem.get(LIVE),before);fail=true;assert.equal((await put(1,published)).status,503);assert.equal(mem.get(LIVE),before);assert.throws(()=>p.saveDraft(loaded));fail=false;
 const asset={id:'test-line',name:'Test line',paths:['M2 2L22 22'],license:'Synthetic test',source:'Internal'};draft.decor.components=[{asset,x:4,y:120,size:24,color:'accent',opacity:100}];draft.decor.celebrate=true;
 res=await put(1,draft);assert.equal(res.status,200);const next=(await res.json()).state;assert.deepEqual(next.decor.components,draft.decor.components);
-const el={style:{},innerHTML:''};renderStage(el,next,false,'',next.scene,false);assert.match(el.innerHTML,/data-component="0"/);assert.doesNotMatch(el.innerHTML,/Secret|private note|data-drag=/);
+const el={style:{},dataset:{},innerHTML:''};renderStage(el,next,false,'',next.scene,false);assert.match(el.innerHTML,/data-component="0"/);assert.doesNotMatch(el.innerHTML,/Secret|private note|data-drag=/);
 res=await read('/api/profiles',{method:'POST',body:JSON.stringify({name:'Test',state:draft})});assert.equal(res.status,201);const id=(await res.json()).id;assert.equal((await (await read('/api/profiles?id='+id)).json()).state.journal[0].text,'private note');
 assert.equal((await read('/api/profiles',{method:'PATCH',body:JSON.stringify({id,action:'rename',name:'Renamed'})})).status,200);
 assert.equal((await (await read('/api/profiles')).json()).entries[0].name,'Renamed');

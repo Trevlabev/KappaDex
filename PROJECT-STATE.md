@@ -110,3 +110,5 @@ Validation update: f21f77d Lite synthetic media regression (48640559057) and Pag
 
 ## Unified source dashboard / scene bank — 2026-12-10
 Added live inspector source status controls and seven quick scenes with three original holding screens. Schema 1 preserved, existing geometry retained, new scenes filled by defaults. Holding render suppresses all capture/party windows even if configured visible. Lite media output suppresses audio on published holding screens; OBS remains independent. Draft selection does not publish. Browser migration, scene and media-output assertions added; latest CI pending, no hardware or custom-domain claim.
+
+Media 03 follow-up: fixed fake DOM dataset test, game preview track replacement, microphone-only preview setup and holding-screen audio reset. No automatic local audio resume. Existing OBS audio independence unchanged.

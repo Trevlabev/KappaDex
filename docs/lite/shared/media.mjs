@@ -17,12 +17,12 @@ export function mountMedia({desktop=true,devices=globalThis.navigator?.mediaDevi
    if(hasVideo){video.srcObject=s;video.hidden=false;void video.play().catch(()=>{})}
    if(hasAudio){$('media-mute').disabled=false;meterStart(s,token)}
    for(const t of s.getTracks())t.addEventListener('ended',()=>{if(token!==epoch)return;stop();say('A device disconnected. Test again to reconnect.')},{once:true});
-   start.dataset.media='ready';$('media-use-preview').disabled=!hasVideo;say((hasVideo?'Camera ready':'Camera unavailable')+' · '+(hasAudio?'Microphone ready':'Microphone unavailable')+' — local preview only.');
+   start.dataset.media='ready';$('media-use-preview').disabled=!hasVideo&&!hasAudio;say((hasVideo?'Camera ready':'Camera unavailable')+' · '+(hasAudio?'Microphone ready':'Microphone unavailable')+' — local preview only.');
    try{await list()}catch{}
   }catch(e){if(token===epoch)say('Could not access devices: '+(e.name==='NotAllowedError'?'permission denied. Allow camera/microphone in browser settings, then retry.':e.name==='NotFoundError'?'no matching device found. Connect one and retry.':e.name==='NotReadableError'?'device busy or unavailable. Close competing apps and retry.':String(e.message||e)))}finally{if(token===epoch){busy=false;$('media-retry').disabled=false}}
  }
  start.onclick=()=>{if(!dialog.open)dialog.showModal();if(stream?.getTracks().some(t=>t.readyState==='live')){say('Devices connected. Choose Use in main preview to continue.');return}void test()};
- $('media-use-preview').onclick=()=>{if(!stream?.getVideoTracks().some(t=>t.readyState==='live'))return;keepPreview=true;$('media-preview-stop').hidden=false;attachPreview();onChange();dialog.close()};
+ $('media-use-preview').onclick=()=>{if(!stream?.getTracks().some(t=>t.readyState==='live'))return;keepPreview=true;$('media-preview-stop').hidden=false;attachPreview();onChange();dialog.close()};
  $('media-preview-stop').onclick=()=>{stop();say('Local devices stopped.')};
  $('media-retry').onclick=()=>void test();$('media-stop').onclick=()=>{stop();say('Local devices stopped.')};$('media-close').onclick=()=>{stop();dialog.close()};dialog.addEventListener('close',()=>{if(!keepPreview)stop();$('media-obs-password').value=''});dialog.addEventListener('cancel',()=>stop());
  $('media-mute').onclick=()=>{const tracks=stream?.getAudioTracks()||[];if(!tracks.length)return;const muted=tracks.some(t=>t.enabled);for(const t of tracks)t.enabled=!muted;$('media-mute').setAttribute('aria-pressed',String(muted));$('media-mute').textContent=muted?'Unmute test mic':'Mute test mic';if(muted)meter.value=0;onChange()};
