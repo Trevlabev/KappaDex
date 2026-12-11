@@ -1,5 +1,6 @@
 import confetti from './vendor-confetti.mjs';
 import platform from './platform.mjs';
+import {readBundledHoldingClip} from './holding-presets.mjs';
 import {cleanPopupSettings,popupKind,popupText,popupSpecs,cleanCatchBatch,cleanCatchEvent,cleanStartingCountdown,startingRemainingMs,startingClockText} from './model.mjs';
 
 // An initial snapshot, reconnect, skipped revision or counter reset is never a celebration.
@@ -154,13 +155,13 @@ export function syncStartingMedia(stage,silent=true){
   if(current){startingMedia.delete(stage);current.dispose();stage.dispatchEvent(new Event('kd-starting-media'))}current=null;
  }
  if(!active){const status=kind?'disabled':'off';if(stage.dataset.startingState!==status)reportStarting(stage,status);return}
- if(current){if(!current.disposed&&current.video&&current.video.parentNode!==stage)stage.append(current.video);if(!current.retryAt||Date.now()<current.retryAt)return;startingMedia.delete(stage);current.dispose()}
+ if(current){if(!current.disposed&&current.video&&current.video.parentNode!==stage)stage.append(current.video);if(!current.disposed&&current.label&&current.label.parentNode!==stage)stage.append(current.label);if(!current.retryAt||Date.now()<current.retryAt)return;startingMedia.delete(stage);current.dispose()}
  current={key,silent,video:null,disposed:false,retryAt:0,dispose(){this.disposed=true;if(this.video){this.video.pause();this.video.removeAttribute('src');this.video.load();this.video.remove()}this.label?.remove();if(this.url)URL.revokeObjectURL(this.url)}};
  startingMedia.set(stage,current);reportStarting(stage,'loading');
  const fail=state=>{if(current.disposed)return;current.dispose();current.retryAt=Date.now()+1500;reportStarting(stage,state);stage.dispatchEvent(new Event('kd-starting-media'))};
  void (async()=>{try{
-  const blob=await readMotionClip(kind);if(current.disposed)return;if(!blob){fail('missing');return}
-  const v=document.createElement('video');current.video=v;current.url=URL.createObjectURL(blob);v.className='kd-starting-media';v.dataset.startingMedia='true';v.dataset.holdingKind=kind;v.loop=true;v.playsInline=true;v.muted=true;v.preload='auto';v.setAttribute('aria-label',kind==='starting-soon'?'Starting soon animation':'Be right back animation');v.hidden=true;
+  let blob=null;try{blob=await readMotionClip(kind)}catch{}if(current.disposed)return;const source=blob?'local':'bundled';if(!blob)blob=await readBundledHoldingClip(kind);if(current.disposed)return;if(!blob){fail('missing');return}
+  const v=document.createElement('video');current.video=v;current.url=URL.createObjectURL(blob);v.className='kd-starting-media';v.dataset.startingMedia='true';v.dataset.holdingKind=kind;v.dataset.holdingSource=source;v.loop=true;v.playsInline=true;v.muted=true;v.preload='auto';v.setAttribute('aria-label',kind==='starting-soon'?'Starting soon animation':'Be right back animation');v.hidden=true;
   v.onloadeddata=()=>{if(current.disposed)return;v.hidden=false;if(kind==='be-right-back'){const label=document.createElement('div');label.className='kd-brb-label';label.dataset.startingMedia='true';label.textContent='BE RIGHT BACK';current.label=label;stage.append(label)}reportStarting(stage,'playing',v.muted?'muted':'on');stage.dispatchEvent(new Event('kd-starting-media'));if(!silent)void setStartingAudio(stage,true)};
   v.onerror=()=>fail('error');v.src=current.url;stage.append(v);try{await v.play()}catch{if(!current.disposed)fail('error')}
  }catch{fail('error')}})();
