@@ -149,3 +149,7 @@ Canonical main already implements the Adventure/Motion storage and PC UI, supers
 
 ## 2026-12-11 — Capture acquisition / placement separation
 Baseline c043a42 passed all four workflow runs (48842360961 Desktop, 48842361023 Lite, 48842361012 Studio, 48842360992 static QA). Capture stage now records acquisition with a durable event ID and persists pending placement before queueing an acquisition popup. Explicit Catch & publish or clean-draft auto mode can publish the capture while the party remains unchanged; placement subsequently changes ownership without another capture notification. Legacy pending records without an event ID still record once at placement. Pending identities included in archive count/inspection; cancellation leaves capture pending. Added model and full-party browser regression. Existing procedural fallback and local production ZIP/WebM importer preserved; both connected Capture Effects folders again returned no accessible children. No approved artwork verification or installer promotion. New CI required.
+
+
+## 2026-12-11 — Acquisition placement visuals
+Reused canonical sprite and ball-icon rendering in a destination comparison card, added PC ball icons/HP metadata, included pending Pokémon in discoveries and private recap export, rechecked fast-placement vacancy after acquisition publication, and extended projected roster transitions to occupied/empty slot changes with reduced-motion respect. Full-party browser regression asserts outgoing identity preview. No new artwork or runtime dependency. Final validation required.

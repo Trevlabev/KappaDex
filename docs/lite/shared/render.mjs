@@ -7,7 +7,7 @@ function classicParty(s){return `<div class="team">${s.party.map((p,i)=>`<div cl
 // Code-drawn schematic indicators; no acquired artwork is bundled.
 const captureColors={"Poké Ball":["#d95557",""],"Great Ball":["#4279d1","◆"],"Ultra Ball":["#292e38","U"],"Master Ball":["#9062bb","M"],"Premier Ball":["#e8ece9",""],"Safari Ball":["#6c8e50","S"],"Sport Ball":["#e38242","S"],"Level Ball":["#242b33","V"],"Lure Ball":["#4888a9","L"],"Moon Ball":["#3d709b","☾"],"Friend Ball":["#7caa50","✦"],"Love Ball":["#e18baa","♥"],"Heavy Ball":["#8394a4","H"],"Fast Ball":["#d96b4d","ϟ"],"Repeat Ball":["#e18137","↻"],"Timer Ball":["#e4e5df","T"],"Nest Ball":["#9ca66a","N"],"Net Ball":["#368f91","#"],"Dive Ball":["#65a6ce","≋"],"Luxury Ball":["#29282f","═"],"Heal Ball":["#e5afc4","+"],"Quick Ball":["#3983c6","X"],"Dusk Ball":["#315b46","◒"],"Cherish Ball":["#ca5559","●"],"Park Ball":["#ddc452","P"],"Dream Ball":["#c982b8","D"],"Beast Ball":["#5075b6","B"],"Custom":["#738f99","?"]};
 const conditions={Burned:"BRN",Poisoned:"PSN",Paralyzed:"PAR",Asleep:"SLP",Frozen:"FRZ",Fainted:"FNT",Unknown:"?"};
-function captureIcon(p){
+export function captureIcon(p){
  const label=ballName(p);if(!label)return "";
  const [tone,symbol]=captureColors[p.ball]||captureColors.Custom;
  return '<svg class="projected-ball" viewBox="0 0 32 32" role="img" aria-label="'+esc(label)+'"><title>'+esc(label)+'</title><circle cx="16" cy="16" r="14" fill="#e9efec" stroke="#101921" stroke-width="2"/><path d="M2 16a14 14 0 0 1 28 0Z" fill="'+tone+'"/>'+(symbol?'<text x="16" y="12.5" font-family="system-ui,sans-serif" font-size="10" font-weight="800" text-anchor="middle" fill="'+(["Heavy Ball","Timer Ball","Nest Ball","Park Ball","Heal Ball"].includes(p.ball)?"#24323a":"#fff")+'">'+esc(symbol)+'</text>':'')+'<path d="M2 16h28" stroke="'+(p.ball==="Premier Ball"?"#c44d53":"#111b23")+'" stroke-width="2.5"/><circle cx="16" cy="16" r="4.5" fill="#fff" stroke="#111b23" stroke-width="2"/></svg>';
@@ -49,10 +49,10 @@ function patchParty(old,next){
   if(current){
    const oldId=current.dataset.pokemonId,newId=fresh.dataset.pokemonId,oldHP=current.querySelector('[role=meter]')?.getAttribute('aria-valuenow'),newHP=fresh.querySelector('[role=meter]')?.getAttribute('aria-valuenow');
    const motion=!!old.closest('.stage.animate-party')&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-   if(oldId&&newId&&oldId!==newId){
+   if(oldId!==newId){
     // Replace the roster node for a different individual; keep media and other slots intact.
     current.replaceWith(fresh);if(a.children[i]!==fresh)a.insertBefore(fresh,a.children[i]||null);
-    if(motion)fresh.animate?.([{opacity:0,transform:'translateY(8px) scale(.96)'},{opacity:1,transform:'none'}],{duration:340,easing:'ease-out'});
+    if(motion)fresh.animate?.(newId?[{opacity:0,transform:'translateY(8px) scale(.96)'},{opacity:1,transform:'none'}]:[{opacity:.35,transform:'scale(.98)'},{opacity:1,transform:'none'}],{duration:newId?340:180,easing:'ease-out'});
    }else{
     patchNode(current,fresh);if(a.children[i]!==current)a.insertBefore(current,a.children[i]||null);
     if(motion&&oldId&&oldId===newId&&oldHP!==null&&oldHP!==undefined&&newHP!==null&&newHP!==undefined&&Number(oldHP)!==Number(newHP)){
