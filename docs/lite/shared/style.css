@@ -871,3 +871,6 @@ body:not(.overlay)[data-draft=conflict] #publish{background:#77500b;border-color
 #quick-add-feedback{margin:6px 0 8px;overflow-wrap:anywhere;line-height:1.35}#quick-add-form [disabled]{cursor:wait}
 
 .quick-lookup{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:8px;margin:6px 0;min-width:0}.quick-lookup[hidden]{display:none}.quick-lookup>div{display:grid;gap:3px;overflow-wrap:anywhere;min-width:0}.quick-lookup small{font-size:.75rem}.quick-lookup-sprite{width:52px;height:52px;object-fit:contain;image-rendering:pixelated;flex:none}.quick-lookup[data-state=unmatched]{border-style:dashed}
+
+/* Full-screen holding media is a private scene source, not an event popup. */
+.stage>.kd-starting-media{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;z-index:90}.stage>.kd-starting-media[hidden]{display:none}.kd-starting-settings{margin:16px 0;padding:12px;border:1px solid var(--line);border-radius:8px}.kd-starting-settings legend{font-weight:700}.kd-starting-settings p{font-size:.85rem}

@@ -55,7 +55,7 @@ const server=http.createServer(async(req,res)=>{
  if(closing)return json(res,503,{error:'Local server is stopping'});
  const u=new URL(req.url,'http://'+host+':'+port),p=u.pathname;
  if(p==='/api/motion'){
-  const kind=u.searchParams.get('kind');if(!popupKinds.includes(kind))return json(res,400,{error:'Unknown animation event'});
+  const kind=u.searchParams.get('kind');if(!popupKinds.includes(kind)&&kind!=='starting-soon')return json(res,400,{error:'Unknown animation event or scene'});
   const dir=path.join(home,'motion-clips'),file=path.join(dir,kind+'.webm'),limit=16*1024*1024;
   let info;try{const d=await lstat(dir);if(!d.isDirectory()||d.isSymbolicLink())return json(res,403,{error:'Invalid local animation directory'});info=await lstat(file);if(!info.isFile()||info.isSymbolicLink()||info.size>limit)return json(res,422,{error:'Invalid local animation file'})}catch(e){if(e.code!=='ENOENT')throw e}
   if(req.method==='GET'){if(u.searchParams.get('status')==='1')return json(res,200,{available:!!info,bytes:info?.size||0});if(!info)return json(res,404,{error:'No local animation'});const bytes=await readFile(file);if(bytes.length>limit||bytes.subarray(0,4).toString('hex')!=='1a45dfa3')return json(res,422,{error:'Invalid WebM'});res.writeHead(200,{'Content-Type':'video/webm','Cache-Control':'no-store'});res.end(bytes);return}
