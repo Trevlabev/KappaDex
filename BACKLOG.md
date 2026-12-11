@@ -123,3 +123,10 @@ Follow-up to user review of deployed Lite: refine operator hierarchy, reduce com
 
 ## Party 05 — Projected Party
 Party 05 — Projected Party (2026-12-10): integrated into current Adventure Studio shell; shared unboxed sprite roster, shallow arc, holographic bases, nickname-first labels, schematic capture symbols, active-condition codes and neutral unknown HP. Empty slots hidden by default; legacy Classic Cards available. Settings under Layout & style persist in schema-1 decor/design exports. Same-structure stage reconciliation preserves attached unchanged projected sprite nodes during routine updates. Native animated image playback is not forcibly paused; fainted strips stop and artwork is subdued. No private artwork, type metadata, new audio or automatic event triggers added. Existing scene geometry retained. Model and browser regression assertions added; CI and live validation pending.
+
+
+## Adventure 02 / Motion 02 integration
+- G0: source and CI baseline recorded; locate approved capture artwork and verify deployed runtime.
+- G1: candidate pure transfer functions and tests added; integrate schema-1 validation, private projection, save/recovery, stale draft and undo safety before enabling UI.
+- G2–G7: PC and capture destination UI, approved v2.1 media, shared motion event publication, identity and scene-safe playback.
+- G8–G12: expanded archive/icons/event library, operator settings, platform validation and release gates. See [implementation gate](docs/ADVENTURE-02-IMPLEMENTATION.md).
