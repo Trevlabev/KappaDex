@@ -1,0 +1,95 @@
+// Standalone Windows shell; all content remains the canonical local server.
+const {app,BrowserWindow,session,desktopCapturer,dialog,shell,ipcMain,Menu}=require('electron');
+const {spawn}=require('node:child_process');
+const fs=require('node:fs');const fsp=require('node:fs/promises');const path=require('node:path');const os=require('node:os');const {randomUUID}=require('node:crypto');
+const dev=process.argv.includes('--dev'),test=process.argv.includes('--self-test'),port=test?4298:dev?4181:4180,origin='http://127.0.0.1:'+port;
+const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
+let server,main,quitting=false,sessionDir,active=null,starting=false;
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+function local(url){try{return new URL(url).origin===origin}catch{return false}}
+function output(url){try{const u=new URL(url);return local(url)&&u.pathname==='/overlay'&&/^#local-media=[0-9a-f-]{36}$/i.test(u.hash)}catch{return false}}
+function prefs(){return {preload,contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,backgroundThrottling:false}}
+function parentWindow(event){return BrowserWindow.fromWebContents(event.sender)||main}
+function requireOutput(event){if(!output(event.senderFrame?.url)||event.senderFrame!==event.sender.mainFrame)throw Error('Studio recording is restricted to the dedicated output window.');return event.sender.id}
+async function health(){try{const r=await fetch(origin+'/api/health',{signal:AbortSignal.timeout(800)});return r.ok?await r.json():null}catch{return null}}
+async function startServer(){
+ if(await health())throw Error('Close the existing KappaDex server on port '+port+' first. Studio will not take ownership of another process.');
+ const env={...process.env,ELECTRON_RUN_AS_NODE:'1',PORT:String(port),KAPPADEX_INSTANCE:instance};
+ if(test){sessionDir=await fsp.mkdtemp(path.join(os.tmpdir(),'kd-studio-test-'));env.KAPPADEX_DATA_DIR=sessionDir;env.KAPPADEX_LIBRARY_DIR=path.join(sessionDir,'no-library')}
+ const args=dev?['dev.mjs','--no-browser']:['server.mjs'];
+ server=spawn(process.execPath,args,{cwd:path.join(root,'standalone'),env,stdio:['ignore','pipe','pipe','ipc'],windowsHide:true});
+ server.stdout.on('data',b=>process.stdout.write(b));server.stderr.on('data',b=>process.stderr.write(b));
+ let error;server.on('error',e=>error=e);
+ for(let n=0;n<180;n++){if(error)throw error;if(server.exitCode!==null)throw Error('Local server exited; check the port and data lock.');const h=await health();if(h?.application==='KappaDex Live'&&(dev||h.instance===instance))return;await delay(500)}
+ throw Error('Local server readiness timed out.');
+}
+function installSecurity(){
+ const ses=session.defaultSession;
+ ses.setPermissionCheckHandler((wc,permission,requestingOrigin)=>!!wc&&local(wc.getURL())&&local(requestingOrigin)&&['media','display-capture','fullscreen'].includes(permission));
+ ses.setPermissionRequestHandler((wc,permission,cb,details)=>cb(!!wc&&local(wc.getURL())&&local(details.requestingUrl||wc.getURL())&&['media','display-capture','fullscreen'].includes(permission)));
+ ses.setDisplayMediaRequestHandler(async(request,callback)=>{
+  try{
+   const frame=request.frame;if(!frame||!local(frame.url)||!request.userGesture||!request.videoRequested)return callback({});
+   // Recording captures precisely the dedicated composition, never a desktop or camera chooser.
+   if(output(frame.url))return callback({video:frame});
+   const sources=await desktopCapturer.getSources({types:['window','screen'],thumbnailSize:{width:0,height:0}});
+   const choices=sources.slice(0,20);if(!choices.length)return callback({});
+   const answer=await dialog.showMessageBox(main,{type:'question',title:'Choose game capture',message:'Select the window or display to share locally.',buttons:[...choices.map(s=>s.name.slice(0,90)),'Cancel'],cancelId:choices.length,defaultId:choices.length,noLink:true});
+   const selected=choices[answer.response];callback(selected?{video:selected,...(request.audioRequested&&selected.id.startsWith('screen:')&&process.platform==='win32'?{audio:'loopback'}:{})}:{});
+  }catch{callback({})}
+ });
+}
+function protect(wc){
+ wc.on('will-navigate',(e,url)=>{if(!local(url))e.preventDefault()});
+ wc.on('will-redirect',(e,url)=>{if(!local(url))e.preventDefault()});
+ wc.setWindowOpenHandler(({url})=>{if(local(url))return{action:'allow',overrideBrowserWindowOptions:{width:1280,height:800,webPreferences:prefs(),autoHideMenuBar:true}};try{const u=new URL(url);if(u.protocol==='https:')void shell.openExternal(u.href)}catch{}return{action:'deny'}});
+ wc.on('did-create-window',(win,{url})=>{if(output(url)){win.setTitle('KappaDex Studio · Program output');win.setContentSize(1280,720);win.setAspectRatio(16/9)} });
+ wc.on('destroyed',()=>{if(active?.owner===wc.id)void finalize(active).catch(()=>{})});
+}
+function validateOptions(o){
+ if(!o||!['record','twitch'].includes(o.mode))throw Error('Unknown output mode');
+ if(o.mode==='twitch'&&(typeof o.key!=='string'||!/^live_[A-Za-z0-9_]{8,200}$/.test(o.key)))throw Error('Enter a valid Twitch stream key.');
+ return o.mode;
+}
+async function finalize(s){if(!s||s.closing)return; s.closing=true; if(active===s)active=null;await s.pending.catch(()=>{});if(s.mode==='record'){await s.file.close();return {mode:'record',bytes:s.bytes,path:s.path}}
+ s.process.stdin.end();const done=await Promise.race([s.exited,delay(12000).then(()=>null)]);if(!done){s.process.kill();throw Error('Encoder stop timed out.')}if(done.code!==0)throw Error('Encoder stopped with an error. Check FFmpeg and Twitch connection.');return{mode:'twitch',bytes:s.bytes};
+}
+ipcMain.handle('studio:start',async(event,options)=>{
+ const owner=requireOutput(event),mode=validateOptions(options);if(active||starting)throw Error('An output session already exists.');starting=true;
+ try{
+  if(mode==='record'){
+   const choice=await dialog.showSaveDialog(parentWindow(event),{title:'Save KappaDex recording',defaultPath:path.join(app.getPath('videos'),'KappaDex-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm'),filters:[{name:'WebM video',extensions:['webm']}]});if(choice.canceled||!choice.filePath)return{canceled:true};
+   const file=await fsp.open(choice.filePath,'wx');active={owner,mode,file,path:choice.filePath,bytes:0,pending:Promise.resolve(),closing:false};
+  }else{
+   if(dev||test)throw Error('Direct broadcasting is disabled in isolated development mode.');
+   const choice=await dialog.showMessageBox(parentWindow(event),{type:'warning',title:'Start Twitch broadcast',message:options.test?'Start a Twitch bandwidth test?':'Start a live public Twitch broadcast?',detail:'Selected KappaDex program video and mixed audio will be sent to Twitch. FFmpeg must already be installed. The key is not saved, but local process inspection can reveal encoder arguments.',buttons:['Cancel','Start'],defaultId:0,cancelId:0,noLink:true});if(choice.response!==1)return{canceled:true};
+   const target='rtmps://ingest.global-contribute.live-video.net/app/'+options.key+(options.test?'?bandwidthtest=true':'');
+   const p=spawn(process.env.KAPPADEX_FFMPEG||'ffmpeg',['-hide_banner','-loglevel','error','-f','webm','-i','pipe:0','-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2','-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p','-r','30','-g','60','-b:v','3500k','-maxrate','3500k','-bufsize','7000k','-c:a','aac','-b:a','128k','-f','flv',target],{stdio:['pipe','ignore','pipe'],windowsHide:true,shell:false});
+   p.stderr.resume();p.stdin.on('error',()=>{});let failed=false;const exited=new Promise(r=>{p.once('exit',(code)=>r({code}));p.once('error',()=>{failed=true;r({code:1})})});
+   await new Promise((resolve,reject)=>{p.once('spawn',resolve);p.once('error',()=>reject(Error('FFmpeg could not start. Install FFmpeg and add it to PATH.')))});if(failed)throw Error('FFmpeg could not start.');
+   const state={owner,mode,process:p,exited,bytes:0,pending:Promise.resolve(),closing:false,failed:false};active=state;void exited.then(x=>{if(!state.closing)state.failed=true});
+  }
+  return {mode};
+ }finally{starting=false}
+});
+ipcMain.handle('studio:chunk',async(event,bytes)=>{
+ const owner=requireOutput(event),s=active;if(!s||s.owner!==owner||s.closing||s.failed)throw Error('Output unavailable or encoder stopped.');
+ if(!(bytes instanceof ArrayBuffer)||bytes.byteLength<1||bytes.byteLength>16*1024*1024)throw Error('Invalid recording chunk.');
+ const buffer=Buffer.from(bytes);if(s.bytes+buffer.length>20*1024*1024*1024)throw Error('Output reached 20 GiB session limit.');
+ const op=s.pending.then(async()=>{if(s.mode==='record'){let offset=0;while(offset<buffer.length){const result=await s.file.write(buffer,offset,buffer.length-offset,null);if(!result.bytesWritten)throw Error('Disk write failed');offset+=result.bytesWritten}}else await new Promise((resolve,reject)=>s.process.stdin.write(buffer,e=>e?reject(Error('Encoder write failed')):resolve()));s.bytes+=buffer.length;return s.bytes});s.pending=op;return op;
+});
+ipcMain.handle('studio:finish',async event=>{const owner=requireOutput(event);if(!active||active.owner!==owner)return null;return finalize(active)});
+ipcMain.handle('studio:status',event=>{const owner=requireOutput(event);return active?.owner===owner?{mode:active.mode,bytes:active.bytes,failed:!!active.failed}:null});
+app.setName('KappaDex Studio');if(dev)app.setPath('userData',path.join(app.getPath('appData'),'KappaDex Studio Dev'));if(test)app.setPath('userData',path.join(os.tmpdir(),'kd-studio-electron-test-'+process.pid));
+if(!app.requestSingleInstanceLock()){app.quit()}else{
+ app.on('second-instance',()=>{if(main&&!main.isDestroyed()){main.show();main.focus()}});
+ app.on('web-contents-created',(_e,wc)=>protect(wc));
+ app.whenReady().then(async()=>{
+  await startServer();installSecurity();Menu.setApplicationMenu(null);
+  main=new BrowserWindow({title:'KappaDex Studio',width:1440,height:960,minWidth:760,minHeight:540,autoHideMenuBar:true,webPreferences:prefs()});
+  await main.loadURL(origin+'/');main.on('closed',()=>{main=null;app.quit()});
+  if(test){const result=await main.webContents.executeJavaScript("({title:document.title,ready:!!document.querySelector('#quick-species'),studio:!!window.kdStudio})");if(!result.ready||!result.studio)throw Error('Studio shell smoke check failed');console.log('PASS native KappaDex Studio shell '+JSON.stringify(result));app.quit()}
+ }).catch(e=>{console.error('Studio startup failed: '+e.message);if(!test)dialog.showErrorBox('KappaDex Studio',e.message);app.exit(1)});
+ app.on('window-all-closed',()=>app.quit());
+ app.on('before-quit',e=>{if(quitting)return;e.preventDefault();quitting=true;void(async()=>{try{if(active)await finalize(active);if(server&&server.exitCode===null){if(dev)server.kill('SIGINT');else if(server.connected)server.send('shutdown',()=>{});await Promise.race([new Promise(r=>server.once('exit',r)),delay(15000)]);if(server.exitCode===null&&server.signalCode===null)server.kill()}if(sessionDir)await fsp.rm(sessionDir,{recursive:true,force:true})}catch(err){console.error('Studio shutdown: '+err.message)}app.exit(0)})()});
+}

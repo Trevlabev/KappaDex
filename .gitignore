@@ -6,3 +6,5 @@ library-pack/
 .env
 .env.*
 standalone/kappadex-*.png
+
+desktop/package-lock.json

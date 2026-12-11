@@ -1,0 +1,13 @@
+{
+  "name": "kappadex-studio",
+  "version": "1.0.0-rc.2",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "devDependencies": {
+    "electron": "45.6.2"
+  }
+}
