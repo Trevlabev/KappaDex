@@ -76,6 +76,7 @@ const server=http.createServer(async(req,res)=>{
   let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>1024)return json(res,413,{error:'Request too large'})}
   const action=p.split('/').pop();return json(res,200,await twitch[action]());
  }
+ if(req.method==='GET'&&p==='/api/dev-version')return process.env.KAPPADEX_DEV==='1'?json(res,200,{instance}):json(res,404,{error:'Development mode disabled'});
  if(req.method==='GET'&&p==='/api/health')return json(res,200,{application:'KappaDex Live',version,runtime:process.versions.node,instance,revision,libraryReady:!!library,libraryLoading:loading,librarySource:library?.sourceClass==='fan-game-unverified'?'rejuvenation':library?'local':'unavailable',speciesCount:library?.species.length||0,variantCount:library?.variantCount||0});
  if(req.method==='GET'&&p==='/api/state')return json(res,200,data(u.searchParams.get('broadcast')==='1'));
  if(req.method==='GET'&&p==='/api/events'){if(clients.size>=32)return json(res,503,{error:'Too many clients'});const broadcast=u.searchParams.get('broadcast')==='1';res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive'});res.write(event(broadcast));clients.set(res,broadcast);res.on('close',()=>clients.delete(res));return}

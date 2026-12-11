@@ -30,3 +30,6 @@ Use the Windows x64 ZIP from the current validated Actions run. Extract the enti
 Private creator installer: 1.0.0-rc.1, 86 MiB, SHA-256 `12992b175b89b51cd5a5ea2312c8d70c09e8817ffa9022a4466cc187b3c8e5de`.
 
 Do not commit or redistribute private artwork or asset-inclusive binaries publicly. See [release information](RELEASE.md) for current validation and acceptance boundaries. Existing schema-1 backups remain supported.
+
+## Canonical main and Windows checkout — 2026-12-10
+Commit routine changes directly to main. Root Launch-KappaDex.cmd opens the stable local checkout, Update-and-Launch-KappaDex.cmd safely fast-forwards clean main before launch, and Live-Development-KappaDex.cmd polls origin/main every 30 seconds using isolated test data, port 4181 and graceful restart. No forced reset or stash. A downloaded ZIP cannot auto-update; clone with Git. Auto-reload is development-only and persists draft first. Physical Windows acceptance remains required. Do not use automatic update mode for an actual stream.

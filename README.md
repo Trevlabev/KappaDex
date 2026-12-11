@@ -1,3 +1,9 @@
+# Run KappaDex from your local repository (Windows)
+
+Install Git for Windows and Node.js 22 or 24 LTS. Use a real Git clone of main, not a downloaded ZIP, for updates. Double-click **Launch-KappaDex.cmd** for the normal local control room (port 4180). **Update-and-Launch-KappaDex.cmd** checks a clean main tracking origin/main, fetches and fast-forwards only, then launches. Close any running KappaDex server first. **Live-Development-KappaDex.cmd** checks origin/main every 30 seconds, restarts only its own local server after a clean fast-forward, and refreshes the editor and overlay. Development uses port 4181 and ~/.kappadex-dev, separate from normal adventure data; the existing library is read from ~/.kappadex-live/library-pack. This is a development test environment, not a live broadcast mode; do not use it for an active stream. No automatic merge of divergent commits, reset, stash, or deletion. Keep the console open; Ctrl+C shuts down the server gracefully. Browser camera/HDMI/OBS connections need reconnecting after a development reload. Local working-tree modifications pause remote updates. Normal launch never fetches automatically.
+
+---
+
 # KappaDex Live
 
 **Your Pokémon adventure. Your stream. One control room.**
