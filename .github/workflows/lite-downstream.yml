@@ -10,11 +10,17 @@ on:
       - 'website-tools/lite-test.mjs'
       - 'standalone/tests/lite-browser.mjs'
       - '.github/workflows/lite-downstream.yml'
+  pull_request:
+    paths:
+      - 'standalone/public/**'
+      - 'website-tools/**'
+      - 'standalone/tests/lite-browser.mjs'
+      - '.github/workflows/lite-downstream.yml'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: kappadex-lite-downstream-main
+  group: kappadex-lite-downstream-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'main' }}
   cancel-in-progress: true
 jobs:
   sync-and-test:
@@ -78,3 +84,28 @@ jobs:
           done
           echo 'Main advanced or the repository rejected the write; rerun downstream validation.'
           exit 1
+
+  validate-candidate:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate and verify candidate Lite modules
+        run: |
+          node website-tools/sync-lite.mjs --write
+          node website-tools/sync-lite.mjs
+          node website-tools/lite-test.mjs
+      - name: Install Chromium test dependency
+        working-directory: standalone
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install chromium --with-deps
+      - name: Browser Lite regression
+        working-directory: standalone
+        run: node tests/lite-browser.mjs
