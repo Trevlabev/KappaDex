@@ -15,6 +15,7 @@ async function recoverRecording(encoder,source,destination){
  const format=path.extname(destination).toLowerCase()==='.mp4'?'mp4':'matroska',temp=path.join(path.dirname(destination),'.kappadex-recovery-'+randomUUID()+'.tmp');
  const fh=await fs.open(temp,'wx');await fh.close();try{await run(encoder,['-v','error','-fflags','+discardcorrupt','-i',source,'-map','0:v:0','-map','0:a:0','-c','copy',...(format==='mp4'?['-movflags','+faststart']:[]),'-f',format,'-y',temp],180000);const bytes=await verifyRecording(encoder,temp);await fs.link(temp,destination);return{bytes,path:destination}}finally{await fs.unlink(temp).catch(()=>{})}
 }
+async function preflightCodec(encoder,requested,preset){if(!['libx264','h264_nvenc','h264_qsv','h264_amf'].includes(requested))throw Error('Invalid encoder');if(requested==='libx264')return{codec:requested,fallback:false};const {width,height,fps}=selectPreset(preset);try{await run(encoder,['-hide_banner','-loglevel','error','-f','lavfi','-i','color=c=black:s='+width+'x'+height+':r='+fps,'-frames:v','2','-c:v',requested,'-pix_fmt','yuv420p','-f','null','-'],10000);return{codec:requested,fallback:false}}catch{return{codec:'libx264',fallback:true}}}
 async function createNativeOutput({encoder,mode,preset,codec='libx264',capture,target,format='mkv',file,owner}){
  const p=selectPreset(preset),{width,height,fps,bitrate}=p;
  if(!['libx264','h264_nvenc','h264_qsv','h264_amf'].includes(codec))throw Error('Invalid encoder');
@@ -29,10 +30,11 @@ async function createNativeOutput({encoder,mode,preset,codec='libx264',capture,t
  child.stdin.on('error',()=>{});
  child.stderr.on('data',chunk=>{stderr+=chunk.toString();if(stderr.length>16384)stderr=stderr.slice(-8192);let end;while((end=stderr.indexOf('\n'))>=0){const line=stderr.slice(0,end).trim();stderr=stderr.slice(end+1);const m=line.match(/^(frame|fps|total_size|drop_frames)=(\d+(?:\.\d+)?)/);if(m){const val=Number(m[2]);if(m[1]==='frame')state.encodedFrames=val;else if(m[1]==='fps')state.encoderFPS=val;else if(m[1]==='total_size')state.bytes=val;else state.dropped=val}}});
  const write=buffer=>new Promise((resolve,reject)=>{if(settled||child.stdin.destroyed)return reject(Error('Encoder is unavailable'));const t=setTimeout(()=>{child.kill();reject(Error('Encoder backpressure timeout'))},6000);child.stdin.write(buffer,e=>{clearTimeout(t);e?reject(Error('Encoder input failed')):resolve()})});
- let timer=null,inflight=Promise.resolve(),stopPromise=null,base=performance.now(),last=-1;
+ let timer=null,inflight=Promise.resolve(),stopPromise=null,base=performance.now(),last=-1,lastDiskCheck=0;
  state.addAudio=bytes=>{if(state.closing||state.failed)return false;const b=Buffer.from(bytes);if(!b.length||b.length>65536||b.length%4)return false;state.audio=Buffer.concat([state.audio,b]);const max=48000*4;if(state.audio.length>max){const excess=state.audio.length-max;state.audioDropped+=excess/4;state.audio=state.audio.subarray(excess)}return true};
  function takeAudio(n){const length=n*4,b=Buffer.alloc(length),count=Math.min(length,state.audio.length);state.audio.copy(b,0,0,count);state.audio=state.audio.subarray(count);return b}
  async function tick(){if(state.closing||state.failed)return;try{
+  if(temporary&&performance.now()-lastDiskCheck>10000){lastDiskCheck=performance.now();const free=await fs.statfs(path.dirname(file));if(free.bavail*free.bsize<128*1024*1024)throw Error('Recording stopped: disk space critically low. Partial recording preserved.');}
   const jpg=await (async()=>{let timeout;try{return await Promise.race([capture(width,height),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Program capture timed out')),5000)})])}finally{clearTimeout(timeout)}})();if(!Buffer.isBuffer(jpg)||jpg.length<32||jpg.length>4*1024*1024||jpg[0]!==255||jpg[1]!==216)throw Error('Program frame invalid');
   if(state.closing)return;
   const ts=last<0?0:Math.max(last+1,Math.round(performance.now()-base));if(last<0)base=performance.now();
@@ -55,4 +57,4 @@ async function createNativeOutput({encoder,mode,preset,codec='libx264',capture,t
  state.status=()=>({mode,bytes:state.bytes,frames:state.frames,encodedFrames:state.encodedFrames,encoderFPS:state.encoderFPS,dropped:state.dropped,audioDropped:state.audioDropped,failed:state.failed,error:state.error,elapsed:Math.floor((performance.now()-state.started)/1000),preset:p,codec});
  return state;
 }
-module.exports={createNativeOutput,selectPreset,verifyRecording,recoverRecording};
+module.exports={createNativeOutput,selectPreset,verifyRecording,recoverRecording,preflightCodec};

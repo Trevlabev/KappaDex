@@ -1,3 +1,6 @@
+## End-to-end control-room gate — 2026-12-11
+The installed Windows test is expanded to simulate a single labelled HDMI capture device and a paired audio group through the real main-window Connect & Play controls, open Program output through main Record, stop from the editor, confirm saved status, decode H.264/AAC and continue existing MP4/recovery/local-FLV checks. Synthetic only; no real card or Twitch account. Added actual codec probe at requested dimensions and CPU fallback for unusable GPU codecs; disk space monitoring while recording. No CI result claimed yet.
+
 ## 2026-12-11 Studio UX increment
 Baseline 335420a / generated launcher commit b0463c1: all applicable validation passed (Windows Studio 48720796513, shared 48720796542, root launcher build 48720796516). New source includes unique HDMI matching unit tests, actual checkout UI gate, nonblocking encoder status and main-window record shortcut. Test mode retains isolated data and preloads the encoder for existing native recording checks; real setup network-failure and physical hardware not yet validated. New CI results not assumed.
 

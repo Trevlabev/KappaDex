@@ -198,3 +198,5 @@ Main startup correction 3793a74 passed runtime tests; checkout native smoke reac
 
 ## 2026-12-11 — consumer-first control room
 335420a baseline passed all applicable CI; b0463c1 contains updated root launchers. New changes decouple encoder prep from workspace readiness, unify setup acquisition, expose one-click record and connect with conservative device matching, persist recording settings and show last recording. Shared Lite files synchronized. No change to storage origin, existing projects, OBS authorization or upstream distribution. Target machine acceptance and latest CI outstanding.
+
+2026-12-11 follow-up: conservative HDMI auto selection now respects explicitly selected No audio and manual video choices; Stop all finalizes output before disconnecting devices. Added GPU preflight and CPU fallback, continuous disk threshold and installed native acceptance of main-window Connect & Play → Record → Stop → saved status using synthetic media. CI required before promoting this candidate.
