@@ -778,3 +778,60 @@ body:not(.overlay) .save-tools{display:flex;gap:7px;flex-wrap:wrap;padding:10px;
 body:not(.overlay) .save-tools button{flex:1 1 100px;min-height:34px}
 body:not(.overlay) .save-tools small{flex-basis:100%;color:var(--ad-ink);line-height:1.4}
 body:not(.overlay)[data-draft=conflict] #publish{background:#77500b;border-color:#77500b;color:#ded7c7}
+
+
+/* Adventure 02 / Motion 02: private storage and event-driven output. */
+.kd-pc{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.kd-pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+.kd-pc-card{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:center}
+.kd-pc-card strong,.kd-pc-card small{overflow-wrap:anywhere}
+.kd-pc-card button{margin-top:auto;width:100%;min-height:36px}
+.kd-pc-art{width:72px;height:72px;overflow:hidden;display:grid;place-items:center}
+.kd-pc-art img{max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated}
+.kd-pc-art.strip img{width:144px;max-width:none;max-height:72px;object-fit:fill;justify-self:start}
+#kd-pc-history{display:grid;gap:6px;max-height:420px;overflow:auto}
+.kd-history-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px;padding:8px;border-bottom:1px solid var(--line)}
+.kd-capture-options{display:grid;gap:8px}
+.kd-capture-options label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kd-capture-options select{flex:1;min-width:110px}
+#quick-add{font-weight:750;min-height:40px}
+.kd-capture-dialog{color:var(--text);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:20px;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+.kd-capture-dialog::backdrop{background:#071611bb}
+.kd-capture-dialog h3,.kd-capture-dialog p,.kd-capture-dialog select{margin-bottom:14px}
+.kd-capture-dialog select{width:100%;min-height:44px}
+.kd-capture-dialog button{min-height:42px;flex:1}
+.kd-catch[data-kind=caught] .kd-catch-token{animation:kd-capture-v21 var(--event-duration,4800ms) linear both;overflow:visible}
+.kd-catch[data-kind=caught] .kd-capture-upper{transform-box:view-box;transform-origin:60px 60px;animation:kd-capture-close var(--event-duration,4800ms) linear both}
+.kd-catch[data-kind=caught] .kd-capture-lock{animation:kd-capture-lock var(--event-duration,4800ms) linear both}
+.kd-catch[data-kind=caught] .kd-catch-latch{animation:kd-capture-confirm var(--event-duration,4800ms) linear both}
+.kd-catch-identity{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;max-width:calc(100% - 170px);overflow:hidden}
+.kd-catch-identity .kd-catch-copy{min-width:0;max-width:100%}
+.kd-catch-pokemon{display:block;width:68px;height:68px;flex:0 0 68px;overflow:hidden;animation:kd-catch-reveal var(--reveal-duration,.3s) var(--reveal-delay,2.85s) ease-out both}
+.kd-catch-pokemon img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.kd-catch-pokemon.strip img{width:136px;max-width:none;object-fit:fill}
+.kd-catch[data-compact=true] .kd-catch-identity{max-width:100%;width:100%}
+.kd-catch[data-compact=true] .kd-catch-pokemon{display:none}
+.kd-catch[data-shiny=true] .kd-catch-star{background:#ffe17a}
+.kd-catch[data-shiny=true] .kd-catch-star:nth-child(3n){background:#f6c1ef}
+@keyframes kd-capture-v21{
+ 0%{opacity:0;transform:translateY(-30px) scale(.8)}
+ 13.54%,25.42%{opacity:1;transform:none}
+ 29%{transform:rotate(-13deg)}33%{transform:rotate(13deg)}36%{transform:none}
+ 40%{transform:rotate(-10deg)}44%{transform:rotate(10deg)}46%{transform:none}
+ 49%{transform:rotate(-6deg)}51%{transform:rotate(6deg)}53.33%{transform:none}
+ 56.25%{transform:scale(1.06)}61.46%,100%{transform:none}
+}
+@keyframes kd-capture-close{0%,13.54%{transform:translateY(-20px) rotate(-14deg)}24.17%,100%{transform:none}}
+@keyframes kd-capture-lock{0%,13.54%{opacity:0}24.17%,100%{opacity:1}}
+@keyframes kd-capture-confirm{0%,56%{fill:#fff8e7}56.25%,61.46%{fill:#ffe47b}66%,100%{fill:#fff8e7}}
+.stage.animate-party .projected-mon:not(.is-fainted) .projected-base{animation:kd-ambient-base 7s ease-in-out infinite}
+.stage.animate-party .projected-shiny{animation:kd-shiny-glint 9s ease-in-out infinite}
+.stage.animate-party .projected-mon:nth-child(2n) .projected-shiny{animation-delay:-3s}
+.stage.animate-party .projected-mon:nth-child(3n) .projected-base{animation-delay:-2s}
+@keyframes kd-ambient-base{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes kd-shiny-glint{0%,86%,100%{filter:none}91%{filter:brightness(1.6) drop-shadow(0 0 5px #ffe17a)}}
+@media(prefers-reduced-motion:reduce){
+ .kd-catch[data-kind=caught] .kd-catch-token,.kd-catch[data-kind=caught] .kd-capture-upper,.kd-catch[data-kind=caught] .kd-capture-lock,.kd-catch[data-kind=caught] .kd-catch-latch,.kd-catch-pokemon,.stage.animate-party .projected-base,.stage.animate-party .projected-shiny{animation:none!important;transform:none;opacity:1}
+ .projected-meter>span{transition:none}
+}
+@media(max-width:540px){.kd-pc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kd-history-row{flex-direction:column}}
