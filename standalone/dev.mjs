@@ -26,7 +26,7 @@ async function main(){
   for(let i=0;i<120&&!stopping;i++){if(spawnError)throw spawnError;if(p.exitCode!==null)throw Error('Development server exited.');try{const r=await fetch(url+'/api/health',{signal:AbortSignal.timeout(800)}),d=await r.json();if(r.ok&&d.instance===instance){console.log('DEV READY '+url+' · refresh browser after updates');if(!opened&&!process.argv.includes('--no-browser')){opened=true;const browser=process.platform==='win32'?spawn('rundll32.exe',['url.dll,FileProtocolHandler',url+'/'],{stdio:'ignore',windowsHide:true}):spawn(process.platform==='darwin'?'open':'xdg-open',[url+'/'],{stdio:'ignore'});browser.on('error',()=>{});browser.unref()}return}}catch{}await delay(500)}
   if(!stopping)throw Error('Development server readiness timeout.');
  }
- const onStop=()=>{stopping=true;if(child?.connected)child.send('shutdown',()=>{})};process.on('SIGINT',onStop);process.on('SIGTERM',onStop);
+ const onStop=()=>{stopping=true;if(child?.connected)child.send('shutdown',()=>{})};process.on('SIGINT',onStop);process.on('SIGTERM',onStop);process.on('disconnect',onStop);process.on('message',m=>{if(m==='shutdown')onStop()});
  try{
   const p=await incoming();if(p.blocked)console.log(p.blocked);else if(p.changed)console.log('Updated to '+await applyUpdate(p));await start();
   while(!stopping){

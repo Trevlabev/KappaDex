@@ -1,0 +1,102 @@
+name: KappaDex Studio Windows EXE
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - 'standalone/**'
+      - 'installer/**'
+      - '.github/workflows/studio-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-studio:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - name: Install pinned Electron
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Package self-contained Windows application
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node --check desktop/main.cjs
+          node --check desktop/preload.cjs
+          $stage = Join-Path $env:RUNNER_TEMP 'kd-studio-stage'
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item desktop/node_modules/electron/dist/* $stage -Recurse -Force
+          Rename-Item (Join-Path $stage 'electron.exe') 'KappaDex Studio.exe'
+          $resources = Join-Path $stage 'resources'
+          Remove-Item (Join-Path $resources 'default_app.asar') -ErrorAction SilentlyContinue
+          $application = Join-Path $resources 'app'
+          New-Item -ItemType Directory -Force -Path $application,(Join-Path $resources 'standalone') | Out-Null
+          Copy-Item desktop/main.cjs,desktop/preload.cjs,desktop/package.json $application
+          Copy-Item standalone/public (Join-Path $resources 'standalone') -Recurse
+          Copy-Item standalone/*.mjs,standalone/package.json (Join-Path $resources 'standalone')
+          Copy-Item sprite-library.js $resources
+          Copy-Item README.md,WINDOWS.md $stage
+          $version = (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path "$stage/*" -DestinationPath dist/KappaDex-Studio-Windows-x64.zip
+          $sha = (Get-FileHash dist/KappaDex-Studio-Windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          @{version=$version;commit=$env:GITHUB_SHA;sha256=$sha;edition='studio'} | ConvertTo-Json | Set-Content dist/build-manifest.json -Encoding ascii
+          Push-Location installer
+          go test ./...
+          if ($LASTEXITCODE -ne 0) { throw 'Installer tests failed' }
+          go build -trimpath -ldflags="-s -w -H=windowsgui -X main.version=$version -X main.appSHA=$sha -X main.edition=studio" -o ../dist/StudioSetupStub.exe .
+          if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
+          Pop-Location
+          python installer/pack.py --stub dist/StudioSetupStub.exe --app dist/KappaDex-Studio-Windows-x64.zip --app-sha $sha --out dist/KappaDex-Studio-Setup.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Installer packaging failed' }
+          $hash = (Get-FileHash dist/KappaDex-Studio-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  KappaDex-Studio-Setup.exe" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+      - name: Install and launch actual desktop EXE
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content dist/build-manifest.json -Raw | ConvertFrom-Json
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'kd-studio-install'
+          $env:KAPPADEX_DATA_DIR = Join-Path $env:RUNNER_TEMP 'kd-studio-install-data'
+          $env:KAPPADEX_STUDIO_TEST_MARKER = Join-Path $env:RUNNER_TEMP 'kd-studio-pass.json'
+          $setup=(Resolve-Path dist/KappaDex-Studio-Setup.exe).Path
+          function Run-Setup([string[]]$Arguments) {
+            $p=Start-Process -FilePath $setup -ArgumentList $Arguments -PassThru -Wait
+            if ($p.ExitCode -ne 0) { throw "Setup returned $($p.ExitCode)" }
+          }
+          Run-Setup -Arguments @('--verify-only','--silent')
+          Run-Setup -Arguments @('--silent','--no-shortcuts','--no-launch')
+          $target=Join-Path $env:LOCALAPPDATA ("GreenKappa Labs/KappaDex/versions/"+$manifest.version+"-"+$manifest.sha256.Substring(0,12))
+          $exe=Join-Path $target 'KappaDex Studio.exe'
+          if (!(Test-Path $exe)) { throw 'Installed EXE missing' }
+          $p=Start-Process -FilePath $exe -ArgumentList '--self-test' -PassThru
+          if (!$p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw 'Studio launch timed out' }
+          if ($p.ExitCode -ne 0 -or !(Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER)) { throw 'Native desktop self-test failed' }
+          Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER
+          Run-Setup -Arguments @('--uninstall','--silent')
+          if (Test-Path $target) { throw 'Uninstall failed' }
+          Write-Host 'PASS native EXE installed, desktop window loaded, and uninstall verified'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KappaDex-Studio-Setup
+          path: |
+            dist/KappaDex-Studio-Setup.exe
+            dist/SHA256SUMS.txt
+            dist/build-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KappaDex-Studio-Portable
+          path: dist/KappaDex-Studio-Windows-x64.zip
+          retention-days: 30
+          if-no-files-found: error

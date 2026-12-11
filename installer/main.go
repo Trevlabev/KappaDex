@@ -21,6 +21,8 @@ import (
 // The same-run CI packager injects these values into the executable. An unbound stub fails closed.
 var version="1.0.0-rc.2"
 var appSHA=""
+var edition="live"
+func productName()string{if edition=="studio"{return "KappaDex Studio"};return "KappaDex Live"}
 func validAppHash()bool{b,e:=hex.DecodeString(appSHA);return e==nil&&len(b)==32&&strings.ToLower(appSHA)==appSHA}
 func installTarget(root string)string{return filepath.Join(root,"versions",version+"-"+appSHA[:12])}
 const artSHA="cb5fe293b6cd99b4fce7f744202bd16a37be90204b918ee86969f33e6b6c6754"
@@ -34,7 +36,7 @@ func openPayload(name string)(p *payload,err error){
  footer:=make([]byte,footerSize);if _,e=f.ReadAt(footer,st.Size()-footerSize);e!=nil{return nil,e}
  if string(footer[:8])!="KDSETUP1"{return nil,errors.New("Setup payload missing")}
  al,rl:=binary.LittleEndian.Uint64(footer[8:16]),binary.LittleEndian.Uint64(footer[16:24])
- if al==0||al>200_000_000||rl>200_000_000||al+rl+footerSize>=uint64(st.Size()){return nil,errors.New("Invalid setup sizes")}
+ if al==0||al>400_000_000||rl>200_000_000||al+rl+footerSize>=uint64(st.Size()){return nil,errors.New("Invalid setup sizes")}
  offset:=st.Size()-footerSize-int64(al+rl)
  section:=io.NewSectionReader(f,offset,int64(al));a,e:=hashSection(section);if e!=nil||a!=appSHA||a!=hex.EncodeToString(footer[24:56]){return nil,errors.New("Application checksum mismatch")}
  az,e:=zip.NewReader(io.NewSectionReader(f,offset,int64(al)),int64(al));if e!=nil{return nil,e}
@@ -51,7 +53,7 @@ func safeName(n string)(string,error){
 func extract(z *zip.Reader,dest,label string,progress func(string))error{
  if len(z.File)>30000{return errors.New("Archive file count exceeded")}
  seen:=map[string]bool{};var total uint64
- for _,f:=range z.File{n,e:=safeName(f.Name);if e!=nil{return e};k:=strings.ToLower(n);if seen[k]{return errors.New("Duplicate archive path")};seen[k]=true;if !f.FileInfo().IsDir()&&!f.Mode().IsRegular(){return errors.New("Unsupported archive entry")};if f.UncompressedSize64>150_000_000{return errors.New("Archive entry too large")};total+=f.UncompressedSize64;if total>400_000_000{return errors.New("Archive size exceeded")}}
+ for _,f:=range z.File{n,e:=safeName(f.Name);if e!=nil{return e};k:=strings.ToLower(n);if seen[k]{return errors.New("Duplicate archive path")};seen[k]=true;if !f.FileInfo().IsDir()&&!f.Mode().IsRegular(){return errors.New("Unsupported archive entry")};if f.UncompressedSize64>350_000_000{return errors.New("Archive entry too large")};total+=f.UncompressedSize64;if total>800_000_000{return errors.New("Archive size exceeded")}}
  for i,f:=range z.File{if i%100==0{progress(fmt.Sprintf("%s (%d/%d files)",label,i,len(z.File)))};n,_:=safeName(f.Name);target:=filepath.Join(dest,filepath.FromSlash(n));if f.FileInfo().IsDir(){if e:=os.MkdirAll(target,0700);e!=nil{return e};continue};if e:=os.MkdirAll(filepath.Dir(target),0700);e!=nil{return e};r,e:=f.Open();if e!=nil{return e};w,e:=os.OpenFile(target,os.O_WRONLY|os.O_CREATE|os.O_EXCL,0600);if e!=nil{r.Close();return e};count,e:=io.Copy(w,io.LimitReader(r,int64(f.UncompressedSize64)+1));ce:=w.Close();r.Close();if e!=nil{return e};if ce!=nil{return ce};if count!=int64(f.UncompressedSize64){return errors.New("Archive size mismatch")}}
  progress(label+" — complete");return nil
 }
@@ -64,7 +66,7 @@ func lockData(data string)(func(),error){
  return func(){var v struct{Token string};b,e:=os.ReadFile(file);if e==nil&&json.Unmarshal(b,&v)==nil&&v.Token==id{os.Remove(file)}},nil
 }
 func exists(p string)(bool,error){_,e:=os.Lstat(p);if os.IsNotExist(e){return false,nil};return e==nil,e}
-func checkApp(d string)error{b,e:=os.ReadFile(filepath.Join(d,"standalone","package.json"));var v struct{Version string};if e!=nil||json.Unmarshal(b,&v)!=nil||v.Version!=version{return errors.New("Application version mismatch")};for _,n:=range []string{"runtime/node.exe","runtime/LICENSE","standalone/server.mjs","standalone/launcher.mjs","standalone/public/index.html","sprite-library.js"}{s,e:=os.Stat(filepath.Join(d,filepath.FromSlash(n)));if e!=nil||!s.Mode().IsRegular()||s.Size()==0{return errors.New("Required application file missing: "+n)}};return nil}
+func checkApp(d string)error{if edition=="studio"{b,e:=os.ReadFile(filepath.Join(d,"resources","app","package.json"));var v struct{Version string};if e!=nil||json.Unmarshal(b,&v)!=nil||v.Version!=version{return errors.New("Studio version mismatch")};for _,n:=range []string{"KappaDex Studio.exe","resources/app/main.cjs","resources/app/preload.cjs","resources/standalone/server.mjs","resources/standalone/public/index.html","resources/sprite-library.js","icudtl.dat","resources.pak","LICENSE","LICENSES.chromium.html"}{st,e:=os.Stat(filepath.Join(d,filepath.FromSlash(n)));if e!=nil||!st.Mode().IsRegular()||st.Size()==0{return errors.New("Studio file missing: "+n)}};return nil};b,e:=os.ReadFile(filepath.Join(d,"standalone","package.json"));var v struct{Version string};if e!=nil||json.Unmarshal(b,&v)!=nil||v.Version!=version{return errors.New("Application version mismatch")};for _,n:=range []string{"runtime/node.exe","runtime/LICENSE","standalone/server.mjs","standalone/launcher.mjs","standalone/public/index.html","sprite-library.js"}{s,e:=os.Stat(filepath.Join(d,filepath.FromSlash(n)));if e!=nil||!s.Mode().IsRegular()||s.Size()==0{return errors.New("Required application file missing: "+n)}};return nil}
 func checkLibrary(d string)error{b,e:=os.ReadFile(filepath.Join(d,"catalog.json"));var v struct{Schema int;Species []json.RawMessage;Sprites []json.RawMessage};if e!=nil||json.Unmarshal(b,&v)!=nil||v.Schema!=1||len(v.Species)==0||len(v.Sprites)==0{return errors.New("Existing artwork folder is not a valid library. Back it up and move it aside before installing. Nothing was overwritten.")};return nil}
 func install(p *payload,root,data,library string,progress func(string))(string,string,error){
  // Old application versions do not share the writer-lock protocol. Reject a listening server as well.
@@ -84,14 +86,14 @@ func main(){
  fail:=func(e error){if !*silent{message("KappaDex Setup",e.Error(),true)};fmt.Fprintln(os.Stderr,e);os.Exit(1)}
  root,data,lib,e:=paths();if e!=nil{fail(e)}
  if !validAppHash(){fail(errors.New("Setup stub is not bound to a verified application"))}
- if *uninstall{if !*silent&&!confirm("Remove KappaDex Live? Your artwork, adventures and backups will remain."){return};unlock,e:=lockData(data);if e!=nil{fail(e)};target:=installTarget(root);b,e:=os.ReadFile(filepath.Join(target,".kappadex-installed"));if e!=nil||string(b)!=appSHA{unlock();fail(errors.New("No matching managed application found"))};if e=removeShortcuts(root,target);e==nil{e=os.RemoveAll(target)};unlock();if e!=nil{fail(e)};if !*silent{message("KappaDex Setup","Application removed. Your projects and artwork were preserved.",false)};return}
+ if *uninstall{if !*silent&&!confirm("Remove "+productName()+"? Your artwork, adventures and backups will remain."){return};unlock,e:=lockData(data);if e!=nil{fail(e)};target:=installTarget(root);b,e:=os.ReadFile(filepath.Join(target,".kappadex-installed"));if e!=nil||string(b)!=appSHA{unlock();fail(errors.New("No matching managed application found"))};if e=removeShortcuts(root,target);e==nil{e=os.RemoveAll(target)};unlock();if e!=nil{fail(e)};if !*silent{message("KappaDex Setup","Application removed. Your projects and artwork were preserved.",false)};return}
  exe,e:=os.Executable();if e!=nil{fail(e)};p,e:=openPayload(exe);if e!=nil{fail(e)};defer p.file.Close()
  if *verify{fmt.Println("Application payload verified; artwork included:",p.art!=nil);return}
  art:="No artwork included in this edition.";if p.art!=nil{art="Includes the local Pokémon artwork library."}
- if !*silent&&!confirm("Install KappaDex Live "+version+"?\n\n"+art+"\nNo administrator access or separate runtime installation required.\nExisting adventures and artwork will be preserved."){return}
+ if !*silent&&!confirm("Install "+productName()+" "+version+"?\n\n"+art+"\nNo administrator access or separate runtime installation required.\nExisting adventures and artwork will be preserved."){return}
  progress,closeProgress:=progressWindow(*silent);target,status,e:=install(p,root,data,lib,progress);closeProgress();if e!=nil{fail(e)}
  var warning string
- if !*noShortcuts{if e=makeShortcuts(root,target,p);e!=nil{warning="\n\nShortcuts could not be completed. You can still launch standalone\\Start-KappaDex.cmd in:\n"+target}}
+ if !*noShortcuts{if e=makeShortcuts(root,target,p);e!=nil{warning="\n\nShortcuts could not be completed. Open the installed application in:\n"+target}}
  if !*silent{if !*noLaunch&&confirm("Installation complete.\n"+status+warning+"\n\nOpen KappaDex now?"){if e=launch(target);e!=nil{fail(e)}}else{message("KappaDex Setup","Installed successfully.\n"+status+warning,false)}}
  fmt.Println("Installed:",target,status)
 }

@@ -4,7 +4,7 @@ const {spawn}=require('node:child_process');
 const fs=require('node:fs');const fsp=require('node:fs/promises');const path=require('node:path');const os=require('node:os');const {randomUUID}=require('node:crypto');
 const dev=process.argv.includes('--dev'),test=process.argv.includes('--self-test'),port=test?4298:dev?4181:4180,origin='http://127.0.0.1:'+port;
 const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
-let server,main,quitting=false,sessionDir,active=null,starting=false;
+let server,main,quitting=false,sessionDir,active=null,starting=false,exitCode=0;
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 function local(url){try{return new URL(url).origin===origin}catch{return false}}
 function output(url){try{const u=new URL(url);return local(url)&&u.pathname==='/overlay'&&/^#local-media=[0-9a-f-]{36}$/i.test(u.hash)}catch{return false}}
@@ -18,7 +18,7 @@ async function startServer(){
  if(test){sessionDir=await fsp.mkdtemp(path.join(os.tmpdir(),'kd-studio-test-'));env.KAPPADEX_DATA_DIR=sessionDir;env.KAPPADEX_LIBRARY_DIR=path.join(sessionDir,'no-library')}
  const args=dev?['dev.mjs','--no-browser']:['server.mjs'];
  server=spawn(process.execPath,args,{cwd:path.join(root,'standalone'),env,stdio:['ignore','pipe','pipe','ipc'],windowsHide:true});
- server.stdout.on('data',b=>process.stdout.write(b));server.stderr.on('data',b=>process.stderr.write(b));
+ server.stdout.on('data',b=>{if(test)process.stdout.write(b)});server.stderr.on('data',b=>{if(test)process.stderr.write(b)});
  let error;server.on('error',e=>error=e);
  for(let n=0;n<180;n++){if(error)throw error;if(server.exitCode!==null)throw Error('Local server exited; check the port and data lock.');const h=await health();if(h?.application==='KappaDex Live'&&(dev||h.instance===instance))return;await delay(500)}
  throw Error('Local server readiness timed out.');
@@ -88,8 +88,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   await startServer();installSecurity();Menu.setApplicationMenu(null);
   main=new BrowserWindow({title:'KappaDex Studio',width:1440,height:960,minWidth:760,minHeight:540,autoHideMenuBar:true,webPreferences:prefs()});
   await main.loadURL(origin+'/');main.on('closed',()=>{main=null;app.quit()});
-  if(test){const result=await main.webContents.executeJavaScript("({title:document.title,ready:!!document.querySelector('#quick-species'),studio:!!window.kdStudio})");if(!result.ready||!result.studio)throw Error('Studio shell smoke check failed');console.log('PASS native KappaDex Studio shell '+JSON.stringify(result));app.quit()}
- }).catch(e=>{console.error('Studio startup failed: '+e.message);if(!test)dialog.showErrorBox('KappaDex Studio',e.message);app.exit(1)});
+  if(test){const result=await main.webContents.executeJavaScript("({title:document.title,ready:!!document.querySelector('#quick-species'),studio:!!window.kdStudio})");if(!result.ready||!result.studio)throw Error('Studio shell smoke check failed');console.log('PASS native KappaDex Studio shell '+JSON.stringify(result));if(process.env.KAPPADEX_STUDIO_TEST_MARKER)await fsp.writeFile(process.env.KAPPADEX_STUDIO_TEST_MARKER,JSON.stringify(result));app.quit()}
+ }).catch(e=>{console.error('Studio startup failed: '+e.message);if(!test)dialog.showErrorBox('KappaDex Studio',e.message);exitCode=1;app.quit()});
  app.on('window-all-closed',()=>app.quit());
- app.on('before-quit',e=>{if(quitting)return;e.preventDefault();quitting=true;void(async()=>{try{if(active)await finalize(active);if(server&&server.exitCode===null){if(dev)server.kill('SIGINT');else if(server.connected)server.send('shutdown',()=>{});await Promise.race([new Promise(r=>server.once('exit',r)),delay(15000)]);if(server.exitCode===null&&server.signalCode===null)server.kill()}if(sessionDir)await fsp.rm(sessionDir,{recursive:true,force:true})}catch(err){console.error('Studio shutdown: '+err.message)}app.exit(0)})()});
+ app.on('before-quit',e=>{if(quitting)return;e.preventDefault();quitting=true;void(async()=>{try{if(active)await finalize(active);if(server&&server.exitCode===null){if(server.connected)server.send('shutdown',()=>{});else server.kill('SIGINT');await Promise.race([new Promise(r=>server.once('exit',r)),delay(15000)]);if(server.exitCode===null&&server.signalCode===null)server.kill()}if(sessionDir)await fsp.rm(sessionDir,{recursive:true,force:true})}catch(err){console.error('Studio shutdown: '+err.message)}app.exit(exitCode)})()});
 }
