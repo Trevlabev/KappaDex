@@ -33,6 +33,23 @@ jobs:
           npx --no-install install-electron
           if ($LASTEXITCODE -ne 0) { throw 'Electron binary installation failed' }
           if (!(Test-Path node_modules/electron/dist/electron.exe)) { throw 'Electron Windows binary missing after explicit download' }
+      - name: Verify actual checkout desktop startup (normal and development)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe=(Resolve-Path desktop/node_modules/electron/dist/electron.exe).Path
+          $dir=(Resolve-Path desktop).Path
+          foreach ($dev in @($false,$true)) {
+            $env:KAPPADEX_STUDIO_TEST_MARKER=Join-Path $env:RUNNER_TEMP ("checkout-startup-"+$dev+".json")
+            $arguments=@('"' + $dir + '"','--startup-test')
+            if ($dev) { $arguments += '--dev' }
+            $p=Start-Process -FilePath $exe -ArgumentList $arguments -PassThru
+            if (!$p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw 'Checkout startup timed out' }
+            if (Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER) { Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER }
+            if ($p.ExitCode -ne 0 -or !(Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER)) { throw 'Checkout desktop startup failed' }
+            $result=Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER -Raw | ConvertFrom-Json
+            if (!$result.ready -or !$result.studio -or $result.dev -ne $dev) { throw 'Checkout startup validation failed' }
+          }
       - name: Package self-contained Windows application
         shell: pwsh
         run: |

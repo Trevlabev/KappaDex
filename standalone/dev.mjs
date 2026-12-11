@@ -17,7 +17,7 @@ async function occupied(port){return new Promise(resolve=>{const s=net.createCon
 async function main(){
  if(Number(process.versions.node.split('.')[0])<20)throw Error('Node.js 20+ required; use 22 or 24 LTS.');
  if(process.argv.includes('--update-once')){if(await occupied(4180)||await occupied(4181))throw Error('Close KappaDex on ports 4180 and 4181 first.');const p=await incoming();if(p.blocked)throw Error(p.blocked);if(p.changed)console.log('Updated to '+await applyUpdate(p));else console.log('Already current.');return}
- const port=4181,url='http://127.0.0.1:'+port,home=path.join(os.homedir(),'.kappadex-dev'),library=process.env.KAPPADEX_LIBRARY_DIR||path.join(os.homedir(),'.kappadex-live','library-pack');
+ const smoke=process.env.KAPPADEX_DEV_STARTUP_TEST==='1',port=smoke?Number(process.env.PORT):4181,url='http://127.0.0.1:'+port,home=smoke?process.env.KAPPADEX_DATA_DIR:path.join(os.homedir(),'.kappadex-dev'),library=process.env.KAPPADEX_LIBRARY_DIR||path.join(os.homedir(),'.kappadex-live','library-pack');
  if(await occupied(port))throw Error('Development port 4181 is occupied. Close that server first.');
  let child=null,exit=null,stopping=false,restarting=false,lastWarning='',opened=false;
  async function stop(){const p=child;if(!p)return;if(p.exitCode===null&&p.signalCode===null&&p.connected)p.send('shutdown',()=>{});await Promise.race([exit,delay(15000)]);if(p.exitCode===null&&p.signalCode===null)throw Error('Server did not stop gracefully; update canceled. Close it manually.');child=null}
@@ -28,11 +28,11 @@ async function main(){
  }
  const onStop=()=>{stopping=true;if(child?.connected)child.send('shutdown',()=>{})};process.on('SIGINT',onStop);process.on('SIGTERM',onStop);process.on('disconnect',onStop);process.on('message',m=>{if(m==='shutdown')onStop()});
  try{
-  const p=await incoming();if(p.blocked)console.log(p.blocked);else if(p.changed)console.log('Updated to '+await applyUpdate(p));await start();
+  if(!smoke){try{const p=await incoming();if(p.blocked)console.log(p.blocked);else if(p.changed)console.log('Updated to '+await applyUpdate(p))}catch(e){console.warn('Initial Git update unavailable; launching current checkout. '+e.message)}}await start();
   while(!stopping){
    for(let i=0;i<30&&!stopping;i++)await delay(1000);if(stopping)break;
    if(child&&(child.exitCode!==null||child.signalCode!==null))throw Error('Development server stopped unexpectedly.');
-   try{const p=await incoming();if(stopping)break;if(p.blocked){if(p.blocked!==lastWarning)console.log(p.blocked);lastWarning=p.blocked;continue}lastWarning='';if(!p.changed)continue;restarting=true;await stop();if(stopping)break;try{console.log('Updated to '+await applyUpdate(p))}finally{if(!stopping)await start();restarting=false}console.log('Update ready. Development pages refresh automatically.')}
+   if(smoke)continue;try{const p=await incoming();if(stopping)break;if(p.blocked){if(p.blocked!==lastWarning)console.log(p.blocked);lastWarning=p.blocked;continue}lastWarning='';if(!p.changed)continue;restarting=true;await stop();if(stopping)break;try{console.log('Updated to '+await applyUpdate(p))}finally{if(!stopping)await start();restarting=false}console.log('Update ready. Development pages refresh automatically.')}
    catch(e){if(restarting)throw e;console.log('Update skipped: '+e.message)}
   }
  }finally{await stop();process.off('SIGINT',onStop);process.off('SIGTERM',onStop)}

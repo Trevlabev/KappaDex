@@ -186,3 +186,6 @@ Two Win64 GUI launchers (KappaDex.exe and KappaDex-Dev.exe) cross-compiled from 
 
 ## Checkout executable placement correction
 Root launchers are now intended to be tracked generated files, not ignored local downloads. The Windows build synchronizes both binaries directly to main after checking that its source commit is still current. First synchronization must be verified; until then use the previously successful checkout launcher artifact (run 48715994292, artifact 16488666458). No force push or new branch.
+
+## Checkout launch incident
+User reported generic 'Local server exited; check the port and data lock.' The exact cause on their PC is unknown. Source fixes: retain bounded child diagnostics, safely archive conclusively dead writer locks, keep active/ambiguous locks, tolerate initial Git fetch failure, require normal and development checkout startup smoke tests in addition to packaged Studio checks. Do not claim target-machine resolution before readback. Root executables already tracked in c2cb210.
