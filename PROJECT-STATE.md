@@ -165,3 +165,6 @@ User explicitly directed direct commits to main. Main was fast-forwarded to vali
 
 ## Studio packaging follow-up — 2026-12-10 ET
 Main includes Adventure/Motion/Quick Actions/HDMI and desktop shell integration. The shared runtime, browser, Windows portable and legacy setup jobs on ff44a6c passed (48705892992). The first Studio-specific executable run 48705892902 failed before packaging because the Electron npm dependency did not install its binary; no Studio executable artifact was produced. Explicit install-electron binary acquisition and shortcut quoting correction committed; rerun native install/launch gate. Actual approved INKLITH media, physical HDMI/OBS, real Twitch ingest and complete recording acceptance remain open. No separate branches.
+
+## Verified Studio EXE and independent output — 2026-12-10 ET
+Studio installer 9dc85df83f82f166b245c8ba32ef18ae2854f7d6 passed native installation, shell launch and uninstall: https://github.com/Trevlabev/KappaDex/actions/runs/48706401991 . Setup artifact 16483179636, portable artifact 16483761360; executable SHA-256 5468e02151e2c1580a9a74245521f7d83dd302bb23775bc622bfb7d09486631e. Shared runtime passed 48706401969. Subsequent program recording acceptance test and main-window stop control require fresh CI. Exact INKLITH assets, physical HDMI/OBS and Twitch ingest remain unverified.

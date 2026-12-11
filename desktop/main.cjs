@@ -43,7 +43,7 @@ function protect(wc){
  wc.on('will-navigate',(e,url)=>{if(!local(url))e.preventDefault()});
  wc.on('will-redirect',(e,url)=>{if(!local(url))e.preventDefault()});
  wc.setWindowOpenHandler(({url})=>{if(local(url))return{action:'allow',overrideBrowserWindowOptions:{width:1280,height:800,webPreferences:prefs(),autoHideMenuBar:true}};try{const u=new URL(url);if(u.protocol==='https:')void shell.openExternal(u.href)}catch{}return{action:'deny'}});
- wc.on('did-create-window',(win,{url})=>{if(output(url)){win.setTitle('KappaDex Studio · Program output');win.setContentSize(1280,720);win.setAspectRatio(16/9)} });
+ wc.on('did-create-window',(win,{url})=>{if(output(url)){win.setTitle('KappaDex Studio · Program output');win.setContentSize(1280,720);win.setAspectRatio(16/9);win.on('close',e=>{if(active?.owner===win.webContents.id&&!quitting){e.preventDefault();void win.webContents.executeJavaScript('window.kdStopStudioOutput?.()').catch(()=>{})}})} });
  wc.on('destroyed',()=>{if(active?.owner===wc.id)void finalize(active).catch(()=>{})});
 }
 function validateOptions(o){
@@ -51,15 +51,15 @@ function validateOptions(o){
  if(o.mode==='twitch'&&(typeof o.key!=='string'||!/^live_[A-Za-z0-9_]{8,200}$/.test(o.key)))throw Error('Enter a valid Twitch stream key.');
  return o.mode;
 }
-async function finalize(s){if(!s||s.closing)return; s.closing=true; if(active===s)active=null;await s.pending.catch(()=>{});if(s.mode==='record'){await s.file.close();return {mode:'record',bytes:s.bytes,path:s.path}}
- s.process.stdin.end();const done=await Promise.race([s.exited,delay(12000).then(()=>null)]);if(!done){s.process.kill();throw Error('Encoder stop timed out.')}if(done.code!==0)throw Error('Encoder stopped with an error. Check FFmpeg and Twitch connection.');return{mode:'twitch',bytes:s.bytes};
+async function finalize(s){if(!s||s.closing)return; s.closing=true; await s.pending.catch(()=>{});if(s.mode==='record'){try{await s.file.close();return {mode:'record',bytes:s.bytes,path:s.path}}finally{if(active===s)active=null}}
+ try{s.process.stdin.end();const done=await Promise.race([s.exited,delay(12000).then(()=>null)]);if(!done){s.process.kill();throw Error('Encoder stop timed out.')}if(done.code!==0)throw Error('Encoder stopped with an error. Check FFmpeg and Twitch connection.');return{mode:'twitch',bytes:s.bytes}}finally{if(active===s)active=null}
 }
 ipcMain.handle('studio:start',async(event,options)=>{
  const owner=requireOutput(event),mode=validateOptions(options);if(active||starting)throw Error('An output session already exists.');starting=true;
  try{
   if(mode==='record'){
-   const choice=await dialog.showSaveDialog(parentWindow(event),{title:'Save KappaDex recording',defaultPath:path.join(app.getPath('videos'),'KappaDex-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm'),filters:[{name:'WebM video',extensions:['webm']}]});if(choice.canceled||!choice.filePath)return{canceled:true};
-   const file=await fsp.open(choice.filePath,'wx');active={owner,mode,file,path:choice.filePath,bytes:0,pending:Promise.resolve(),closing:false};
+   const choice=test?{canceled:false,filePath:path.join(sessionDir,'program-recording.webm')}:await dialog.showSaveDialog(parentWindow(event),{title:'Save KappaDex recording',defaultPath:path.join(app.getPath('videos'),'KappaDex-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm'),filters:[{name:'WebM video',extensions:['webm']}]});if(choice.canceled||!choice.filePath)return{canceled:true};
+   const file=await fsp.open(choice.filePath,'wx');active={owner,mode,file,path:choice.filePath,bytes:0,pending:Promise.resolve(),closing:false,inFlight:false};
   }else{
    if(dev||test)throw Error('Direct broadcasting is disabled in isolated development mode.');
    const choice=await dialog.showMessageBox(parentWindow(event),{type:'warning',title:'Start Twitch broadcast',message:options.test?'Start a Twitch bandwidth test?':'Start a live public Twitch broadcast?',detail:'Selected KappaDex program video and mixed audio will be sent to Twitch. FFmpeg must already be installed. The key is not saved, but local process inspection can reveal encoder arguments.',buttons:['Cancel','Start'],defaultId:0,cancelId:0,noLink:true});if(choice.response!==1)return{canceled:true};
@@ -74,9 +74,9 @@ ipcMain.handle('studio:start',async(event,options)=>{
 });
 ipcMain.handle('studio:chunk',async(event,bytes)=>{
  const owner=requireOutput(event),s=active;if(!s||s.owner!==owner||s.closing||s.failed)throw Error('Output unavailable or encoder stopped.');
- if(!(bytes instanceof ArrayBuffer)||bytes.byteLength<1||bytes.byteLength>16*1024*1024)throw Error('Invalid recording chunk.');
+ if(s.inFlight)throw Error('Concurrent output writes are not permitted.');if(!(bytes instanceof ArrayBuffer)||bytes.byteLength<1||bytes.byteLength>16*1024*1024)throw Error('Invalid recording chunk.');
  const buffer=Buffer.from(bytes);if(s.bytes+buffer.length>20*1024*1024*1024)throw Error('Output reached 20 GiB session limit.');
- const op=s.pending.then(async()=>{if(s.mode==='record'){let offset=0;while(offset<buffer.length){const result=await s.file.write(buffer,offset,buffer.length-offset,null);if(!result.bytesWritten)throw Error('Disk write failed');offset+=result.bytesWritten}}else await new Promise((resolve,reject)=>s.process.stdin.write(buffer,e=>e?reject(Error('Encoder write failed')):resolve()));s.bytes+=buffer.length;return s.bytes});s.pending=op;return op;
+ s.inFlight=true;const op=s.pending.then(async()=>{if(s.mode==='record'){let offset=0;while(offset<buffer.length){const result=await s.file.write(buffer,offset,buffer.length-offset,null);if(!result.bytesWritten)throw Error('Disk write failed');offset+=result.bytesWritten}}else await new Promise((resolve,reject)=>s.process.stdin.write(buffer,e=>e?reject(Error('Encoder write failed')):resolve()));s.bytes+=buffer.length;return s.bytes});s.pending=op;try{return await op}finally{s.inFlight=false}
 });
 ipcMain.handle('studio:finish',async event=>{const owner=requireOutput(event);if(!active||active.owner!==owner)return null;return finalize(active)});
 ipcMain.handle('studio:status',event=>{const owner=requireOutput(event);return active?.owner===owner?{mode:active.mode,bytes:active.bytes,failed:!!active.failed}:null});
@@ -87,8 +87,28 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.whenReady().then(async()=>{
   await startServer();installSecurity();Menu.setApplicationMenu(null);
   main=new BrowserWindow({title:'KappaDex Studio',width:1440,height:960,minWidth:760,minHeight:540,autoHideMenuBar:true,webPreferences:prefs()});
-  await main.loadURL(origin+'/');main.on('closed',()=>{main=null;app.quit()});
-  if(test){const result=await main.webContents.executeJavaScript("({title:document.title,ready:!!document.querySelector('#quick-species'),studio:!!window.kdStudio})");if(!result.ready||!result.studio)throw Error('Studio shell smoke check failed');console.log('PASS native KappaDex Studio shell '+JSON.stringify(result));if(process.env.KAPPADEX_STUDIO_TEST_MARKER)await fsp.writeFile(process.env.KAPPADEX_STUDIO_TEST_MARKER,JSON.stringify(result));app.quit()}
+  await main.loadURL(origin+'/');main.on('close',e=>{if(active&&!quitting){e.preventDefault();const win=BrowserWindow.getAllWindows().find(w=>w.webContents.id===active.owner);if(win){win.show();win.focus();void win.webContents.executeJavaScript('window.kdStopStudioOutput?.()').catch(()=>{})}}});main.on('closed',()=>{main=null;app.quit()});
+  if(test){
+   const result=await main.webContents.executeJavaScript("({title:document.title,ready:!!document.querySelector('#quick-species'),studio:!!window.kdStudio})");
+   if(!result.ready||!result.studio)throw Error('Studio shell smoke check failed');
+   const childReady=new Promise(resolve=>main.webContents.once('did-create-window',resolve));
+   await main.webContents.executeJavaScript("window.open('/overlay?filled=1#local-media=11111111-1111-4111-8111-111111111111','_blank');void 0",true);
+   const out=await Promise.race([childReady,delay(10000).then(()=>null)]);if(!out)throw Error('Program window did not open');
+   const evaluate=code=>out.webContents.executeJavaScript(code,true);
+   async function waitFor(code,description){for(let i=0;i<100;i++){try{if(await evaluate(code))return}catch{}await delay(100)}throw Error(description)}
+   await waitFor("!!document.querySelector('#studio-record') && !!window.kdReceiveLocalMedia && !!document.querySelector('#stage [data-part=game]')",'Program controls unavailable');
+   await evaluate(`(()=>{const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');let i=0;x.fillStyle='#326f57';x.fillRect(0,0,640,360);window.kdSyntheticTimer=setInterval(()=>{x.fillStyle=i++%2?'#ff38b0':'#326f57';x.fillRect(0,0,640,360)},100);window.kdSyntheticTrack=c.captureStream(15).getVideoTracks()[0];return window.kdReceiveLocalMedia('11111111-1111-4111-8111-111111111111',{game:window.kdSyntheticTrack})})()`);
+   await waitFor("!!document.querySelector('video[data-output-media=game]')",'Synthetic game video not attached');
+   out.show();out.focus();await evaluate("document.querySelector('#studio-record').click();true");
+   await waitFor("document.body.classList.contains('studio-recording')",'Program recording did not start');
+   await delay(1800);await evaluate("window.kdStopStudioOutput();true");
+   await waitFor("!document.body.classList.contains('studio-recording') && document.querySelector('#studio-output-status').textContent.startsWith('Saved ')",'Recording did not finalize successfully');
+   const bytes=await fsp.readFile(path.join(sessionDir,'program-recording.webm'));
+   if(bytes.length<1000||bytes.subarray(0,4).toString('hex')!=='1a45dfa3')throw Error('Invalid WebM recording');
+   result.recordingBytes=bytes.length;result.programOutput=true;result.recordingVerified=true;
+   console.log('PASS native program recording '+bytes.length+' bytes');
+   if(process.env.KAPPADEX_STUDIO_TEST_MARKER)await fsp.writeFile(process.env.KAPPADEX_STUDIO_TEST_MARKER,JSON.stringify(result));out.close();app.quit()
+  }
  }).catch(e=>{console.error('Studio startup failed: '+e.message);if(!test)dialog.showErrorBox('KappaDex Studio',e.message);exitCode=1;app.quit()});
  app.on('window-all-closed',()=>app.quit());
  app.on('before-quit',e=>{if(quitting)return;e.preventDefault();quitting=true;void(async()=>{try{if(active)await finalize(active);if(server&&server.exitCode===null){if(server.connected)server.send('shutdown',()=>{});else server.kill('SIGINT');await Promise.race([new Promise(r=>server.once('exit',r)),delay(15000)]);if(server.exitCode===null&&server.signalCode===null)server.kill()}if(sessionDir)await fsp.rm(sessionDir,{recursive:true,force:true})}catch(err){console.error('Studio shutdown: '+err.message)}app.exit(exitCode)})()});

@@ -5,6 +5,6 @@ export default {
  outputUrl:scene=>location.origin+'/overlay'+(scene?'?scene='+encodeURIComponent(scene):''),
  loadDraft:()=>JSON.parse(localStorage.getItem('kappadex-draft-v1')),
  saveDraft:value=>localStorage.setItem('kappadex-draft-v1',JSON.stringify(value)),
- connection:online=>online?'Local server connected':'Disconnected',publishLabel:'Publish to OBS',publishedLabel:'Published to OBS',
+ connection:online=>online?'Local server connected':'Disconnected',publishLabel:'Publish output',publishedLabel:'Published output',
  profileLimit:'12 named profiles, 5 checkpoints max'
 };

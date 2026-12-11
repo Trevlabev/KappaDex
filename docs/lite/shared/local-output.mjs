@@ -7,7 +7,7 @@ export function mountLocalOutput({desktop,stage}){
  const audio=document.createElement('audio');audio.autoplay=false;audio.muted=true;document.body.append(audio);
  function setAudio(){const holding=holdingScenes.includes(stage.dataset.scene);if(audioTrack!==tracks.audio){audioTrack=tracks.audio;audio.srcObject=audioTrack?new MediaStream([audioTrack]):null}if(holding||!audioTrack){audioEnabled=false;audio.pause()}button.disabled=holding||!audioTrack;button.textContent=audioEnabled?'Mute output audio':'Enable output audio';audio.muted=!audioEnabled||holding;label.textContent=holding?'Holding screen · audio suppressed':audioEnabled?'Local media output · audio enabled':audioTrack?'Local media output · audio off':'Local media output · no audio shared';if(audioEnabled&&audioTrack&&audio.paused)void audio.play().catch(()=>{audioEnabled=false;audio.muted=true;button.textContent='Enable output audio';label.textContent='Audio blocked; click to enable'})}
  button.onclick=()=>{if(button.disabled)return;audioEnabled=!audioEnabled;button.textContent=audioEnabled?'Mute output audio':'Enable output audio';label.textContent=audioEnabled?'Local media output · audio enabled':'Local media output · audio off';setAudio()};
- function attach(){for(const key of ['camera','game']){const region=stage.querySelector('[data-part='+key+']');if(!region)continue;const prior=region.querySelector('video[data-output-media]');if(prior){prior.srcObject=null;prior.remove()}const track=tracks[key];if(!track||track.readyState!=='live')continue;const el=document.createElement('video');el.dataset.outputMedia=key;el.className='local-output-video';el.autoplay=true;el.muted=true;el.playsInline=true;el.srcObject=new MediaStream([track]);region.prepend(el);void el.play().catch(()=>{})}}
+ function attach(){for(const key of ['camera','game']){const region=stage.querySelector('[data-part='+key+']');if(!region)continue;const prior=region.querySelector('video[data-output-media]');const track=tracks[key];if(prior&&track?.readyState==='live'&&prior.srcObject?.getVideoTracks()[0]===track)continue;if(prior){prior.srcObject=null;prior.remove()}if(!track||track.readyState!=='live')continue;const el=document.createElement('video');el.dataset.outputMedia=key;el.className='local-output-video';el.autoplay=true;el.muted=true;el.playsInline=true;el.srcObject=new MediaStream([track]);region.prepend(el);void el.play().catch(()=>{})}}
  window.kdReceiveLocalMedia=(id,value)=>{if(id!==token||window.opener!==owner)return false;for(const key of ['camera','game','audio']){const track=value?.[key];tracks[key]=track?.kind===(key==='audio'?'audio':'video')&&track.readyState==='live'?track:null}attach();setAudio();if(!value){audioEnabled=false;audio.muted=true;button.textContent='Enable output audio';label.textContent='Media disconnected · audio off'}return true};
  mountRecording({stage,controls,tracks});setAudio();const monitor=setInterval(()=>{if(owner.closed){for(const k of Object.keys(tracks))tracks[k]=null;attach();setAudio();clearInterval(monitor)}},500);
  window.addEventListener('pagehide',()=>{clearInterval(monitor);delete window.kdReceiveLocalMedia;audio.srcObject=null;for(const v of stage.querySelectorAll('video'))v.srcObject=null});return{attach(){attach();setAudio()}};
@@ -15,10 +15,10 @@ export function mountLocalOutput({desktop,stage}){
 
 function mountRecording({stage,controls,tracks}){
  if(!window.kdStudio)return;
- const status=document.createElement('span');status.textContent='Studio output · ready';
- const record=document.createElement('button');record.textContent='Record WebM';record.type='button';
- const stream=document.createElement('button');stream.textContent='Twitch';stream.type='button';
- const stop=document.createElement('button');stop.textContent='Stop output';stop.type='button';stop.disabled=true;
+ const status=document.createElement('span');status.id='studio-output-status';status.setAttribute('role','status');status.textContent='Studio output · ready';
+ const record=document.createElement('button');record.id='studio-record';record.textContent='Record WebM';record.type='button';
+ const stream=document.createElement('button');stream.id='studio-stream';stream.textContent='Twitch';stream.type='button';
+ const stop=document.createElement('button');stop.id='studio-stop';stop.textContent='Stop output';stop.type='button';stop.disabled=true;
  const config=document.createElement('div');config.className='studio-stream-config';config.hidden=true;
  const key=document.createElement('input');key.type='password';key.placeholder='Twitch stream key';key.autocomplete='off';key.setAttribute('aria-label','Twitch stream key');
  const test=document.createElement('input');test.type='checkbox';test.checked=true;const testLabel=document.createElement('label');testLabel.append(test,' Bandwidth test (not public)');
@@ -28,7 +28,7 @@ function mountRecording({stage,controls,tracks}){
  function updateAudio(){if(!audioContext||!mixed)return;try{source?.disconnect();source=null;const track=tracks.audio;if(track?.readyState==='live'&&!holdingScenes.includes(stage.dataset.scene)){source=audioContext.createMediaStreamSource(new MediaStream([track]));source.connect(mixed)}}catch{}}
  function cleanup(){clearInterval(timer);capture?.getTracks().forEach(t=>t.stop());capture=null;if(audioContext){void audioContext.close().catch(()=>{});audioContext=null}mixed=null;source=null;document.body.classList.remove('studio-recording');record.disabled=stream.disabled=false;stop.disabled=true;recorder=null;starting=false}
  function finish(){if(recorder&&recorder.state!=='inactive')recorder.stop()}
- window.kdStopStudioOutput=finish;
+ window.kdStopStudioOutput=finish;window.kdStudioOutputInfo=()=>({active:starting||!!recorder,status:status.textContent});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&recorder){e.preventDefault();finish()}});
  async function start(mode){
   if(starting||recorder)return;starting=true;record.disabled=stream.disabled=true;status.textContent='Preparing '+mode+'…';failed='';chain=Promise.resolve();pending=0;
