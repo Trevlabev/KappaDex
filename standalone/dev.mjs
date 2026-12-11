@@ -28,7 +28,8 @@ async function main(){
  }
  const onStop=()=>{stopping=true;if(child?.connected)child.send('shutdown',()=>{})};process.on('SIGINT',onStop);process.on('SIGTERM',onStop);process.on('disconnect',onStop);process.on('message',m=>{if(m==='shutdown')onStop()});
  try{
-  if(!smoke){try{const p=await incoming();if(p.blocked)console.log(p.blocked);else if(p.changed)console.log('Updated to '+await applyUpdate(p))}catch(e){console.warn('Initial Git update unavailable; launching current checkout. '+e.message)}}await start();
+  // Open the current checkout immediately. Network work occurs after startup.
+  await start();
   while(!stopping){
    for(let i=0;i<30&&!stopping;i++)await delay(1000);if(stopping)break;
    if(child&&(child.exitCode!==null||child.signalCode!==null))throw Error('Development server stopped unexpectedly.');

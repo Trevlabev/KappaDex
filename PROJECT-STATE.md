@@ -189,3 +189,6 @@ Root launchers are now intended to be tracked generated files, not ignored local
 
 ## Checkout launch incident
 User reported generic 'Local server exited; check the port and data lock.' The exact cause on their PC is unknown. Source fixes: retain bounded child diagnostics, safely archive conclusively dead writer locks, keep active/ambiguous locks, tolerate initial Git fetch failure, require normal and development checkout startup smoke tests in addition to packaged Studio checks. Do not claim target-machine resolution before readback. Root executables already tracked in c2cb210.
+
+## Plug-and-play startup refinement
+Main startup correction 3793a74 passed runtime tests; checkout native smoke reached the subsequent packaging stage. Subsequent change opens a visible startup screen immediately, provides retry/open-diagnostics/close without modifying user files, starts current dev checkout before network updates, makes HDMI connect-and-play primary and removes redundant confirmation for explicit local program output in Studio only. Actual user-machine recovery not yet verified. No automatic camera/mic acquisition or broadcast. Runtime/encoder downloads still require first-use consent; packaged setup bundles Electron.
