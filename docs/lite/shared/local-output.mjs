@@ -4,7 +4,7 @@ import {refreshStartingMedia} from './effects.mjs';
 export function mountLocalOutput({desktop,stage}){
  const hash=location.hash.match(/^#local-media=([0-9a-f-]{36})$/i);if(!hash||!window.opener)return{attach(){},native:false};
  const token=hash[1],owner=window.opener,tracks={camera:null,game:null,audio:null};let audioEnabled=false,audioTrack=null,audioAttempt=0;window.kdLocalOutputInstance=crypto.randomUUID();
- const controls=document.createElement('div');controls.className='local-output-controls';const button=document.createElement('button');button.type='button';button.textContent='Enable output audio';const label=document.createElement('span');label.textContent='Local media output · audio off';controls.append(label,button);document.body.append(controls);
+ const controls=document.createElement('div');controls.className='local-output-controls';const button=document.createElement('button');button.type='button';button.textContent='Enable output audio';const label=document.createElement('span');label.textContent='Local media output · audio off';const clean=document.createElement('button');clean.type='button';clean.id='kd-output-clean';clean.textContent='Clean output';clean.title='Hide operator controls; press H or use the Control Room to restore them';clean.setAttribute('aria-keyshortcuts','H');clean.onclick=()=>window.kdSetOutputView?.('clean');controls.append(label,button,clean);document.body.append(controls);
  const audio=document.createElement('audio');audio.autoplay=false;audio.muted=true;document.body.append(audio);
  function setAudio(){
   const holding=holdingScenes.includes(stage.dataset.scene);

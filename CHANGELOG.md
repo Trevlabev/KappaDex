@@ -213,3 +213,7 @@ UI Overhaul 03: restored desktop preview size floor, compacted command strip, re
 
 ## Output Reliability 01 — 2026-12-11
 Output Reliability 01: preserve capture-region media across ordinary publications, resynchronize refreshed output windows, transfer camera framing, and resume authorized browser audio after holding scenes. No audio auto-authorization on new output window.
+
+
+## Output Reliability 02 — 2026-12-11
+Output Reliability 02: transparent overlay defaults clean; program monitor can hide all operator controls without stopping media, using Clean output or H. Restore from Control Room or H. Native recording hides controls even in monitor mode.

@@ -165,3 +165,7 @@ UI Overhaul 03 updates identical shared CSS and desk controllers; browser-specif
 
 ## Output Reliability 01 — 2026-12-11
 Output Reliability 01 retains local same-origin explicit media handoff and graphics-only default output. Shared renderer, capture controller, output controller and CSS synchronized. New output instances require a fresh audio authorization; holding transitions within an authorized output retain preference. Latest CI and hosted behavior pending.
+
+
+## Output Reliability 02 — 2026-12-11
+Output Reliability 02: filled local output retains monitor by default for browser audio authorization; use Clean output, H, or ?view=clean. Transparent output defaults clean; H or ?view=monitor explicitly allows operator interaction. Clean mode never grants audio permission. Shared renderer/controller/CSS synchronized; deployment verification pending.

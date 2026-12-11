@@ -908,3 +908,6 @@ body:not(.overlay) .kd-command-strip{flex-direction:column;gap:4px}body:not(.ove
 
 /* Output Reliability 01: connected media replaces its waiting placeholder. */
 #stage [data-local-output-media=active] .placeholder{visibility:hidden}
+
+/* Output Reliability 02: clean program/overlay excludes every operator control. Native recording remains clean regardless of monitor preference. */
+html[data-output-view=clean] body.overlay :is(.local-output-controls,#starting-output-audio),body.overlay.studio-recording :is(.local-output-controls,#starting-output-audio){display:none!important}

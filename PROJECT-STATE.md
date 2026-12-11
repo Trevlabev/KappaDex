@@ -275,3 +275,7 @@ UI Overhaul 03: preserve minimum desktop preview size and reset workspace scroll
 
 ## Output Reliability 01 — 2026-12-11
 Output Reliability 01: receiver-instance handshake restores unchanged tracks after program reload; same-structure graphics updates preserve capture media nodes; camera framing synchronized; authorized browser audio resumes on gameplay return from holding scenes; waiting placeholder hidden while output video attached. No schema, OBS writes, encoder or asset changes. UI Overhaul 03 baseline passed all four workflows. New exact-commit tests pending.
+
+
+## Output Reliability 02 — 2026-12-11
+Output Reliability 01 af543ec passed all four exact-commit workflows; Lite logs confirm media identity, reload, framing, audio resume. Output Reliability 02 adds presentation-only clean/monitor views, clean transparent overlay default, local program toggle in output and Control Room, H keyboard recovery, query view selection and forced clean native recording. No new media permissions, recording actions, OBS writes or state schema changes.

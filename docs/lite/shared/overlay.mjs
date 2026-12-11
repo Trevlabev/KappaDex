@@ -4,12 +4,29 @@ import {cleanState,scenes,holdingScenes} from './model.mjs';
 import {renderStage,fit} from './render.mjs';
 import {mountLocalOutput} from './local-output.mjs';
 const wrap=document.querySelector('#output'),stage=document.querySelector('#stage'),scene=new URLSearchParams(location.search).get('scene');
+const params=new URLSearchParams(location.search),fillEmpty=params.get('transparent')!=='1'&&(!platform.desktop||params.get('filled')==='1');
+const hasLocalMedia=!!window.opener&&/^#local-media=[0-9a-f-]{36}$/i.test(location.hash);
+const root=document.documentElement;
+const initialView=params.get('view')==='clean'?'clean':params.get('view')==='monitor'?'monitor':hasLocalMedia||fillEmpty?'monitor':'clean';
+// The view is presentation-only. Neither switching views nor hiding controls grants audio permission.
+function setOutputView(view,remember=true){
+ if(!['clean','monitor'].includes(view))return false;
+ root.dataset.outputView=view;
+ if(view==='clean'&&document.activeElement?.closest('.local-output-controls,#starting-output-audio'))document.activeElement.blur();
+ if(remember){const url=new URL(location.href);url.searchParams.set('view',view);try{history.replaceState(history.state,'',url.href)}catch{}}
+ return true;
+}
+window.kdSetOutputView=view=>setOutputView(view);
+setOutputView(initialView,false);
+document.addEventListener('keydown',event=>{
+ if(event.key.toLowerCase()!=='h'||event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||event.target?.closest?.('input,textarea,select,[contenteditable=true]')||document.body.classList.contains('studio-recording'))return;
+ event.preventDefault();setOutputView(root.dataset.outputView==='clean'?'monitor':'clean');
+});
 const local=mountLocalOutput({desktop:platform.desktop,stage});
 // An explicit gesture is required when a browser rejects audible autoplay. Native encoder audio is independently routed.
-const unlock=document.createElement('button');unlock.type='button';unlock.id='starting-output-audio';unlock.textContent='Enable scene music';unlock.hidden=true;document.body.append(unlock);
+const unlock=document.createElement('button');unlock.type='button';unlock.id='starting-output-audio';unlock.textContent='Enable scene music';unlock.title='Enable scene music in monitor view. Press H to hide output controls.';unlock.hidden=true;document.body.append(unlock);
 function updateAudioUnlock(){unlock.hidden=local.native||!['starting','intermission'].includes(stage.dataset.scene)||stage.dataset.startingAudio!=='blocked'}
 stage.addEventListener('kd-starting-media-status',updateAudioUnlock);unlock.onclick=()=>void setStartingAudio(stage,true);
-const params=new URLSearchParams(location.search),fillEmpty=params.get('transparent')!=='1'&&(!platform.desktop||params.get('filled')==='1');
 let revision=-1,instance='',previous=null,activeLayout=null;const popups=createPopupQueue(wrap);
 const events=platform.events(true);
 events.onerror=()=>{previous=null;popups.cancel()};

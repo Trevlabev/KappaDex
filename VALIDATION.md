@@ -276,3 +276,7 @@ UI Overhaul 02: source anchor and ID-preservation assertions passed; added asser
 
 ## Output Reliability 01 — 2026-12-11
 UI Overhaul 03 270a1e5: four CI workflows successful (48896690486 local runtime, 48896690453 Lite, 48896690405 Studio, 48896690490 static). Output Reliability 01: exact source anchors checked; canonical/generated modified modules identical. Added Lite synthetic media assertions for node identity across publish, output reload, camera framing parity and authorized audio resume. Existing expectation of forced re-enable after holding is deliberately replaced. Runtime/browser/physical validation of this change pending; same-structure preservation only, not arbitrary scene changes.
+
+
+## Output Reliability 02 — 2026-12-11
+af543ec workflows 48900740202, 48900740315, 48900740194, 48900740218 all passed; Lite logs PASS output media identity on publish, reload handshake and framing parity; PASS authorized audio resumes after holding scene. New 02 regression asserts clean local output retains authorized audio/video, H and Control Room restoration, transparent holding output hides unlock. Source anchors and generated parity checked; new runtime/browser/deployment results pending.

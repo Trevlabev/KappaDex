@@ -218,3 +218,7 @@ P0: verify UI Overhaul 03 at 1366×768 using the unchanged 285px minimum stage a
 
 ## Output Reliability 01 — 2026-12-11
 Output Reliability 01 implemented: OUT-01 reload handoff, OUT-02 same-structure media continuity, OUT-03 holding scene audio preference, OUT-04 framing. Pending: actual scene layout reorders, full clean-program separation, diagnostic status, holding preload/clock, deployment verification and physical acceptance.
+
+
+## Output Reliability 02 — 2026-12-11
+OUT-05: clean output implemented as explicit view selection, default for transparent/desktop OBS overlay, while filled browser program remains monitor for explicit audio authorization. Need exact-commit browser and physical verification; separate fully independent compositor not implemented. Next: bounded holding scene retries/preload and build identity.
