@@ -158,3 +158,7 @@ Baseline c043a42 passed all four workflow runs (48842360961 Desktop, 48842361023
 
 ## 2026-12-11 — Acquisition placement visuals
 Reused canonical sprite and ball-icon rendering in a destination comparison card, added PC ball icons/HP metadata, included pending Pokémon in discoveries and private recap export, rechecked fast-placement vacancy after acquisition publication, and extended projected roster transitions to occupied/empty slot changes with reduced-motion respect. Full-party browser regression asserts outgoing identity preview. No new artwork or runtime dependency. Final validation required.
+
+
+## 2026-12-11 — Multi-box PC and unified Adventure timeline
+Baseline 5595060 passed all four workflow runs (48845964028 Desktop, 48845963823 Lite, 48845963873 Studio, 48845963852 static QA). Added private schema-1 pcBoxes metadata: 20 named boxes × 25, existing flat PC remains canonical, deterministic legacy placement, explicit deposit to selected box, capacity-neutral swap retains box, move and rename with undo, box/search/status/sort controls. Unified private timeline merges acquisition/progression/storage, journal and encounters, supports category/individual/text filtering, date grouping and incremental rendering. Box metadata included in private recap and excluded from onAir. Model and browser regressions added; CI required. No asset addition, dependency, installer promotion or storage migration outside schema-1.

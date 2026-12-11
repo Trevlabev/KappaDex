@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,cleanState,acquirePokemon,transferPokemon,onAir,cleanCatchBatch,CATCH_BATCH_LIMIT,PC_CAPACITY,archiveSummary,restorePendingCatches,stageCapture,placePendingCapture,progressPokemon,captureDestinations,validateCaptureDestination,PENDING_CAPTURE_LIMIT} from '../public/model.mjs';
+import {defaults,cleanState,acquirePokemon,transferPokemon,onAir,cleanCatchBatch,CATCH_BATCH_LIMIT,PC_CAPACITY,archiveSummary,restorePendingCatches,stageCapture,placePendingCapture,progressPokemon,captureDestinations,validateCaptureDestination,PENDING_CAPTURE_LIMIT,PC_BOX_SIZE,PC_BOX_COUNT,pcBoxCounts,renamePCBox,movePCPokemon,selectPCPokemon,adventureTimeline} from '../public/model.mjs';
 import {publishedCatchEvents} from '../public/effects.mjs';
 
 test('legacy adventure migration preserves existing party and produces distinct stable instance ids',()=>{
@@ -107,4 +107,25 @@ test('full party replacement preserves recorded capture ID and transfer identity
  assert.equal(next.adventureEvents.filter(e=>e.pokemonId===p.pokemon.instanceId&&e.kind==='caught').length,1);
  assert.equal(next.adventureEvents.find(e=>e.pokemonId===p.pokemon.instanceId&&e.kind==='caught').id,p.acquisitionId);
  assert.deepEqual(next.pc.at(-1),old);assert.equal(next.adventureEvents.at(-1).kind,'swapped');
+});
+
+test('legacy PC migrates to 20 boxes deterministically without altering Pokémon identities',()=>{
+ const s=defaults();delete s.pcBoxes;s.pc=Array.from({length:PC_CAPACITY},(_,i)=>({name:'Synthetic '+i,instanceId:'pc-'+i}));
+ const clean=cleanState(s);assert.equal(clean.pc.length,500);assert.equal(clean.pcBoxes.names.length,PC_BOX_COUNT);
+ assert.deepEqual(pcBoxCounts(clean),Array(20).fill(25));assert.equal(clean.pcBoxes.placements['pc-25'],1);
+ assert.deepEqual(cleanState(JSON.parse(JSON.stringify(clean))),clean);assert.equal('pcBoxes' in onAir(clean),false);
+});
+test('box movement, rename, chosen deposit and full-box swap preserve identity and capacity',()=>{
+ let s=acquirePokemon(defaults(),{name:'Lead'},0);s=transferPokemon(s,{slot:0,box:3});const id=s.pc[0].instanceId;
+ assert.equal(s.pcBoxes.placements[id],3);s=renamePCBox(s,3,'Reserve');s=movePCPokemon(s,id,4);assert.equal(s.pcBoxes.placements[id],4);assert.equal(s.adventureEvents.at(-1).kind,'box-move');assert.equal(s.adventureEvents.at(-1).fromBox,'Reserve');
+ const full=cleanState({...defaults(),pc:Array.from({length:PC_BOX_SIZE},(_,i)=>({name:'Stored '+i,instanceId:'stored-'+i}))});const ready=acquirePokemon(full,{name:'Lead'},0);
+ assert.throws(()=>transferPokemon(ready,{slot:0,box:0}),/box is full/i);assert.equal(ready.party[0].name,'Lead');
+ const swap=transferPokemon(ready,{slot:0,pcId:'stored-0'});assert.equal(swap.pc.length,25);assert.equal(swap.pcBoxes.placements[ready.party[0].instanceId],0);assert.equal(swap.party[0].instanceId,'stored-0');assert.deepEqual(cleanState(swap),swap);
+ assert.throws(()=>movePCPokemon(ready,'stored-0',20),/valid PC box/i);
+});
+test('PC filters and unified timeline do not mutate owned Pokémon or private journal',()=>{
+ let s=acquirePokemon(defaults(),{name:'Beta',level:'8',shiny:true},'pc');s=acquirePokemon(s,{name:'Alpha',level:'25'},'pc');
+ s.journal=[{text:'Private route note',at:'2026-01-01T12:00:00Z'}];s.encounterLog=[{species:'Wild',area:'Route 1',outcome:'Seen',at:'2026-01-01T12:01:00Z'}];
+ const before=JSON.stringify(s);assert.deepEqual(selectPCPokemon(s,{sort:'level'}).map(p=>p.name),['Alpha','Beta']);assert.equal(selectPCPokemon(s,{filter:'shiny'})[0].name,'Beta');assert.equal(selectPCPokemon(s,{box:1}).length,0);
+ assert.equal(adventureTimeline(s,{category:'acquisition'}).length,2);assert.equal(adventureTimeline(s,{query:'route',category:'all'}).length,2);assert.equal(adventureTimeline(s,{pokemonId:s.pc[0].instanceId}).length,2);assert.equal(JSON.stringify(s),before);
 });
