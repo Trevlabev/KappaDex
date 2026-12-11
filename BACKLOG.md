@@ -166,3 +166,7 @@ Baseline 5595060 passed all four workflow runs (48845964028 Desktop, 48845963823
 
 ## 2026-12-11 — Explicit capture box destination
 Capture placement now offers a named PC box selector when sending a new capture directly to storage or replacing an occupied party slot. Destination capacity is checked again before confirmation; the pure placement transaction rejects full target boxes without losing the pending capture. Existing automatic first-available allocation remains for legacy callers. Model and full-party browser regressions extended. Shared Desktop/Lite synchronized; final CI required.
+
+
+## 2026-12-11 — Published event monitoring in control-room preview
+Baseline 4bcd684 passed all four workflows (48848940388 Desktop, 48848940351 Lite, 48848940426 Studio, 48848940389 static QA). Control room mirrors authorized named popup batches and shiny-counter celebrations using the same event/revision guard and FIFO as output. Successful local PUT and incoming SSE share the observer, initial/reconnect snapshots remain silent; stop affects local preview only. Draft/live selection retained unless draft holding scene prevents display. Draft test preview cannot interrupt a published queue unless explicitly stopped. Event IDs exposed on popup DOM for validation, no private artwork committed. Regressions cover full-party capture before placement in Desktop, Lite named and counter celebrations, and reload silence. Final CI required.
