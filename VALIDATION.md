@@ -1,3 +1,5 @@
+Motion package browser acceptance now uses the existing synthetic decodable WebM both directly and inside a deflated ZIP, checks source/clip receipts against Node SHA-256, reads server bytes back, previews and removes. Actual approved artwork remains unavailable. Results pending.
+
 ## RC3 asset intake validation — 2026-12-11
 Baseline 3cb5cf9: 76/76 runtime, all applicable CI passed. Native run 48798285562 verifies actual checkout launchers and installed synthetic main control room recording workflow. New ZIP reader synthetic stored/deflated, path and CRC rejection tests added. Original approved files not recovered; no original visual acceptance or new CI result claimed.
 
