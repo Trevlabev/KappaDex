@@ -171,3 +171,6 @@ Studio installer 9dc85df83f82f166b245c8ba32ef18ae2854f7d6 passed native installa
 
 ## Optional streaming encoder acquisition
 The desktop application may acquire FFmpeg directly from upstream only after explicit user approval; pinned release autobuild-2026-12-10-15-30, ffmpeg-n8.1.4-18-g22b33bc196-win64-gpl-8.1.zip, SHA-256 61a9217fc6a6f3988959354d247b569c1be9c5bfc3fe913b6901d54c9b564138, 197551404 bytes, verified via GitHub release metadata. GPL build remains a separate locally downloaded upstream tool, not bundled or mirrored in Studio. Preserve original archive contents/licenses. No automatic public stream. Physical hardware, real Twitch ingest and optional download end-to-end remain acceptance gates.
+
+## Native recording correction
+Run 48707432716 reached recording finalized but rejected invalid WebM. Replaced WebFrameMain display capture for recording with native composited-page snapshot capture (one bounded JPEG request at a time, 1280×720 canvas, target 30 fps), preserving all rendered overlays, animations and attached videos; added invalid/empty WebM rejection at file finalization. Actual capture throughput and physical card are unverified; native CI remains required. Ordinary game/window and HDMI capture paths unchanged.

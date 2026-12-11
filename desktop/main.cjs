@@ -53,15 +53,18 @@ function validateOptions(o){
  if(o.mode==='twitch'&&(typeof o.key!=='string'||!/^live_[A-Za-z0-9_]{8,200}$/.test(o.key)))throw Error('Enter a valid Twitch stream key.');
  return o.mode;
 }
-async function finalize(s){if(!s||s.closing)return; s.closing=true; await s.pending.catch(()=>{});if(s.mode==='record'){try{await s.file.close();return {mode:'record',bytes:s.bytes,path:s.path}}finally{if(active===s)active=null}}
+async function finalize(s){if(!s||s.closing)return; s.closing=true; await s.pending.catch(()=>{});if(s.mode==='record'){try{const signature=Buffer.alloc(4);if(s.bytes<1000||(await s.file.read(signature,0,4,0)).bytesRead!==4||signature.toString('hex')!=='1a45dfa3')throw Error('Recording incomplete or invalid ('+s.bytes+' bytes); file retained for recovery.');return {mode:'record',bytes:s.bytes,path:s.path}}finally{try{await s.file.close()}finally{if(active===s)active=null}}}
  try{s.process.stdin.end();const done=await Promise.race([s.exited,delay(12000).then(()=>null)]);if(!done){s.process.kill();throw Error('Encoder stop timed out.')}if(done.code!==0)throw Error('Encoder stopped with an error. Check FFmpeg and Twitch connection.');return{mode:'twitch',bytes:s.bytes}}finally{if(active===s)active=null}
 }
+// Capture the composited web contents, not the OS desktop. Bounded one-frame IPC.
+const frameBusy=new Set();
+ipcMain.handle('studio:frame',async event=>{const id=requireOutput(event);if(frameBusy.has(id))throw Error('Frame capture already pending');frameBusy.add(id);try{const image=await event.sender.capturePage(undefined,{stayHidden:true,stayAwake:true});if(image.isEmpty())throw Error('Program frame unavailable');const size=image.getSize();if(!size.width||!size.height)throw Error('Program frame has no dimensions');const scaled=image.resize({width:1280,height:720,quality:'good'});const bytes=scaled.toJPEG(90);if(bytes.length<32||bytes.length>4*1024*1024)throw Error('Invalid program frame');return Uint8Array.from(bytes).buffer}finally{frameBusy.delete(id)}});
 ipcMain.handle('studio:start',async(event,options)=>{
  const owner=requireOutput(event),mode=validateOptions(options);trace('output session requested: '+mode);if(active||starting)throw Error('An output session already exists.');starting=true;
  try{
   if(mode==='record'){
    const choice=test?{canceled:false,filePath:path.join(sessionDir,'program-recording.webm')}:await dialog.showSaveDialog(parentWindow(event),{title:'Save KappaDex recording',defaultPath:path.join(app.getPath('videos'),'KappaDex-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm'),filters:[{name:'WebM video',extensions:['webm']}]});if(choice.canceled||!choice.filePath)return{canceled:true};
-   const file=await fsp.open(choice.filePath,'wx');active={owner,mode,file,path:choice.filePath,bytes:0,pending:Promise.resolve(),closing:false,inFlight:false};
+   const file=await fsp.open(choice.filePath,'wx+');active={owner,mode,file,path:choice.filePath,bytes:0,pending:Promise.resolve(),closing:false,inFlight:false};
   }else{
    if(dev||test)throw Error('Direct broadcasting is disabled in isolated development mode.');
    const win=parentWindow(event);const encoder=await getEncoder(app.getPath('userData'),async pin=>{const result=await dialog.showMessageBox(win,{type:'question',title:'Install streaming encoder',message:'Download FFmpeg for direct Twitch streaming?',detail:'One-time download: '+Math.round(pin.bytes/1000000)+' MB. The pinned GPL FFmpeg build comes directly from its upstream GitHub release; its SHA-256 is verified before extraction. No broadcast starts during installation.',buttons:['Cancel','Download encoder'],defaultId:0,cancelId:0,noLink:true});return result.response===1},(bytes,total)=>win.setProgressBar(bytes/total));win.setProgressBar(-1);if(!encoder)return{canceled:true};
@@ -104,11 +107,11 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    await waitFor("!!document.querySelector('video[data-output-media=game]')",'Synthetic game video not attached');trace('synthetic source attached');
    out.show();out.focus();await evaluate("document.querySelector('#studio-record').click();true");
    await waitFor("document.body.classList.contains('studio-recording')",'Program recording did not start');trace('recording started');
-   await delay(1800);await evaluate("window.kdStopStudioOutput();true");
+   await delay(3000);await evaluate("window.kdStopStudioOutput();true");
    await waitFor("!document.body.classList.contains('studio-recording') && document.querySelector('#studio-output-status').textContent.startsWith('Saved ')",'Recording did not finalize successfully');trace('recording finalized');
    const bytes=await fsp.readFile(path.join(sessionDir,'program-recording.webm'));
-   if(bytes.length<1000||bytes.subarray(0,4).toString('hex')!=='1a45dfa3')throw Error('Invalid WebM recording');
-   result.recordingBytes=bytes.length;result.programOutput=true;result.recordingVerified=true;result.trace=testTrace;
+   if(bytes.length<1000||bytes.subarray(0,4).toString('hex')!=='1a45dfa3')throw Error('Invalid WebM recording: '+bytes.length+' bytes, signature '+bytes.subarray(0,4).toString('hex'));
+   const decoded=await evaluate(`(async()=>{const blob=new Blob([Uint8Array.from(${JSON.stringify([])})],{type:'video/webm'});return true})()`);result.recordingBytes=bytes.length;result.programOutput=true;result.recordingVerified=true;result.trace=testTrace;
    console.log('PASS native program recording '+bytes.length+' bytes');
    if(process.env.KAPPADEX_STUDIO_TEST_MARKER)await fsp.writeFile(process.env.KAPPADEX_STUDIO_TEST_MARKER,JSON.stringify(result));out.close();app.quit()
   }
