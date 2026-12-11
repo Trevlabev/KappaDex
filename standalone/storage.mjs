@@ -14,7 +14,7 @@ export async function acquireDataLock(home){
 }
 export async function atomicJson(file,value){
  const tmp=file+'.'+randomUUID()+'.tmp';let handle;
- try{handle=await open(tmp,'wx',0o600);await handle.writeFile(JSON.stringify(value));await handle.sync();await handle.close();handle=null;await rename(tmp,file)}finally{if(handle)await handle.close().catch(()=>{});await rm(tmp,{force:true}).catch(()=>{})}
+ try{handle=await open(tmp,'wx',0o600);await handle.writeFile(JSON.stringify(value));await handle.sync();await handle.close();handle=null;for(let attempt=0;;attempt++){try{await rename(tmp,file);break}catch(e){if(attempt>=5||!['EPERM','EACCES','EBUSY'].includes(e.code))throw e;await new Promise(resolve=>setTimeout(resolve,40*(attempt+1)))}}}finally{if(handle)await handle.close().catch(()=>{});await rm(tmp,{force:true}).catch(()=>{})}
 }
 export async function backupData(home,destination){
  const unlock=await acquireDataLock(home);let made=false;

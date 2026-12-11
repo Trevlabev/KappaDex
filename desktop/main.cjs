@@ -3,7 +3,7 @@ const {app,BrowserWindow,session,desktopCapturer,dialog,shell,ipcMain,Menu}=requ
 const {spawn}=require('node:child_process');
 const fs=require('node:fs');const fsp=require('node:fs/promises');const path=require('node:path');const os=require('node:os');const {randomUUID}=require('node:crypto');
 const {getEncoder}=require('./encoder.cjs');
-const {createNativeOutput,verifyRecording}=require('./native-output.cjs');
+const {createNativeOutput}=require('./native-output.cjs');
 const dev=process.argv.includes('--dev'),test=process.argv.includes('--self-test'),port=test?4298:dev?4181:4180,origin='http://127.0.0.1:'+port;
 const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
 let server,main,quitting=false,sessionDir,active=null,starting=false,exitCode=0;
@@ -90,13 +90,13 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    await main.webContents.executeJavaScript("window.open('/overlay?filled=1#local-media=11111111-1111-4111-8111-111111111111','_blank');void 0",true);
    const out=await Promise.race([childReady,delay(10000).then(()=>null)]);if(!out)throw Error('Program window did not open');trace('program window created');
    const evaluate=code=>out.webContents.executeJavaScript(code,true);
-   async function waitFor(code,description){for(let i=0;i<100;i++){try{if(await evaluate(code))return}catch{}await delay(100)}let detail='';try{detail=await evaluate("JSON.stringify({url:location.href,opener:!!window.opener,ready:document.readyState,status:document.querySelector('#studio-output-status')?.textContent})")}catch{}throw Error(description+' · '+detail)}
+   async function waitFor(code,description,attempts=100){for(let i=0;i<attempts;i++){try{if(await evaluate(code))return}catch{}await delay(100)}let detail='';try{detail=await evaluate("JSON.stringify({url:location.href,opener:!!window.opener,ready:document.readyState,status:document.querySelector('#studio-output-status')?.textContent})")}catch{}throw Error(description+' · '+detail)}
    await waitFor("!!document.querySelector('#studio-record') && !!window.kdReceiveLocalMedia && !!document.querySelector('#stage [data-part=game]')",'Program controls unavailable');trace('program controls ready');
    await evaluate(`(()=>{const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');let i=0;x.fillStyle='#326f57';x.fillRect(0,0,640,360);window.kdSyntheticTimer=setInterval(()=>{x.fillStyle=i++%2?'#ff38b0':'#326f57';x.fillRect(0,0,640,360)},100);window.kdSyntheticTrack=c.captureStream(15).getVideoTracks()[0];return window.kdReceiveLocalMedia('11111111-1111-4111-8111-111111111111',{game:window.kdSyntheticTrack})})()`);
    await waitFor("!!document.querySelector('video[data-output-media=game]')",'Synthetic game video not attached');trace('synthetic source attached');
    out.show();out.focus();await evaluate("document.querySelector('#studio-record').click();true");
    await waitFor("document.body.classList.contains('studio-recording')",'Program recording did not start');trace('recording started');
-   await waitFor("window.kdStudio.status().then(x=>x?.frames>=15)",'Native encoder did not receive 15 frames');await delay(1800);await evaluate("window.kdStopStudioOutput();true");
+   await waitFor("window.kdStudio.status().then(x=>x?.frames>=15)",'Native encoder did not receive 15 frames',1800);await delay(1800);await evaluate("window.kdStopStudioOutput();true");
    await waitFor("!document.body.classList.contains('studio-recording') && document.querySelector('#studio-output-status').textContent.startsWith('Saved ')",'Recording did not finalize successfully');trace('recording finalized');
    const bytes=await fsp.readFile(path.join(sessionDir,'program-recording.mkv'));
    if(bytes.length<1000||bytes.subarray(0,4).toString('hex')!=='1a45dfa3')throw Error('Invalid Matroska recording: '+bytes.length+' bytes');

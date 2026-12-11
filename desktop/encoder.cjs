@@ -28,7 +28,7 @@ async function getEncoder(home,ask,progress=()=>{}){
   await pipeline(Readable.fromWeb(response.body),meter,require('node:fs').createWriteStream(archive,{flags:'wx'}));
   if(bytes!==PIN.bytes||hash.digest('hex')!==PIN.sha256)throw Error('Encoder integrity verification failed.');
   const ps=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
-  await run(ps,['-NoProfile','-NonInteractive','-Command',"$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath $env:KD_ARCHIVE -DestinationPath $env:KD_DEST"],{timeout:180000,env:{...process.env,KD_ARCHIVE:archive,KD_DEST:unpacked}});
+  await run(ps,['-NoProfile','-NonInteractive','-Command',"$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory($env:KD_ARCHIVE,$env:KD_DEST)"],{timeout:180000,env:{...process.env,KD_ARCHIVE:archive,KD_DEST:unpacked}});
   const exe=path.join(unpacked,expectedRoot,'bin','ffmpeg.exe');if(!await checkEncoder(exe))throw Error('Pinned encoder failed compatibility checks.');
   const dest=path.join(base,PIN.version);try{await fs.rename(unpacked,dest)}catch(e){if(!await checkEncoder(managed))throw Error('Encoder installation destination exists; no overwrite performed.')}
   return managed;
