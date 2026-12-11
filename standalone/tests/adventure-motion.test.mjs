@@ -82,3 +82,29 @@ test('capture destination plans reject stale slots and full storage without losi
  assert.equal(vacancy.pc.length,PC_CAPACITY);
  assert.equal(vacancy.pendingCaptures.length,1);
 });
+
+test('acquisition is recorded at stage and placement cannot duplicate it across reload',()=>{
+ const s=stageCapture(defaults(),{name:'Synthetic shiny',shiny:true,ball:'Great Ball'},'caught'),p=s.pendingCaptures[0];
+ assert.equal(s.party.filter(x=>x.name).length,0);assert.equal(s.adventureEvents.length,1);
+ assert.equal(p.acquisitionId,s.adventureEvents[0].id);assert.equal(s.adventureEvents[0].kind,'caught');
+ assert.equal(archiveSummary(s).captures,1);assert.equal(archiveSummary(s).owned,1);
+ const reloaded=cleanState(JSON.parse(JSON.stringify(s)));assert.deepEqual(reloaded,s);
+ const next=placePendingCapture(reloaded,p.pokemon.instanceId,0);
+ assert.equal(next.adventureEvents.filter(e=>e.kind==='caught').length,1);assert.equal(next.adventureEvents.at(-1).kind,'party-entry');assert.equal(next.party[0].instanceId,p.pokemon.instanceId);
+ assert.equal(next.pendingCaptures.length,0);assert.equal(archiveSummary(next).owned,1);
+ assert.throws(()=>placePendingCapture(next,p.pokemon.instanceId,'pc'));
+});
+test('legacy pending capture records acquisition exactly once on placement',()=>{
+ const staged=stageCapture(defaults(),{name:'Legacy'},'gift'),p=staged.pendingCaptures[0];
+ delete p.acquisitionId;staged.adventureEvents=[];
+ const next=placePendingCapture(cleanState(staged),p.pokemon.instanceId,'pc');
+ assert.equal(next.adventureEvents.filter(e=>e.kind==='gift').length,1);assert.equal(next.adventureEvents.at(-1).kind,'deposited');
+});
+test('full party replacement preserves recorded capture ID and transfer identity',()=>{
+ let s=defaults();for(let i=0;i<6;i++)s=acquirePokemon(s,{name:'Synthetic '+i},i);
+ const old=s.party[2];s=stageCapture(s,{name:'New',shiny:true},'caught');const p=s.pendingCaptures[0];
+ const next=placePendingCapture(s,p.pokemon.instanceId,2);
+ assert.equal(next.adventureEvents.filter(e=>e.pokemonId===p.pokemon.instanceId&&e.kind==='caught').length,1);
+ assert.equal(next.adventureEvents.find(e=>e.pokemonId===p.pokemon.instanceId&&e.kind==='caught').id,p.acquisitionId);
+ assert.deepEqual(next.pc.at(-1),old);assert.equal(next.adventureEvents.at(-1).kind,'swapped');
+});

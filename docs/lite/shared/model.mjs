@@ -100,8 +100,8 @@ export function editRect(rect,patch,{snap=0,lock=false}={}){
  return clampRect(next,rect);
 }
 export function archiveSummary(s){
- const log=s.encounterLog||[],unique=new Set([...log.map(x=>x.species),...s.party.map(x=>x.name),...(s.pc||[]).map(x=>x.name)].map(x=>x.trim().toLowerCase()).filter(Boolean));
- return {discovered:unique.size,caught:log.filter(x=>x.outcome==='Caught').length,missed:log.filter(x=>x.outcome==='Missed').length,deaths:log.filter(x=>x.outcome==='Death').length,notes:s.journal.length,captures:(s.adventureEvents||[]).filter(e=>e.kind==='caught').length,stored:(s.pc||[]).length,owned:s.party.filter(occupiedPokemon).length+(s.pc||[]).length};
+ const log=s.encounterLog||[],unique=new Set([...log.map(x=>x.species),...s.party.map(x=>x.name),...(s.pc||[]).map(x=>x.name),...(s.pendingCaptures||[]).map(x=>x.pokemon.name)].map(x=>x.trim().toLowerCase()).filter(Boolean));
+ return {discovered:unique.size,caught:log.filter(x=>x.outcome==='Caught').length,missed:log.filter(x=>x.outcome==='Missed').length,deaths:log.filter(x=>x.outcome==='Death').length,notes:s.journal.length,captures:(s.adventureEvents||[]).filter(e=>e.kind==='caught').length,stored:(s.pc||[]).length,owned:s.party.filter(occupiedPokemon).length+(s.pc||[]).length+(s.pendingCaptures||[]).length};
 }
 
 export function layoutOverlaps(layout){
@@ -134,7 +134,9 @@ function cleanPendingCaptures(value,ownedIds){
   if(!p.name.trim()||!p.instanceId||ownedIds.has(p.instanceId))throw Error('Invalid or duplicate pending Pokémon; back up before repairing.');
   if(!['caught','starter','gift','trade','hatched'].includes(row.method))throw Error('Invalid pending acquisition method.');
   ownedIds.add(p.instanceId);
-  return {pokemon:p,method:row.method,at:str(row.at,'',40)};
+  const acquisitionId=row.acquisitionId;
+  if(acquisitionId!==undefined&&!(typeof acquisitionId==='string'&&/^[0-9a-f-]{36}$/i.test(acquisitionId)))throw Error('Invalid pending acquisition event ID.');
+  return {pokemon:p,method:row.method,at:str(row.at,'',40),...(acquisitionId?{acquisitionId}:{})};
  });
 }
 // A destination plan is private and can be revalidated after a modal is open.
@@ -181,15 +183,17 @@ export function stageCapture(s,pokemon,method='caught'){
  const next=cleanState(s);if(next.pendingCaptures.length>=PENDING_CAPTURE_LIMIT)throw Error('Pending placement queue is full.');
  const p=cleanPokemon({...pokemon,instanceId:globalThis.crypto.randomUUID()});if(!p.name.trim())throw Error('Enter a Pokémon name.');
  if(!['caught','starter','gift','trade','hatched'].includes(method))throw Error('Unknown acquisition method.');
- next.pendingCaptures.push({pokemon:p,method,at:new Date().toISOString()});return commitAdventure(next,next.party,next.pc,[]);
+ const event=adventureEvent(p,method);
+ next.pendingCaptures.push({pokemon:p,method,at:event.at,acquisitionId:event.id});return commitAdventure(next,next.party,next.pc,[event]);
 }
 export function discardPendingCapture(s,id){const next=cleanState(s);if(!next.pendingCaptures.some(x=>x.pokemon.instanceId===id))throw Error('Pending capture not found');next.pendingCaptures=next.pendingCaptures.filter(x=>x.pokemon.instanceId!==id);return next}
 export function placePendingCapture(s,id,destination){
  const next=cleanState(s),pending=next.pendingCaptures.find(x=>x.pokemon.instanceId===id);
  if(!pending)throw Error('Pending capture no longer exists.');
- const p=pending.pokemon,events=[adventureEvent(p,pending.method)];
+ // Older pending entries were not recorded until placement.
+ const p=pending.pokemon,events=pending.acquisitionId?[]:[adventureEvent(p,pending.method)];
  if(destination==='pc'){if(next.pc.length>=PC_CAPACITY)throw Error('PC is full.');next.pc.push(p);events.push(adventureEvent(p,'deposited'))}
- else{if(!Number.isInteger(destination)||destination<0||destination>=6)throw Error('Choose a destination.');const old=next.party[destination];if(occupiedPokemon(old)){if(next.pc.length>=PC_CAPACITY)throw Error('PC is full.');next.pc.push(old);events.push(adventureEvent(p,'swapped',old))}next.party[destination]=p}
+ else{if(!Number.isInteger(destination)||destination<0||destination>=6)throw Error('Choose a destination.');const old=next.party[destination];if(occupiedPokemon(old)){if(next.pc.length>=PC_CAPACITY)throw Error('PC is full.');next.pc.push(old);events.push(adventureEvent(p,'swapped',old))}else events.push(adventureEvent(p,'party-entry'));next.party[destination]=p}
  next.pendingCaptures=next.pendingCaptures.filter(x=>x.pokemon.instanceId!==id);return commitAdventure(next,next.party,next.pc,events)
 }
 export function acquirePokemon(s,pokemon,destination){const next=stageCapture(s,pokemon);return placePendingCapture(next,next.pendingCaptures.at(-1).pokemon.instanceId,destination)}

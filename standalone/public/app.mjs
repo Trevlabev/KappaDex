@@ -16,6 +16,7 @@ function queueCatch(name,kind='caught',pokemon=null,eventId=null){
  if(!species){toast('Choose a Pokémon first');return false}
  if(!popupKinds.includes(kind)||!draft.decor.catchAlerts||!draft.decor.popups[kind].enabled){toast('This popup is disabled. Enable it in Settings → Animations & Popups.');return false}
  if(holdingScenes.includes(draft.scene)){toast('Choose a live scene before queuing a popup.');return false}
+ if(eventId&&pendingCatchEvents.some(e=>e.id===eventId))return true;
  if(pendingCatchEvents.length>=CATCH_BATCH_LIMIT){toast('Popup queue full. Publish pending effects first.');return false}
  let event=cleanCatchEvent({id:eventId||crypto.randomUUID(),name:species,at:Date.now(),kind,...(pokemon?{shiny:pokemon.shiny,ball:ballName(pokemon),image:pokemon.image,artFrames:pokemon.artFrames}:{})});
  const size=next=>new TextEncoder().encode(JSON.stringify({...draft,catchEvent:next,catchBatch:[...pendingCatchEvents,next]})).length;
@@ -163,21 +164,33 @@ async function quickAdd(name,{manual=false,palette='Normal',publishNow=false}={}
  }
  if(draft!==startingDraft||JSON.stringify(draft)!==before)return 'Adventure changed during lookup. Try again.';
  const free=draft.party.findIndex(member=>!occupiedPokemon(member)),method=$('kd-acquisition-method').value;
- const staged=stageCapture(draft,p,method),pending=staged.pendingCaptures.at(-1);snapshotParty();draft=staged;changed();if(!persist())return 'Capture pending in memory; export backup before closing.';
- const destination=publishNow&&free>=0?free:await chooseCaptureDestination(p,publishNow);
+ const staged=stageCapture(draft,p,method),pending=staged.pendingCaptures.at(-1);
+ snapshotParty();adventureHistoryDirty=true;draft=staged;changed();
+ if(!persist())return 'Capture pending in memory; export backup before closing.';
+ // Stage confirms acquisition. The roster is unchanged until placement.
+ const queued=online&&draft.decor.catchAlerts&&draft.decor.popups[method].enabled&&!holdingScenes.includes(draft.scene)&&queueCatch(p.nickname||p.name,method,pending.pokemon,pending.acquisitionId);
+ if(queued&&!persist())return 'Capture pending in memory; popup queued but local save failed. Export backup.';
+ const auto=cleanBefore&&!conflictNow()&&($('kd-capture-auto').checked||$('kd-live-mode').checked);
+ if((publishNow||auto)&&online&&!busy)await $('publish').onclick();
+ const stagePublished=live.pendingCaptures.some(x=>x.pokemon.instanceId===pending.pokemon.instanceId);
+ const destination=publishNow&&free>=0&&stagePublished&&!dirty?free:await chooseCaptureDestination(p,publishNow&&stagePublished);
  if(destination===null)return 'Capture pending — resume placement from Quick Actions or Pokémon PC.';
- return finishPending(pending.pokemon.instanceId,destination,publishNow,cleanBefore,true);
+ // Do not retry an unapproved/conflicted automatic publication during placement.
+ return finishPending(pending.pokemon.instanceId,destination,stagePublished&&!dirty,false,!stagePublished);
 }
 async function finishPending(id,destination,publishNow=false,cleanBefore=!dirty,alreadySnapshot=false){
  const pending=draft.pendingCaptures.find(x=>x.pokemon.instanceId===id);if(!pending)return 'Pending capture no longer exists.';
  const p=pending.pokemon,kind=pending.method;
- const canAlert=draft.decor.catchAlerts&&draft.decor.popups[kind].enabled&&!holdingScenes.includes(draft.scene);
  const next=placePendingCapture(draft,id,destination);if(!alreadySnapshot)snapshotParty();adventureHistoryDirty=true;draft=next;assignmentToken++;party(destination==='pc'?[]:[destination]);changed();
- const event=next.adventureEvents.findLast(e=>e.pokemonId===id&&e.kind===kind),queued=canAlert&&queueCatch(p.nickname||p.name,kind,p,event?.id);const saved=persist();
- if(publishNow&&saved&&online&&!busy){await $('publish').onclick()}else if(queued&&$('kd-capture-auto').checked&&cleanBefore&&online&&!busy&&!conflictNow()&&saved)$('publish').click();else if(saved)publishQuick(cleanBefore);
- return 'Added '+p.name+(destination==='pc'?' to the PC.':' to party slot '+(destination+1)+'.')+(queued?(publishNow&&!dirty?' Capture published.':' Capture popup queued.'):canAlert?' Capture saved; popup not queued. Replay from history.':' Saved without a broadcast popup.')+(saved?'':' Backup required: local save failed.');
-
+ // Modern pending captures already have an acquisition event; do not replay it.
+ const legacyEvent=!pending.acquisitionId&&next.adventureEvents.findLast(e=>e.pokemonId===id&&e.kind===kind);
+ const queued=!!legacyEvent&&online&&queueCatch(p.nickname||p.name,kind,p,legacyEvent.id);
+ const saved=persist();
+ if(publishNow&&saved&&online&&!busy&&!conflictNow())await $('publish').onclick();
+ else if(saved&&cleanBefore)publishQuick(cleanBefore);
+ return 'Added '+p.name+(destination==='pc'?' to the PC.':' to party slot '+(destination+1)+'.')+(queued?' Capture popup queued.':pending.acquisitionId?' Acquisition recorded; placement does not replay it.':' Capture saved.')+(saved?'':' Backup required: local save failed.');
 }
+
 
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch{prompt('Copy:',t)}}
 $('copy-url').onclick=()=>copy($('url').value);$('copy-positions').onclick=()=>{const l=draft.layouts[draft.scene];copy(['game','camera','chat'].filter(k=>l[k].visible).map(k=>labels[k]+': X '+l[k].x+', Y '+l[k].y+', '+l[k].w+' × '+l[k].h).join('\n')+'\n'+$('url').value)};
@@ -200,13 +213,13 @@ function initPC(){
  form.after(opts);for(const b of balls)$('kd-capture-ball').add(new Option(b,b));
  $('kd-capture-ball').value='Poké Ball';
  $('kd-pc-open').onclick=()=>{desk.tab('adventure');section.scrollIntoView({block:'start'});$('kd-pc-slot').focus()};$('kd-fast-capture').onclick=()=>{desk.tab('party');$('quick-species').scrollIntoView({block:'center'});$('quick-species').focus()};$('kd-fast-pc').onclick=()=>$('kd-pc-open').click();$('kd-fast-encounter').onclick=()=>$('quick-encounter').click();$('kd-fast-poll').onclick=()=>$('quick-poll').click();$('kd-fast-hdmi').onclick=()=>$('hdmi-open').click();$('kd-fast-popups').onclick=()=>{desk.tab('party');$('popup-live-panel').scrollIntoView({block:'center'});$('popup-live-kind').focus()};$('kd-publish-now').onclick=()=>$('publish').click();$('kd-live-mode').onchange=status;
- $('kd-resume-pending').onclick=()=>{const p=draft.pendingCaptures[0];if(p)void resumePending(p.pokemon.instanceId)};$('kd-pending-grid').onclick=e=>{const b=e.target.closest('[data-pending-id]');if(!b)return;if(b.dataset.discard==='true'){if(confirm('Discard this unplaced capture?')){snapshotParty();draft=discardPendingCapture(draft,b.dataset.pendingId);changed();persist()}}else void resumePending(b.dataset.pendingId)};
+ $('kd-resume-pending').onclick=()=>{const p=draft.pendingCaptures[0];if(p)void resumePending(p.pokemon.instanceId)};$('kd-pending-grid').onclick=e=>{const b=e.target.closest('[data-pending-id]');if(!b)return;if(b.dataset.discard==='true'){if(confirm('Remove this unplaced Pokémon? Its recorded acquisition remains in history if already confirmed.')){snapshotParty();draft=discardPendingCapture(draft,b.dataset.pendingId);changed();persist()}}else void resumePending(b.dataset.pendingId)};
  $('kd-pc-search').oninput=()=>{pcFingerprint='';renderPC()};
  $('kd-pc-slot').onchange=()=>{pcFingerprint='';renderPC()};
  $('kd-pc-deposit').onclick=()=>runPC();$('kd-pc-undo').onclick=()=>travelHistory('undo');$('kd-pc-redo').onclick=()=>travelHistory('redo');$('kd-pc-inspect').onchange=()=>{pcFingerprint='';renderPC()};
  $('kd-pc-grid').onclick=e=>{const inspect=e.target.closest('[data-pc-inspect]');if(inspect){$('kd-pc-inspect').value=inspect.dataset.pcInspect;pcFingerprint='';renderPC();$('kd-pc-inspect').focus();return}const button=e.target.closest('[data-pc-id]');if(button)runPC(button.dataset.pcId)};
 }
-async function resumePending(id){const p=draft.pendingCaptures.find(x=>x.pokemon.instanceId===id);if(!p)return;const destination=await chooseCaptureDestination(p.pokemon,$('kd-live-mode').checked);if(destination!==null)try{toast(await finishPending(id,destination,$('kd-live-mode').checked))}catch(e){toast(e.message)}}
+async function resumePending(id){const p=draft.pendingCaptures.find(x=>x.pokemon.instanceId===id);if(!p)return;const auto=$('kd-live-mode').checked&&!dirty&&!conflictNow()&&online&&!busy;const destination=await chooseCaptureDestination(p.pokemon,auto);if(destination!==null)try{toast(await finishPending(id,destination,auto&&!dirty,false))}catch(e){toast(e.message)}}
 function runPC(pcId){
  try{
   const cleanBefore=!dirty;const next=transferPokemon(draft,{slot:Number($('kd-pc-slot').value),pcId});snapshotParty();adventureHistoryDirty=true;draft=next;assignmentToken++;party();changed();const event=next.adventureEvents.at(-1),member=[...next.party,...next.pc].find(p=>p.instanceId===event.pokemonId);if(event&&member&&popupKinds.includes(event.kind))queueCatch(member.nickname||member.name,event.kind,member,event.id);const saved=persist();toast(saved?'PC transaction saved to draft; publish when ready.':'PC changed in memory; export backup before closing.');if(saved)publishQuick(cleanBefore);
@@ -230,6 +243,7 @@ function renderPC(){
  const individuals=new Map();for(const e of events){individuals.set(e.pokemonId,{name:e.name,location:'Historical'});if(e.otherId)individuals.set(e.otherId,{name:e.otherName,location:'Historical'})}
  for(const [i,p] of draft.party.entries())if(occupiedPokemon(p))individuals.set(p.instanceId,{...p,location:'Party · slot '+(i+1)});
  for(const p of pc)individuals.set(p.instanceId,{...p,location:'PC'});
+ for(const item of draft.pendingCaptures)individuals.set(item.pokemon.instanceId,{...item.pokemon,location:'Pending placement'});
  inspect.replaceChildren(new Option('All Pokémon / all events',''),...[...individuals.entries()].map(([id,p])=>new Option((p.nickname||p.name||'Unnamed')+' · '+p.location+' · '+id.slice(-6),id)));if(individuals.has(selectedId))inspect.value=selectedId;
  const details=$('kd-pc-details');details.replaceChildren();const selected=individuals.get(inspect.value);
  if(selected){const label=document.createElement('strong');label.textContent=(selected.nickname||selected.name)+(selected.shiny?' ✦':'');const summary=document.createElement('p');summary.textContent=[selected.location,selected.nickname?selected.name:'',selected.level?'Lv. '+selected.level:'',selected.status,selected.hp==null?'':'HP '+selected.hp+'%',ballName(selected),selected.formLabel].filter(Boolean).join(' · ');details.append(label,summary);
@@ -237,13 +251,13 @@ function renderPC(){
  if(selected.location.startsWith('Party')){const b=document.createElement('button');b.type='button';b.textContent='Edit party Pokémon';b.onclick=()=>{const i=draft.party.findIndex(p=>p.instanceId===inspect.value);if(i>=0){desk.tab('party');party([i])}};details.append(b)}
  }else{details.textContent='Select an individual Pokémon to inspect its current details and filter its recorded history.'}
  const history=$('kd-pc-history');history.replaceChildren();const matching=[...events].reverse().filter(e=>!inspect.value||e.pokemonId===inspect.value||e.otherId===inspect.value);if(!matching.length){const p=document.createElement('p');p.textContent='No recorded capture or transfer events for this selection.';history.append(p)}
- for(const e of matching.slice(0,1000)){const row=document.createElement('div');row.className='kd-history-row';const label=document.createElement('strong');label.textContent=e.name+' · '+e.kind+(e.otherName?' · '+e.otherName:'');const date=document.createElement('small');date.textContent=e.at;row.append(label,date);if(popupKinds.includes(e.kind)){const replay=document.createElement('button');replay.type='button';replay.textContent=e.kind==='caught'?'Queue capture replay':'Queue '+e.kind+' replay';replay.onclick=()=>{const p=[...draft.party,...(draft.pc||[])].find(p=>p.instanceId===e.pokemonId);queueCatch(e.name,e.kind,p||{shiny:e.shiny,ball:e.ball})};row.append(replay)}history.append(row)}
+ for(const e of matching.slice(0,1000)){const row=document.createElement('div');row.className='kd-history-row';const label=document.createElement('strong');label.textContent=e.name+' · '+e.kind+(e.otherName?' · '+e.otherName:'');const date=document.createElement('small');date.textContent=e.at;row.append(label,date);if(popupKinds.includes(e.kind)){const replay=document.createElement('button');replay.type='button';replay.textContent=e.kind==='caught'?'Queue capture replay':'Queue '+e.kind+' replay';replay.onclick=()=>{const p=[...draft.party,...(draft.pc||[]),...draft.pendingCaptures.map(x=>x.pokemon)].find(p=>p.instanceId===e.pokemonId);queueCatch(e.name,e.kind,p||{shiny:e.shiny,ball:e.ball})};row.append(replay)}history.append(row)}
 }
 function chooseCaptureDestination(p,publishNow=false){
  return new Promise(resolve=>{
   const dialog=document.createElement('dialog');dialog.className='kd-capture-dialog';
-  const title=document.createElement('h3');title.textContent='Register '+p.name+(p.shiny?' ✦':'')+' capture';
-  const desc=document.createElement('p');desc.textContent='Capture saved for placement. Occupied party slots send the previous Pokémon to the PC. You can resume later.';
+  const title=document.createElement('h3');title.textContent='Place '+p.name+(p.shiny?' ✦':'');
+  const desc=document.createElement('p');desc.textContent='Acquisition recorded. Choose a destination; occupied slots send the previous Pokémon to the PC. Placement does not replay the capture effect.';
   const select=document.createElement('select');select.setAttribute('aria-label','Capture destination');
   const planned=captureDestinations(draft);
   for(const choice of planned){const member=choice.destination==='pc'?null:draft.party[choice.destination],label=member?'Slot '+(choice.destination+1)+' · '+(choice.occupied?'Replace '+(member.nickname||member.name||'Unnamed'):'Empty'):'Send directly to PC';const option=new Option(label,String(choice.destination));option.disabled=!choice.available;select.add(option)}
