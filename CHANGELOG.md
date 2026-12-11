@@ -217,3 +217,7 @@ Output Reliability 01: preserve capture-region media across ordinary publication
 
 ## Output Reliability 02 — 2026-12-11
 Output Reliability 02: transparent overlay defaults clean; program monitor can hide all operator controls without stopping media, using Clean output or H. Restore from Control Room or H. Native recording hides controls even in monitor mode.
+
+
+## Output Reliability 03 — 2026-12-11
+Output Reliability 03: preload enabled built-in Hark/Glyph presets; cap per-clip segment downloads at four concurrent, 10 s request timeout; two automatic retries after first attempt; local decode fallback; explicit status and retry exhaustion. Scene changes cancel scheduled retries.

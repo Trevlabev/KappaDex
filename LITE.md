@@ -169,3 +169,7 @@ Output Reliability 01 retains local same-origin explicit media handoff and graph
 
 ## Output Reliability 02 — 2026-12-11
 Output Reliability 02: filled local output retains monitor by default for browser audio authorization; use Clean output, H, or ?view=clean. Transparent output defaults clean; H or ?view=monitor explicitly allows operator interaction. Clean mode never grants audio permission. Shared renderer/controller/CSS synchronized; deployment verification pending.
+
+
+## Output Reliability 03 — 2026-12-11
+Output Reliability 03: canonical shared modules synchronized. Same built-in clip hashes and optional private overrides; bounded fetch, per-document warm-up, automatic recovery and invalid override fallback. No provider or storage reset; actual deployment and physical acceptance pending.

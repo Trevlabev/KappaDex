@@ -59,6 +59,22 @@ await mediaPage.locator('#quick-species').fill('Shellder');await mediaPage.locat
  await page.locator('#workspace-nav [data-workspace=live]').click();assert.match(await page.locator('#quick-party').innerText(),/Orbit/);await page.locator('#workspace-nav [data-workspace=archive]').click();assert.match(await page.locator('#journal').innerText(),/Private migration note/);await page.locator('#workspace-nav [data-workspace=live]').click();
  console.log('PASS new adventure saves prior draft, retains design, isolates published output and restores backup');
  // Fresh browser: default output uses Emerald Signal; save is independent of publish.
+ const retryContext=await browser.newContext({viewport:{width:1366,height:768}});
+ const retryPage=await retryContext.newPage();retryPage.on('pageerror',e=>errors.push(e.message));let allowHolding=false,failedParts=0;
+ await retryPage.route('**/holding-starting-00.bin*',route=>{if(allowHolding)return route.continue();failedParts++;return route.fulfill({status:503,body:'temporary QA failure'})});
+ await retryPage.goto(base+'/lite/');await retryPage.waitForFunction(()=>document.querySelector('#connection').textContent==='Browser storage ready');
+ await retryPage.locator('[data-live-scene=starting]').click();
+ await retryPage.waitForFunction(()=>document.querySelector('#stage').dataset.startingState==='retrying');
+ assert.ok(failedParts>0);allowHolding=true;
+ await retryPage.locator('#stage video[data-holding-source=bundled]:not([hidden])').waitFor({timeout:45000});
+ assert.ok(Number(await retryPage.locator('#stage').getAttribute('data-starting-attempt'))>=2);
+ // A corrupted stored override must not replace the working bundled scene.
+ await retryPage.locator('[data-live-scene=balanced]').click();
+ await retryPage.evaluate(()=>new Promise((resolve,reject)=>{const request=indexedDB.open('kappadex-motion-v1',1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('clips'))request.result.createObjectStore('clips')};request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result,tx=db.transaction('clips','readwrite');tx.objectStore('clips').put(new Blob(['invalid WebM'],{type:'video/webm'}),'starting-soon');tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>reject(tx.error)}}));
+ await retryPage.locator('[data-live-scene=starting]').click();await retryPage.locator('#stage video[data-holding-source=bundled]:not([hidden])').waitFor({timeout:45000});
+ assert.match(await retryPage.locator('#stage').getAttribute('data-starting-error'),/Local override could not play/);
+ await retryPage.locator('[data-live-scene=balanced]').click();assert.equal(await retryPage.locator('#stage video[data-starting-media]').count(),0);await retryContext.close();
+ console.log('PASS autonomous holding media retry and invalid local override fallback');
  const publicationContext=await browser.newContext({viewport:{width:1366,height:768}});
  const editor=await publicationContext.newPage(),output=await publicationContext.newPage(),transparent=await publicationContext.newPage();
  editor.on('pageerror',e=>errors.push(e.message));output.on('pageerror',e=>errors.push(e.message));transparent.on('pageerror',e=>errors.push(e.message));

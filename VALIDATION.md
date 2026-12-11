@@ -280,3 +280,7 @@ UI Overhaul 03 270a1e5: four CI workflows successful (48896690486 local runtime,
 
 ## Output Reliability 02 — 2026-12-11
 af543ec workflows 48900740202, 48900740315, 48900740194, 48900740218 all passed; Lite logs PASS output media identity on publish, reload handshake and framing parity; PASS authorized audio resumes after holding scene. New 02 regression asserts clean local output retains authorized audio/video, H and Control Room restoration, transparent holding output hides unlock. Source anchors and generated parity checked; new runtime/browser/deployment results pending.
+
+
+## Output Reliability 03 — 2026-12-11
+e0c83d1 exact-commit CI all passed (48901716554 static, 48901716633 Lite, 48901716602 runtime, 48901716515 Studio). New 03 tests cover HTTP 503 recovery without publication and corrupted local IndexedDB override fallback. Source anchor checks and shared parity performed; new browser/runtime/deployed results pending. Warm-up is per document, not a shared cross-window cache.

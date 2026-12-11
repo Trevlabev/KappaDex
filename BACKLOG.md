@@ -222,3 +222,7 @@ Output Reliability 01 implemented: OUT-01 reload handoff, OUT-02 same-structure 
 
 ## Output Reliability 02 — 2026-12-11
 OUT-05: clean output implemented as explicit view selection, default for transparent/desktop OBS overlay, while filled browser program remains monitor for explicit audio authorization. Need exact-commit browser and physical verification; separate fully independent compositor not implemented. Next: bounded holding scene retries/preload and build identity.
+
+
+## Output Reliability 03 — 2026-12-11
+OUT-03 holding reliability implemented in source; validate new transient HTTP and invalid override browser regressions and full CI. Next build identity/output diagnostics. Physical acceptance, global playback clock and real CDN verification remain open.

@@ -142,6 +142,8 @@ export function createPopupQueue(container){
 // A private, full-screen starting-soon clip can contain its own stereo music.
 // Its lifetime is tied to the selected/published scene, not to state revisions.
 const startingMedia=new WeakMap();
+const HOLDING_MAX_RETRIES=2,HOLDING_LOAD_TIMEOUT=35000,HOLDING_DECODE_TIMEOUT=10000;
+const waitForMedia=(promise,ms,label)=>{let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' timed out.')),ms)})]).finally(()=>clearTimeout(timer))};
 function reportStarting(stage,state,audio='off',detail=''){stage.dataset.startingState=state;stage.dataset.startingAudio=audio;stage.dataset.startingError=detail;stage.dispatchEvent(new Event('kd-starting-media-status'))}
 export async function setStartingAudio(stage,enabled){
  const current=startingMedia.get(stage),v=current?.video;if(!v||current.disposed||v.hidden)return false;
@@ -154,17 +156,47 @@ export function syncStartingMedia(stage,silent=true){
  if(!active||current&&(current.key!==key||current.silent!==silent)){
   if(current){startingMedia.delete(stage);current.dispose();stage.dispatchEvent(new Event('kd-starting-media'))}current=null;
  }
- if(!active){const status=kind?'disabled':'off';if(stage.dataset.startingState!==status)reportStarting(stage,status);return}
- if(current){if(!current.disposed&&current.video&&current.video.parentNode!==stage)stage.append(current.video);if(!current.disposed&&current.label&&current.label.parentNode!==stage)stage.append(current.label);if(!current.retryAt||Date.now()<current.retryAt)return;startingMedia.delete(stage);current.dispose()}
- current={key,silent,video:null,disposed:false,retryAt:0,dispose(){this.disposed=true;if(this.video){this.video.pause();this.video.removeAttribute('src');this.video.load();this.video.remove()}this.label?.remove();if(this.url)URL.revokeObjectURL(this.url)}};
- startingMedia.set(stage,current);reportStarting(stage,'loading');
- const fail=(state,detail='')=>{if(current.disposed)return;current.dispose();current.retryAt=Date.now()+1500;reportStarting(stage,state,'off',detail);stage.dispatchEvent(new Event('kd-starting-media'))};
- void (async()=>{try{
-  let blob=null;try{blob=await readMotionClip(kind)}catch{}if(current.disposed)return;const source=blob?'local':'bundled';if(!blob)blob=await readBundledHoldingClip(kind);if(current.disposed)return;if(!blob){fail('missing');return}
-  const v=document.createElement('video');current.video=v;current.url=URL.createObjectURL(blob);v.className='kd-starting-media';v.dataset.startingMedia='true';v.dataset.holdingKind=kind;v.dataset.holdingSource=source;v.loop=true;v.playsInline=true;v.muted=true;v.preload='auto';v.setAttribute('aria-label',kind==='starting-soon'?'Starting soon animation':'Be right back animation');v.hidden=true;
-  v.onloadeddata=()=>{if(current.disposed)return;v.hidden=false;if(kind==='be-right-back'&&source==='local'){const label=document.createElement('div');label.className='kd-brb-label';label.dataset.startingMedia='true';label.textContent='BE RIGHT BACK';current.label=label;stage.append(label)}reportStarting(stage,'playing',v.muted?'muted':'on');stage.dispatchEvent(new Event('kd-starting-media'));if(!silent)void setStartingAudio(stage,true)};
-  v.onerror=()=>fail('error','Video decoder error '+(v.error?.code||'unknown')+'.');v.src=current.url;stage.append(v);try{await v.play()}catch(e){if(!current.disposed)fail('error','Video playback: '+(e?.name||'unknown error')+'.')}
- }catch(e){fail('error',String(e?.message||'Media loading failed.').slice(0,240))}})();
+ if(!active){stage.dataset.startingAttempt='0';stage.dataset.startingSource='';const status=kind?'disabled':'off';if(stage.dataset.startingState!==status)reportStarting(stage,status);return}
+ if(current){if(!current.disposed&&current.video&&current.video.parentNode!==stage)stage.append(current.video);if(!current.disposed&&current.label&&current.label.parentNode!==stage)stage.append(current.label);return}
+ const session={key,silent,video:null,label:null,url:null,disposed:false,attempt:0,retryTimer:0,decodeTimer:0,fallbackReason:'',source:'',generation:0,
+  clearVideo(){clearTimeout(this.decodeTimer);this.decodeTimer=0;if(this.video){this.video.onloadeddata=this.video.onerror=null;this.video.pause();this.video.removeAttribute('src');this.video.load();this.video.remove();this.video=null}this.label?.remove();this.label=null;if(this.url)URL.revokeObjectURL(this.url);this.url=null},
+  dispose(){this.disposed=true;this.generation++;clearTimeout(this.retryTimer);this.clearVideo()}};
+ current=session;startingMedia.set(stage,session);
+ const alive=g=>!session.disposed&&startingMedia.get(stage)===session&&session.generation===g;
+ const fail=(state,detail,g)=>{
+  if(!alive(g))return;session.generation++;session.clearVideo();stage.dataset.startingSource='';const message=String(detail||'Scene media unavailable.').slice(0,220);
+  if(session.attempt<=HOLDING_MAX_RETRIES){const delay=session.attempt*1500;reportStarting(stage,'retrying','off',message+' Retrying in '+delay/1000+' s.');session.retryTimer=setTimeout(()=>{session.retryTimer=0;if(!session.disposed&&startingMedia.get(stage)===session)void attempt()},delay)}
+  else reportStarting(stage,state,'off',message+' Automatic retries exhausted; use Retry scene media.');
+  stage.dispatchEvent(new Event('kd-starting-media'));
+ };
+ async function install(blob,source,g){
+  if(!alive(g))return;
+  if(!blob)throw Error('No scene clip available.');
+  session.source=source;stage.dataset.startingSource=source;
+  await new Promise((resolve,reject)=>{
+   const v=document.createElement('video');session.video=v;session.url=URL.createObjectURL(blob);v.className='kd-starting-media';v.dataset.startingMedia='true';v.dataset.holdingKind=kind;v.dataset.holdingSource=source;v.loop=true;v.playsInline=true;v.muted=true;v.preload='auto';v.setAttribute('aria-label',kind==='starting-soon'?'Starting soon animation':'Be right back animation');v.hidden=true;let ready=false;
+   const error=message=>{if(!alive(g)||session.video!==v)return;if(!ready){clearTimeout(session.decodeTimer);reject(Error(message))}else fail('error',message,g)};
+   session.decodeTimer=setTimeout(()=>error('Video did not produce a playable frame.'),HOLDING_DECODE_TIMEOUT);
+   v.onloadeddata=()=>{
+    if(!alive(g)||session.video!==v||ready)return;ready=true;clearTimeout(session.decodeTimer);v.hidden=false;
+    if(kind==='be-right-back'&&source==='local'){const label=document.createElement('div');label.className='kd-brb-label';label.dataset.startingMedia='true';label.textContent='BE RIGHT BACK';session.label=label;stage.append(label)}
+    reportStarting(stage,'playing',v.muted?'muted':'on',session.fallbackReason);stage.dispatchEvent(new Event('kd-starting-media'));if(!silent)void setStartingAudio(stage,true);resolve();
+   };
+   v.onerror=()=>error('Video decoder error '+(v.error?.code||'unknown')+'.');v.src=session.url;stage.append(v);void v.play().catch(e=>error('Video playback: '+(e?.name||'unknown error')+'.'));
+  });
+ }
+ async function attempt(){
+  const g=++session.generation;session.attempt++;session.fallbackReason='';stage.dataset.startingAttempt=String(session.attempt);stage.dataset.startingSource='';reportStarting(stage,'loading');
+  try{
+   let blob=null;
+   try{blob=await waitForMedia(readMotionClip(kind),5000,'Local media read')}catch(e){session.fallbackReason='Local override unavailable; using bundled preset.'}
+   if(!alive(g))return;
+   if(blob){try{await install(blob,'local',g);return}catch(e){if(!alive(g))return;session.clearVideo();session.fallbackReason='Local override could not play; using bundled preset.'}}
+   const bundled=await waitForMedia(readBundledHoldingClip(kind),HOLDING_LOAD_TIMEOUT,'Bundled media load');
+   if(!alive(g))return;await install(bundled,'bundled',g);
+  }catch(e){fail('error',e?.message||'Media loading failed.',g)}
+ }
+ void attempt();
 }
 export function refreshStartingMedia(stage,silent=true){const current=startingMedia.get(stage);if(current){startingMedia.delete(stage);current.dispose();stage.dispatchEvent(new Event('kd-starting-media'))}syncStartingMedia(stage,silent)}
 

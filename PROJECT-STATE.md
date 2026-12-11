@@ -279,3 +279,7 @@ Output Reliability 01: receiver-instance handshake restores unchanged tracks aft
 
 ## Output Reliability 02 — 2026-12-11
 Output Reliability 01 af543ec passed all four exact-commit workflows; Lite logs confirm media identity, reload, framing, audio resume. Output Reliability 02 adds presentation-only clean/monitor views, clean transparent overlay default, local program toggle in output and Control Room, H keyboard recovery, query view selection and forced clean native recording. No new media permissions, recording actions, OBS writes or state schema changes.
+
+
+## Output Reliability 03 — 2026-12-11
+Output Reliability 02 e0c83d1 passed all four workflows. Output Reliability 03 implements bounded holding segment concurrency and timeouts, warm enabled bundled presets, autonomous two-retry scene recovery, invalid local override fallback without deletion, cancellation on scene exit, source/attempt diagnostics and corrected audio safety text. No media byte, schema or OBS changes.
