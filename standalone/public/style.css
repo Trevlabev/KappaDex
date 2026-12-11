@@ -881,3 +881,6 @@ body:not(.overlay)[data-draft=conflict] #publish{background:#77500b;border-color
 #starting-output-audio{position:fixed;z-index:110;bottom:10px;right:10px;background:#163a2b;color:#fff;border:1px solid #79bd89;font-weight:700}#starting-output-audio[hidden]{display:none}#starting-media-quick input[type=file]{max-width:100%;width:100%}
 
 .kd-brb-label{position:absolute;left:40px;top:450px;width:510px;color:#eff8ef;text-align:center;font-size:56px;font-weight:800;letter-spacing:.06em;z-index:95;pointer-events:none;text-shadow:0 4px 16px #0008}.stage[data-scene=intermission]>.kd-starting-media{background:#14251f}#starting-pack-file{max-width:100%;width:100%}
+
+/* Studio holding-window treatment: landscape BRB already includes its typography. */
+.stage[data-scene=intermission]>.kd-starting-media[data-holding-source=bundled]{object-fit:contain;background:#102820}.stage[data-scene=starting]>.kd-starting-media{background:linear-gradient(90deg,#102820,#183a2d 24%,#183a2d 76%,#102820)}.stage[data-scene=starting]>.kd-starting-countdown{background:#102820;color:#f5f1e5;border-color:#9bcc53;border-radius:8px;box-shadow:0 8px 24px #0004}.kd-starting-countdown>small{color:#d8edb5}.kd-countdown-label{color:#b1cbb4}

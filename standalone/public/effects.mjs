@@ -162,7 +162,7 @@ export function syncStartingMedia(stage,silent=true){
  void (async()=>{try{
   let blob=null;try{blob=await readMotionClip(kind)}catch{}if(current.disposed)return;const source=blob?'local':'bundled';if(!blob)blob=await readBundledHoldingClip(kind);if(current.disposed)return;if(!blob){fail('missing');return}
   const v=document.createElement('video');current.video=v;current.url=URL.createObjectURL(blob);v.className='kd-starting-media';v.dataset.startingMedia='true';v.dataset.holdingKind=kind;v.dataset.holdingSource=source;v.loop=true;v.playsInline=true;v.muted=true;v.preload='auto';v.setAttribute('aria-label',kind==='starting-soon'?'Starting soon animation':'Be right back animation');v.hidden=true;
-  v.onloadeddata=()=>{if(current.disposed)return;v.hidden=false;if(kind==='be-right-back'){const label=document.createElement('div');label.className='kd-brb-label';label.dataset.startingMedia='true';label.textContent='BE RIGHT BACK';current.label=label;stage.append(label)}reportStarting(stage,'playing',v.muted?'muted':'on');stage.dispatchEvent(new Event('kd-starting-media'));if(!silent)void setStartingAudio(stage,true)};
+  v.onloadeddata=()=>{if(current.disposed)return;v.hidden=false;if(kind==='be-right-back'&&source==='local'){const label=document.createElement('div');label.className='kd-brb-label';label.dataset.startingMedia='true';label.textContent='BE RIGHT BACK';current.label=label;stage.append(label)}reportStarting(stage,'playing',v.muted?'muted':'on');stage.dispatchEvent(new Event('kd-starting-media'));if(!silent)void setStartingAudio(stage,true)};
   v.onerror=()=>fail('error');v.src=current.url;stage.append(v);try{await v.play()}catch{if(!current.disposed)fail('error')}
  }catch{fail('error')}})();
 }

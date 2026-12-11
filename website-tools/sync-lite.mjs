@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
-export const shared=['components.mjs','model.mjs','sprite-index.mjs','default-sprites.mjs','render.mjs','component-panel.mjs','effects.mjs','motion-package.mjs','vendor-confetti.mjs','app.mjs','desk.mjs','media.mjs','capture.mjs','local-output.mjs','overlay.mjs','style.css','pixelify-sans.ttf','pixelify-sans-OFL.txt','brand-tokens.css','brand-mark.svg','studio-mark.svg','brand-icons.svg','mascot.svg','platform.mjs','holding-presets.mjs',...['starting','brb'].flatMap(k=>Array.from({length:12},(_,i)=>'holding-'+k+'-'+String(i).padStart(2,'0')+'.bin'))];
+export const shared=['components.mjs','model.mjs','sprite-index.mjs','default-sprites.mjs','render.mjs','component-panel.mjs','effects.mjs','motion-package.mjs','vendor-confetti.mjs','app.mjs','desk.mjs','media.mjs','capture.mjs','local-output.mjs','overlay.mjs','style.css','pixelify-sans.ttf','pixelify-sans-OFL.txt','brand-tokens.css','brand-mark.svg','studio-mark.svg','brand-icons.svg','mascot.svg','platform.mjs','holding-presets.mjs',...['starting','brb'].flatMap(k=>Array.from({length:k==='starting'?12:19},(_,i)=>'holding-'+k+'-'+String(i).padStart(2,'0')+'.bin'))];
 const source=join(root,'standalone/public'),target=join(root,'docs/lite'),sharedDir=join(target,'shared');
 const write=process.argv.includes('--write');
 function shell(html,overlay=false){
