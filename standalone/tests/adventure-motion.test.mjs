@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {defaults,cleanState,acquirePokemon,transferPokemon,onAir,cleanCatchBatch,CATCH_BATCH_LIMIT,PC_CAPACITY,archiveSummary} from '../public/model.mjs';
+import {publishedCatchEvents} from '../public/effects.mjs';
+
+test('legacy adventure migration preserves existing party and produces distinct stable instance ids',()=>{
+ const old=defaults();delete old.pc;delete old.adventureEvents;delete old.catchBatch;
+ old.party[0].name='Synthetic';old.party[1].name='Synthetic';
+ delete old.party[0].instanceId;delete old.party[1].instanceId;
+ const next=cleanState(old);
+ assert.equal(next.party[0].name,'Synthetic');assert.notEqual(next.party[0].instanceId,next.party[1].instanceId);
+ assert.deepEqual(cleanState(next),next);assert.deepEqual(next.pc,[]);
+});
+test('capture, storage, withdrawal and full-party exchange are atomic and retain metadata',()=>{
+ let state=defaults();const original=state;
+ for(let i=0;i<6;i++)state=acquirePokemon(state,{name:'Synthetic '+i,level:String(i+1),ball:'Friend Ball'},i);
+ assert.equal(original.party[0].name,'');
+ const old=state.party[2];const next=acquirePokemon(state,{name:'Synthetic shiny',shiny:true},2);
+ assert.equal(next.party[2].shiny,true);assert.deepEqual(next.pc[0],old);assert.equal(state.pc.length,0);
+ const swapped=transferPokemon(next,{slot:2,pcId:old.instanceId});
+ assert.equal(swapped.party[2].instanceId,old.instanceId);assert.equal(swapped.pc[0].name,'Synthetic shiny');
+ const deposited=transferPokemon(swapped,{slot:0});assert.equal(deposited.party[0].name,'');
+ const withdrawn=transferPokemon(deposited,{slot:0,pcId:deposited.pc[1].instanceId});
+ assert.equal(withdrawn.party[0].name,'Synthetic 0');
+ assert.equal(archiveSummary(withdrawn).captures,7);assert.equal(archiveSummary(withdrawn).owned,7);
+ assert.equal('pc' in onAir(withdrawn),false);assert.equal('adventureEvents' in onAir(withdrawn),false);
+ assert.deepEqual(cleanState(JSON.parse(JSON.stringify(withdrawn))),withdrawn);
+});
+test('duplicate captures remain individually identifiable; invalid operations leave input untouched',()=>{
+ let state=acquirePokemon(defaults(),{name:'Eevee'},'pc');
+ state=acquirePokemon(state,{name:'Eevee',shiny:true},'pc');
+ assert.notEqual(state.pc[0].instanceId,state.pc[1].instanceId);
+ const before=JSON.stringify(state);
+ assert.throws(()=>transferPokemon(state,{slot:6,pcId:state.pc[0].instanceId}));
+ assert.throws(()=>transferPokemon(state,{slot:0,pcId:'nonexistent'}));
+ assert.throws(()=>transferPokemon(state,{slot:0}));
+ assert.equal(JSON.stringify(state),before);
+ const full=cleanState({...defaults(),pc:Array.from({length:PC_CAPACITY},(_,i)=>({name:'Synthetic '+i}))});
+ assert.throws(()=>acquirePokemon(full,{name:'Extra'},'pc'),/full/i);
+ assert.equal(full.pc.length,PC_CAPACITY);
+});
+test('capture batches are bounded, deduplicated and never replay on reconnect or skipped revisions',()=>{
+ const now=1000000,make=i=>({id:'11111111-1111-4111-8111-'+String(i).padStart(12,'0'),name:'Synthetic '+i,at:now,kind:'caught'});
+ const batch=[make(1),make(2),make(3)],prior={instance:'x',revision:5,catchEvent:batch[0],catchBatch:[batch[0]]};
+ const next={instance:'x',revision:6,catchEnabled:true,holding:false,catchBatch:batch,catchEvent:batch[2]};
+ assert.deepEqual(publishedCatchEvents(prior,next,now).map(e=>e.id),[batch[1].id,batch[2].id]);
+ assert.deepEqual(publishedCatchEvents(null,next,now),[]);
+ assert.deepEqual(publishedCatchEvents(prior,{...next,revision:7},now),[]);
+ assert.deepEqual(publishedCatchEvents(prior,{...next,holding:true},now),[]);
+ assert.deepEqual(publishedCatchEvents(next,{...next,revision:7},now),[]);
+ assert.equal(cleanCatchBatch(Array.from({length:20},(_,i)=>make(i))).length,CATCH_BATCH_LIMIT);
+ assert.equal(cleanCatchBatch([make(1),make(1)]).length,1);
+ assert.equal(cleanCatchBatch([{...make(1),image:'javascript:alert(1)'}])[0].image,undefined);
+});
