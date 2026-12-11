@@ -1,5 +1,5 @@
 import confetti from './vendor-confetti.mjs';
-import {cleanPopupSettings,popupKind,popupText,popupSpecs} from './model.mjs';
+import {cleanPopupSettings,popupKind,popupText,popupSpecs,cleanCatchBatch,cleanCatchEvent} from './model.mjs';
 
 // An initial snapshot, reconnect, skipped revision or counter reset is never a celebration.
 export function shouldCelebrate(previous,next){
@@ -26,10 +26,13 @@ export function celebrate(container,theme){
 }
 
 // A catch is a named, explicitly published event, not a party edit or an initial snapshot.
-export function shouldShowCatch(previous,next,now=Date.now()){
- const e=next?.catchEvent;
- return !!(previous&&next&&previous.instance&&(previous.instance===next.instance||previous.instance==='lite-v1'&&previous.revision===0&&next.revision===1&&!!next.instance)&&Number.isSafeInteger(previous.revision)&&next.revision===previous.revision+1&&next.catchEnabled===true&&!next.holding&&e&&e.id!==previous.catchEvent?.id&&Number.isSafeInteger(e.at)&&now-e.at>=-5000&&now-e.at<=120000);
+export function publishedCatchEvents(previous,next,now=Date.now()){
+ if(!previous||!next||!previous.instance||!(previous.instance===next.instance||previous.instance==='lite-v1'&&previous.revision===0&&next.revision===1&&!!next.instance)||!Number.isSafeInteger(previous.revision)||next.revision!==previous.revision+1||next.catchEnabled!==true||next.holding)return [];
+ const old=new Set([...cleanCatchBatch(previous.catchBatch),cleanCatchEvent(previous.catchEvent)].filter(Boolean).map(e=>e.id));
+ const seen=new Set(),events=[...cleanCatchBatch(next.catchBatch),cleanCatchEvent(next.catchEvent)].filter(Boolean);
+ return events.filter(e=>{if(old.has(e.id)||seen.has(e.id)||now-e.at< -5000||now-e.at>120000)return false;seen.add(e.id);return true});
 }
+export function shouldShowCatch(previous,next,now=Date.now()){return publishedCatchEvents(previous,next,now).length>0}
 // Canonical 1920×1080 geometry. Camera/chat/party are protected; game can
 // host a modest transparent alert. If no safe full-sized zone, use a compact
 // text-only header/footer message rather than obscure a creator's face.
@@ -75,14 +78,20 @@ export function showCatch(container,event,theme,layout,settings){
  container.querySelector(':scope > .kd-catch')?.remove();
  const popup=document.createElement('div');popup.className='kd-catch';popup.setAttribute('role','status');
  const accent=/^#[0-9a-f]{6}$/i.test(theme?.accent||'')?theme.accent:'#77e6c3';
- popup.dataset.kind=kind;popup.dataset.theme=theme?.style==='emerald-signal'?'emerald-signal':'standard';popup.dataset.size=String(cfg.size);popup.dataset.anchor=cfg.anchor;popup.style.setProperty('--catch-accent',accent);popup.style.setProperty('--event-color',cfg.color);popup.style.setProperty('--event-duration',cfg.duration+'ms');popup.style.setProperty('--ring-delay',Math.round(cfg.duration*(kind==='caught'?.455:.12))+'ms');popup.style.setProperty('--ring-duration',Math.round(cfg.duration*.13)+'ms');popup.style.setProperty('--reveal-delay',Math.round(cfg.duration*(kind==='caught'?.525:.12))+'ms');popup.style.setProperty('--reveal-duration',Math.round(cfg.duration*.06)+'ms');
+ popup.dataset.kind=kind;popup.dataset.shiny=String(event.shiny===true);popup.dataset.theme=theme?.style==='emerald-signal'?'emerald-signal':'standard';popup.dataset.size=String(cfg.size);popup.dataset.anchor=cfg.anchor;popup.style.setProperty('--catch-accent',accent);popup.style.setProperty('--event-color',cfg.color);popup.style.setProperty('--event-duration',cfg.duration+'ms');popup.style.setProperty('--ring-delay',Math.round(cfg.duration*(kind==='caught'?.5625:.12))+'ms');popup.style.setProperty('--ring-duration',Math.round(cfg.duration*.13)+'ms');popup.style.setProperty('--reveal-delay',Math.round(cfg.duration*(kind==='caught'?.59375:.12))+'ms');popup.style.setProperty('--reveal-duration',Math.round(cfg.duration*.06)+'ms');
  const icon=document.createElement('div');icon.className='kd-catch-visual';icon.setAttribute('aria-hidden','true');
- // Original, theme-colored capture token; no unreviewed ball PNGs embedded.
- icon.innerHTML='<span class="kd-catch-ring"></span><svg class="kd-catch-token" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="#fff8e7" stroke="#142126" stroke-width="6"/><path d="M10 60a50 50 0 0 1 100 0Z" fill="var(--catch-accent)" stroke="#142126" stroke-width="6"/><path d="M10 60h100" stroke="#142126" stroke-width="8"/><circle cx="60" cy="60" r="16" fill="#142126"/><circle class="kd-catch-latch" cx="60" cy="60" r="10" fill="#fff8e7"/><path d="M29 35q12-15 28-14" stroke="#fff" stroke-opacity=".72" stroke-width="5" stroke-linecap="round" fill="none"/></svg>';
+ // Original procedural fallback, with closed-shell confirmation and runtime identity.
+ const colors={'Poké Ball':'#d85a57','Great Ball':'#426dbb','Ultra Ball':'#34393d','Master Ball':'#9162b1','Premier Ball':'#f5efe5','Friend Ball':'#7ab15e','Luxury Ball':'#4b3937','Quick Ball':'#e6c759','Dusk Ball':'#3d7059','Heal Ball':'#eeb1c5','Dive Ball':'#6ccde1','Net Ball':'#4f9da5','Repeat Ball':'#cf7863','Timer Ball':'#bfc1c6','Beast Ball':'#417ea9','Love Ball':'#dc8eb7','Dream Ball':'#ad83c4','Safari Ball':'#848e5b'};
+ popup.style.setProperty('--capture-ball',colors[event.ball]||'#d85a57');
+ icon.innerHTML='<span class="kd-catch-ring"></span><svg class="kd-catch-token" viewBox="0 0 120 120" aria-hidden="true"><path d="M10 60a50 50 0 0 0 100 0Z" fill="#fff8e7" stroke="#142126" stroke-width="6"/><g class="kd-capture-upper"><path d="M10 60a50 50 0 0 1 100 0Z" fill="var(--capture-ball)" stroke="#142126" stroke-width="6"/><path d="M29 35q12-15 28-14" stroke="#fff" stroke-opacity=".72" stroke-width="5" stroke-linecap="round" fill="none"/></g><g class="kd-capture-lock"><path d="M10 60h100" stroke="#142126" stroke-width="8"/><circle cx="60" cy="60" r="16" fill="#142126"/><circle class="kd-catch-latch" cx="60" cy="60" r="10" fill="#fff8e7"/></g></svg>';
  if(kind!=='caught'){const glyphs={encountered:'<circle cx="60" cy="60" r="37"/><path d="M86 86l22 22M60 35v50M35 60h50"/>',shiny:'<path d="M60 9l13 36 38 15-38 13-13 38-13-38-38-13 38-15z"/>',fainted:'<path d="M60 102L15 58Q-1 18 31 17Q49 17 60 37Q71 17 89 17Q121 18 105 58Z"/><path d="M60 37L44 55l25 9-15 19"/>',evolved:'<circle cx="60" cy="60" r="28"/><path d="M60 8v14M60 98v14M8 60h14M98 60h14M23 23l10 10M87 87l10 10M97 23L87 33M33 87L23 97"/>','level-up':'<path d="M22 55l38-35 38 35M22 87l38-35 38 35"/>',hatched:'<path d="M60 9C36 9 15 51 15 76c0 43 90 43 90 0C105 51 84 9 60 9Z"/><path d="M18 65l27-10 14 13 14-20 29 14"/>',recovered:'<path d="M47 15h26v32h32v26H73v32H47V73H15V47h32z"/>',escaped:'<path d="M12 25h60v70H12M46 60h65M88 37l23 23-23 23"/>'};icon.innerHTML='<span class="kd-catch-ring"></span><svg class="kd-event-glyph" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'+glyphs[kind]+'</svg>'}
- for(let i=0;i<(theme?.style==='emerald-signal'?Math.min(cfg.particles,8):cfg.particles);i++){const star=document.createElement('span');star.className='kd-catch-star';const angle=(i*36+12)*Math.PI/180;star.style.setProperty('--dx',Math.round(Math.cos(angle)*(72+(i%3)*12))+'px');star.style.setProperty('--dy',Math.round(Math.sin(angle)*(53+(i%3)*8))+'px');star.style.setProperty('--delay',Math.round(cfg.duration*((kind==='caught'?.4675:.14)+(i%3)*.0125))+'ms');star.style.setProperty('--star-size',(9+i%3*4)+'px');icon.append(star)}
- const copy=document.createElement('strong');copy.className='kd-catch-copy';const name=String(event.name).trim().slice(0,48);copy.textContent=popupText(kind,name);copy.style.setProperty('--catch-font',name.length>26?'28px':name.length>18?'35px':'46px');
- popup.append(icon,copy);container.append(popup);
+ for(let i=0;i<Math.min(20,(theme?.style==='emerald-signal'?Math.min(cfg.particles,8):cfg.particles)+(event.shiny===true?4:0));i++){const star=document.createElement('span');star.className='kd-catch-star';const angle=(i*36+12)*Math.PI/180;star.style.setProperty('--dx',Math.round(Math.cos(angle)*(72+(i%3)*12))+'px');star.style.setProperty('--dy',Math.round(Math.sin(angle)*(53+(i%3)*8))+'px');star.style.setProperty('--delay',Math.round(cfg.duration*((kind==='caught'?.5625:.14)+(i%3)*.0125))+'ms');star.style.setProperty('--star-size',(9+i%3*4)+'px');icon.append(star)}
+ const copy=document.createElement('strong');copy.className='kd-catch-copy';const name=String(event.name).trim().slice(0,48);copy.textContent=popupText(kind,name)+(kind==='caught'&&event.shiny===true?' ✦':'');copy.style.setProperty('--catch-font',name.length>26?'28px':name.length>18?'35px':'46px');
+ const identity=document.createElement('div');identity.className='kd-catch-identity';
+ if(kind==='caught'&&typeof event.image==='string'&&event.image.length<=120000&&/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(event.image)){
+  const art=document.createElement('span');art.className='kd-catch-pokemon'+(event.artFrames===2?' strip':'');const img=document.createElement('img');img.src=event.image;img.alt='';art.append(img);identity.append(art);
+ }
+ identity.append(copy);popup.append(icon,identity);container.append(popup);
  if(!positionCatch(container,layout))return false;
  setTimeout(()=>popup.remove(),cfg.duration);return true;
 }

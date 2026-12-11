@@ -25,7 +25,7 @@ export function partyMarkup(s,r){
  const base=d.projection&&d.style==="projected"?'<svg class="projected-base" viewBox="0 0 180 24" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="90" cy="9" rx="84" ry="8" fill="currentColor" fill-opacity=".08"/><ellipse cx="90" cy="9" rx="74" ry="6" stroke="currentColor" fill="none" stroke-width=".9"/><ellipse cx="90" cy="9" rx="54" ry="3.6" stroke="currentColor" opacity=".45" fill="none" stroke-width=".7"/><path d="M16 9v5l25 7h98l25-7V9M35 17h19m72 0h19" fill="none" stroke="currentColor" stroke-width=".8" opacity=".65"/></svg>':'';
  const status=d.status&&occupied&&condition?'<span class="projected-status" data-condition="'+esc(p.status)+'" title="'+esc(p.status)+'" aria-label="'+esc(p.status)+'">'+condition+'</span>':'';
  const meter=d.health&&occupied?'<div class="projected-meter-row"><div class="projected-meter" data-unknown="'+(hp===null)+'" role="meter" aria-label="'+hpLabel+'" aria-valuemin="0" aria-valuemax="100"'+(hp===null?'':' aria-valuenow="'+hp+'"')+'><span data-tone="'+hpTone(hp)+'" style="width:'+(hp??0)+'%"></span></div>'+(d.percent?'<span class="projected-percent">'+(hp===null?'HP —':'HP '+hp+'%')+'</span>':'')+'</div>':'';
- return '<div class="projected-mon'+(p.status==="Fainted"?' is-fainted':'')+'" data-party-slot="'+i+'" style="--arc-offset:'+offset+'px"><div class="projected-figure">'+image+base+'</div><div class="projected-hud"><div class="projected-identity">'+(d.balls&&occupied?captureIcon(p):'')+'<strong title="'+esc(name)+'">'+esc(name)+'</strong>'+(d.shiny&&p.shiny?'<span class="projected-shiny" title="Shiny" aria-label="Shiny">✦</span>':'')+status+'</div>'+meter+(meta?'<small class="projected-meta">'+esc(meta)+'</small>':'')+'</div></div>';
+ return '<div class="projected-mon'+(p.status==="Fainted"?' is-fainted':'')+'" data-party-slot="'+i+'" data-pokemon-id="'+esc(p.instanceId||'')+'" style="--arc-offset:'+offset+'px"><div class="projected-figure">'+image+base+'</div><div class="projected-hud"><div class="projected-identity">'+(d.balls&&occupied?captureIcon(p):'')+'<strong title="'+esc(name)+'">'+esc(name)+'</strong>'+(d.shiny&&p.shiny?'<span class="projected-shiny" title="Shiny" aria-label="Shiny">✦</span>':'')+status+'</div>'+meter+(meta?'<small class="projected-meta">'+esc(meta)+'</small>':'')+'</div></div>';
  }).join("")+'</div>';
 }
 // Same-structure updates preserve attached sprite nodes and unchanged src attributes.
@@ -46,8 +46,26 @@ function patchParty(old,next){
  const slots=new Map(Array.from(a.children,x=>[x.dataset.partySlot,x]));
  for(const [i,fresh] of Array.from(b.children).entries()){
   const current=slots.get(fresh.dataset.partySlot);
-  if(current){patchNode(current,fresh);if(a.children[i]!==current)a.insertBefore(current,a.children[i]||null);slots.delete(fresh.dataset.partySlot)}
-  else a.insertBefore(fresh,a.children[i]||null);
+  if(current){
+   const oldId=current.dataset.pokemonId,newId=fresh.dataset.pokemonId,oldHP=current.querySelector('[role=meter]')?.getAttribute('aria-valuenow'),newHP=fresh.querySelector('[role=meter]')?.getAttribute('aria-valuenow');
+   const motion=!!old.closest('.stage.animate-party')&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+   if(oldId&&newId&&oldId!==newId){
+    // Replace the roster node for a different individual; keep media and other slots intact.
+    current.replaceWith(fresh);if(a.children[i]!==fresh)a.insertBefore(fresh,a.children[i]||null);
+    if(motion)fresh.animate?.([{opacity:0,transform:'translateY(8px) scale(.96)'},{opacity:1,transform:'none'}],{duration:340,easing:'ease-out'});
+   }else{
+    patchNode(current,fresh);if(a.children[i]!==current)a.insertBefore(current,a.children[i]||null);
+    if(motion&&oldId&&oldId===newId&&oldHP!==null&&oldHP!==undefined&&newHP!==null&&newHP!==undefined&&Number(oldHP)!==Number(newHP)){
+     const figure=current.querySelector('.projected-figure');
+     if(Number(newHP)<Number(oldHP))figure?.animate?.([{transform:'none'},{transform:'translateX(-4px)',filter:'brightness(1.25)'},{transform:'translateX(3px)'},{transform:'none'}],{duration:260,easing:'ease-out'});
+     else figure?.animate?.([{filter:'brightness(1)'},{filter:'brightness(1.35)'},{filter:'brightness(1)'}],{duration:400,easing:'ease-out'});
+    }
+   }
+   slots.delete(fresh.dataset.partySlot);
+  }else{
+   a.insertBefore(fresh,a.children[i]||null);
+   if(old.closest('.stage.animate-party')&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)fresh.animate?.([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+  }
  }
  for(const node of slots.values())node.remove();
  // Retain handles when unchanged; do not disrupt pointer capture.
