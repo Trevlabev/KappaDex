@@ -1,5 +1,5 @@
 import confetti from './vendor-confetti.mjs';
-import {cleanPopupSettings,popupKind,popupText,popupSpecs} from './model.mjs';
+import {cleanPopupSettings,popupKind,popupText,popupSpecs,cleanCatchBatch,cleanCatchEvent} from './model.mjs';
 
 // An initial snapshot, reconnect, skipped revision or counter reset is never a celebration.
 export function shouldCelebrate(previous,next){
@@ -26,10 +26,13 @@ export function celebrate(container,theme){
 }
 
 // A catch is a named, explicitly published event, not a party edit or an initial snapshot.
-export function shouldShowCatch(previous,next,now=Date.now()){
- const e=next?.catchEvent;
- return !!(previous&&next&&previous.instance&&(previous.instance===next.instance||previous.instance==='lite-v1'&&previous.revision===0&&next.revision===1&&!!next.instance)&&Number.isSafeInteger(previous.revision)&&next.revision===previous.revision+1&&next.catchEnabled===true&&!next.holding&&e&&e.id!==previous.catchEvent?.id&&Number.isSafeInteger(e.at)&&now-e.at>=-5000&&now-e.at<=120000);
+export function publishedCatchEvents(previous,next,now=Date.now()){
+ if(!previous||!next||!previous.instance||!(previous.instance===next.instance||previous.instance==='lite-v1'&&previous.revision===0&&next.revision===1&&!!next.instance)||!Number.isSafeInteger(previous.revision)||next.revision!==previous.revision+1||next.catchEnabled!==true||next.holding)return [];
+ const old=new Set([...cleanCatchBatch(previous.catchBatch),cleanCatchEvent(previous.catchEvent)].filter(Boolean).map(e=>e.id));
+ const seen=new Set(),events=[...cleanCatchBatch(next.catchBatch),cleanCatchEvent(next.catchEvent)].filter(Boolean);
+ return events.filter(e=>{if(old.has(e.id)||seen.has(e.id)||now-e.at< -5000||now-e.at>120000)return false;seen.add(e.id);return true});
 }
+export function shouldShowCatch(previous,next,now=Date.now()){return publishedCatchEvents(previous,next,now).length>0}
 // Canonical 1920×1080 geometry. Camera/chat/party are protected; game can
 // host a modest transparent alert. If no safe full-sized zone, use a compact
 // text-only header/footer message rather than obscure a creator's face.
