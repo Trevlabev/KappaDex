@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,cleanState,acquirePokemon,transferPokemon,onAir,cleanCatchBatch,CATCH_BATCH_LIMIT,PC_CAPACITY,archiveSummary,restorePendingCatches} from '../public/model.mjs';
+import {defaults,cleanState,acquirePokemon,transferPokemon,onAir,cleanCatchBatch,CATCH_BATCH_LIMIT,PC_CAPACITY,archiveSummary,restorePendingCatches,stageCapture,placePendingCapture,progressPokemon} from '../public/model.mjs';
 import {publishedCatchEvents} from '../public/effects.mjs';
 
 test('legacy adventure migration preserves existing party and produces distinct stable instance ids',()=>{
@@ -54,3 +54,6 @@ test('capture batches are bounded, deduplicated and never replay on reconnect or
 });
 
 test('restore only explicit pending operator IDs and never already published events',()=>{const one={id:'11111111-1111-4111-8111-000000000001',name:'One',at:1},two={id:'11111111-1111-4111-8111-000000000002',name:'Two',at:2};const draft={catchBatch:[one,two]};assert.deepEqual(restorePendingCatches(draft,undefined),[]);assert.deepEqual(restorePendingCatches(draft,[one.id,two.id],{catchBatch:[one]}),[two]);assert.deepEqual(restorePendingCatches(draft,[one.id],{}),[one]);});
+
+test('pending acquisition survives clean state, is private and places once with the original identity',()=>{const s=stageCapture(defaults(),{name:'Synthetic',shiny:true},'gift'),id=s.pendingCaptures[0].pokemon.instanceId;assert.equal('pendingCaptures' in onAir(s),false);const next=placePendingCapture(cleanState(JSON.parse(JSON.stringify(s))),id,0);assert.equal(next.party[0].instanceId,id);assert.equal(next.adventureEvents[0].kind,'gift');assert.equal(next.pendingCaptures.length,0);assert.throws(()=>placePendingCapture(next,id,'pc'));});
+test('deliberate progression retains individual identity and records history; no-op is silent',()=>{const s=acquirePokemon(defaults(),{name:'Synthetic',level:'100'},0),id=s.party[0].instanceId;assert.deepEqual(progressPokemon(s,0,'up'),s);const e=progressPokemon(s,0,'evolved','Synthetic evolved');assert.equal(e.party[0].instanceId,id);assert.equal(e.adventureEvents.at(-1).previousName,'Synthetic');assert.equal(e.adventureEvents.at(-1).kind,'evolved');const faint=progressPokemon(e,0,'faint');assert.equal(faint.party[0].hp,0);assert.equal(faint.adventureEvents.at(-1).kind,'fainted');const heal=progressPokemon(faint,0,'heal');assert.equal(heal.party[0].hp,100);assert.equal(heal.adventureEvents.at(-1).kind,'recovered');assert.equal(s.party[0].name,'Synthetic');});
