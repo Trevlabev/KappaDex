@@ -8,7 +8,7 @@ import {mountDesk} from './desk.mjs';
 import {mountMedia} from './media.mjs';
 import {mountCapture} from './capture.mjs';
 import {buildIndex,searchIndex,indexFolder} from './sprite-index.mjs';
-import {mergeIndexes,publicUrls,fetchPublicSprite,coverage as defaultCoverage} from './default-sprites.mjs';
+import {mergeIndexes,publicIndex,publicUrls,fetchPublicSprite,coverage as defaultCoverage} from './default-sprites.mjs';
 import {exactQuery,safeVariants,balls,ballName,hpTone,cleanVitals} from './model.mjs';
 let pendingCatchEvents=[];
 function queueCatch(name,kind='caught',pokemon=null,eventId=null){
@@ -170,24 +170,54 @@ $('assign').onclick=()=>assignSelected();
 // Sprite lookup is best effort, never an acquisition prerequisite.
 async function quickArtwork(q,palette){
  const controller=new AbortController(),signal=controller.signal;let timer;
- const timeout=new Promise(resolve=>{timer=setTimeout(()=>{controller.abort();resolve(null)},4500)});
+ const publicMatch=exactQuery(publicIndex,q,true,searchIndex)[0],preferred=v=>palette==='Shiny'?v.preferredShiny===true:v.preferred===true;
+ let matched=publicMatch?{name:publicMatch.name.slice(0,48),image:'',artFrames:1,artSource:''}:null;
+ const timeout=new Promise(resolve=>{timer=setTimeout(()=>{controller.abort();resolve(matched)},4500)});
  const lookup=(async()=>{
-  const d=await libraryQuery(q,true,false,palette,signal),m=d.results?.length===1?d.results[0]:null,v=m?.variants.find(v=>palette==='Shiny'?v.preferredShiny===true:v.preferred===true);
-  if(!v||!m)return null;
-  let blob;if(v.path.startsWith('public:'))blob=await fetchPublicSprite(v.path,(url,options)=>{if(signal.aborted)throw Error('Artwork lookup ended');return fetch(url,{...options,signal:AbortSignal.any([signal,options.signal])})});else if(platform.desktop){const r=await platform.request(artUrl(v.path),{signal});if(!r.ok)throw Error('Artwork unavailable');blob=await r.blob()}else{blob=browserFiles.get(v.path);if(!blob)throw Error('Reconnect the sprite folder.')}
-  if(signal.aborted)return null;
-  return {name:m.name.slice(0,48),image:await toImage(blob),artFrames:v.artFrames===2?2:1,artSource:((v.sourceClass==='pokeapi-public'?'PokéAPI · ':v.sourceClass==='fan-game-unverified'?'Fan-game · ':'Local pack · ')+v.label).slice(0,160)};
- })().catch(()=>null);
+  let local=null;
+  try{
+   if(platform.desktop){const d=await libraryQuery(q,true,true,palette,AbortSignal.any([signal,AbortSignal.timeout(1000)]));if(d.results?.length===1)local=d.results[0]}
+   else if(browserIndex){const hits=exactQuery(browserIndex,q,true,searchIndex);if(hits.length===1)local=hits[0]}
+  }catch{}
+  if(local)matched={name:local.name.slice(0,48),image:'',artFrames:1,artSource:''};
+  if(!matched)return null;
+  // Local preferred art first, then the pinned public variant of the exact requested palette.
+  const candidates=[...(local?.variants||[]).filter(preferred),...(publicMatch?.variants||[]).filter(preferred)].filter((v,i,a)=>a.findIndex(w=>w.path===v.path)===i);
+  for(const v of candidates){
+   if(signal.aborted)break;
+   try{
+    let blob;if(v.path.startsWith('public:'))blob=await fetchPublicSprite(v.path,(url,options)=>{if(signal.aborted)throw Error('Artwork lookup ended');return fetch(url,{...options,signal:AbortSignal.any([signal,options.signal])})});
+    else if(platform.desktop){const r=await platform.request(artUrl(v.path),{signal:AbortSignal.any([signal,AbortSignal.timeout(1300)])});if(!r.ok)throw Error('Artwork unavailable');blob=await r.blob()}
+    else{blob=browserFiles.get(v.path);if(!blob)throw Error('Reconnect the sprite folder.')}
+    if(signal.aborted)break;const image=await toImage(blob);if(signal.aborted)break;
+    return {...matched,image,artFrames:v.artFrames===2?2:1,artSource:((v.sourceClass==='pokeapi-public'?'PokéAPI · ':v.sourceClass==='fan-game-unverified'?'Fan-game · ':'Local pack · ')+v.label).slice(0,160)};
+   }catch{}
+  }return matched;
+ })().catch(()=>matched);
  try{return await Promise.race([lookup,timeout])}finally{clearTimeout(timer);controller.abort()}
+}
+let quickMatchCache=null,quickLookupSequence=0,quickLookupTimer;
+function lookupQuickSpecies(q,palette){const key=q.trim().toLowerCase()+'|'+palette+'|'+browserGeneration+'|'+libraryGeneration;if(quickMatchCache?.key===key&&Date.now()-quickMatchCache.at<15000)return quickMatchCache.promise;const promise=quickArtwork(q,palette);quickMatchCache={key,at:Date.now(),promise};return promise}
+function refreshQuickLookup(){
+ const token=++quickLookupSequence;clearTimeout(quickLookupTimer);const q=$('quick-species').value.trim(),palette=$('quick-palette').value,out=$('quick-lookup');if(!out)return;
+ out.replaceChildren();out.hidden=q.length<2;if(out.hidden)return;
+ const label=document.createElement('span');label.textContent='Looking up '+q+'…';out.append(label);out.dataset.state='checking';
+ quickLookupTimer=setTimeout(async()=>{const result=await lookupQuickSpecies(q,palette);if(token!==quickLookupSequence||$('quick-species').value.trim()!==q||$('quick-palette').value!==palette)return;
+  out.replaceChildren();out.dataset.state=result?'matched':'unmatched';const copy=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('small');
+  title.textContent=result?'Matched: '+result.name:'No exact species match';detail.textContent=result?palette+(result.image?' · '+result.artSource:' · Artwork unavailable; identity matched'):'Type the full species name, enable suggestions, or use name-only entry.';
+  if(result?.image){const img=document.createElement('img');img.src=result.image;img.alt='';img.className='quick-lookup-sprite';out.append(img)}
+  copy.append(title,detail);out.append(copy);
+ },200);
 }
 async function quickAdd(name,{manual=false,palette='Normal',publishNow=false}={}){
  const q=String(name).trim().slice(0,48);if(!q)return 'Enter a Pokémon name.';
  const before=JSON.stringify(draft),cleanBefore=!dirty,method=$('kd-acquisition-method').value,ball=$('kd-capture-ball').value;
  const autoRequested=$('kd-capture-auto').checked||$('kd-live-mode').checked;
  let p={...emptySlot(),name:q,shiny:palette==='Shiny',ball};
- const art=manual?null:await quickArtwork(q,palette);
+ const art=manual?null:await lookupQuickSpecies(q,palette);
+ if(!manual&&!art)return 'No matching Pokémon named '+q+'. Check the name or choose name only.';
  if(art)p={...p,...art};
- const notice=art?'':manual?' Name-only capture; artwork can be assigned later.':' '+palette+' artwork unavailable; recorded by name. Assign the correct sprite later.';
+ const notice=art?.image?'':manual?' Name-only capture; artwork can be assigned later.':' '+palette+' artwork unavailable; recorded by name. Assign the correct sprite later.';
  if(JSON.stringify(draft)!==before)return 'Adventure changed during lookup. Nothing was recorded; try again.';
  const free=draft.party.findIndex(member=>!occupiedPokemon(member));
  const staged=stageCapture(draft,p,method),pending=staged.pendingCaptures.at(-1);
@@ -230,9 +260,9 @@ $('export').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(cl
 $('import').onclick=()=>$('import-file').click();$('import-file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>4200000)throw Error('Backup too large');const next=cleanState(JSON.parse(await f.text()));if(dirty&&!confirm('Replace unpublished draft?'))return;pendingCatchEvents=[];draft=next;base=rev;baseFingerprint=liveFingerprint;all();clearSearch();changed();persist()}catch(err){toast(err.message)}finally{e.target.value=''}};
 $('reload').onclick=async()=>{if(dirty&&!confirm('Discard unpublished draft?'))return;try{apply(await fetchState(),true);clearSearch()}catch(e){toast(e.message)}};
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();if(!$('publish').disabled)$('publish').click();return}if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest('input,textarea,select,button,a,[contenteditable=true]')||document.body.dataset.workspace!=='live'||!(/^[1-6]$/.test(e.key)))return;e.preventDefault();desk?.tab('party');party([Number(e.key)-1]);$('party').querySelector('[data-slot="'+(Number(e.key)-1)+'"] summary')?.focus()});
-let suggestSequence=0;async function suggestSpecies(q,browse,target){const token=++suggestSequence,q0=q.trim().toLowerCase();target.replaceChildren();if(q0.length<2)return;const known=[...new Set([...draft.party.map(p=>p.name),...(draft.pc||[]).map(p=>p.name),...draft.encounterLog.map(p=>p.species)].filter(Boolean))].filter(n=>n.toLowerCase().includes(q0));let names=known;if(browse||!draft.spoiler){try{const d=await libraryQuery(q,false,false,'Normal');names=[...new Set([...known,...d.results.map(s=>s.name)])]}catch{}}if(token!==suggestSequence)return;for(const name of names.slice(0,40))target.append(new Option(name,name))}
+let suggestSequence=0;async function suggestSpecies(q,browse,target){const token=++suggestSequence,q0=q.trim().toLowerCase();target.replaceChildren();if(q0.length<2)return;const known=[...new Set([...draft.party.map(p=>p.name),...(draft.pc||[]).map(p=>p.name),...draft.encounterLog.map(p=>p.species)].filter(Boolean))].filter(n=>n.toLowerCase().includes(q0));let names=known;const exact=exactQuery(publicIndex,q,true,searchIndex).map(s=>s.name);names=[...new Set([...known,...exact])];if(browse||!draft.spoiler){names=[...new Set([...names,...exactQuery(publicIndex,q,false,searchIndex).map(s=>s.name)])];try{const d=await libraryQuery(q,false,false,'Normal',AbortSignal.timeout(1200));names=[...new Set([...known,...d.results.map(s=>s.name),...names])]}catch{}}if(token!==suggestSequence)return;for(const name of names.slice(0,40))target.append(new Option(name,name))}
 $('assign-name-only').onclick=()=>{const i=Number($('slot').value),q=$('query').value.trim().slice(0,48),p=draft.party[i];if(!q||!p)return;if(p.name&&p.name.toLowerCase()!==q.toLowerCase()&&!confirm('Replace species in slot '+(i+1)+'?'))return;snapshotParty();assignmentToken++;const next=updatePartyField(p,'name',q),shiny=$('picker-palette').value==='Shiny';if(p.shiny!==shiny){next.image='';next.artSource='';next.artFrames=1;next.formLabel=''}draft.party[i]={...next,shiny};party([i]);changed();desk.tab('party');toast('Assigned name only; publish when ready')};
-let quickSuggestTimer;$('quick-species').addEventListener('input',()=>{suggestSequence++;clearTimeout(quickSuggestTimer);$('quick-species-options').replaceChildren();quickSuggestTimer=setTimeout(()=>suggestSpecies($('quick-species').value,$('quick-browse').checked,$('quick-species-options')),200)});$('quick-browse').onchange=()=>suggestSpecies($('quick-species').value,$('quick-browse').checked,$('quick-species-options'));window.addEventListener('pagehide',clearSpriteUrls);
+let quickSuggestTimer;$('quick-species').addEventListener('input',()=>{refreshQuickLookup();suggestSequence++;clearTimeout(quickSuggestTimer);$('quick-species-options').replaceChildren();quickSuggestTimer=setTimeout(()=>suggestSpecies($('quick-species').value,$('quick-browse').checked,$('quick-species-options')),200)});$('quick-palette').addEventListener('change',refreshQuickLookup);$('quick-browse').onchange=()=>suggestSpecies($('quick-species').value,$('quick-browse').checked,$('quick-species-options'));window.addEventListener('pagehide',clearSpriteUrls);
 
 let pcFingerprint='',timelineLimit=50;
 function publishQuick(cleanBefore){if($('kd-live-mode').checked&&cleanBefore&&online&&!busy&&!conflictNow()&&persist())$('publish').click();}
@@ -242,7 +272,7 @@ function initPC(){
  $('archive-metrics').after(section);
  const form=$('quick-add-form'),opts=document.createElement('div');$('quick-add').textContent='Record capture';$('quick-species').placeholder='Exact Pokémon name…';opts.className='kd-capture-options';
  opts.innerHTML='<label>Capture ball<select id="kd-capture-ball"></select></label><label>Acquisition<select id="kd-acquisition-method"><option value="caught">Wild capture</option><option value="starter">Starter</option><option value="gift">Gift</option><option value="trade">Trade</option><option value="hatched">Egg hatch</option></select></label><button type="button" id="kd-resume-pending" hidden>Resume pending capture</button><label><input type="checkbox" id="kd-capture-auto"> Auto-publish captures (only from a clean draft)</label><button type="button" id="kd-pc-open">Open Pokémon PC</button>';
- form.after(opts);form.after($('quick-add-feedback'));$('quick-add-feedback').textContent='Record capture saves locally. Catch & publish sends to output. Missing artwork is allowed.';for(const b of balls)$('kd-capture-ball').add(new Option(b,b));
+ form.after(opts);form.after($('quick-add-feedback'));const lookup=document.createElement('div');lookup.id='quick-lookup';lookup.className='quick-lookup';lookup.hidden=true;lookup.setAttribute('role','status');lookup.setAttribute('aria-live','polite');form.after(lookup);$('quick-add-feedback').textContent='Record capture saves locally. Catch & publish sends to output. Missing artwork is allowed.';for(const b of balls)$('kd-capture-ball').add(new Option(b,b));
  $('kd-capture-ball').value='Poké Ball';
  $('kd-pc-open').onclick=()=>{desk.tab('adventure');section.scrollIntoView({block:'start'});$('kd-pc-slot').focus()};$('kd-fast-capture').onclick=()=>{desk.tab('party');$('quick-species').scrollIntoView({block:'center'});$('quick-species').focus()};$('kd-fast-pc').onclick=()=>$('kd-pc-open').click();$('kd-fast-encounter').onclick=()=>$('quick-encounter').click();$('kd-fast-poll').onclick=()=>$('quick-poll').click();$('kd-fast-hdmi').onclick=()=>$('hdmi-open').click();$('kd-fast-popups').onclick=()=>{desk.tab('party');$('popup-live-panel').scrollIntoView({block:'center'});$('popup-live-kind').focus()};$('kd-publish-now').onclick=()=>$('publish').click();$('kd-live-mode').onchange=status;
  $('kd-resume-pending').onclick=()=>{const p=draft.pendingCaptures[0];if(p)void resumePending(p.pokemon.instanceId)};$('kd-pending-grid').onclick=e=>{const b=e.target.closest('[data-pending-id]');if(!b)return;if(b.dataset.discard==='true'){if(confirm('Remove this unplaced Pokémon? Its recorded acquisition remains in history if already confirmed.')){snapshotParty();draft=discardPendingCapture(draft,b.dataset.pendingId);changed();persist()}}else void resumePending(b.dataset.pendingId)};
