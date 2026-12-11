@@ -732,3 +732,32 @@ body:not(.overlay):has(> #workspace-nav) #archive-board .archive-hero{border-rad
 .kd-catch[data-theme=emerald-signal] .kd-catch-copy{font-size:min(var(--catch-font,40px),34px);letter-spacing:-.025em;font-weight:750;line-height:1.2;color:#D8D2C3;background:#22312AF2;border:1px solid #4B6A5B;border-left:4px solid var(--event-color);border-radius:6px 15px 6px 6px;max-width:94%;padding:8px 16px;-webkit-text-stroke:0;text-shadow:none;box-shadow:0 3px 0 #18241F80;animation-timing-function:ease-out}
 .kd-catch[data-theme=emerald-signal][data-compact=true] .kd-catch-copy{padding:3px 9px;font-size:24px;max-width:96%}
 @media(prefers-reduced-motion:reduce){.stage[data-theme=emerald-signal] .projected-art img,.kd-catch[data-theme=emerald-signal] .kd-catch-copy{animation:none!important}.stage[data-theme=emerald-signal] .projected-meter>span{transition:none}}
+
+/* Emerald Signal Battle Edition: original textured field and foreground sprite rail. */
+.stage[data-theme=emerald-signal]{--signal-cream:#b9b5a0;--signal-ink:#263b32;--signal-metal:#647a5e}
+.stage[data-theme=emerald-signal] .capture{border:2px solid #607563;box-shadow:inset 0 0 0 1px #101e17,0 0 0 1px #101e17}
+.stage[data-theme=emerald-signal] .graphic:not([data-part=party]){background:linear-gradient(174deg,#ffffff08,transparent 45%),var(--surface);border-color:#607563;box-shadow:inset 0 1px #b9b5a02b,inset 0 -3px #0d1b16,0 3px 0 #0d1b16}
+.stage[data-theme=emerald-signal] [data-part=header]{border-left:5px solid #913a37;border-radius:9px 18px 9px 9px}
+.stage[data-theme=emerald-signal] [data-part=footer]{border-bottom:3px solid #7c3738}
+.stage[data-theme=emerald-signal] [data-part=party]{overflow:visible;z-index:3;pointer-events:none;background:transparent;border:0}
+.stage[data-theme=emerald-signal] [data-part=party] .drag,.stage[data-theme=emerald-signal] [data-part=party] .resize{pointer-events:auto;z-index:5}
+.stage[data-theme=emerald-signal] .team.projected-team{overflow:visible;isolation:isolate}
+.stage[data-theme=emerald-signal] .projected-mon{isolation:isolate;overflow:visible}
+.stage[data-theme=emerald-signal] .projected-figure{overflow:visible;justify-content:flex-end}
+.stage[data-theme=emerald-signal] .projected-art[data-sprite=true]{flex:1 0 auto;min-height:0;height:calc(100% + var(--sprite-rise));max-height:none;margin-top:calc(-1 * var(--sprite-rise));align-items:flex-end}
+.stage[data-theme=emerald-signal] .projected-art[data-sprite=true]:not(.projected-strip){width:min(100%,300px);overflow:visible}
+.stage[data-theme=emerald-signal] .projected-art[data-sprite=true]:not(.projected-strip) img{height:min(100%,calc(100% * var(--sprite-scale)));width:min(100%,calc(100% * var(--sprite-scale)));max-height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 2px #0d1b16a0)}
+.stage[data-theme=emerald-signal] .projected-art[data-sprite=true].projected-strip{flex:0 0 auto;height:auto;width:min(100%,calc(var(--party-art)*var(--sprite-scale)));max-height:calc(100% + var(--sprite-rise));aspect-ratio:1;overflow:hidden;margin-top:calc(-1 * var(--sprite-rise))}
+.stage[data-theme=emerald-signal] .projected-art[data-sprite=true].projected-strip img{height:100%;width:200%;max-width:none;object-fit:fill}
+.stage[data-theme=emerald-signal] .projected-base{position:relative;z-index:0;flex:0 0 12px;height:12px;width:min(90%,205px);margin-top:-2px;opacity:calc(.38 + var(--party-glow)*.36);color:#88a078;filter:none}
+.stage[data-theme=emerald-signal] .projected-hud{position:relative;z-index:2;max-width:320px;flex:none;padding:5px 10px 7px;background:repeating-linear-gradient(0deg,#14291c05 0 1px,transparent 1px 4px),linear-gradient(180deg,#c1bca7,#a6ad95);border:2px solid #435c49;border-left:4px solid #527b59;border-radius:7px 17px 7px 7px;box-shadow:inset 0 1px #e2d9be70,inset 0 -3px #46584640,3px 4px 0 #101e17;color:var(--signal-ink)}
+.stage[data-theme=emerald-signal] .projected-identity strong,.stage[data-theme=emerald-signal] .projected-percent,.stage[data-theme=emerald-signal] .projected-meta{color:var(--signal-ink);text-shadow:none}
+.stage[data-theme=emerald-signal] .projected-meter{height:clamp(5px,calc(var(--party-font)*.31),8px);background:#354c3c;border:1px solid #22392b;box-shadow:inset 0 1px 2px #101c18}
+.stage[data-theme=emerald-signal] .projected-shiny{color:#75500e}
+.stage[data-theme=emerald-signal] .projected-team[data-style=minimal] .projected-hud{background:transparent;box-shadow:none;border:0}
+.stage[data-theme=emerald-signal] .projected-team[data-style=minimal] .projected-identity strong,.stage[data-theme=emerald-signal] .projected-team[data-style=minimal] .projected-meta,.stage[data-theme=emerald-signal] .projected-team[data-style=minimal] .projected-percent{color:var(--fg)}
+.stage[data-theme=emerald-signal] .projected-mon.is-fainted .projected-art{filter:grayscale(1);opacity:.46}
+.stage[data-theme=emerald-signal] .signal-signature{position:absolute;width:48px;height:48px;background:#18241fdd url("studio-mark.svg") center/38px 38px no-repeat;border:1px solid #607563;border-radius:9px;z-index:4;pointer-events:none}
+.stage[data-theme=emerald-signal] .holding-orbit{filter:drop-shadow(0 6px 10px #101c18)}
+.stage[data-theme=emerald-signal] .holding-screen{background:radial-gradient(ellipse at 50% 45%,#49664b19,transparent 64%)}
+@media(prefers-reduced-motion:reduce){.stage[data-theme=emerald-signal] .projected-art img{animation:none!important}}

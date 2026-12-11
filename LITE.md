@@ -79,3 +79,7 @@ User requested deep Pokédex-inspired rounded red border accents to reduce the l
 
 ## Emerald Signal 0.1 — 2026-12-10
 Opt-in broadcast theme under Settings / Broadcast details. Deep pine, moss, muted parchment, Kappa mint; dedicated stage and popup scoping, real studio emblem at header/holding screens, compact status plates, adaptive projected party space, restrained capture seams and event effects. Existing schema-1 defaults and capture geometry unchanged. Existing projected sprite DOM preservation, two-frame animation, explicit draft/publish, named event FIFO and protected placement retained. For this theme only, confetti capped at 32 and named event particles at 8; saved motion settings retained. Added model/render regression. Full CI and rendered OBS/browser acceptance pending.
+
+
+## Emerald Signal Battle Edition — 2026-12-10
+New-project and explicit default-design preset uses Emerald Signal with 206px roster, 16:9 game/camera regions, bounded sprite-only rise (up to 52px), original masked vector texture and layered terrain bands, muted warm-metal health plates, red seams, and original K identity (fallback signature if header hidden). Existing schema-1 saved layouts/themes preserved; legacy defaults available by explicit style, default reset follows chosen theme. Existing motion and sprite frame nodes retained. Added regression checks for new default, legacy roundtrip, geometry, sprite rise and fallback logo; previous theme test imports template helpers explicitly. Visual/OBS verification pending.

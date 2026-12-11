@@ -11,7 +11,7 @@ import {safeVariants,updatePartyField,adjustLevel} from '../public/model.mjs';
 test('blind search returns only preferred normal base art unless explicitly revealed',()=>{const r=[{id:'a',variants:[{preferred:true},{preferred:false}]}];assert.equal(safeVariants(r,true)[0].variants.length,1);assert.equal(safeVariants(r,true,true)[0].variants.length,2);assert.equal(safeVariants([{variants:[{preferred:false}]}],true).length,0);assert.equal(r[0].variants.length,2)});
 test('species edits clear stale artwork and level controls clamp',()=>{const p={name:'Umbreon',image:'image',artSource:'pack',nickname:'Moon'};assert.equal(updatePartyField(p,'name','Espeon').image,'');assert.equal(updatePartyField(p,'name','umbreon').image,'image');assert.equal(updatePartyField(p,'nickname','Star').image,'image');assert.equal(adjustLevel('100',1),'100');assert.equal(adjustLevel('',1),'1');assert.equal(adjustLevel('1',-1),'1')});
 
-test('curated starter default is non-overlapping and preserves saved design',()=>{const d=defaults();assert.equal(d.theme.style,'rejuvenation');assert.equal(d.game,'Pokémon Rejuvenation');assert.equal(d.creator,'Your channel');assert.deepEqual(d.layouts.balanced.game,{x:24,y:96,w:1280,h:720,visible:true});assert.equal(d.layouts.balanced.camera.w/d.layouts.balanced.camera.h,16/9);const prior=defaults();prior.theme={accent:'#b894ff',background:'#14111d',surface:'#231e30',foreground:'#f4effb',style:'midnight'};prior.layouts.balanced.game={x:32,y:120,w:1184,h:666,visible:true};assert.deepEqual(cleanState(prior),prior)});
+test('curated starter default is non-overlapping and preserves saved design',()=>{const d=defaults();assert.equal(d.theme.style,'emerald-signal');assert.equal(d.game,'Pokémon Rejuvenation');assert.equal(d.creator,'Your channel');assert.deepEqual(d.layouts.balanced.game,{x:24,y:80,w:1280,h:720,visible:true});assert.equal(d.layouts.balanced.camera.w/d.layouts.balanced.camera.h,16/9);const prior=defaults();prior.theme={accent:'#b894ff',background:'#14111d',surface:'#231e30',foreground:'#f4effb',style:'midnight'};prior.layouts.balanced.game={x:32,y:120,w:1184,h:666,visible:true};assert.deepEqual(cleanState(prior),prior)});
 
 test('holding scenes migrate old schema-1 layouts without altering existing geometry',()=>{const original=defaults();delete original.layouts.starting;delete original.layouts.intermission;delete original.layouts.ending;delete original.layers.starting;delete original.layers.intermission;delete original.layers.ending;original.layouts.balanced.camera.x=1100;const migrated=cleanState(original);assert.equal(migrated.layouts.balanced.camera.x,1100);for(const name of ['starting','intermission','ending'])for(const key of ['game','camera','chat','party'])assert.equal(migrated.layouts[name][key].visible,false);});
 
@@ -26,7 +26,7 @@ test('catch popup is explicit, consecutive, recent and not replayed on initial s
 test('projected party migrates, exports and renders nickname, status and unknown HP',async()=>{
  const {cleanPartyDisplay,exportDesign,importDesign}=await import('../public/model.mjs');
  const {partyMarkup}=await import('../public/render.mjs');
- const d=defaults();delete d.decor.partyDisplay;const m=cleanState(d);
+ const d=defaults('rejuvenation');delete d.decor.partyDisplay;const m=cleanState(d);
  assert.deepEqual(m.decor.partyDisplay,cleanPartyDisplay());assert.equal(cleanPartyDisplay({scale:999,glow:-10}).scale,150);assert.equal(cleanPartyDisplay({glow:-10}).glow,0);
  assert.equal(importDesign(exportDesign(m)).decor.partyDisplay.style,'projected');
  m.party[1]={...m.party[1],name:'Synthetic',nickname:'Orbit',hp:50,status:'Poisoned',ball:'Custom',ballLabel:'Test Ball'};
@@ -41,17 +41,17 @@ test('projected party migrates, exports and renders nickname, status and unknown
  m.decor.partyDisplay=cleanPartyDisplay({empty:true});assert.match(partyMarkup(m,m.layouts.balanced.party),/data-count="6"/);
 });
 
-test('Emerald Signal is opt-in, roundtrips and uses actual projected sprite renderer',async()=>{
+test('Emerald Signal default roundtrips and uses actual projected sprite renderer',async()=>{
  const {partyMarkup,renderStage}=await import('../public/render.mjs');
- const {themes}=await import('../public/model.mjs');
+ const {themes,exportDesign,importDesign,layoutOverlaps}=await import('../public/model.mjs');
  const s=defaults();const original=JSON.stringify(s.layouts);
- assert.equal(s.theme.style,'rejuvenation');
+ assert.equal(s.theme.style,'emerald-signal');
  s.theme={...themes['emerald-signal'],style:'emerald-signal'};
  s.party[0]={...s.party[0],name:'Sample partner',level:'12',hp:84};
  s.decor.partyDisplay.level=true;
  const d=importDesign(exportDesign(s));assert.equal(d.theme.style,'emerald-signal');assert.deepEqual(d.theme,s.theme);assert.equal(JSON.stringify(s.layouts),original);
  const stage={dataset:{},style:{},innerHTML:''};renderStage(stage,s,false);
  assert.equal(stage.dataset.theme,'emerald-signal');assert.match(stage.innerHTML,/signal-stats/);assert.match(stage.innerHTML,/projected-hud/);assert.match(stage.innerHTML,/data-count="1"/);assert.match(stage.innerHTML,/aria-valuenow="84"/);assert.doesNotMatch(stage.innerHTML,/class="placeholder"/);
- const party=partyMarkup(s,s.layouts.balanced.party);assert.match(party,/--party-cell:400px/);
+ const party=partyMarkup(s,s.layouts.balanced.party);assert.match(party,/--party-cell:400px/);assert.match(party,/--sprite-rise:51px/);for(const sc of scenes)assert.deepEqual(layoutOverlaps(s.layouts[sc]),[],sc);const old=defaults('rejuvenation');assert.deepEqual(cleanState(old),old);const saved=defaults('rejuvenation');delete saved.theme.style;assert.equal(cleanState(saved).theme.style,'rejuvenation');s.layouts.balanced.header.visible=false;renderStage(stage,s,false);assert.match(stage.innerHTML,/signal-signature/);s.layouts.balanced.header.visible=true;
  s.theme={...themes.rejuvenation,style:'rejuvenation'};renderStage(stage,s,false);assert.equal(stage.dataset.theme,'standard');assert.doesNotMatch(stage.innerHTML,/signal-stats/);
 });
