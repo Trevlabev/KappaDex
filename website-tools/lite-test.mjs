@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createLitePlatform,initial,LEGACY_DRAFT,LEGACY_LIVE,DRAFT,LIVE,PROFILES} from '../docs/lite/shared/platform.mjs';
+import {migrateAdventureParty,adventureTransfer,emptySlot} from '../docs/lite/shared/model.mjs';
 import {renderStage} from '../docs/lite/shared/render.mjs';
 const mem=new Map();let fail=false;
 const store={getItem:k=>mem.has(k)?mem.get(k):null,setItem:(k,v)=>{if(fail)throw new DOMException('full','QuotaExceededError');mem.set(k,v)}};
@@ -26,3 +27,25 @@ const raw=mem.get(DRAFT);mem.set(DRAFT,'broken');const corrupted=createLitePlatf
 const concurrent=createLitePlatform({storage:()=>store,listen:()=>{},lock:fn=>fn()});concurrent.loadDraft(JSON.stringify);p.saveDraft({...loaded,dirty:false});assert.throws(()=>concurrent.saveDraft(loaded));
 assert.equal(mem.get(LEGACY_DRAFT),oldDraft);assert.equal(mem.get(LEGACY_LIVE),oldLive);
 console.log('Lite adapter: legacy recovery, revision conflict, quota, private output, graphics, profiles, concurrent draft and unsupported endpoints passed');
+
+const adventureMem=new Map();let adventureQuota=false;
+const adventureStore={getItem:k=>adventureMem.get(k)??null,setItem:(k,v)=>{if(adventureQuota)throw new DOMException('full','QuotaExceededError');adventureMem.set(k,v)}};
+const openAdventure=()=>createLitePlatform({storage:()=>adventureStore,listen:()=>{},lock:fn=>fn()});
+const ap=openAdventure();const base=initial();base.party[0]={...emptySlot(),name:'Synthetic lead'};
+let tracked=migrateAdventureParty(base);
+tracked=adventureTransfer(tracked,{kind:'capture',id:'capture-1',at:1,pokemon:{...emptySlot(),name:'Private pending',instanceId:'new-1',shiny:true,ball:'Great Ball'}},emptySlot());
+ap.loadDraft(JSON.stringify);ap.saveDraft({draft:tracked,baseRevision:0,baseFingerprint:JSON.stringify(base),dirty:true});
+const reopened=openAdventure();assert.equal(reopened.loadDraft(JSON.stringify).draft.adventureStorage.pending[0].name,'Private pending');
+const adventurePut=(revision,state)=>reopened.request('/api/state',{method:'PUT',body:JSON.stringify({revision,state})});
+let ar=await adventurePut(0,tracked);assert.equal(ar.status,200);const priorLive=adventureMem.get(LIVE);
+const moved=adventureTransfer(tracked,{kind:'place',id:'place-1',correlationId:'capture-1',at:2,pokemonId:'new-1',destination:'pc'},emptySlot());
+adventureQuota=true;assert.equal((await adventurePut(1,moved)).status,503);assert.equal(adventureMem.get(LIVE),priorLive);adventureQuota=false;
+assert.equal((await adventurePut(1,moved)).status,200);
+const recovered=openAdventure(),readBack=(await (await recovered.request('/api/state')).json()).state;
+assert.equal(readBack.adventureStorage.pc[0].instanceId,'new-1');assert.equal(readBack.adventureStorage.events.length,2);
+const publicRead=(await (await recovered.request('/api/state?broadcast=1')).json()).state;
+assert.ok(!Object.hasOwn(publicRead,'adventureStorage'));assert.ok(!Object.hasOwn(publicRead.party[0],'instanceId'));assert.doesNotMatch(JSON.stringify(publicRead),/Private pending/);
+ar=await recovered.request('/api/profiles',{method:'POST',body:JSON.stringify({name:'Tracked',state:moved})});assert.equal(ar.status,201);const adventureProfile=(await ar.json()).id;
+const savedProfile=(await (await recovered.request('/api/profiles?id='+adventureProfile)).json()).state;
+assert.equal(savedProfile.adventureStorage.pc[0].name,'Private pending');assert.equal(savedProfile.adventureStorage.events[1].correlationId,'capture-1');
+console.log('Adventure 02 Lite adapter: draft reload, publish, quota rollback, PC persistence, profile and private output checks passed');

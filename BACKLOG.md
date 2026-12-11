@@ -127,3 +127,10 @@ Party 05 — Projected Party (2026-12-10): integrated into current Adventure Stu
 
 ## Publication recovery and Emerald Signal output (2026-12-10)
 Connected user session showed `Live changed · export or reload draft`: editor contained current draft and output older publication. Implemented explicit conflict resolution against fresh revision, visible Save draft / Publish output / Saved projects controls, clear output status, lined Jade/teal empty capture surfaces in Lite, transparent OBS mode preserved. Prior CI log inspection: Lite browser failed Pixelify Sans assertion (restored in 4cb5465); Desktop failed missing-decor migration comparing new Emerald defaults to legacy fallback (fixed to use chosen style's defaults only when whole decor absent). Added browser coverage for save without publish, cancel/confirm conflict, clean republish, fresh default filled output and transparent output, and model coverage for placeholder opt-in. This is an integrated G10/G11 reliability increment, not completion of Adventure/PC/Motion roadmap. CI and physical OBS/custom-domain validation pending.
+
+
+## Adventure 02 / Motion 02 integration
+- G0: source and CI baseline recorded; locate approved capture artwork and verify deployed runtime.
+- G1: candidate pure transfer functions and tests added; integrate schema-1 validation, private projection, save/recovery, stale draft and undo safety before enabling UI.
+- G2–G7: PC and capture destination UI, approved v2.1 media, shared motion event publication, identity and scene-safe playback.
+- G8–G12: expanded archive/icons/event library, operator settings, platform validation and release gates. See [implementation gate](docs/ADVENTURE-02-IMPLEMENTATION.md).
