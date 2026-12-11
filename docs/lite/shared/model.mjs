@@ -35,8 +35,9 @@ export function defaults(style="emerald-signal"){const chosen=Object.hasOwn(them
 function str(v,f="",n=80){return typeof v==="string"?v.slice(0,n):f}
 function int(v,f,min,max){return typeof v==="number"&&Number.isFinite(v)?Math.max(min,Math.min(max,Math.round(v))):f}
 export function clampRect(v,f){const a=v&&typeof v==="object"?v:f;const w=int(a.w,f.w,80,W),h=int(a.h,f.h,42,H);return{x:int(a.x,f.x,0,W-w),y:int(a.y,f.y,0,H-h),w,h,visible:typeof a.visible==="boolean"?a.visible:f.visible}}
-export function cleanState(v){if(!v||v.schema!==1)throw Error("Invalid schema");const s=defaults(Object.hasOwn(themes,v.theme?.style)?v.theme.style:"rejuvenation");s.scene=scenes.includes(v.scene)?v.scene:s.scene;for(const sc of scenes)for(const p of parts)s.layouts[sc][p]=clampRect(v.layouts?.[sc]?.[p],s.layouts[sc][p]);for(const k of ["accent","background","surface","foreground"])if(/^#[0-9a-f]{6}$/i.test(v.theme?.[k]||""))s.theme[k]=v.theme[k];for(const sc of scenes)s.layers[sc]=cleanLayerOrder(v.layers?.[sc],s.layers[sc]);s.theme.style=Object.hasOwn(themes,v.theme?.style)?v.theme.style:s.theme.style;for(const k of ["creator","title","game","note"])s[k]=str(v[k],s[k],k==="note"?180:80);for(const k of ["episode","encounters","shiny","milestones"])s[k]=int(v[k],s[k],0,999999);s.spoiler=typeof v.spoiler==="boolean"?v.spoiler:true;s.party=Array.from({length:6},(_,i)=>{const p=v.party?.[i]||{};return{name:str(p.name,"",48),nickname:str(p.nickname,"",40),level:str(p.level,"",12),...cleanVitals(p),image:typeof p.image==="string"&&p.image.length<=450000&&/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p.image)?p.image:"",artSource:str(p.artSource,"",160),artFrames:p.artFrames===2?2:1,formLabel:str(p.formLabel,"",60),shiny:p.shiny===true}});s.journal=Array.isArray(v.journal)?v.journal.slice(0,100).filter(x=>x&&typeof x.text==="string").map(x=>({text:str(x.text,"",240),at:str(x.at,"",40)})):[];s.encounterLog=Array.isArray(v.encounterLog)?v.encounterLog.slice(0,300).filter(x=>x&&typeof x.area==="string"&&typeof x.species==="string").map(x=>({area:str(x.area,"",80),species:str(x.species,"",80),outcome:["Caught","Missed","Fainted","Seen","Death"].includes(x.outcome)?x.outcome:"Seen",at:str(x.at,"",40)})):[];s.challenge=v.challenge===true;s.challengeRules=str(v.challengeRules,"",1500);s.challengeLimit=int(v.challengeLimit,1,1,6);s.challengeMissed=typeof v.challengeMissed==="boolean"?v.challengeMissed:true;s.poll=cleanPoll(v.poll);s.catchEvent=cleanCatchEvent(v.catchEvent);const d=v.decor||s.decor;s.decor={partyDisplay:cleanPartyDisplay(d.partyDisplay),pattern:["grid","diagonal","rings","solid"].includes(d.pattern)?d.pattern:"grid",motion:d.motion===true,celebrate:d.celebrate===true,catchAlerts:d.catchAlerts!==false,popups:cleanPopupSettings(d.popups),components:cleanComponents(d.components),art:typeof d.art==="string"&&d.art.length<=350000&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(d.art)?d.art:"",opacity:int(d.opacity,25,0,100)};return s}
-export function onAir(s){const {journal,encounterLog,challengeRules,challengeLimit,challengeMissed,...rest}=s;return rest}
+function cleanPartyPokemon(p={}){return {name:str(p.name,"",48),nickname:str(p.nickname,"",40),level:str(p.level,"",12),...cleanVitals(p),image:typeof p.image==="string"&&p.image.length<=450000&&/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p.image)?p.image:"",artSource:str(p.artSource,"",160),artFrames:p.artFrames===2?2:1,formLabel:str(p.formLabel,"",60),shiny:p.shiny===true}}
+export function cleanState(v){if(!v||v.schema!==1)throw Error("Invalid schema");const s=defaults(Object.hasOwn(themes,v.theme?.style)?v.theme.style:"rejuvenation");s.scene=scenes.includes(v.scene)?v.scene:s.scene;for(const sc of scenes)for(const p of parts)s.layouts[sc][p]=clampRect(v.layouts?.[sc]?.[p],s.layouts[sc][p]);for(const k of ["accent","background","surface","foreground"])if(/^#[0-9a-f]{6}$/i.test(v.theme?.[k]||""))s.theme[k]=v.theme[k];for(const sc of scenes)s.layers[sc]=cleanLayerOrder(v.layers?.[sc],s.layers[sc]);s.theme.style=Object.hasOwn(themes,v.theme?.style)?v.theme.style:s.theme.style;for(const k of ["creator","title","game","note"])s[k]=str(v[k],s[k],k==="note"?180:80);for(const k of ["episode","encounters","shiny","milestones"])s[k]=int(v[k],s[k],0,999999);s.spoiler=typeof v.spoiler==="boolean"?v.spoiler:true;s.party=Array.from({length:6},(_,i)=>cleanPartyPokemon(v.party?.[i]||{}));s.journal=Array.isArray(v.journal)?v.journal.slice(0,100).filter(x=>x&&typeof x.text==="string").map(x=>({text:str(x.text,"",240),at:str(x.at,"",40)})):[];s.encounterLog=Array.isArray(v.encounterLog)?v.encounterLog.slice(0,300).filter(x=>x&&typeof x.area==="string"&&typeof x.species==="string").map(x=>({area:str(x.area,"",80),species:str(x.species,"",80),outcome:["Caught","Missed","Fainted","Seen","Death"].includes(x.outcome)?x.outcome:"Seen",at:str(x.at,"",40)})):[];s.challenge=v.challenge===true;s.challengeRules=str(v.challengeRules,"",1500);s.challengeLimit=int(v.challengeLimit,1,1,6);s.challengeMissed=typeof v.challengeMissed==="boolean"?v.challengeMissed:true;s.poll=cleanPoll(v.poll);s.catchEvent=cleanCatchEvent(v.catchEvent);const d=v.decor||s.decor;s.decor={partyDisplay:cleanPartyDisplay(d.partyDisplay),pattern:["grid","diagonal","rings","solid"].includes(d.pattern)?d.pattern:"grid",motion:d.motion===true,celebrate:d.celebrate===true,catchAlerts:d.catchAlerts!==false,popups:cleanPopupSettings(d.popups),components:cleanComponents(d.components),art:typeof d.art==="string"&&d.art.length<=350000&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(d.art)?d.art:"",opacity:int(d.opacity,25,0,100)};if(Object.hasOwn(v,"adventureStorage")){s.adventureStorage=cleanAdventureStorage(v,s.party);if(new TextEncoder().encode(JSON.stringify(s)).byteLength>ADVENTURE_PROJECT_BYTES)throw Error("Adventure exceeds safe project size; export a backup and reduce embedded artwork");}return s}
+export function onAir(s){const {journal,encounterLog,challengeRules,challengeLimit,challengeMissed,adventureStorage,...rest}=s;return {...rest,party:rest.party.map(({instanceId,...p})=>p)}}
 export function exactQuery(index,q,blind,search){const norm=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,"");const n=norm(q);if(n.length<2)return[];if(!blind)return search(index,q,40);const matches=index.species.filter(s=>norm(s.id)===n||norm(s.name)===n);if(matches.length<=1)return matches;const raw=String(q).trim().toLowerCase(),exact=matches.filter(s=>[s.id,s.name].some(v=>String(v).toLowerCase()===raw));return exact.length===1?exact:[]}
 
 export function safeVariants(results,blind,reveal=false,palette="Normal"){
@@ -110,12 +111,48 @@ export function importDesign(value){
 }
 
 
-// Adventure 02 candidate transaction foundation. Integration is intentionally deferred.
+// Adventure 02 optional schema-1 storage. UI activation remains gated until all edit paths are integrated.
 // Uses current six-slot party records; no parallel party implementation.
+export const ADVENTURE_PC_LIMIT=300,ADVENTURE_PENDING_LIMIT=100,ADVENTURE_EVENT_LIMIT=5000,ADVENTURE_PROJECT_BYTES=3800000;
+const adventureId=v=>typeof v==="string"&&/^[A-Za-z0-9._:-]{1,96}$/.test(v);
+function requireAdventureId(v){if(!adventureId(v))throw Error("Invalid adventure identity");return v}
+function cleanAdventureSnapshot(p){
+ if(!p||typeof p.name!=="string"||!p.name.trim()||p.name.length>48)throw Error("Invalid historical Pokémon identity");
+ return {instanceId:requireAdventureId(p.instanceId),name:p.name,nickname:str(p.nickname,"",40),level:str(p.level,"",12),formLabel:str(p.formLabel,"",60),shiny:p.shiny===true,ball:balls.includes(p.ball)?p.ball:"",ballLabel:str(p.ballLabel,"",32)};
+}
+function cleanAdventureStorage(v,party){
+ const store=v.adventureStorage;
+ if(!store||typeof store!=="object"||!Array.isArray(store.pc)||!Array.isArray(store.pending)||!Array.isArray(store.events))throw Error("Invalid adventure storage");
+ if(!Array.isArray(v.party)||v.party.length!==6)throw Error("Invalid tracked party");
+ if(store.pc.length>ADVENTURE_PC_LIMIT||store.pending.length>ADVENTURE_PENDING_LIMIT||store.events.length>ADVENTURE_EVENT_LIMIT)throw Error("Adventure storage limit exceeded; data not truncated");
+ const seen=new Set();
+ function register(raw,clean){
+  if(!raw||typeof raw.name!=="string"||!raw.name.trim()||raw.name.length>48)throw Error("Invalid stored Pokémon");
+  const id=requireAdventureId(raw.instanceId);if(seen.has(id))throw Error("Duplicate Pokémon instance");seen.add(id);
+  return {...clean,instanceId:id};
+ }
+ for(let i=0;i<6;i++){
+  const raw=v.party[i];if(raw?.name)party[i]=register(raw,party[i]);else if(raw?.instanceId)throw Error("Empty party slot cannot retain an instance ID");
+ }
+ const pc=store.pc.map(raw=>register(raw,cleanPartyPokemon(raw||{}))),pending=store.pending.map(raw=>register(raw,cleanPartyPokemon(raw||{})));
+ const eventIds=new Set();
+ const events=store.events.map(e=>{
+  if(!e||!Number.isSafeInteger(e.at)||e.at<0)throw Error("Invalid adventure event timestamp");
+  const id=requireAdventureId(e.id);if(eventIds.has(id))throw Error("Duplicate adventure event");eventIds.add(id);
+  const valid=e.kind==="capture"&&e.from==="capture"&&e.to==="pending"||e.kind==="place"&&e.from==="pending"&&["pc","party"].includes(e.to)||e.kind==="withdraw"&&e.from==="pc"&&e.to==="party"||e.kind==="deposit"&&e.from==="party"&&e.to==="pc";
+  if(!valid)throw Error("Invalid adventure event transition");
+  const pokemonId=requireAdventureId(e.pokemonId),snapshot=cleanAdventureSnapshot(e.snapshot);
+  if(snapshot.instanceId!==pokemonId)throw Error("Mismatched adventure event identity");
+  const swapped=e.swapped==null?null:cleanAdventureSnapshot(e.swapped);
+  if(swapped&&(e.to!=="party"||swapped.instanceId===pokemonId))throw Error("Invalid historical swap");
+  return {id,at:e.at,kind:e.kind,pokemonId,correlationId:requireAdventureId(e.correlationId),from:e.from,to:e.to,snapshot,...(swapped?{swapped}:{})};
+ });
+ return {pc,pending,events};
+}
 export function migrateAdventureParty(state) {
  const next=JSON.parse(JSON.stringify(state));
  if(!Array.isArray(next.party)||next.party.length!==6)throw Error("Invalid party");
- if(next.adventureStorage!=null)throw Error("Adventure storage already exists; migration is not repair");
+ if(Object.hasOwn(next,"adventureStorage"))throw Error("Adventure storage already exists; migration is not repair");
  const used=new Set(next.party.filter(p=>p?.name&&p.instanceId).map(p=>p.instanceId));
  for(let i=0;i<6;i++){
   const p=next.party[i];if(!p?.name||p.instanceId)continue;
@@ -123,32 +160,34 @@ export function migrateAdventureParty(state) {
   p.instanceId=id;used.add(id);
  }
  const ids=next.party.filter(p=>p?.name).map(p=>p.instanceId);
- if(ids.some(id=>typeof id!=="string"||!id.trim())||new Set(ids).size!==ids.length)throw Error("Invalid legacy identities");
+ if(ids.some(id=>!adventureId(id))||new Set(ids).size!==ids.length)throw Error("Invalid legacy identities");
  next.adventureStorage={pc:[],pending:[],events:[]};return next;
 }
 export function adventureTransfer(state,command,blankSlot,pcCapacity=300) {
  const copy=value=>JSON.parse(JSON.stringify(value));
  const fail=message=>{throw new Error(message)};
  if(!state||!Array.isArray(state.party)||state.party.length!==6||!blankSlot||blankSlot.name)fail("Invalid party or empty slot");
- if(!Number.isSafeInteger(pcCapacity)||pcCapacity<1)fail("Invalid PC capacity");
- if(!command||typeof command.id!=="string"||!command.id.trim()||!Number.isSafeInteger(command.at)||command.at<0)fail("Invalid command identity");
+ if(!Number.isSafeInteger(pcCapacity)||pcCapacity<1||pcCapacity>ADVENTURE_PC_LIMIT)fail("Invalid PC capacity");
+ if(!command||!adventureId(command.id)||command.correlationId!=null&&!adventureId(command.correlationId)||!Number.isSafeInteger(command.at)||command.at<0)fail("Invalid command identity");
  const next=copy(state);
- const store=next.adventureStorage??{pc:[],pending:[],events:[]};
- if(!Array.isArray(store.pc)||!Array.isArray(store.pending)||!Array.isArray(store.events))fail("Invalid adventure storage");
+ const store=next.adventureStorage;
+ if(!store||!Array.isArray(store.pc)||!Array.isArray(store.pending)||!Array.isArray(store.events))fail("Invalid adventure storage");
+ if(store.pending.length>ADVENTURE_PENDING_LIMIT||store.events.length>=ADVENTURE_EVENT_LIMIT)fail("Adventure storage or history limit reached; export before continuing");
  next.adventureStorage=store;
  const all=[...next.party.filter(p=>p?.name),...store.pc,...store.pending];
  const ids=new Set();
- for(const p of all){if(!p||typeof p.name!=="string"||!p.name.trim()||typeof p.instanceId!=="string"||!p.instanceId.trim()||ids.has(p.instanceId))fail("Missing or duplicate Pokémon identity");ids.add(p.instanceId)}
+ for(const p of all){if(!p||typeof p.name!=="string"||!p.name.trim()||!adventureId(p.instanceId)||ids.has(p.instanceId))fail("Missing or duplicate Pokémon identity");ids.add(p.instanceId)}
  if(store.events.some(e=>e.id===command.id))fail("Duplicate adventure command");
  if(store.pc.length>pcCapacity)fail("PC exceeds capacity");
- const snapshot=p=>({instanceId:p.instanceId,name:p.name,nickname:p.nickname??"",level:p.level??"",formLabel:p.formLabel??"",shiny:p.shiny===true,ball:p.ball??"",ballLabel:p.ballLabel??""});
+ const snapshot=p=>cleanAdventureSnapshot(p);
  const addPC=p=>{if(store.pc.length>=pcCapacity)fail("PC is full");store.pc.push(p)};
  const partyIndex=id=>next.party.findIndex(p=>p?.name&&p.instanceId===id);
- const freeIndex=()=>next.party.findIndex(p=>!p?.name);
+ const freeIndex=()=>next.party.findIndex(p=>!p?.name&&!p?.nickname&&!p?.image&&!p?.instanceId);
  let p,from,to,swapped=null;
  if(command.kind==="capture"){
   p=copy(command.pokemon??{});
-  if(typeof p.name!=="string"||!p.name.trim()||typeof p.instanceId!=="string"||!p.instanceId.trim()||ids.has(p.instanceId))fail("Invalid or existing captured Pokémon identity");
+  if(typeof p.name!=="string"||!p.name.trim()||!adventureId(p.instanceId)||ids.has(p.instanceId))fail("Invalid or existing captured Pokémon identity");
+  if(store.pending.length>=ADVENTURE_PENDING_LIMIT)fail("Resolve pending captures before adding more");
   store.pending.push(p);from="capture";to="pending";
  }else if(command.kind==="place"||command.kind==="withdraw"){
   const source=command.kind==="place"?store.pending:store.pc;
