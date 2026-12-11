@@ -1,0 +1,50 @@
+const {spawn,execFile}=require('node:child_process');
+const {promisify}=require('node:util');
+const fs=require('node:fs/promises');
+const {header,packet}=require('./mux.cjs');
+const exec=promisify(execFile),delay=ms=>new Promise(r=>setTimeout(r,ms));
+const presets=Object.freeze({'720p30':{width:1280,height:720,fps:30,bitrate:3500},'1080p30':{width:1920,height:1080,fps:30,bitrate:5500},'1080p60':{width:1920,height:1080,fps:60,bitrate:6000}});
+function selectPreset(name){return presets[name]||presets['720p30']}
+function run(exe,args,timeout=25000){return exec(exe,args,{timeout,maxBuffer:1024*1024,windowsHide:true})}
+async function verifyRecording(exe,file){const st=await fs.stat(file);if(st.size<1000)throw Error('Recording is empty');await run(exe,['-v','error','-xerror','-i',file,'-map','0:v:0','-map','0:a:0','-t','1','-f','null','-']);return st.size}
+async function createNativeOutput({encoder,mode,preset,codec='libx264',capture,target,format='mkv',file,owner}){
+ const p=selectPreset(preset),{width,height,fps,bitrate}=p;
+ if(!['libx264','h264_nvenc','h264_qsv','h264_amf'].includes(codec))throw Error('Invalid encoder');
+ const state={mode,owner,preset:p,codec,bytes:0,frames:0,dropped:0,audioDropped:0,failed:false,closing:false,error:'',started:performance.now(),audio:Buffer.alloc(0),audioFrames:0,encodedFrames:0,encoderFPS:0,file,format};
+ let temporary=null;
+ if(mode==='record'){temporary=file+'.partial.mkv';const f=await fs.open(temporary,'wx');await f.close();state.partial=temporary}
+ const args=['-hide_banner','-loglevel','error','-nostats','-progress','pipe:2','-f','matroska','-i','pipe:0','-map','0:v:0','-map','0:a:0','-c:v',codec,...(codec==='libx264'?['-preset','veryfast']:[]),'-pix_fmt','yuv420p','-r',String(fps),'-fps_mode','cfr','-g',String(fps*2),'-b:v',bitrate+'k','-maxrate',bitrate+'k','-bufsize',bitrate*2+'k','-c:a','aac','-b:a','128k','-af','aresample=async=1:first_pts=0'];
+ if(mode==='record')args.push('-f','matroska','-y',temporary);else args.push('-f','flv',target);
+ const child=spawn(encoder,args,{stdio:['pipe','ignore','pipe'],windowsHide:true,shell:false});
+ let settled=false,exitResult=null,stderr='';
+ const exited=new Promise(resolve=>{const done=r=>{if(!settled){settled=true;exitResult=r;resolve(r);if(!state.closing){state.failed=true;state.error='Encoder exited unexpectedly ('+String(r.code)+')'}}};child.once('exit',(code,signal)=>done({code,signal}));child.once('error',()=>done({code:-1}))});
+ child.stdin.on('error',()=>{});
+ child.stderr.on('data',chunk=>{stderr+=chunk.toString();if(stderr.length>16384)stderr=stderr.slice(-8192);let end;while((end=stderr.indexOf('\n'))>=0){const line=stderr.slice(0,end).trim();stderr=stderr.slice(end+1);const m=line.match(/^(frame|fps|total_size|drop_frames)=(\d+(?:\.\d+)?)/);if(m){const val=Number(m[2]);if(m[1]==='frame')state.encodedFrames=val;else if(m[1]==='fps')state.encoderFPS=val;else if(m[1]==='total_size')state.bytes=val;else state.dropped=val}}});
+ const write=buffer=>new Promise((resolve,reject)=>{if(settled||child.stdin.destroyed)return reject(Error('Encoder is unavailable'));const t=setTimeout(()=>{child.kill();reject(Error('Encoder backpressure timeout'))},6000);child.stdin.write(buffer,e=>{clearTimeout(t);e?reject(Error('Encoder input failed')):resolve()})});
+ let timer=null,inflight=Promise.resolve(),stopPromise=null,base=performance.now(),last=-1;
+ state.addAudio=bytes=>{if(state.closing||state.failed)return false;const b=Buffer.from(bytes);if(!b.length||b.length>65536||b.length%4)return false;state.audio=Buffer.concat([state.audio,b]);const max=48000*4;if(state.audio.length>max){const excess=state.audio.length-max;state.audioDropped+=excess/4;state.audio=state.audio.subarray(excess)}return true};
+ function takeAudio(n){const length=n*4,b=Buffer.alloc(length),count=Math.min(length,state.audio.length);state.audio.copy(b,0,0,count);state.audio=state.audio.subarray(count);return b}
+ async function tick(){if(state.closing||state.failed)return;try{
+  const jpg=await capture(width,height);if(!Buffer.isBuffer(jpg)||jpg.length<32||jpg.length>4*1024*1024||jpg[0]!==255||jpg[1]!==216)throw Error('Program frame invalid');
+  if(state.closing)return;
+  const ts=last<0?0:Math.max(last+1,Math.round(performance.now()-base));if(last<0)base=performance.now();
+  if(last>=0&&ts-last>2500)throw Error('Program capture stalled');
+  const audioEnd=Math.round((ts+1000/fps)*48),samples=Math.max(0,audioEnd-state.audioFrames);
+  const audioTS=Math.round(state.audioFrames/48),audio=takeAudio(samples);state.audioFrames+=samples;
+  // Keep presentation order by timestamp, with a continuous PCM clock and bounded audio.
+  await write(Buffer.concat(audioTS<=ts?[packet(2,audioTS,audio),packet(1,ts,jpg)]:[packet(1,ts,jpg),packet(2,audioTS,audio)]));
+  last=ts;state.frames++;
+ }catch(e){state.failed=true;state.error=e.message;child.kill();return}
+ if(!state.closing&&!state.failed){const next=base+(Math.floor((performance.now()-base)*fps/1000)+1)*1000/fps;timer=setTimeout(()=>{inflight=tick()},Math.max(0,next-performance.now()))}}
+ try{await new Promise((resolve,reject)=>{child.once('spawn',resolve);child.once('error',()=>reject(Error('Could not start native encoder')))});await write(header(width,height,fps))}catch(e){child.kill();throw e}
+ state.started=performance.now();inflight=tick();
+ state.stop=()=>stopPromise||(stopPromise=(async()=>{state.closing=true;clearTimeout(timer);await inflight.catch(()=>{});if(!child.stdin.destroyed)child.stdin.end();const done=await Promise.race([exited,delay(15000).then(()=>null)]);if(!done){child.kill();throw Error('Encoder stop timed out. Partial recording preserved.')}if(state.failed||done.code!==0)throw Error(state.error||'Encoder failed; partial recording preserved.');
+  if(mode==='record'){await verifyRecording(encoder,temporary);let source=temporary;if(format==='mp4'){source=file+'.partial.mp4';const f=await fs.open(source,'wx');await f.close();await run(encoder,['-v','error','-i',temporary,'-map','0:v:0','-map','0:a:0','-c','copy','-movflags','+faststart','-y',source],120000);await verifyRecording(encoder,source)}
+   // Never replace an existing recording, including a file created while encoding.
+   await fs.link(source,file);await fs.unlink(source);if(format==='mp4')await fs.unlink(temporary);state.bytes=(await fs.stat(file)).size;return{mode,bytes:state.bytes,path:file,frames:state.frames};
+  }return{mode,bytes:state.bytes,frames:state.frames};
+ })());
+ state.status=()=>({mode,bytes:state.bytes,frames:state.frames,encodedFrames:state.encodedFrames,encoderFPS:state.encoderFPS,dropped:state.dropped,audioDropped:state.audioDropped,failed:state.failed,error:state.error,elapsed:Math.floor((performance.now()-state.started)/1000),preset:p,codec});
+ return state;
+}
+module.exports={createNativeOutput,selectPreset,verifyRecording};

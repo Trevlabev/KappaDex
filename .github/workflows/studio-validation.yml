@@ -39,6 +39,8 @@ jobs:
           $ErrorActionPreference = 'Stop'
           node --check desktop/main.cjs
           node --check desktop/preload.cjs
+          node --check desktop/native-output.cjs
+          node --check desktop/mux.cjs
           $stage = Join-Path $env:RUNNER_TEMP 'kd-studio-stage'
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item desktop/node_modules/electron/dist/* $stage -Recurse -Force
@@ -47,7 +49,7 @@ jobs:
           Remove-Item (Join-Path $resources 'default_app.asar') -ErrorAction SilentlyContinue
           $application = Join-Path $resources 'app'
           New-Item -ItemType Directory -Force -Path $application,(Join-Path $resources 'standalone') | Out-Null
-          Copy-Item desktop/main.cjs,desktop/preload.cjs,desktop/encoder.cjs,desktop/package.json $application
+          Copy-Item desktop/main.cjs,desktop/preload.cjs,desktop/encoder.cjs,desktop/mux.cjs,desktop/native-output.cjs,desktop/package.json $application
           Copy-Item standalone/public (Join-Path $resources 'standalone') -Recurse
           Copy-Item standalone/*.mjs,standalone/package.json (Join-Path $resources 'standalone')
           Copy-Item sprite-library.js $resources

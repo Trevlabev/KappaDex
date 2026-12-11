@@ -3,6 +3,7 @@ const {app,BrowserWindow,session,desktopCapturer,dialog,shell,ipcMain,Menu}=requ
 const {spawn}=require('node:child_process');
 const fs=require('node:fs');const fsp=require('node:fs/promises');const path=require('node:path');const os=require('node:os');const {randomUUID}=require('node:crypto');
 const {getEncoder}=require('./encoder.cjs');
+const {createNativeOutput,verifyRecording}=require('./native-output.cjs');
 const dev=process.argv.includes('--dev'),test=process.argv.includes('--self-test'),port=test?4298:dev?4181:4180,origin='http://127.0.0.1:'+port;
 const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
 let server,main,quitting=false,sessionDir,active=null,starting=false,exitCode=0;
@@ -53,39 +54,27 @@ function validateOptions(o){
  if(o.mode==='twitch'&&(typeof o.key!=='string'||!/^live_[A-Za-z0-9_]{8,200}$/.test(o.key)))throw Error('Enter a valid Twitch stream key.');
  return o.mode;
 }
-async function finalize(s){if(!s||s.closing)return; s.closing=true; await s.pending.catch(()=>{});if(s.mode==='record'){try{const signature=Buffer.alloc(4);if(s.bytes<1000||(await s.file.read(signature,0,4,0)).bytesRead!==4||signature.toString('hex')!=='1a45dfa3')throw Error('Recording incomplete or invalid ('+s.bytes+' bytes); file retained for recovery.');return {mode:'record',bytes:s.bytes,path:s.path}}finally{try{await s.file.close()}finally{if(active===s)active=null}}}
- try{s.process.stdin.end();const done=await Promise.race([s.exited,delay(12000).then(()=>null)]);if(!done){s.process.kill();throw Error('Encoder stop timed out.')}if(done.code!==0)throw Error('Encoder stopped with an error. Check FFmpeg and Twitch connection.');return{mode:'twitch',bytes:s.bytes}}finally{if(active===s)active=null}
-}
-// Capture the composited web contents, not the OS desktop. Bounded one-frame IPC.
+async function finalize(s){if(!s)return null;try{return await s.stop()}finally{if(active===s)active=null}}
 const frameBusy=new Set();
-ipcMain.handle('studio:frame',async event=>{const id=requireOutput(event);if(frameBusy.has(id))throw Error('Frame capture already pending');frameBusy.add(id);try{const image=await event.sender.capturePage(undefined,{stayHidden:true,stayAwake:true});if(image.isEmpty())throw Error('Program frame unavailable');const size=image.getSize();if(!size.width||!size.height)throw Error('Program frame has no dimensions');const scaled=image.resize({width:1280,height:720,quality:'good'});const bytes=scaled.toJPEG(90);if(bytes.length<32||bytes.length>4*1024*1024)throw Error('Invalid program frame');return Uint8Array.from(bytes).buffer}finally{frameBusy.delete(id)}});
+async function captureFrame(wc,width,height){const id=wc.id;if(frameBusy.has(id))throw Error('Frame already pending');frameBusy.add(id);try{if(wc.isDestroyed())throw Error('Program window closed');const image=await wc.capturePage(undefined,{stayHidden:true,stayAwake:true});if(image.isEmpty())throw Error('Program frame unavailable');return image.resize({width,height,quality:'good'}).toJPEG(90)}finally{frameBusy.delete(id)}}
 ipcMain.handle('studio:start',async(event,options)=>{
  const owner=requireOutput(event),mode=validateOptions(options);trace('output session requested: '+mode);if(active||starting)throw Error('An output session already exists.');starting=true;
  try{
+  if(mode==='twitch'&&(dev||test))throw Error('Direct broadcasting is disabled in isolated development mode.');
+  const win=parentWindow(event),encoder=await getEncoder(app.getPath('userData'),async pin=>{if(test)return true;const r=await dialog.showMessageBox(win,{type:'question',title:'Install local media encoder',message:'Download FFmpeg for standalone recording and streaming?',detail:'One-time '+Math.round(pin.bytes/1000000)+' MB upstream download. SHA-256 verified before installation. No stream starts.',buttons:['Cancel','Download encoder'],defaultId:0,cancelId:0,noLink:true});return r.response===1},(bytes,total)=>{if(!win.isDestroyed())win.setProgressBar(bytes/total)});
+  if(!encoder)return{canceled:true};let file,target,format=options.format==='mp4'?'mp4':'mkv';
   if(mode==='record'){
-   const choice=test?{canceled:false,filePath:path.join(sessionDir,'program-recording.webm')}:await dialog.showSaveDialog(parentWindow(event),{title:'Save KappaDex recording',defaultPath:path.join(app.getPath('videos'),'KappaDex-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm'),filters:[{name:'WebM video',extensions:['webm']}]});if(choice.canceled||!choice.filePath)return{canceled:true};
-   const file=await fsp.open(choice.filePath,'wx+');active={owner,mode,file,path:choice.filePath,bytes:0,pending:Promise.resolve(),closing:false,inFlight:false};
+   const choice=test?{canceled:false,filePath:path.join(sessionDir,'program-recording.'+format)}:await dialog.showSaveDialog(win,{title:'Save KappaDex recording',defaultPath:path.join(app.getPath('videos'),'KappaDex-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+format),filters:[{name:format==='mp4'?'MP4 video':'Matroska video',extensions:[format]}]});if(choice.canceled||!choice.filePath)return{canceled:true};file=choice.filePath;if(!file.toLowerCase().endsWith('.'+format))file+='.'+format;try{await fsp.lstat(file);throw Error('File exists; choose a new recording filename.')}catch(e){if(e.code!=='ENOENT')throw e}
   }else{
-   if(dev||test)throw Error('Direct broadcasting is disabled in isolated development mode.');
-   const win=parentWindow(event);const encoder=await getEncoder(app.getPath('userData'),async pin=>{const result=await dialog.showMessageBox(win,{type:'question',title:'Install streaming encoder',message:'Download FFmpeg for direct Twitch streaming?',detail:'One-time download: '+Math.round(pin.bytes/1000000)+' MB. The pinned GPL FFmpeg build comes directly from its upstream GitHub release; its SHA-256 is verified before extraction. No broadcast starts during installation.',buttons:['Cancel','Download encoder'],defaultId:0,cancelId:0,noLink:true});return result.response===1},(bytes,total)=>win.setProgressBar(bytes/total));win.setProgressBar(-1);if(!encoder)return{canceled:true};
-   const choice=await dialog.showMessageBox(parentWindow(event),{type:'warning',title:'Start Twitch broadcast',message:options.test?'Start a Twitch bandwidth test?':'Start a live public Twitch broadcast?',detail:'Selected KappaDex program video and mixed audio will be sent to Twitch. The local encoder is ready. The key is not saved, but local process inspection can reveal encoder arguments.',buttons:['Cancel','Start'],defaultId:0,cancelId:0,noLink:true});if(choice.response!==1)return{canceled:true};
-   const target='rtmps://ingest.global-contribute.live-video.net/app/'+options.key+(options.test?'?bandwidthtest=true':'');
-   const p=spawn(encoder,['-hide_banner','-loglevel','error','-f','webm','-i','pipe:0','-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2','-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p','-r','30','-g','60','-b:v','3500k','-maxrate','3500k','-bufsize','7000k','-c:a','aac','-b:a','128k','-f','flv',target],{stdio:['pipe','ignore','pipe'],windowsHide:true,shell:false});
-   p.stderr.resume();p.stdin.on('error',()=>{});let failed=false;const exited=new Promise(r=>{p.once('exit',(code)=>r({code}));p.once('error',()=>{failed=true;r({code:1})})});
-   await new Promise((resolve,reject)=>{p.once('spawn',resolve);p.once('error',()=>reject(Error('FFmpeg could not start. Install FFmpeg and add it to PATH.')))});if(failed)throw Error('FFmpeg could not start.');
-   const state={owner,mode,process:p,exited,bytes:0,pending:Promise.resolve(),closing:false,failed:false};active=state;void exited.then(x=>{if(!state.closing)state.failed=true});
+   const choice=await dialog.showMessageBox(win,{type:'warning',title:'Start Twitch broadcast',message:options.test?'Start a Twitch bandwidth test?':'Start a live public Twitch broadcast?',detail:'Selected KappaDex program video and mixed audio will be sent to Twitch. The key is not saved; local process inspection can reveal encoder arguments.',buttons:['Cancel','Start'],defaultId:0,cancelId:0,noLink:true});if(choice.response!==1)return{canceled:true};
+   target='rtmps://ingest.global-contribute.live-video.net/app/'+options.key+(options.test?'?bandwidthtest=true':'');
   }
-  return {mode};
+  active=await createNativeOutput({encoder,owner,mode,preset:options.preset,codec:options.codec,format,file,target,capture:(w,h)=>captureFrame(event.sender,w,h)});return{mode,preset:active.preset};
  }finally{starting=false;const win=parentWindow(event);if(win&&!win.isDestroyed())win.setProgressBar(-1)}
 });
-ipcMain.handle('studio:chunk',async(event,bytes)=>{
- const owner=requireOutput(event),s=active;if(!s||s.owner!==owner||s.closing||s.failed)throw Error('Output unavailable or encoder stopped.');
- if(s.inFlight)throw Error('Concurrent output writes are not permitted.');if(!(bytes instanceof ArrayBuffer)||bytes.byteLength<1||bytes.byteLength>16*1024*1024)throw Error('Invalid recording chunk.');
- const buffer=Buffer.from(bytes);if(s.bytes+buffer.length>20*1024*1024*1024)throw Error('Output reached 20 GiB session limit.');
- s.inFlight=true;const op=s.pending.then(async()=>{if(s.mode==='record'){let offset=0;while(offset<buffer.length){const result=await s.file.write(buffer,offset,buffer.length-offset,null);if(!result.bytesWritten)throw Error('Disk write failed');offset+=result.bytesWritten}}else await new Promise((resolve,reject)=>s.process.stdin.write(buffer,e=>e?reject(Error('Encoder write failed')):resolve()));s.bytes+=buffer.length;return s.bytes});s.pending=op;try{return await op}finally{s.inFlight=false}
-});
+ipcMain.handle('studio:audio',(event,bytes)=>{const owner=requireOutput(event),s=active;if(!s||s.owner!==owner)return false;if(!(bytes instanceof ArrayBuffer)||bytes.byteLength>65536)return false;return s.addAudio(bytes)});
 ipcMain.handle('studio:finish',async event=>{const owner=requireOutput(event);if(!active||active.owner!==owner)return null;return finalize(active)});
-ipcMain.handle('studio:status',event=>{const owner=requireOutput(event);return active?.owner===owner?{mode:active.mode,bytes:active.bytes,failed:!!active.failed}:null});
+ipcMain.handle('studio:status',event=>{const owner=requireOutput(event);return active?.owner===owner?active.status():null});
 app.setName('KappaDex Studio');if(dev)app.setPath('userData',path.join(app.getPath('appData'),'KappaDex Studio Dev'));if(test)app.setPath('userData',path.join(os.tmpdir(),'kd-studio-electron-test-'+process.pid));
 if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('second-instance',()=>{if(main&&!main.isDestroyed()){main.show();main.focus()}});
@@ -107,12 +96,12 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    await waitFor("!!document.querySelector('video[data-output-media=game]')",'Synthetic game video not attached');trace('synthetic source attached');
    out.show();out.focus();await evaluate("document.querySelector('#studio-record').click();true");
    await waitFor("document.body.classList.contains('studio-recording')",'Program recording did not start');trace('recording started');
-   await delay(3000);await evaluate("window.kdStopStudioOutput();true");
+   await waitFor("window.kdStudio.status().then(x=>x?.frames>=15)",'Native encoder did not receive 15 frames');await delay(1800);await evaluate("window.kdStopStudioOutput();true");
    await waitFor("!document.body.classList.contains('studio-recording') && document.querySelector('#studio-output-status').textContent.startsWith('Saved ')",'Recording did not finalize successfully');trace('recording finalized');
-   const bytes=await fsp.readFile(path.join(sessionDir,'program-recording.webm'));
-   if(bytes.length<1000||bytes.subarray(0,4).toString('hex')!=='1a45dfa3')throw Error('Invalid WebM recording: '+bytes.length+' bytes, signature '+bytes.subarray(0,4).toString('hex'));
-   const decoded=await evaluate(`(async()=>{const blob=new Blob([Uint8Array.from(${JSON.stringify([])})],{type:'video/webm'});return true})()`);result.recordingBytes=bytes.length;result.programOutput=true;result.recordingVerified=true;result.trace=testTrace;
-   console.log('PASS native program recording '+bytes.length+' bytes');
+   const bytes=await fsp.readFile(path.join(sessionDir,'program-recording.mkv'));
+   if(bytes.length<1000||bytes.subarray(0,4).toString('hex')!=='1a45dfa3')throw Error('Invalid Matroska recording: '+bytes.length+' bytes');
+   result.recordingBytes=bytes.length;result.programOutput=true;result.recordingVerified=true;result.trace=testTrace;
+   console.log('PASS native H.264/AAC Matroska program recording '+bytes.length+' bytes');
    if(process.env.KAPPADEX_STUDIO_TEST_MARKER)await fsp.writeFile(process.env.KAPPADEX_STUDIO_TEST_MARKER,JSON.stringify(result));out.close();app.quit()
   }
  }).catch(async e=>{console.error('Studio startup failed: '+e.message);if(test&&process.env.KAPPADEX_STUDIO_TEST_MARKER){try{await fsp.writeFile(process.env.KAPPADEX_STUDIO_TEST_MARKER,JSON.stringify({error:e.message,trace:testTrace},null,2))}catch{}}if(!test)dialog.showErrorBox('KappaDex Studio',e.message);exitCode=1;app.quit()});

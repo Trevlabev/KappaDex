@@ -15,51 +15,31 @@ export function mountLocalOutput({desktop,stage}){
 
 function mountRecording({stage,controls,tracks}){
  if(!window.kdStudio)return;
- const status=document.createElement('span');status.id='studio-output-status';status.setAttribute('role','status');status.textContent='Studio output · ready';
- const record=document.createElement('button');record.id='studio-record';record.textContent='Record WebM';record.type='button';
- const stream=document.createElement('button');stream.id='studio-stream';stream.textContent='Twitch';stream.type='button';
- const stop=document.createElement('button');stop.id='studio-stop';stop.textContent='Stop output';stop.type='button';stop.disabled=true;
- const config=document.createElement('div');config.className='studio-stream-config';config.hidden=true;
- const key=document.createElement('input');key.type='password';key.placeholder='Twitch stream key';key.autocomplete='off';key.setAttribute('aria-label','Twitch stream key');
- const test=document.createElement('input');test.type='checkbox';test.checked=true;const testLabel=document.createElement('label');testLabel.append(test,' Bandwidth test (not public)');
- const go=document.createElement('button');go.type='button';go.textContent='Start Twitch output';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';config.append(key,testLabel,go,cancel);
- controls.append(status,record,stream,stop,config);
- let recorder=null,capture=null,frameStop=null,audioContext=null,mixed=null,source=null,chain=Promise.resolve(),pending=0,starting=false,failed='',timer=0;
- function updateAudio(){if(!audioContext||!mixed)return;try{source?.disconnect();source=null;const track=tracks.audio;if(track?.readyState==='live'&&!holdingScenes.includes(stage.dataset.scene)){source=audioContext.createMediaStreamSource(new MediaStream([track]));source.connect(mixed)}}catch{}}
- function cleanup(){clearInterval(timer);frameStop?.();frameStop=null;capture?.getTracks().forEach(t=>t.stop());capture=null;if(audioContext){void audioContext.close().catch(()=>{});audioContext=null}mixed=null;source=null;document.body.classList.remove('studio-recording');record.disabled=stream.disabled=false;stop.disabled=true;recorder=null;starting=false}
- function finish(){if(recorder&&recorder.state!=='inactive')recorder.stop()}
- window.kdStopStudioOutput=finish;window.kdStudioOutputInfo=()=>({active:starting||!!recorder,status:status.textContent});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&recorder){e.preventDefault();finish()}});
- async function start(mode){
-  if(starting||recorder)return;starting=true;record.disabled=stream.disabled=true;status.textContent='Preparing '+mode+'…';failed='';chain=Promise.resolve();pending=0;
-  try{
-   if(!window.kdStudio.frame||!window.MediaRecorder)throw Error('Native recording unavailable.');
-   const secret=key.value;key.value='';config.hidden=true;
-   const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const graphics=canvas.getContext('2d',{alpha:false});
-   if(!graphics||!canvas.captureStream)throw Error('Canvas video capture unavailable.');
-   const paint=async()=>{const bytes=await window.kdStudio.frame();const image=await createImageBitmap(new Blob([bytes],{type:'image/jpeg'}));try{graphics.drawImage(image,0,0,1280,720)}finally{image.close()}};
-   document.body.classList.add('studio-recording');
-   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   await paint();
-   capture=canvas.captureStream(30);
-   const video=capture.getVideoTracks()[0];if(!video)throw Error('No composition video track.');
-   let running=true,frameTimer=0;frameStop=()=>{running=false;clearTimeout(frameTimer)};
-   const loop=async()=>{const startedAt=performance.now();try{await paint()}catch(e){if(running){failed='Program capture failed: '+e.message;finish();}return}if(running)frameTimer=setTimeout(loop,Math.max(0,1000/30-(performance.now()-startedAt)))};
-   void loop();
-   const result=await window.kdStudio.start({mode,...(mode==='twitch'?{key:secret,test:test.checked}:{})});if(result.canceled){cleanup();status.textContent='Output canceled';return}
-   audioContext=new AudioContext();mixed=audioContext.createMediaStreamDestination();await audioContext.resume();updateAudio();
-   const output=new MediaStream([video,...mixed.stream.getAudioTracks()]);
-   const mime=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw Error('No supported WebM recorder.');
-   recorder=new MediaRecorder(output,{mimeType:mime,videoBitsPerSecond:4500000,audioBitsPerSecond:128000});
-   recorder.ondataavailable=e=>{if(!e.data.size||failed)return;pending+=e.data.size;if(pending>32*1024*1024){failed='Encoder or disk cannot keep up.';finish();return}chain=chain.then(async()=>{try{await window.kdStudio.chunk(await e.data.arrayBuffer())}finally{pending-=e.data.size}}).catch(err=>{failed=String(err.message||err);finish()})};
-   recorder.onerror=()=>{failed='MediaRecorder error';finish()};
-   recorder.onstop=async()=>{try{await chain;const result=await window.kdStudio.finish();status.textContent=failed?'Output stopped: '+failed:result?.mode==='record'?'Saved '+(result.bytes/1048576).toFixed(1)+' MiB · '+result.path:'Encoder stopped.'}catch(e){status.textContent='Output stopped: '+e.message}finally{cleanup()}};
-   video.addEventListener('ended',finish,{once:true});
-   document.body.classList.add('studio-recording');stop.disabled=false;const settings=video.getSettings();status.textContent=mode==='record'?'Recording '+(settings.width||1280)+' × '+(settings.height||720):'Encoding Twitch output · verify Twitch Inspector';
-   recorder.start(1000);let lastTrack=tracks.audio,lastScene=stage.dataset.scene;
-   timer=setInterval(async()=>{if(lastTrack!==tracks.audio||lastScene!==stage.dataset.scene){lastTrack=tracks.audio;lastScene=stage.dataset.scene;updateAudio()}try{const s=await window.kdStudio.status();if(!s||s.failed){failed='Output encoder stopped';finish()}}catch{failed='Output connection lost';finish()}},500);
-  }catch(e){try{await window.kdStudio.finish()}catch{}cleanup();status.textContent='Could not start: '+e.message}
- }
- record.onclick=()=>void start('record');stream.onclick=()=>{config.hidden=!config.hidden;if(!config.hidden)key.focus()};cancel.onclick=()=>{key.value='';config.hidden=true};go.onclick=()=>void start('twitch');stop.onclick=finish;
- window.addEventListener('pagehide',()=>{finish();capture?.getTracks().forEach(t=>t.stop())},{once:true});
+ const el=(tag,id,text)=>{const e=document.createElement(tag);e.id=id;if(text)e.textContent=text;return e},status=el('span','studio-output-status','Studio output · ready'),record=el('button','studio-record','Record'),stream=el('button','studio-stream','Twitch'),stop=el('button','studio-stop','Stop output');
+ status.setAttribute('role','status');for(const b of [record,stream,stop])b.type='button';stop.disabled=true;
+ const selector=(id,choices)=>{const select=el('select',id);for(const [v,t] of choices)select.add(new Option(t,v));return select};
+ const preset=selector('studio-preset',[['720p30','720p30'],['1080p30','1080p30'],['1080p60','1080p60 (experimental)']]),format=selector('studio-format',[['mkv','MKV (recovery-safe)'],['mp4','MP4']]),codec=selector('studio-codec',[['libx264','CPU H.264'],['h264_nvenc','NVIDIA NVENC'],['h264_qsv','Intel Quick Sync'],['h264_amf','AMD AMF']]);
+ preset.setAttribute('aria-label','Output resolution and FPS');format.setAttribute('aria-label','Recording format');codec.setAttribute('aria-label','Video encoder');
+ const config=el('div','studio-stream-config');config.className='studio-stream-config';config.hidden=true;
+ const key=el('input','studio-key');key.type='password';key.placeholder='Twitch stream key';key.autocomplete='off';key.setAttribute('aria-label','Twitch stream key');
+ const test=el('input','studio-test');test.type='checkbox';test.checked=true;const testLabel=document.createElement('label');testLabel.append(test,' Bandwidth test (not public)');
+ const go=el('button','studio-go','Start Twitch output'),cancel=el('button','studio-cancel','Cancel');go.type=cancel.type='button';config.append(key,testLabel,go,cancel);controls.append(status,preset,format,codec,record,stream,stop,config);
+ let running=false,starting=false,stopping=false,ctx=null,source=null,processor=null,silent=null,timer=0,lastTrack=null,lastScene='',audioPending=false,audioDrops=0;
+ function updateAudio(){if(!ctx||!processor)return;try{source?.disconnect();source=null;const track=tracks.audio;if(track?.readyState==='live'&&!holdingScenes.includes(stage.dataset.scene)){source=ctx.createMediaStreamSource(new MediaStream([track]));source.connect(processor)}}catch{}}
+ function cleanup(){clearInterval(timer);try{source?.disconnect();processor?.disconnect();silent?.disconnect()}catch{}if(ctx)void ctx.close().catch(()=>{});ctx=source=processor=silent=null;document.body.classList.remove('studio-recording');record.disabled=stream.disabled=false;preset.disabled=format.disabled=codec.disabled=false;stop.disabled=true;running=starting=stopping=false}
+ async function finish(){if(!running||stopping)return;stopping=true;clearInterval(timer);status.textContent='Finalizing output…';try{const r=await window.kdStudio.finish();status.textContent=r?.mode==='record'?'Saved '+(r.bytes/1048576).toFixed(1)+' MiB · '+r.path:'Encoder stopped.'}catch(e){status.textContent='Output stopped: '+e.message}finally{cleanup()}}
+ window.kdStopStudioOutput=()=>void finish();window.kdStudioOutputInfo=()=>({active:starting||running,status:status.textContent});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&running){e.preventDefault();void finish()}});
+ async function start(mode){if(starting||running)return;starting=true;record.disabled=stream.disabled=preset.disabled=format.disabled=codec.disabled=true;status.textContent='Preparing native encoder…';audioDrops=0;
+  try{const secret=key.value;key.value='';config.hidden=true;document.body.classList.add('studio-recording');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+   const result=await window.kdStudio.start({mode,format:format.value,preset:preset.value,codec:codec.value,...(mode==='twitch'?{key:secret,test:test.checked}:{})});if(result.canceled){cleanup();status.textContent='Output canceled';return}
+   running=true;starting=false;stop.disabled=false;status.textContent='Encoding '+result.preset.width+' × '+result.preset.height;
+   // Only permitted mixed audio is sent to the native mux. Silence is inserted by the native clock if no track is available.
+   try{ctx=new AudioContext({sampleRate:48000});if(ctx.sampleRate!==48000)throw Error('48 kHz audio unavailable');processor=ctx.createScriptProcessor(2048,2,2);silent=ctx.createGain();silent.gain.value=0;processor.connect(silent);silent.connect(ctx.destination);updateAudio();void ctx.resume().catch(()=>{});
+    processor.onaudioprocess=e=>{if(!running||stopping||audioPending||holdingScenes.includes(stage.dataset.scene)){if(audioPending)audioDrops++;return}const l=e.inputBuffer.getChannelData(0),r=e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):l,pcm=new ArrayBuffer(l.length*4),view=new DataView(pcm);for(let i=0;i<l.length;i++){view.setInt16(i*4,Math.round(Math.max(-1,Math.min(1,l[i]))*32767),true);view.setInt16(i*4+2,Math.round(Math.max(-1,Math.min(1,r[i]))*32767),true)}audioPending=true;void window.kdStudio.audio(pcm).catch(()=>{audioDrops++}).finally(()=>{audioPending=false})};
+   }catch{status.textContent='Encoder active · audio unavailable, using silence'}
+   lastTrack=tracks.audio;lastScene=stage.dataset.scene;
+   timer=setInterval(async()=>{if(stopping||!running)return;if(lastTrack!==tracks.audio||lastScene!==stage.dataset.scene){lastTrack=tracks.audio;lastScene=stage.dataset.scene;updateAudio()}try{const s=await window.kdStudio.status();if(!s||s.failed){status.textContent=s?.error||'Encoder unavailable';void finish();return}status.textContent=(mode==='record'?'Recording':'Twitch encoding')+' · '+s.preset.width+'×'+s.preset.height+' · '+s.frames+' captured / '+s.encodedFrames+' encoded · '+s.elapsed+'s · '+s.encoderFPS+' fps · drops '+s.dropped+' · audio gaps '+audioDrops}catch{void finish()}},500);
+  }catch(e){try{await window.kdStudio.finish()}catch{}cleanup();status.textContent='Could not start: '+e.message}}
+ record.onclick=()=>void start('record');stream.onclick=()=>{config.hidden=!config.hidden;if(!config.hidden)key.focus()};cancel.onclick=()=>{key.value='';config.hidden=true};go.onclick=()=>void start('twitch');stop.onclick=()=>void finish();window.addEventListener('pagehide',()=>void finish(),{once:true});
 }
