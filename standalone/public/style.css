@@ -899,3 +899,6 @@ body:not(.overlay) :is(.kd-command-strip,#kd-live-tools,#kd-archive-jumps,#inspe
 body:not(.overlay)[data-workspace=live] .left>.preview{min-height:220px}
 @media(min-width:1001px) and (min-height:650px){body:not(.overlay) #kd-desk-navigation{position:sticky;top:0;z-index:5}body:not(.overlay) #inspector{scroll-padding-top:158px}body:not(.overlay) #inspector>section{scroll-margin-top:8px}}
 @media(max-width:1000px){body:not(.overlay)[data-workspace=live] .left>.preview{flex:none;aspect-ratio:16/9;min-height:0;width:100%}body:not(.overlay) #kd-desk-navigation button,body:not(.overlay) .kd-command-strip #kd-live-actions button{min-height:40px}}
+
+/* UI Overhaul 02 — always-visible publication status and command clarity. */
+body:not(.overlay) .kd-command-strip{flex-direction:column;gap:4px}body:not(.overlay) .kd-command-strip #kd-live-state{display:block;font-size:11px;line-height:1.35;overflow-wrap:anywhere}body:not(.overlay) .kd-command-strip #kd-live-actions .kd-live-switch{white-space:normal;font-size:11px}

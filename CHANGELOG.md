@@ -201,3 +201,7 @@ Recovered user-supplied Double Bass Mix (1).wav (159.616 s stereo 48 kHz PCM, SH
 
 ## UI Overhaul 01 — 2026-12-11
 UI Overhaul 01 (development candidate): reordered preview and quick actions, moved inspector navigation ahead of panels, added focused live tools and archive jumps. No release promotion.
+
+
+## UI Overhaul 02 — 2026-12-11
+UI Overhaul 02: clarified Record acquisition / Record & publish and Replay announcement labels, added Scenes shortcut and persistent auto-publish status.

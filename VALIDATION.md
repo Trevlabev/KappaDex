@@ -264,3 +264,7 @@ Recovered user-supplied Double Bass Mix (1).wav (159.616 s stereo 48 kHz PCM, SH
 
 ## UI Overhaul 01 — 2026-12-11
 UI Overhaul 01 candidate static checks: unique source anchors; existing 361 static HTML IDs retained; canonical shell transformation matched existing Lite baseline; identical shared modules generated in candidate; added Desktop/Lite navigation smoke assertions. Runtime/browser/physical tests not executed; no deployment verified.
+
+
+## UI Overhaul 02 — 2026-12-11
+UI Overhaul 02: source anchor and ID-preservation assertions passed; added assertions to both browser suites for Scenes shortcut, visible status, and acquisition labels. New runtime/browser/deployment/physical results pending.

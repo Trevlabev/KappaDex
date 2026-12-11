@@ -153,3 +153,7 @@ Recovered user-supplied Double Bass Mix (1).wav (159.616 s stereo 48 kHz PCM, SH
 
 ## UI Overhaul 01 — 2026-12-11
 UI Overhaul 01 candidate uses one canonical shell, CSS and controllers; downstream shell generated using sync-lite transformation and shared bytes identical. Platform-specific controls retained. Full sync check and deployed Lite browser acceptance pending.
+
+
+## UI Overhaul 02 — 2026-12-11
+UI Overhaul 02: shared source and downstream shell generated with unchanged sync-lite transformation; publication policy and platform adapters unchanged. Full CI and deployed acceptance pending.

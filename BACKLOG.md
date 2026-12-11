@@ -206,3 +206,7 @@ Recovered user-supplied Double Bass Mix (1).wav (159.616 s stereo 48 kHz PCM, SH
 
 ## UI Overhaul 01 — 2026-12-11
 UI Overhaul 01 next gate: run canonical runtime, generated Lite parity, Desktop/Lite Chromium smoke (including focused navigation), responsive and private rehearsal. Preserve All tools for diagnostics. Do not promote without successful checks and authorization.
+
+
+## UI Overhaul 02 — 2026-12-11
+UI Overhaul 01/02 are incremental main-only development changes. Next: assess exact CI outcomes, test capture and placement with real artwork, and verify holding media and private OBS rehearsal.

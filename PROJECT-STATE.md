@@ -263,3 +263,7 @@ Recovered user-supplied Double Bass Mix (1).wav (159.616 s stereo 48 kHz PCM, SH
 
 ## UI Overhaul 01 — 2026-12-11
 UI Overhaul 01 candidate: preview-first ordering, persistent inspector navigation, optional focused Capture/Scenes/Effects/Media views and All tools fallback, archive jumps; no adventure model or publishing changes. Based on 1fe80a1. Not promoted; runtime/browser/physical acceptance pending.
+
+
+## UI Overhaul 02 — 2026-12-11
+UI Overhaul 02: acquisition vs replay terminology, direct Scenes shortcut, persistent quick auto-publication state, and single-pass focus navigation. No state-model or publication-policy changes.
