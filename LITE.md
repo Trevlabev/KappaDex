@@ -109,3 +109,7 @@ Reused canonical sprite and ball-icon rendering in a destination comparison card
 
 ## 2026-12-11 — Multi-box PC and unified Adventure timeline
 Baseline 5595060 passed all four workflow runs (48845964028 Desktop, 48845963823 Lite, 48845963873 Studio, 48845963852 static QA). Added private schema-1 pcBoxes metadata: 20 named boxes × 25, existing flat PC remains canonical, deterministic legacy placement, explicit deposit to selected box, capacity-neutral swap retains box, move and rename with undo, box/search/status/sort controls. Unified private timeline merges acquisition/progression/storage, journal and encounters, supports category/individual/text filtering, date grouping and incremental rendering. Box metadata included in private recap and excluded from onAir. Model and browser regressions added; CI required. No asset addition, dependency, installer promotion or storage migration outside schema-1.
+
+
+## 2026-12-11 — Explicit capture box destination
+Capture placement now offers a named PC box selector when sending a new capture directly to storage or replacing an occupied party slot. Destination capacity is checked again before confirmation; the pure placement transaction rejects full target boxes without losing the pending capture. Existing automatic first-available allocation remains for legacy callers. Model and full-party browser regressions extended. Shared Desktop/Lite synchronized; final CI required.

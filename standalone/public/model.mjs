@@ -215,13 +215,13 @@ export function stageCapture(s,pokemon,method='caught'){
  next.pendingCaptures.push({pokemon:p,method,at:event.at,acquisitionId:event.id});return commitAdventure(next,next.party,next.pc,[event]);
 }
 export function discardPendingCapture(s,id){const next=cleanState(s);if(!next.pendingCaptures.some(x=>x.pokemon.instanceId===id))throw Error('Pending capture not found');next.pendingCaptures=next.pendingCaptures.filter(x=>x.pokemon.instanceId!==id);return next}
-export function placePendingCapture(s,id,destination){
+export function placePendingCapture(s,id,destination,{box}={}){
  const next=cleanState(s),pending=next.pendingCaptures.find(x=>x.pokemon.instanceId===id);
  if(!pending)throw Error('Pending capture no longer exists.');
  // Older pending entries were not recorded until placement.
  const p=pending.pokemon,events=pending.acquisitionId?[]:[adventureEvent(p,pending.method)];
- if(destination==='pc'){if(next.pc.length>=PC_CAPACITY)throw Error('PC is full.');next.pc.push(p);events.push(adventureEvent(p,'deposited'))}
- else{if(!Number.isInteger(destination)||destination<0||destination>=6)throw Error('Choose a destination.');const old=next.party[destination];if(occupiedPokemon(old)){if(next.pc.length>=PC_CAPACITY)throw Error('PC is full.');next.pc.push(old);events.push(adventureEvent(p,'swapped',old))}else events.push(adventureEvent(p,'party-entry'));next.party[destination]=p}
+ if(destination==='pc'){if(next.pc.length>=PC_CAPACITY)throw Error('PC is full.');if(box!==undefined)putInBox(next,p.instanceId,box);next.pc.push(p);events.push(adventureEvent(p,'deposited'))}
+ else{if(!Number.isInteger(destination)||destination<0||destination>=6)throw Error('Choose a destination.');const old=next.party[destination];if(occupiedPokemon(old)){if(next.pc.length>=PC_CAPACITY)throw Error('PC is full.');if(box!==undefined)putInBox(next,old.instanceId,box);next.pc.push(old);events.push(adventureEvent(p,'swapped',old))}else events.push(adventureEvent(p,'party-entry'));next.party[destination]=p}
  next.pendingCaptures=next.pendingCaptures.filter(x=>x.pokemon.instanceId!==id);return commitAdventure(next,next.party,next.pc,events)
 }
 export function acquirePokemon(s,pokemon,destination){const next=stageCapture(s,pokemon);return placePendingCapture(next,next.pendingCaptures.at(-1).pokemon.instanceId,destination)}

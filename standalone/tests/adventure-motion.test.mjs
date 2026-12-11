@@ -129,3 +129,11 @@ test('PC filters and unified timeline do not mutate owned Pokémon or private jo
  const before=JSON.stringify(s);assert.deepEqual(selectPCPokemon(s,{sort:'level'}).map(p=>p.name),['Alpha','Beta']);assert.equal(selectPCPokemon(s,{filter:'shiny'})[0].name,'Beta');assert.equal(selectPCPokemon(s,{box:1}).length,0);
  assert.equal(adventureTimeline(s,{category:'acquisition'}).length,2);assert.equal(adventureTimeline(s,{query:'route',category:'all'}).length,2);assert.equal(adventureTimeline(s,{pokemonId:s.pc[0].instanceId}).length,2);assert.equal(JSON.stringify(s),before);
 });
+
+test('capture can explicitly target a PC box, including the outgoing party Pokémon',()=>{
+ let s=stageCapture(defaults(),{name:'Stored'},'caught');s=placePendingCapture(s,s.pendingCaptures[0].pokemon.instanceId,'pc',{box:7});
+ assert.equal(s.pcBoxes.placements[s.pc[0].instanceId],7);
+ s=acquirePokemon(s,{name:'Outgoing'},0);const out=s.party[0].instanceId;s=stageCapture(s,{name:'Incoming'},'gift');s=placePendingCapture(s,s.pendingCaptures[0].pokemon.instanceId,0,{box:9});assert.equal(s.pcBoxes.placements[out],9);assert.equal(s.party[0].name,'Incoming');
+ const full=cleanState({...defaults(),pc:Array.from({length:PC_BOX_SIZE},(_,i)=>({name:'Synthetic '+i}))});const pending=stageCapture(full,{name:'Pending'},'caught');
+ assert.throws(()=>placePendingCapture(pending,pending.pendingCaptures[0].pokemon.instanceId,'pc',{box:0}),/box is full/i);assert.equal(pending.pendingCaptures.length,1);assert.equal(pending.pc.length,PC_BOX_SIZE);
+});
