@@ -761,3 +761,20 @@ body:not(.overlay):has(> #workspace-nav) #archive-board .archive-hero{border-rad
 .stage[data-theme=emerald-signal] .holding-orbit{filter:drop-shadow(0 6px 10px #101c18)}
 .stage[data-theme=emerald-signal] .holding-screen{background:radial-gradient(ellipse at 50% 45%,#49664b19,transparent 64%)}
 @media(prefers-reduced-motion:reduce){.stage[data-theme=emerald-signal] .projected-art img{animation:none!important}}
+
+/* Emerald Signal: original layered, lined dialogue surfaces; OBS cutouts remain clear. */
+.stage[data-theme=emerald-signal] .block.capture .signal-empty{
+ background:repeating-linear-gradient(0deg,#a2c8a708 0 1px,transparent 1px 5px),linear-gradient(180deg,#264638 0%,#2e6258 43%,#21483e 100%);
+ color:#c5c9b2;box-shadow:inset 0 2px #9fb69726,inset 0 -3px #152b22;gap:9px;
+}
+.stage[data-theme=emerald-signal] .signal-empty strong{font-size:clamp(15px,1.8em,32px);letter-spacing:.15em;font-weight:750}
+.stage[data-theme=emerald-signal] .signal-empty small{font-size:14px;letter-spacing:.05em;color:#c5c9b2;opacity:.76}
+.stage[data-theme=emerald-signal] .block[data-part=chat] .signal-empty{background:repeating-linear-gradient(0deg,#a0c2ad12 0 1px,transparent 1px 5px),linear-gradient(175deg,#31594d,#22473e 58%,#1e3932)}
+.stage[data-theme=emerald-signal] .block.capture:has(video[data-output-media]) .signal-empty,
+.stage[data-theme=emerald-signal] .block.capture:has(.local-camera-video) .signal-empty,
+.stage[data-theme=emerald-signal] .block.capture:has(.local-game-video) .signal-empty{visibility:hidden}
+.kd-catch[data-theme=emerald-signal]{font-family:'Pixelify Sans',system-ui,sans-serif}
+body:not(.overlay) .save-tools{display:flex;gap:7px;flex-wrap:wrap;padding:10px;margin:8px 0 12px;background:var(--ad-sand);border:1px solid var(--ad-dex-red);border-radius:10px}
+body:not(.overlay) .save-tools button{flex:1 1 100px;min-height:34px}
+body:not(.overlay) .save-tools small{flex-basis:100%;color:var(--ad-ink);line-height:1.4}
+body:not(.overlay)[data-draft=conflict] #publish{background:#77500b;border-color:#77500b;color:#ded7c7}
