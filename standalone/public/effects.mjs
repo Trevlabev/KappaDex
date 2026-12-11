@@ -142,7 +142,7 @@ export function createPopupQueue(container){
 // A private, full-screen starting-soon clip can contain its own stereo music.
 // Its lifetime is tied to the selected/published scene, not to state revisions.
 const startingMedia=new WeakMap();
-function reportStarting(stage,state,audio='off'){stage.dataset.startingState=state;stage.dataset.startingAudio=audio;stage.dispatchEvent(new Event('kd-starting-media-status'))}
+function reportStarting(stage,state,audio='off',detail=''){stage.dataset.startingState=state;stage.dataset.startingAudio=audio;stage.dataset.startingError=detail;stage.dispatchEvent(new Event('kd-starting-media-status'))}
 export async function setStartingAudio(stage,enabled){
  const current=startingMedia.get(stage),v=current?.video;if(!v||current.disposed||v.hidden)return false;
  v.muted=!enabled;
@@ -158,13 +158,13 @@ export function syncStartingMedia(stage,silent=true){
  if(current){if(!current.disposed&&current.video&&current.video.parentNode!==stage)stage.append(current.video);if(!current.disposed&&current.label&&current.label.parentNode!==stage)stage.append(current.label);if(!current.retryAt||Date.now()<current.retryAt)return;startingMedia.delete(stage);current.dispose()}
  current={key,silent,video:null,disposed:false,retryAt:0,dispose(){this.disposed=true;if(this.video){this.video.pause();this.video.removeAttribute('src');this.video.load();this.video.remove()}this.label?.remove();if(this.url)URL.revokeObjectURL(this.url)}};
  startingMedia.set(stage,current);reportStarting(stage,'loading');
- const fail=state=>{if(current.disposed)return;current.dispose();current.retryAt=Date.now()+1500;reportStarting(stage,state);stage.dispatchEvent(new Event('kd-starting-media'))};
+ const fail=(state,detail='')=>{if(current.disposed)return;current.dispose();current.retryAt=Date.now()+1500;reportStarting(stage,state,'off',detail);stage.dispatchEvent(new Event('kd-starting-media'))};
  void (async()=>{try{
   let blob=null;try{blob=await readMotionClip(kind)}catch{}if(current.disposed)return;const source=blob?'local':'bundled';if(!blob)blob=await readBundledHoldingClip(kind);if(current.disposed)return;if(!blob){fail('missing');return}
   const v=document.createElement('video');current.video=v;current.url=URL.createObjectURL(blob);v.className='kd-starting-media';v.dataset.startingMedia='true';v.dataset.holdingKind=kind;v.dataset.holdingSource=source;v.loop=true;v.playsInline=true;v.muted=true;v.preload='auto';v.setAttribute('aria-label',kind==='starting-soon'?'Starting soon animation':'Be right back animation');v.hidden=true;
   v.onloadeddata=()=>{if(current.disposed)return;v.hidden=false;if(kind==='be-right-back'&&source==='local'){const label=document.createElement('div');label.className='kd-brb-label';label.dataset.startingMedia='true';label.textContent='BE RIGHT BACK';current.label=label;stage.append(label)}reportStarting(stage,'playing',v.muted?'muted':'on');stage.dispatchEvent(new Event('kd-starting-media'));if(!silent)void setStartingAudio(stage,true)};
-  v.onerror=()=>fail('error');v.src=current.url;stage.append(v);try{await v.play()}catch{if(!current.disposed)fail('error')}
- }catch{fail('error')}})();
+  v.onerror=()=>fail('error','Video decoder error '+(v.error?.code||'unknown')+'.');v.src=current.url;stage.append(v);try{await v.play()}catch(e){if(!current.disposed)fail('error','Video playback: '+(e?.name||'unknown error')+'.')}
+ }catch(e){fail('error',String(e?.message||'Media loading failed.').slice(0,240))}})();
 }
 export function refreshStartingMedia(stage,silent=true){const current=startingMedia.get(stage);if(current){startingMedia.delete(stage);current.dispose();stage.dispatchEvent(new Event('kd-starting-media'))}syncStartingMedia(stage,silent)}
 
