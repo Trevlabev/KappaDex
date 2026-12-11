@@ -1,5 +1,5 @@
 import http from 'node:http';
-import {readFile,writeFile,mkdir,rename,stat,realpath} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,rename,stat,realpath,lstat,rm} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
@@ -10,7 +10,7 @@ import {randomUUID} from 'node:crypto';
 import {createTwitchSession} from './twitch-session.mjs';
 const twitch=createTwitchSession({clientId:process.env.KAPPADEX_TWITCH_CLIENT_ID??'edfkjoqlh6ew1839orgy6gq0ncafxz'});
 setInterval(()=>{void twitch.validate()},60000).unref();
-import {defaults,cleanState,onAir,exactQuery,safeVariants} from './public/model.mjs';
+import {defaults,cleanState,onAir,exactQuery,safeVariants,popupKinds} from './public/model.mjs';
 const require=createRequire(import.meta.url),{buildIndex,searchIndex}=require('../sprite-library.js');
 const root=path.dirname(fileURLToPath(import.meta.url));
 const version=JSON.parse(await readFile(new URL('./package.json',import.meta.url),'utf8')).version;
@@ -49,11 +49,24 @@ const event=(broadcast)=>'data: '+JSON.stringify(data(broadcast))+'\n\n';
 function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
 let queue=Promise.resolve(),closing=false;
 const server=http.createServer(async(req,res)=>{
- res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws://127.0.0.1:4455; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+ res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' ws://127.0.0.1:4455; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
  if(!origins.has(req.headers.host)||req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin&&req.headers.origin!=='http://'+req.headers.host))return json(res,403,{error:'Local host only'});
  try{
  if(closing)return json(res,503,{error:'Local server is stopping'});
  const u=new URL(req.url,'http://'+host+':'+port),p=u.pathname;
+ if(p==='/api/motion'){
+  const kind=u.searchParams.get('kind');if(!popupKinds.includes(kind))return json(res,400,{error:'Unknown animation event'});
+  const dir=path.join(home,'motion-clips'),file=path.join(dir,kind+'.webm'),limit=16*1024*1024;
+  let info;try{const d=await lstat(dir);if(!d.isDirectory()||d.isSymbolicLink())return json(res,403,{error:'Invalid local animation directory'});info=await lstat(file);if(!info.isFile()||info.isSymbolicLink()||info.size>limit)return json(res,422,{error:'Invalid local animation file'})}catch(e){if(e.code!=='ENOENT')throw e}
+  if(req.method==='GET'){if(u.searchParams.get('status')==='1')return json(res,200,{available:!!info,bytes:info?.size||0});if(!info)return json(res,404,{error:'No local animation'});const bytes=await readFile(file);if(bytes.length>limit||bytes.subarray(0,4).toString('hex')!=='1a45dfa3')return json(res,422,{error:'Invalid WebM'});res.writeHead(200,{'Content-Type':'video/webm','Cache-Control':'no-store'});res.end(bytes);return}
+  if(req.headers.origin!=='http://'+req.headers.host)return json(res,403,{error:'Same-origin request required'});
+  if(req.method==='DELETE'){if(info)await rm(file);return json(res,200,{available:false})}
+  if(req.method!=='PUT'||req.headers['content-type']!=='video/webm')return json(res,400,{error:'WebM required'});
+  let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)return json(res,413,{error:'Animation exceeds 16 MB'});chunks.push(chunk)}
+  const bytes=Buffer.concat(chunks);if(bytes.length<32||bytes.subarray(0,4).toString('hex')!=='1a45dfa3')return json(res,422,{error:'Invalid WebM'});
+  await mkdir(dir,{recursive:true});const d=await lstat(dir);if(!d.isDirectory()||d.isSymbolicLink())return json(res,403,{error:'Invalid local animation directory'});const tmp=path.join(dir,randomUUID()+'.tmp');
+  try{await writeFile(tmp,bytes,{flag:'wx',mode:0o600});await rename(tmp,file)}finally{await rm(tmp,{force:true}).catch(()=>{})}return json(res,200,{available:true,bytes:bytes.length});
+ }
  if(req.method==='GET'&&p==='/api/profiles'){const id=u.searchParams.get('id');return json(res,id&&!vault.get(id)?404:200,id?(vault.get(id)||{error:'Snapshot not found'}):{entries:vault.list()})}
  if(req.method==='POST'&&p==='/api/profiles'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4200000)return json(res,413,{error:'Profile too large'});chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString());if(typeof body.name!=='string'||!body.name.trim())return json(res,400,{error:'Profile name required'});const entry=await vault.save(body.name,cleanState(body.state),'named');return json(res,201,{id:entry.id})}
  if(req.method==='PATCH'&&p==='/api/profiles'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4096)return json(res,413,{error:'Request too large'});chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString());if(typeof body.id!=='string'||!['rename','delete'].includes(body.action))return json(res,400,{error:'Invalid profile action'});try{await vault.modify(body.id,body.action,body.name);return json(res,200,{ok:true})}catch(e){return json(res,400,{error:['Named profile not found','Profile name required','Profile name already exists','Invalid profile action'].includes(e.message)?e.message:'Profile update could not be saved'})}}

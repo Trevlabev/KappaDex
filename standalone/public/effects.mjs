@@ -1,4 +1,5 @@
 import confetti from './vendor-confetti.mjs';
+import platform from './platform.mjs';
 import {cleanPopupSettings,popupKind,popupText,popupSpecs,cleanCatchBatch,cleanCatchEvent} from './model.mjs';
 
 // An initial snapshot, reconnect, skipped revision or counter reset is never a celebration.
@@ -73,7 +74,37 @@ export function positionCatch(container,layout){
  Object.assign(popup.style,{left:(a.left-b.left-container.clientLeft+rect.x*scale)+'px',top:(a.top-b.top-container.clientTop+rect.y*scale)+'px',width:(rect.w/z)+'px',height:(rect.h/z)+'px',transform:'scale('+(scale*z)+')'});
  return true;
 }
+
+// Device-local production clips. No asset bytes in project JSON or public output state.
+const MOTION_LIMIT=16*1024*1024;
+function clipStore(mode,op){
+ return new Promise((resolve,reject)=>{if(!globalThis.indexedDB)return reject(Error('Local animation storage unavailable'));const request=indexedDB.open('kappadex-motion-v1',1);
+ request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('clips'))request.result.createObjectStore('clips')};
+ request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result;let value;try{const tx=db.transaction('clips',mode),r=op(tx.objectStore('clips'));r.onsuccess=()=>value=r.result;tx.oncomplete=()=>{db.close();resolve(value)};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||Error('Animation storage failed'))}}catch(e){db.close();reject(e)}}});
+}
+const motionURL=kind=>'/api/motion?kind='+encodeURIComponent(kind);
+export async function motionClipStatus(kind){if(platform.desktop){const r=await platform.request(motionURL(kind)+'&status=1');if(!r.ok)throw Error('Animation storage unavailable');return (await r.json()).available}return !!(await clipStore('readonly',s=>s.getKey(kind)))}
+export async function readMotionClip(kind){if(platform.desktop){if(!await motionClipStatus(kind))return null;const r=await platform.request(motionURL(kind));if(!r.ok)throw Error('Animation unavailable');return r.blob()}return (await clipStore('readonly',s=>s.get(kind)))||null}
+export async function saveMotionClip(kind,file){if(!file||file.size<32||file.size>MOTION_LIMIT)throw Error('Choose a WebM no larger than 16 MB.');const signature=Array.from(new Uint8Array(await file.slice(0,4).arrayBuffer())).join(',');if(signature!=='26,69,223,163')throw Error('Invalid WebM signature.');
+ const clip=new Blob([file],{type:'video/webm'});const url=URL.createObjectURL(clip);
+ try{await new Promise((resolve,reject)=>{const video=document.createElement('video');const finish=error=>{clearTimeout(timer);video.onloadedmetadata=video.onerror=null;video.removeAttribute('src');video.load();error?reject(error):resolve()};const timer=setTimeout(()=>finish(Error('Animation metadata could not be decoded.')),5000);video.onloadedmetadata=()=>{if(!video.videoWidth||!video.videoHeight||video.videoWidth>2048||video.videoHeight>2048||Number.isFinite(video.duration)&&(video.duration<.2||video.duration>20))finish(Error('Use a 0.2–20 second video, no larger than 2048 × 2048.'));else finish()};video.onerror=()=>finish(Error('Browser could not decode the WebM.'));video.preload='metadata';video.src=url})}finally{URL.revokeObjectURL(url)}
+ if(platform.desktop){const r=await platform.request(motionURL(kind),{method:'PUT',headers:{'Content-Type':'video/webm'},body:clip});if(!r.ok)throw Error((await r.json()).error||'Could not store animation')}else await clipStore('readwrite',s=>s.put(clip,kind));
+}
+export async function removeMotionClip(kind){if(platform.desktop){const r=await platform.request(motionURL(kind),{method:'DELETE'});if(!r.ok)throw Error('Could not remove animation')}else await clipStore('readwrite',s=>s.delete(kind))}
+function playProductionClip(popup,icon,kind,duration,started){
+ if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||popup.dataset.compact==='true')return;
+ void (async()=>{let url,video;const dispose=()=>{if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}if(url)URL.revokeObjectURL(url);delete icon.dataset.media};
+ try{const clip=await readMotionClip(kind);if(!clip||!popup.isConnected||performance.now()-started>duration*.5)return;
+ url=URL.createObjectURL(clip);video=document.createElement('video');video.className='kd-production-motion';video.muted=true;video.playsInline=true;video.autoplay=false;video.preload='auto';
+ video.addEventListener('loadedmetadata',()=>{if(Number.isFinite(video.duration)&&video.duration>0){video.playbackRate=Math.max(.1,Math.min(8,video.duration/(duration/1000)));video.currentTime=Math.min(video.duration-.01,Math.max(0,(performance.now()-started)/duration*video.duration))}void video.play().catch(dispose)},{once:true});
+ video.addEventListener('playing',()=>{if(popup.isConnected)icon.dataset.media='playing';else dispose()},{once:true});
+ video.addEventListener('error',dispose,{once:true});icon.append(video);video.src=url;
+ setTimeout(dispose,Math.max(0,duration-(performance.now()-started))+80);
+ }catch{dispose()}})();
+}
+
 export function showCatch(container,event,theme,layout,settings){
+ const started=performance.now();
  const kind=popupKind(event),cfg=cleanPopupSettings(settings)[kind];if(!container||!event?.name||!cfg.enabled||!catchPlacement(layout,cfg))return false;
  container.querySelector(':scope > .kd-catch')?.remove();
  const popup=document.createElement('div');popup.className='kd-catch';popup.setAttribute('role','status');
@@ -93,6 +124,7 @@ export function showCatch(container,event,theme,layout,settings){
  }
  identity.append(copy);popup.append(icon,identity);container.append(popup);
  if(!positionCatch(container,layout))return false;
+ playProductionClip(popup,icon,kind,cfg.duration,started);
  setTimeout(()=>popup.remove(),cfg.duration);return true;
 }
 
