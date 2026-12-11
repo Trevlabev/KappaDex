@@ -146,3 +146,7 @@ Connected user session showed `Live changed · export or reload draft`: editor c
 
 ## RC2 remaining gates — 2026-12-10
 P0: physical Windows GUI, actual private library migration, shortcuts, OBS rehearsal and rollback using pre-upgrade backup. Exact approved capture media not acquired/rights-reviewed for bundling; procedural fallback remains. P1: reconcile unique pending-record/adapter tests from Adventure 02 and masked ambient refinements from Motion 02; retain other branches until review. Final public promotion requires creator acceptance. Do not publish private artwork.
+
+
+## 2026-12-11 — Adventure PC reconciliation and startup repair
+Canonical main already implements the Adventure/Motion storage and PC UI, superseding the older draft PR #4's incompatible optional adventureStorage structure; do not merge that older schema. Prior branch retained. Base 2589462 runtime Linux/Windows passed; Desktop browser and Lite parity failed during Desktop startup, and native checkout startup timed out. Found missing /motion-package.mjs server allowlist entry for desk.mjs static import; added route and real HTTP regression. Hardened pending capture validation to reject malformed, duplicate and overflowing records instead of silently discarding; modal revalidates slot identity and capacity before placement, disables confirmation when no destination, and quick-add clears staged input to prevent accidental duplicate captures. Canonical shared copies synchronized. New CI required; no installer promotion, private asset inclusion or physical acceptance claimed.

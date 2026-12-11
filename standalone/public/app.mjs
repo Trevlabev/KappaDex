@@ -1,5 +1,5 @@
 import {defaults,cleanState,preset,clampRect,emptySlot,scenes,parts,themes,statuses,updatePartyField,adjustLevel,createPartyHistory,editRect,moveLayer,archiveSummary,layoutOverlaps,exportDesign,importDesign} from './model.mjs';
-import {occupiedPokemon,transferPokemon,acquirePokemon,stageCapture,placePendingCapture,discardPendingCapture,progressPokemon,PC_CAPACITY,cleanCatchBatch,cleanCatchEvent,CATCH_BATCH_LIMIT,restorePendingCatches} from './model.mjs';
+import {occupiedPokemon,transferPokemon,acquirePokemon,stageCapture,placePendingCapture,discardPendingCapture,progressPokemon,PC_CAPACITY,cleanCatchBatch,cleanCatchEvent,CATCH_BATCH_LIMIT,restorePendingCatches,captureDestinations,validateCaptureDestination} from './model.mjs';
 import {renderStage,fit} from './render.mjs';
 import {positionCatch} from './effects.mjs';
 import {popupKinds,popupKind,popupSpecs,holdingScenes} from './model.mjs';
@@ -245,13 +245,14 @@ function chooseCaptureDestination(p,publishNow=false){
   const title=document.createElement('h3');title.textContent='Register '+p.name+(p.shiny?' ✦':'')+' capture';
   const desc=document.createElement('p');desc.textContent='Capture saved for placement. Occupied party slots send the previous Pokémon to the PC. You can resume later.';
   const select=document.createElement('select');select.setAttribute('aria-label','Capture destination');
-  draft.party.forEach((member,i)=>select.add(new Option('Slot '+(i+1)+' · '+(occupiedPokemon(member)?'Replace '+(member.nickname||member.name):'Empty'),String(i))));
-  select.add(new Option('Send directly to PC','pc'));if(draft.pc.length>=PC_CAPACITY){for(const option of select.options)if(option.value==='pc'||occupiedPokemon(draft.party[Number(option.value)]))option.disabled=true;}
-  const free=draft.party.findIndex(m=>!occupiedPokemon(m));select.value=free<0?'pc':String(free);
-  const yes=document.createElement('button');yes.type='button';yes.className='primary';yes.textContent=publishNow?'Confirm & publish':'Confirm capture';const no=document.createElement('button');no.type='button';no.textContent='Place later';
+  const planned=captureDestinations(draft);
+  for(const choice of planned){const member=choice.destination==='pc'?null:draft.party[choice.destination],label=member?'Slot '+(choice.destination+1)+' · '+(choice.occupied?'Replace '+(member.nickname||member.name||'Unnamed'):'Empty'):'Send directly to PC';const option=new Option(label,String(choice.destination));option.disabled=!choice.available;select.add(option)}
+  const preferred=planned.find(x=>x.available&&x.destination!=='pc'&&!x.occupied)||planned.find(x=>x.available&&x.destination==='pc')||planned.find(x=>x.available);
+  if(preferred)select.value=String(preferred.destination);else{select.selectedIndex=-1;desc.textContent='PC and party are full. Capture remains pending; free a destination before placing it.';}
+  const yes=document.createElement('button');yes.type='button';yes.className='primary';yes.textContent=publishNow?'Confirm & publish':'Confirm capture';yes.disabled=!preferred;const no=document.createElement('button');no.type='button';no.textContent='Place later';
   const actions=document.createElement('div');actions.className='actions';actions.append(yes,no);title.id='kd-capture-dialog-title';dialog.setAttribute('aria-labelledby',title.id);dialog.append(title,desc,select,actions);document.body.append(dialog);
   let done=false;function finish(value){if(done)return;done=true;dialog.close();dialog.remove();resolve(value)}
-  yes.onclick=()=>finish(select.value==='pc'?'pc':Number(select.value));no.onclick=()=>finish(null);dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null)});dialog.showModal();
+  yes.onclick=()=>{try{const choice=planned.find(x=>String(x.destination)===select.value);finish(validateCaptureDestination(draft,choice))}catch(e){toast(e.message);finish(null)}};no.onclick=()=>finish(null);dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null)});dialog.showModal();
  });
 }
 function runProgress(i,action){const p=draft.party[i],cleanBefore=!dirty;if(action==='caught'){if(queueCatch(p.name,'caught',p))publishQuick(cleanBefore);return}let value;if(action==='evolved'||action==='hatched'){value=prompt(action==='evolved'?'New evolved species':'Hatched Pokémon species',p.name);if(!value?.trim())return}if(action==='status'){value=prompt('Status: '+statuses.join(', '),p.status);if(!statuses.includes(value))return}try{const next=progressPokemon(draft,i,action,value);if(JSON.stringify(next)===JSON.stringify(draft))return;snapshotParty();assignmentToken++;adventureHistoryDirty=true;draft=next;party([i]);changed();const event=next.adventureEvents.at(-1),member=draft.party[i];if(event&&popupKinds.includes(event.kind)&&event.kind!=='damaged')queueCatch(member.nickname||member.name,event.kind,member,event.id);persist();publishQuick(cleanBefore)}catch(e){toast(e.message)}}

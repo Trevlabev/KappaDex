@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,cleanState,acquirePokemon,transferPokemon,onAir,cleanCatchBatch,CATCH_BATCH_LIMIT,PC_CAPACITY,archiveSummary,restorePendingCatches,stageCapture,placePendingCapture,progressPokemon} from '../public/model.mjs';
+import {defaults,cleanState,acquirePokemon,transferPokemon,onAir,cleanCatchBatch,CATCH_BATCH_LIMIT,PC_CAPACITY,archiveSummary,restorePendingCatches,stageCapture,placePendingCapture,progressPokemon,captureDestinations,validateCaptureDestination,PENDING_CAPTURE_LIMIT} from '../public/model.mjs';
 import {publishedCatchEvents} from '../public/effects.mjs';
 
 test('legacy adventure migration preserves existing party and produces distinct stable instance ids',()=>{
@@ -57,3 +57,28 @@ test('restore only explicit pending operator IDs and never already published eve
 
 test('pending acquisition survives clean state, is private and places once with the original identity',()=>{const s=stageCapture(defaults(),{name:'Synthetic',shiny:true},'gift'),id=s.pendingCaptures[0].pokemon.instanceId;assert.equal('pendingCaptures' in onAir(s),false);const next=placePendingCapture(cleanState(JSON.parse(JSON.stringify(s))),id,0);assert.equal(next.party[0].instanceId,id);assert.equal(next.adventureEvents[0].kind,'gift');assert.equal(next.pendingCaptures.length,0);assert.throws(()=>placePendingCapture(next,id,'pc'));});
 test('deliberate progression retains individual identity and records history; no-op is silent',()=>{const s=acquirePokemon(defaults(),{name:'Synthetic',level:'100'},0),id=s.party[0].instanceId;assert.deepEqual(progressPokemon(s,0,'up'),s);const e=progressPokemon(s,0,'evolved','Synthetic evolved');assert.equal(e.party[0].instanceId,id);assert.equal(e.adventureEvents.at(-1).previousName,'Synthetic');assert.equal(e.adventureEvents.at(-1).kind,'evolved');const faint=progressPokemon(e,0,'faint');assert.equal(faint.party[0].hp,0);assert.equal(faint.adventureEvents.at(-1).kind,'fainted');const heal=progressPokemon(faint,0,'heal');assert.equal(heal.party[0].hp,100);assert.equal(heal.adventureEvents.at(-1).kind,'recovered');assert.equal(s.party[0].name,'Synthetic');});
+
+test('pending imports never silently drop overflow, malformed or duplicated acquisitions',()=>{
+ const staged=stageCapture(defaults(),{name:'Synthetic'},'gift'),p=staged.pendingCaptures[0],before=JSON.stringify(staged);
+ assert.throws(()=>cleanState({...staged,pendingCaptures:[p,p]}),/duplicate pending/i);
+ assert.throws(()=>cleanState({...staged,pendingCaptures:Array.from({length:PENDING_CAPTURE_LIMIT+1},()=>p)}),/capacity/i);
+ assert.throws(()=>cleanState({...staged,pendingCaptures:[{...p,method:'unknown'}]}),/method/i);
+ assert.throws(()=>cleanState({...staged,pendingCaptures:[{...p,pokemon:{...p.pokemon,instanceId:''}}]}),/pending Pokémon/i);
+ const owned=placePendingCapture(staged,p.pokemon.instanceId,0);
+ assert.throws(()=>cleanState({...owned,pendingCaptures:[p]}),/duplicate pending/i);
+ assert.equal(JSON.stringify(staged),before);
+ assert.deepEqual(cleanState(JSON.parse(before)),staged);
+});
+test('capture destination plans reject stale slots and full storage without losing pending data',()=>{
+ let s=stageCapture(defaults(),{name:'Pending'},'caught');
+ const choice=captureDestinations(s)[0];assert.equal(validateCaptureDestination(s,choice),0);
+ s=acquirePokemon(s,{name:'Different'},0);
+ assert.throws(()=>validateCaptureDestination(s,choice),/destination changed/i);
+ const full=cleanState({...s,party:Array.from({length:6},(_,i)=>({name:'Party '+i})),pc:Array.from({length:PC_CAPACITY},(_,i)=>({name:'Stored '+i}))});
+ assert.ok(captureDestinations(full).every(x=>!x.available));
+ assert.throws(()=>validateCaptureDestination(full,captureDestinations(full)[0]),/full/i);
+ assert.equal(full.pendingCaptures.length,1);
+ const vacancy=transferPokemon(full,{slot:0,pcId:full.pc[0].instanceId});
+ assert.equal(vacancy.pc.length,PC_CAPACITY);
+ assert.equal(vacancy.pendingCaptures.length,1);
+});

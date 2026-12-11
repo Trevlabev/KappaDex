@@ -141,3 +141,7 @@ Adventure 02 / Motion 02: persistent PC, individual contextual inspection, priva
 
 ## Main — live operation and checkout launch — 2026-12-10
 Quick Actions toolbar, single-click Catch & publish, optional live actions, direct popup publication, local WebM animation import with procedural fallback, HDMI device/audio selection and negotiated mode display, native OBS HDMI rehearsal, root Windows launch/update/development scripts. Main is canonical. Remote auto-updates are isolated to dev mode on 4181. Physical card/OBS acceptance and exact authored animation files remain outstanding.
+
+
+## 2026-12-11 — Adventure PC reconciliation and startup repair
+Canonical main already implements the Adventure/Motion storage and PC UI, superseding the older draft PR #4's incompatible optional adventureStorage structure; do not merge that older schema. Prior branch retained. Base 2589462 runtime Linux/Windows passed; Desktop browser and Lite parity failed during Desktop startup, and native checkout startup timed out. Found missing /motion-package.mjs server allowlist entry for desk.mjs static import; added route and real HTTP regression. Hardened pending capture validation to reject malformed, duplicate and overflowing records instead of silently discarding; modal revalidates slot identity and capacity before placement, disables confirmation when no destination, and quick-add clears staged input to prevent accidental duplicate captures. Canonical shared copies synchronized. New CI required; no installer promotion, private asset inclusion or physical acceptance claimed.
