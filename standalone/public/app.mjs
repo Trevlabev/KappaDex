@@ -145,7 +145,7 @@ async function quickAdd(name,{manual=false,palette='Normal'}={}){
  let p={...emptySlot(),name:q,shiny:palette==='Shiny',ball:$('kd-capture-ball').value};
  if(!manual){
   const d=await libraryQuery(q,true,false,palette),m=d.results?.length===1?d.results[0]:null,v=m?.variants.find(v=>palette==='Shiny'?v.preferredShiny===true:v.preferred===true);
-  if(!v)return 'No exact '+palette.toLowerCase()+' sprite. Check the name or choose name only.';
+  if(!v)return 'No matching '+palette.toLowerCase()+' sprite. Check the name or choose name only.';
   let blob;if(v.path.startsWith('public:'))blob=await fetchPublicSprite(v.path);else if(platform.desktop){const r=await platform.request(artUrl(v.path));if(!r.ok)throw Error('Artwork unavailable');blob=await r.blob()}else{blob=browserFiles.get(v.path);if(!blob)throw Error('Reconnect the sprite folder.')}
   p={...p,name:m.name.slice(0,48),image:await toImage(blob),artFrames:v.artFrames===2?2:1,artSource:((v.sourceClass==='pokeapi-public'?'PokéAPI · ':v.sourceClass==='fan-game-unverified'?'Fan-game · ':'Local pack · ')+v.label).slice(0,160)};
  }
