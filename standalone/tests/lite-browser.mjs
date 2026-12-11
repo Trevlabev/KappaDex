@@ -56,6 +56,26 @@ try{
  await page.locator('[data-tab=project]').click();const backup=page.locator('#profile-list option').filter({hasText:'Before new adventure'}).first();await backup.waitFor({state:'attached'});await page.locator('#profile-list').selectOption(await backup.getAttribute('value'));await page.locator('#profile-load').click();await page.waitForFunction(()=>document.querySelector('#toast').textContent.includes('Snapshot restored'));
  await page.locator('[data-workspace=live]').click();assert.match(await page.locator('#quick-party').innerText(),/Orbit/);await page.locator('[data-workspace=archive]').click();assert.match(await page.locator('#journal').innerText(),/Private migration note/);await page.locator('[data-workspace=live]').click();
  console.log('PASS new adventure saves prior draft, retains design, isolates published output and restores backup');
+ // Fresh browser: default output uses Emerald Signal; save is independent of publish.
+ const publicationContext=await browser.newContext({viewport:{width:1366,height:768}});
+ const editor=await publicationContext.newPage(),output=await publicationContext.newPage(),transparent=await publicationContext.newPage();
+ editor.on('pageerror',e=>errors.push(e.message));output.on('pageerror',e=>errors.push(e.message));transparent.on('pageerror',e=>errors.push(e.message));
+ await editor.goto(base+'/lite/');await editor.waitForFunction(()=>document.querySelector('#connection').textContent==='Browser storage ready');
+ await output.goto(base+'/lite/overlay.html');await output.locator('.stage[data-theme=emerald-signal]').waitFor();assert.equal(await output.locator('.signal-empty').count(),3);
+ await transparent.goto(base+'/lite/overlay.html?transparent=1');await transparent.locator('.stage[data-theme=emerald-signal]').waitFor();assert.equal(await transparent.locator('.signal-empty').count(),0);
+ await editor.locator('[data-workspace=design]').click();await editor.locator('#title').fill('Draft to retain');
+ await editor.locator('#save-draft').click();await editor.waitForFunction(()=>document.querySelector('#toast').textContent.includes('Draft saved locally'));assert.doesNotMatch(await output.locator('body').innerText(),/Draft to retain/);
+ // Another same-origin writer changes the published version without touching draft storage.
+ await output.evaluate(({key,state})=>localStorage.setItem(key,JSON.stringify({version:2,revision:1,instance:'external-qa',state:{...state,title:'External publication'}})),{key:LIVE,state:initial()});
+ await editor.waitForFunction(()=>document.body.dataset.draft==='conflict');assert.equal(await editor.locator('#publish').isEnabled(),true);
+ editor.once('dialog',x=>x.dismiss());await editor.locator('#publish').click();await editor.waitForFunction(()=>document.querySelector('#publish').textContent==='Resolve & publish');
+ assert.equal(await editor.locator('#title').inputValue(),'Draft to retain');assert.equal(await output.evaluate(k=>JSON.parse(localStorage.getItem(k)).state.title,LIVE),'External publication');
+ editor.once('dialog',x=>x.accept());await editor.locator('#publish').click();await output.waitForFunction(()=>document.querySelector('.stream strong')?.textContent==='Draft to retain');
+ await editor.waitForFunction(()=>document.body.dataset.draft==='clean');assert.equal(await editor.locator('#publish').isEnabled(),true);
+ assert.equal(await output.evaluate(k=>JSON.parse(localStorage.getItem(k)).revision,LIVE),2);
+ await editor.locator('#publish').click();await output.waitForFunction(()=>document.documentElement.dataset.revision==='3');assert.equal(await output.locator('.kd-catch').count(),0);
+ await editor.locator('#open-saves').click();assert.equal(await editor.locator('#profile-save').isVisible(),true);
+ await publicationContext.close();console.log('PASS Emerald default/transparent output, explicit save, cancel/resolve conflict, republish and saved projects');
  await page.evaluate(({draft,live})=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===draft||k===live)throw new DOMException('full','QuotaExceededError');return set.call(this,k,v)}},{draft:DRAFT,live:LIVE});await page.locator('[data-count=shiny][data-delta="1"]').click();await page.waitForFunction(()=>document.querySelector('#draft-status').textContent.includes('BACKUP REQUIRED'));await page.locator('#publish').click();await page.waitForFunction(()=>document.querySelector('#toast').textContent.includes('storage full'));
  assert.deepEqual(errors,[]);assert.ok(requests.every(u=>u.startsWith(base+'/lite/')||u.startsWith('data:')||u.startsWith('blob:')),requests.join('\n'));assert.ok(!requests.some(u=>u.includes('/api/')||u.includes('obs-panel.mjs')||u.includes('twitch-panel.mjs')));
  console.log('PASS shared workspace parity, legacy preservation, layout history, graphics, local publication, effects, archive, profiles, reload, quota, four viewport pairs and no external requests');

@@ -187,5 +187,9 @@ Party 05 — Projected Party (2026-12-10): integrated into current Adventure Stu
 Party 05 first CI: website static QA passed and downstream synchronization reported zero drift; the Lite string-only render harness failed because its stub lacks ownerDocument. Restored the string-only rendering fallback; follow-up CI pending. No change to browser reconciliation.
 
 
+## Publication recovery and Emerald Signal output (2026-12-10)
+Connected user session showed `Live changed · export or reload draft`: editor contained current draft and output older publication. Implemented explicit conflict resolution against fresh revision, visible Save draft / Publish output / Saved projects controls, clear output status, lined Jade/teal empty capture surfaces in Lite, transparent OBS mode preserved. Prior CI log inspection: Lite browser failed Pixelify Sans assertion (restored in 4cb5465); Desktop failed missing-decor migration comparing new Emerald defaults to legacy fallback (fixed to use chosen style's defaults only when whole decor absent). Added browser coverage for save without publish, cancel/confirm conflict, clean republish, fresh default filled output and transparent output, and model coverage for placeholder opt-in. This is an integrated G10/G11 reliability increment, not completion of Adventure/PC/Motion roadmap. CI and physical OBS/custom-domain validation pending.
+
+
 ## Adventure 02 candidate — 2026-12-10
 Initial equivalent transaction prototype: 12 direct V8 checks passed. Actual committed Node regression groups, full desktop/Lite suites, browser and OBS tests not yet run. Baseline main runtime and Lite CI failed prior to this branch; see [implementation gate](docs/ADVENTURE-02-IMPLEMENTATION.md).
