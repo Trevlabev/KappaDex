@@ -87,3 +87,7 @@ New-project and explicit default-design preset uses Emerald Signal with 206px ro
 
 ## Output and persistence integration — 2026-12-10
 User-reported disabled Publish verified in connected Lite session: revision/fingerprint conflict with older published state. Explicit Resolve & publish uses fresh state and existing CAS, confirms replacement, attempts local draft save first; no automatic replacement of saved themes or broadcast of private previews. Publish available for clean online state too, no historical catch replay. Settings exposes Save draft, Publish output and Projects & saves; existing profile and backup actions retained. Emerald Signal fills empty Lite captures with original lined jade/teal gradients, hides them when local media attaches, supports transparent=1; Desktop remains transparent for OBS and supports filled=1 for standalone presentation. Restore Pixelify Sans motion typography. Current prior CI failures: Lite browser and desktop model integration; next CI and physical output validation required. Aligns with Adventure/Motion G10–G11, no competing implementation or schema change.
+
+
+## RC2 unified frontend — 2026-12-10
+Canonical RC2 adds private PC, individual history, capture placement, publication batches and pending queue recovery. Candidate https://github.com/Trevlabev/KappaDex/actions/runs/48699138801 passed generated parity and Chromium; 25 canonical files, zero drift after generation. Generated copies committed subsequently. Existing origin, browser quota and export limitations remain. No production promotion.
