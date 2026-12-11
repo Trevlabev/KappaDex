@@ -73,6 +73,7 @@ ipcMain.handle('studio:start',async(event,options)=>{
  }finally{starting=false;const win=parentWindow(event);if(win&&!win.isDestroyed())win.setProgressBar(-1)}
 });
 ipcMain.handle('studio:audio',(event,bytes)=>{const owner=requireOutput(event),s=active;if(!s||s.owner!==owner)return false;if(!(bytes instanceof ArrayBuffer)||bytes.byteLength>65536)return false;return s.addAudio(bytes)});
+ipcMain.handle('studio:audio-clear',event=>{const owner=requireOutput(event),s=active;if(s?.owner!==owner)return false;s.audio=Buffer.alloc(0);return true});
 ipcMain.handle('studio:finish',async event=>{const owner=requireOutput(event);if(!active||active.owner!==owner)return null;return finalize(active)});
 ipcMain.handle('studio:status',event=>{const owner=requireOutput(event);return active?.owner===owner?active.status():null});
 app.setName('KappaDex Studio');if(dev)app.setPath('userData',path.join(app.getPath('appData'),'KappaDex Studio Dev'));if(test)app.setPath('userData',path.join(os.tmpdir(),'kd-studio-electron-test-'+process.pid));

@@ -1,3 +1,12 @@
+# Critical standalone release gates — 2026-12-10 ET
+
+- Native output: H.264/AAC via verified FFmpeg; MKV/MP4, quality presets, GPU codec choices and diagnostics implemented. Installed recording test required, including actual decoding, physical audio/video synchronization, 1080p60 throughput, actual Twitch bandwidth test, disconnect/recovery and long-duration validation. Capture-page JPEG compositor is transitional and CPU-intensive; do not market 60fps as verified.
+- Operational reliability: persistent pending acquisitions, explicit placement and discard, exact-device session reconnect, mixer preferences, atomic-save retry and recoverable partial recording. Target PC, stale-device and crash/recovery acceptance still required; preserve existing private assets and profiles.
+- Pokémon animation engine: 20 semantic categories, actual transaction triggers, shared motion registry, dynamic sprites, optional synthesized event cues for native output, exact procedural 4.8s timing, no duplicate capture notifications. Exact approved INKLITH WebMs and rights-cleared icon mapping not recovered. No public bundle or claim of artwork approval; original files needed for final creative validation.
+- Keep main canonical. The last passing Studio launch-only build is 9dc85df; newer builds require mandatory native recording and shared regression checks. See PROJECT-STATE.md for verified state.
+
+---
+
 # Backlog — 1.0.0-rc.1
 P0: Rehearse Windows installation on target streaming PC with authorized sprite library and physical OBS. Confirm browser source transparency/camera capture, align/restore, idle scene creation, recording and data recovery. Report concrete defects and correct them. Confirm launcher handles occupied ports and existing versions.
 P0: independent review of accessibility, threat model, release packaging and migration data backups; test interrupted operations and corrupt assets. Do not promote to 1.0 before acceptance.
