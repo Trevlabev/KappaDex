@@ -47,7 +47,7 @@ jobs:
           Remove-Item (Join-Path $resources 'default_app.asar') -ErrorAction SilentlyContinue
           $application = Join-Path $resources 'app'
           New-Item -ItemType Directory -Force -Path $application,(Join-Path $resources 'standalone') | Out-Null
-          Copy-Item desktop/main.cjs,desktop/preload.cjs,desktop/package.json $application
+          Copy-Item desktop/main.cjs,desktop/preload.cjs,desktop/encoder.cjs,desktop/package.json $application
           Copy-Item standalone/public (Join-Path $resources 'standalone') -Recurse
           Copy-Item standalone/*.mjs,standalone/package.json (Join-Path $resources 'standalone')
           Copy-Item sprite-library.js $resources

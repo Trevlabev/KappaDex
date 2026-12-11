@@ -168,3 +168,6 @@ Main includes Adventure/Motion/Quick Actions/HDMI and desktop shell integration.
 
 ## Verified Studio EXE and independent output — 2026-12-10 ET
 Studio installer 9dc85df83f82f166b245c8ba32ef18ae2854f7d6 passed native installation, shell launch and uninstall: https://github.com/Trevlabev/KappaDex/actions/runs/48706401991 . Setup artifact 16483179636, portable artifact 16483761360; executable SHA-256 5468e02151e2c1580a9a74245521f7d83dd302bb23775bc622bfb7d09486631e. Shared runtime passed 48706401969. Subsequent program recording acceptance test and main-window stop control require fresh CI. Exact INKLITH assets, physical HDMI/OBS and Twitch ingest remain unverified.
+
+## Optional streaming encoder acquisition
+The desktop application may acquire FFmpeg directly from upstream only after explicit user approval; pinned release autobuild-2026-12-10-15-30, ffmpeg-n8.1.4-18-g22b33bc196-win64-gpl-8.1.zip, SHA-256 61a9217fc6a6f3988959354d247b569c1be9c5bfc3fe913b6901d54c9b564138, 197551404 bytes, verified via GitHub release metadata. GPL build remains a separate locally downloaded upstream tool, not bundled or mirrored in Studio. Preserve original archive contents/licenses. No automatic public stream. Physical hardware, real Twitch ingest and optional download end-to-end remain acceptance gates.

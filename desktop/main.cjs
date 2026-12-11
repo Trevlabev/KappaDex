@@ -2,6 +2,7 @@
 const {app,BrowserWindow,session,desktopCapturer,dialog,shell,ipcMain,Menu}=require('electron');
 const {spawn}=require('node:child_process');
 const fs=require('node:fs');const fsp=require('node:fs/promises');const path=require('node:path');const os=require('node:os');const {randomUUID}=require('node:crypto');
+const {getEncoder}=require('./encoder.cjs');
 const dev=process.argv.includes('--dev'),test=process.argv.includes('--self-test'),port=test?4298:dev?4181:4180,origin='http://127.0.0.1:'+port;
 const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
 let server,main,quitting=false,sessionDir,active=null,starting=false,exitCode=0;
@@ -62,15 +63,16 @@ ipcMain.handle('studio:start',async(event,options)=>{
    const file=await fsp.open(choice.filePath,'wx');active={owner,mode,file,path:choice.filePath,bytes:0,pending:Promise.resolve(),closing:false,inFlight:false};
   }else{
    if(dev||test)throw Error('Direct broadcasting is disabled in isolated development mode.');
-   const choice=await dialog.showMessageBox(parentWindow(event),{type:'warning',title:'Start Twitch broadcast',message:options.test?'Start a Twitch bandwidth test?':'Start a live public Twitch broadcast?',detail:'Selected KappaDex program video and mixed audio will be sent to Twitch. FFmpeg must already be installed. The key is not saved, but local process inspection can reveal encoder arguments.',buttons:['Cancel','Start'],defaultId:0,cancelId:0,noLink:true});if(choice.response!==1)return{canceled:true};
+   const win=parentWindow(event);const encoder=await getEncoder(app.getPath('userData'),async pin=>{const result=await dialog.showMessageBox(win,{type:'question',title:'Install streaming encoder',message:'Download FFmpeg for direct Twitch streaming?',detail:'One-time download: '+Math.round(pin.bytes/1000000)+' MB. The pinned GPL FFmpeg build comes directly from its upstream GitHub release; its SHA-256 is verified before extraction. No broadcast starts during installation.',buttons:['Cancel','Download encoder'],defaultId:0,cancelId:0,noLink:true});return result.response===1},(bytes,total)=>win.setProgressBar(bytes/total));win.setProgressBar(-1);if(!encoder)return{canceled:true};
+   const choice=await dialog.showMessageBox(parentWindow(event),{type:'warning',title:'Start Twitch broadcast',message:options.test?'Start a Twitch bandwidth test?':'Start a live public Twitch broadcast?',detail:'Selected KappaDex program video and mixed audio will be sent to Twitch. The local encoder is ready. The key is not saved, but local process inspection can reveal encoder arguments.',buttons:['Cancel','Start'],defaultId:0,cancelId:0,noLink:true});if(choice.response!==1)return{canceled:true};
    const target='rtmps://ingest.global-contribute.live-video.net/app/'+options.key+(options.test?'?bandwidthtest=true':'');
-   const p=spawn(process.env.KAPPADEX_FFMPEG||'ffmpeg',['-hide_banner','-loglevel','error','-f','webm','-i','pipe:0','-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2','-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p','-r','30','-g','60','-b:v','3500k','-maxrate','3500k','-bufsize','7000k','-c:a','aac','-b:a','128k','-f','flv',target],{stdio:['pipe','ignore','pipe'],windowsHide:true,shell:false});
+   const p=spawn(encoder,['-hide_banner','-loglevel','error','-f','webm','-i','pipe:0','-vf','scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2','-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p','-r','30','-g','60','-b:v','3500k','-maxrate','3500k','-bufsize','7000k','-c:a','aac','-b:a','128k','-f','flv',target],{stdio:['pipe','ignore','pipe'],windowsHide:true,shell:false});
    p.stderr.resume();p.stdin.on('error',()=>{});let failed=false;const exited=new Promise(r=>{p.once('exit',(code)=>r({code}));p.once('error',()=>{failed=true;r({code:1})})});
    await new Promise((resolve,reject)=>{p.once('spawn',resolve);p.once('error',()=>reject(Error('FFmpeg could not start. Install FFmpeg and add it to PATH.')))});if(failed)throw Error('FFmpeg could not start.');
    const state={owner,mode,process:p,exited,bytes:0,pending:Promise.resolve(),closing:false,failed:false};active=state;void exited.then(x=>{if(!state.closing)state.failed=true});
   }
   return {mode};
- }finally{starting=false}
+ }finally{starting=false;const win=parentWindow(event);if(win&&!win.isDestroyed())win.setProgressBar(-1)}
 });
 ipcMain.handle('studio:chunk',async(event,bytes)=>{
  const owner=requireOutput(event),s=active;if(!s||s.owner!==owner||s.closing||s.failed)throw Error('Output unavailable or encoder stopped.');
