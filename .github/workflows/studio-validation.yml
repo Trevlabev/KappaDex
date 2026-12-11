@@ -37,19 +37,26 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $exe=(Resolve-Path desktop/node_modules/electron/dist/electron.exe).Path
-          $dir=(Resolve-Path desktop).Path
+          $oldLocal=$env:LOCALAPPDATA
+          $env:LOCALAPPDATA=Join-Path $env:RUNNER_TEMP 'kd-checkout-smoke'
+          $runtime=Join-Path $env:LOCALAPPDATA 'GreenKappa Labs/KappaDex Checkout Runtime/electron-45.6.2'
+          New-Item -ItemType Directory -Force -Path $runtime | Out-Null
+          Copy-Item desktop/node_modules/electron/dist/* $runtime -Recurse -Force
+          '0aa6bf239dec143cff672ff7e86ff8c1d4ff27b6539f604758d0607403905290' | Set-Content (Join-Path $runtime 'kappadex-runtime.sha256') -Encoding ascii
+          go build -trimpath -ldflags="-s -w -H=windowsgui" -o KappaDex.exe desktop/checkout-launcher/main.go
+          if ($LASTEXITCODE -ne 0) { throw 'Native checkout launcher build failed' }
+          Copy-Item KappaDex.exe KappaDex-Dev.exe -Force
           foreach ($dev in @($false,$true)) {
             $env:KAPPADEX_STUDIO_TEST_MARKER=Join-Path $env:RUNNER_TEMP ("checkout-startup-"+$dev+".json")
-            $arguments=@('"' + $dir + '"','--startup-test')
-            if ($dev) { $arguments += '--dev' }
-            $p=Start-Process -FilePath $exe -ArgumentList $arguments -PassThru
+            $exe=if ($dev) { 'KappaDex-Dev.exe' } else { 'KappaDex.exe' }
+            $p=Start-Process -FilePath (Resolve-Path $exe).Path -ArgumentList '--startup-test' -PassThru
             if (!$p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw 'Checkout startup timed out' }
             if (Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER) { Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER }
             if ($p.ExitCode -ne 0 -or !(Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER)) { throw 'Checkout desktop startup failed' }
             $result=Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER -Raw | ConvertFrom-Json
             if (!$result.ready -or !$result.studio -or $result.dev -ne $dev) { throw 'Checkout startup validation failed' }
           }
+          $env:LOCALAPPDATA=$oldLocal
       - name: Package self-contained Windows application
         shell: pwsh
         run: |
@@ -104,12 +111,12 @@ jobs:
           $target=Join-Path $env:LOCALAPPDATA ("GreenKappa Labs/KappaDex/versions/"+$manifest.version+"-"+$manifest.sha256.Substring(0,12))
           $exe=Join-Path $target 'KappaDex Studio.exe'
           if (!(Test-Path $exe)) { throw 'Installed EXE missing' }
-          $p=Start-Process -FilePath $exe -ArgumentList '--self-test' -PassThru
+          $p=Start-Process -FilePath $exe -ArgumentList @('--self-test','--prepare-encoder') -PassThru
           if (!$p.WaitForExit(300000)) { Stop-Process -Id $p.Id -Force; throw 'Studio launch timed out' }
           if (Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER) { Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER }
           if ($p.ExitCode -ne 0 -or !(Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER)) { throw "Native desktop self-test failed (exit $($p.ExitCode))" }
           $result=Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER -Raw | ConvertFrom-Json
-          if (!$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified) { throw 'Native recording, recovery or local stream transport not verified' }
+          if (!$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or !$result.encoderPreparedAtStartup) { throw 'Native recording, recovery or local stream transport not verified' }
           Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER
           Run-Setup -Arguments @('--uninstall','--silent')
           if (Test-Path $target) { throw 'Uninstall failed' }

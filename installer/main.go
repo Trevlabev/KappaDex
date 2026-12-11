@@ -90,10 +90,10 @@ func main(){
  exe,e:=os.Executable();if e!=nil{fail(e)};p,e:=openPayload(exe);if e!=nil{fail(e)};defer p.file.Close()
  if *verify{fmt.Println("Application payload verified; artwork included:",p.art!=nil);return}
  art:="No artwork included in this edition.";if p.art!=nil{art="Includes the local Pokémon artwork library."}
- if !*silent&&!confirm("Install "+productName()+" "+version+"?\n\n"+art+"\nNo administrator access or separate runtime installation required.\nExisting adventures and artwork will be preserved."){return}
+ setupDetails:="\nNo administrator access or separate runtime installation required.\nExisting adventures and artwork will be preserved.";if edition=="studio"&&!*noLaunch{setupDetails+="\n\nStudio will open automatically and, if necessary, download its verified recording engine (198 MB) directly from the upstream provider. Internet access is needed for that one-time setup."};if !*silent&&!confirm("Install "+productName()+" "+version+"?\n\n"+art+setupDetails){return}
  progress,closeProgress:=progressWindow(*silent);target,status,e:=install(p,root,data,lib,progress);closeProgress();if e!=nil{fail(e)}
  var warning string
  if !*noShortcuts{if e=makeShortcuts(root,target,p);e!=nil{warning="\n\nShortcuts could not be completed. Open the installed application in:\n"+target}}
- if !*silent{if !*noLaunch&&confirm("Installation complete.\n"+status+warning+"\n\nOpen KappaDex now?"){if e=launch(target);e!=nil{fail(e)}}else{message("KappaDex Setup","Installed successfully.\n"+status+warning,false)}}
+ if !*silent{if edition=="studio"&&!*noLaunch{if warning!=""{message("KappaDex Setup","Installed successfully."+warning,false)};if e=launch(target);e!=nil{fail(e)}}else if !*noLaunch&&confirm("Installation complete.\n"+status+warning+"\n\nOpen KappaDex now?"){if e=launch(target);e!=nil{fail(e)}}else{message("KappaDex Setup","Installed successfully.\n"+status+warning,false)}}
  fmt.Println("Installed:",target,status)
 }

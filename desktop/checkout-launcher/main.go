@@ -44,9 +44,9 @@ func extract(archive,dir string) error {
   n,copyErr:=io.Copy(out,io.LimitReader(in,int64(f.UncompressedSize64)+1));closeErr:=out.Close();in.Close();if copyErr!=nil{return copyErr};if closeErr!=nil{return closeErr};if uint64(n)!=f.UncompressedSize64{return errors.New("Archive entry size mismatch")}
  };return nil
 }
-func install(dir string) error {
+func install(dir string,dev bool) error {
  if ready(dir){return nil}
- if message("The desktop runtime is not installed for this checkout.\n\nDownload the verified Electron "+version+" runtime (158 MB) now?\n\nNo Node.js, npm, OBS, or administrator access is required. The first download may take several minutes.",0x24|0x100)==7{return errors.New("Runtime download canceled")}
+ extra:="";if !dev{extra="\n\nStudio will also prepare its recording engine if needed (198 MB, direct verified upstream download)."};if message("Prepare KappaDex Studio?\n\nDownload the verified desktop runtime (158 MB)."+extra+"\n\nNo Node.js, npm, OBS, or administrator access is required.",0x24|0x100)==7{return errors.New("Runtime download canceled")}
  if e:=os.MkdirAll(filepath.Dir(dir),0700);e!=nil{return e}
  stage,e:=os.MkdirTemp(filepath.Dir(dir),".download-");if e!=nil{return e};defer os.RemoveAll(stage)
  archive:=filepath.Join(stage,"runtime.zip");client:=http.Client{Timeout:5*time.Minute};r,e:=client.Get(url);if e!=nil{return e};defer r.Body.Close();if r.StatusCode!=200{return fmt.Errorf("Runtime download returned HTTP %d",r.StatusCode)}
@@ -61,7 +61,7 @@ func run() error {
  if !regular(filepath.Join(desktop,"main.cjs"))||!regular(filepath.Join(root,"standalone","server.mjs")){return errors.New("Repository checkout incomplete. Update or download the full repository.")}
  dev:=strings.Contains(strings.ToLower(filepath.Base(exe)),"-dev");for _,a:=range os.Args[1:]{if a=="--dev"{dev=true}}
  if dev {if _,e:=os.Stat(filepath.Join(root,".git"));e!=nil{return errors.New("Live development requires a Git clone, not a downloaded ZIP.")};if _,e:=exec.LookPath("git");e!=nil{return errors.New("Live development requires Git for Windows on PATH.")}}
- local:=os.Getenv("LOCALAPPDATA");if local==""{return errors.New("LOCALAPPDATA unavailable")};dir:=filepath.Join(local,"GreenKappa Labs","KappaDex Checkout Runtime","electron-"+version);if e=install(dir);e!=nil{return e}
- args:=[]string{desktop};if dev{args=append(args,"--dev")};cmd:=exec.Command(filepath.Join(dir,"electron.exe"),args...);cmd.Dir=desktop;cmd.Env=[]string{};for _,v:=range os.Environ(){if !strings.HasPrefix(strings.ToUpper(v),"ELECTRON_RUN_AS_NODE="){cmd.Env=append(cmd.Env,v)}};if e=cmd.Start();e!=nil{return e};return cmd.Process.Release()
+ local:=os.Getenv("LOCALAPPDATA");if local==""{return errors.New("LOCALAPPDATA unavailable")};dir:=filepath.Join(local,"GreenKappa Labs","KappaDex Checkout Runtime","electron-"+version);first:=!ready(dir);if e=install(dir,dev);e!=nil{return e}
+ args:=[]string{desktop};if dev{args=append(args,"--dev")}else if first{args=append(args,"--prepare-encoder")};smoke:=false;for _,arg:=range os.Args[1:]{if arg=="--startup-test"&&os.Getenv("KAPPADEX_STUDIO_TEST_MARKER")!=""{smoke=true;args=append(args,arg)}};cmd:=exec.Command(filepath.Join(dir,"electron.exe"),args...);cmd.Dir=desktop;cmd.Env=[]string{};for _,v:=range os.Environ(){if !strings.HasPrefix(strings.ToUpper(v),"ELECTRON_RUN_AS_NODE="){cmd.Env=append(cmd.Env,v)}};if smoke{return cmd.Run()};if e=cmd.Start();e!=nil{return e};return cmd.Process.Release()
 }
 func main(){if e:=run();e!=nil{if e.Error()!="Runtime download canceled"{message(e.Error(),0x10)};os.Exit(1)}}
