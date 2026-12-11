@@ -19,13 +19,23 @@ export function cleanVitals(p={}){
 }
 export function ballName(p){return p.ball==="Custom"?str(p.ballLabel,"",32).trim()||"Custom ball":balls.includes(p.ball)&&p.ball!=="Not set"?p.ball:""}
 export function hpTone(hp){return hp===null||!Number.isFinite(hp)?"unknown":hp<=25?"low":hp<=50?"medium":"high"}
-export const popupSpecs=Object.freeze({"caught":["Capture",4000,"#81f0b6",10],"encountered":["Encounter",2600,"#a0daff",5],"shiny":["Shiny",3500,"#ffe47b",16],"fainted":["Fainted",2500,"#ffa1a7",5],"evolved":["Evolution",4000,"#cbb3ff",12],"level-up":["Level up",2300,"#c5f785",7],"hatched":["Hatching",3500,"#93e8ed",10],"recovered":["Recovery",2300,"#88f0d5",7],"escaped":["Escape",2300,"#ffc493",4]});
+export const popupSpecs=Object.freeze({"caught":["Capture",4800,"#81f0b6",10],"encountered":["Encounter",2600,"#a0daff",5],"shiny":["Shiny",3500,"#ffe47b",16],"fainted":["Fainted",2500,"#ffa1a7",5],"evolved":["Evolution",4000,"#cbb3ff",12],"level-up":["Level up",2300,"#c5f785",7],"hatched":["Hatching",3500,"#93e8ed",10],"recovered":["Recovery",2300,"#88f0d5",7],"escaped":["Escape",2300,"#ffc493",4]});
 export const popupKinds=Object.freeze(Object.keys(popupSpecs));
 export const popupAnchors=['auto','top-right','top-left','bottom-right','bottom-left','center-top'];
 export function cleanPopupSettings(v){return Object.fromEntries(popupKinds.map(k=>{const q=v?.[k]||{},p=popupSpecs[k];return[k,{enabled:q.enabled!==false,duration:int(q.duration,p[1],2000,6000),size:int(q.size,100,75,125),particles:int(q.particles,p[3],0,20),anchor:popupAnchors.includes(q.anchor)?q.anchor:'auto',color:/^#[0-9a-f]{6}$/i.test(q.color||'')?q.color:p[2]}]}))}
 export function popupKind(e){return popupKinds.includes(e?.kind)?e.kind:'caught'}
 export function popupText(kind,name){const n=String(name||'').trim().slice(0,48);switch(kind){case 'encountered':return 'Encountered '+n+'!';case 'shiny':return 'Shiny '+n+'!';case 'fainted':return n+' Fainted!';case 'evolved':return n+' Evolved!';case 'level-up':return n+' Leveled Up!';case 'hatched':return n+' Hatched!';case 'recovered':return n+' Recovered!';case 'escaped':return n+' Escaped!';default:return 'Caught '+n+'!'}}
-export function cleanCatchEvent(v){return v&&typeof v.id==="string"&&/^[0-9a-f-]{36}$/i.test(v.id)&&typeof v.name==="string"&&v.name.trim()&&Number.isSafeInteger(v.at)&&v.at>=0?{id:v.id,name:v.name.trim().slice(0,48),at:v.at,...(popupKinds.includes(v.kind)?{kind:v.kind}:{})}:null}
+// Explicit identity snapshot: never resolve an ambiguous species to another party member.
+export function captureIdentity(p){
+ if(!p||typeof p.name!=="string"||!p.name.trim())return null;
+ const image=typeof p.image==="string"&&p.image.length<=96000&&/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p.image)?p.image:"";
+ return {name:str(p.name,"",48),nickname:str(p.nickname,"",40),level:str(p.level,"",12),formLabel:str(p.formLabel,"",60),shiny:p.shiny===true,ball:balls.includes(p.ball)?p.ball:"Not set",ballLabel:str(p.ballLabel,"",32),image,artFrames:p.artFrames===2?2:1};
+}
+export function cleanCatchEvent(v){
+ if(!(v&&typeof v.id==="string"&&/^[0-9a-f-]{36}$/i.test(v.id)&&typeof v.name==="string"&&v.name.trim()&&Number.isSafeInteger(v.at)&&v.at>=0))return null;
+ const identity=captureIdentity(v.identity);
+ return {id:v.id,name:v.name.trim().slice(0,48),at:v.at,...(popupKinds.includes(v.kind)?{kind:v.kind}:{}),...(identity&&identity.name.trim().toLowerCase()===v.name.trim().toLowerCase()?{identity}:{})};
+}
 export function emptySlot(){return{name:"",nickname:"",level:"",...cleanVitals(),image:"",artSource:"",artFrames:1,formLabel:"",shiny:false}}
 export function cleanPartyDisplay(v={}){
  v=v||{};
