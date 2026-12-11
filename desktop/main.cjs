@@ -3,7 +3,7 @@ const {app,BrowserWindow,session,desktopCapturer,dialog,shell,ipcMain,Menu}=requ
 const {spawn}=require('node:child_process');
 const fs=require('node:fs');const fsp=require('node:fs/promises');const path=require('node:path');const os=require('node:os');const {randomUUID}=require('node:crypto');
 const {getEncoder}=require('./encoder.cjs');
-const {createNativeOutput}=require('./native-output.cjs');
+const {createNativeOutput,recoverRecording,verifyRecording}=require('./native-output.cjs');
 const dev=process.argv.includes('--dev'),test=process.argv.includes('--self-test'),port=test?4298:dev?4181:4180,origin='http://127.0.0.1:'+port;
 const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
 let server,main,quitting=false,sessionDir,active=null,starting=false,exitCode=0;
@@ -72,6 +72,7 @@ ipcMain.handle('studio:start',async(event,options)=>{
   active=await createNativeOutput({encoder,owner,mode,preset:options.preset,codec:options.codec,format,file,target,capture:(w,h)=>captureFrame(event.sender,w,h)});return{mode,preset:active.preset};
  }finally{starting=false;const win=parentWindow(event);if(win&&!win.isDestroyed())win.setProgressBar(-1)}
 });
+ipcMain.handle('studio:recover',async event=>{requireOutput(event);if(active||starting)throw Error('Stop output before recovering a recording.');starting=true;try{const win=parentWindow(event);const selected=await dialog.showOpenDialog(win,{title:'Select interrupted KappaDex recording',properties:['openFile'],filters:[{name:'Partial Matroska recording',extensions:['mkv']}]});if(selected.canceled)return{canceled:true};const source=selected.filePaths[0];if(!/\.partial\.mkv$/i.test(source))throw Error('Choose a .partial.mkv file.');const choice=await dialog.showSaveDialog(win,{title:'Save recovered recording (original preserved)',defaultPath:source.replace(/\.partial\.mkv$/i,'.recovered.mkv'),filters:[{name:'Matroska video',extensions:['mkv']},{name:'MP4 video',extensions:['mp4']}]});if(choice.canceled)return{canceled:true};const encoder=await getEncoder(app.getPath('userData'),async()=>false);if(!encoder)throw Error('Install the encoder by starting a recording first.');return await recoverRecording(encoder,source,choice.filePath)}finally{starting=false}});
 ipcMain.handle('studio:audio',(event,bytes)=>{const owner=requireOutput(event),s=active;if(!s||s.owner!==owner)return false;if(!(bytes instanceof ArrayBuffer)||bytes.byteLength>65536)return false;return s.addAudio(bytes)});
 ipcMain.handle('studio:audio-clear',event=>{const owner=requireOutput(event),s=active;if(s?.owner!==owner)return false;s.audio=Buffer.alloc(0);return true});
 ipcMain.handle('studio:finish',async event=>{const owner=requireOutput(event);if(!active||active.owner!==owner)return null;return finalize(active)});
@@ -101,7 +102,14 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    await waitFor("!document.body.classList.contains('studio-recording') && document.querySelector('#studio-output-status').textContent.startsWith('Saved ')",'Recording did not finalize successfully');trace('recording finalized');
    const bytes=await fsp.readFile(path.join(sessionDir,'program-recording.mkv'));
    if(bytes.length<1000||bytes.subarray(0,4).toString('hex')!=='1a45dfa3')throw Error('Invalid Matroska recording: '+bytes.length+' bytes');
-   result.recordingBytes=bytes.length;result.programOutput=true;result.recordingVerified=true;result.trace=testTrace;
+   result.recordingBytes=bytes.length;result.programOutput=true;result.recordingVerified=true;
+   await evaluate("document.querySelector('#studio-format').value='mp4';document.querySelector('#studio-record').click();true");
+   await waitFor("window.kdStudio.status().then(x=>x?.frames>=15)",'MP4 recording did not start',300);await delay(1500);await evaluate("window.kdStopStudioOutput();true");
+   await waitFor("!document.body.classList.contains('studio-recording') && document.querySelector('#studio-output-status').textContent.startsWith('Saved ')",'MP4 finalization failed',600);
+   const mp4=path.join(sessionDir,'program-recording.mp4'),encoder=await getEncoder(app.getPath('userData'),async()=>false);result.mp4Bytes=await verifyRecording(encoder,mp4);result.mp4Verified=true;trace('MP4 recording finalized and decoded');
+   const original=path.join(sessionDir,'program-recording.mkv'),partial=path.join(sessionDir,'recovery.partial.mkv'),recovered=path.join(sessionDir,'recovered.mp4');await fsp.copyFile(original,partial);const st=await fsp.stat(partial);await fsp.truncate(partial,Math.floor(st.size*.9));const repair=await recoverRecording(encoder,partial,recovered);result.recoveredBytes=repair.bytes;result.recoveryVerified=(await fsp.stat(partial)).size===Math.floor(st.size*.9);if(!result.recoveryVerified)throw Error('Recovery modified source');trace('Truncated recording recovered without modifying source');
+   // Validate the same FLV streaming encoder without contacting a public service.
+   const flv=path.join(sessionDir,'local-stream-test.flv');const local=await createNativeOutput({encoder,owner:out.webContents.id,mode:'twitch',preset:'720p30',target:flv,capture:(w,h)=>captureFrame(out.webContents,w,h)});for(let i=0;i<150&&local.frames<20&&!local.failed;i++)await delay(100);await local.stop();result.localStreamBytes=await verifyRecording(encoder,flv);result.localStreamVerified=true;trace('Local FLV streaming transport verified');result.trace=testTrace;
    console.log('PASS native H.264/AAC Matroska program recording '+bytes.length+' bytes');
    if(process.env.KAPPADEX_STUDIO_TEST_MARKER)await fsp.writeFile(process.env.KAPPADEX_STUDIO_TEST_MARKER,JSON.stringify(result));out.close();app.quit()
   }

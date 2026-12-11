@@ -1,3 +1,7 @@
+## Studio recording recovery
+
+In the dedicated Program output window, choose **Recover recording**, select a retained `.partial.mkv`, then choose a new MKV or MP4 destination. The original is never modified. Recovery succeeds only if the recovered file decodes; some abrupt interruptions may leave no recoverable frames. A compatible local FFmpeg is required. Recording requires at least 256 MiB available disk space initially; keep enough space for the whole session and MP4 finalization. For the first run, the encoder download requires consent. 1080p60 and GPU encoders remain target-hardware acceptance items, not guaranteed performance.
+
 # Windows Studio executable
 
 The **KappaDex Studio Windows EXE** Actions workflow builds a self-contained x64 `KappaDex-Studio-Setup.exe`, installing `KappaDex Studio.exe` and its bundled Electron runtime. No separate Node.js or OBS installation is required for the desktop application. Download the setup artifact only from a successful workflow. Direct Twitch streaming uses FFmpeg and offers a consent-based, checksum-verified one-time encoder download if a compatible installation is absent. The installer is unsigned; private sprite assets are not bundled.
