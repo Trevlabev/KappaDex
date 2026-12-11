@@ -1,3 +1,6 @@
+## Plug-and-play acceptance — 2026-12-11
+Consumer startup must not wait on encoder downloads. Verify native workspace and Record/Connect & Play controls, single shared encoder acquisition, first-run network failure, unique-device selection, actual HDMI with paired audio, and output preference restoration. Current changes are software candidates until CI and target-device testing pass. Physical capture, signed installer, approved animation files and actual external Twitch transport remain open.
+
 # Critical standalone release gates — 2026-12-10 ET
 
 - Native output: H.264/AAC via verified FFmpeg; MKV/MP4, quality presets, GPU codec choices and diagnostics implemented. Installed recording test required, including actual decoding, physical audio/video synchronization, 1080p60 throughput, actual Twitch bandwidth test, disconnect/recovery and long-duration validation. Capture-page JPEG compositor is transitional and CPU-intensive; do not market 60fps as verified.

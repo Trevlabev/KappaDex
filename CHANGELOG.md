@@ -1,3 +1,9 @@
+# Studio usability increment — 2026-12-11
+- Open the local workspace before the approved first-run encoder download; share a single setup task, expose nonblocking progress, keep adventure tools available if setup fails.
+- Main-window Record, Connect & Play, recording readiness and Show last recording shortcuts; preserve published/draft separation and explicit stream consent.
+- Exact saved or unambiguous HDMI device selection; automatically suggest only uniquely paired audio by device group; session reconnection defaults on in Studio.
+- Remember output quality, format and encoder; retain safe CPU default. Add synthetic device-selection tests and root launcher UI smoke checks.
+
 # Changelog
 ## Unreleased — 2026-12-10
 Replace forest-green control-room chrome with graphite neutrals, restrained blue selection/focus and off-white primary actions. Preserve broadcast theme and layout/state behavior. Main build 48550457752 passed all five automated jobs; physical acceptance and native setup rebuild pending.
