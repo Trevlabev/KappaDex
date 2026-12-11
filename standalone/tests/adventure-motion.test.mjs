@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,cleanState,acquirePokemon,transferPokemon,onAir,cleanCatchBatch,CATCH_BATCH_LIMIT,PC_CAPACITY,archiveSummary,restorePendingCatches,stageCapture,placePendingCapture,progressPokemon,captureDestinations,validateCaptureDestination,PENDING_CAPTURE_LIMIT,PC_BOX_SIZE,PC_BOX_COUNT,pcBoxCounts,renamePCBox,movePCPokemon,selectPCPokemon,adventureTimeline} from '../public/model.mjs';
+import {defaults,cleanState,acquirePokemon,transferPokemon,onAir,cleanCatchBatch,CATCH_BATCH_LIMIT,PC_CAPACITY,archiveSummary,restorePendingCatches,stageCapture,placePendingCapture,progressPokemon,captureDestinations,validateCaptureDestination,PENDING_CAPTURE_LIMIT,PC_BOX_SIZE,PC_BOX_COUNT,pcBoxCounts,renamePCBox,movePCPokemon,selectPCPokemon,adventureTimeline,cleanStartingCountdown,startingRemainingMs,startingClockText,editStartingCountdown,exportDesign} from '../public/model.mjs';
 import {publishedCatchEvents} from '../public/effects.mjs';
 
 test('legacy adventure migration preserves existing party and produces distinct stable instance ids',()=>{
@@ -136,4 +136,16 @@ test('capture can explicitly target a PC box, including the outgoing party Poké
  s=acquirePokemon(s,{name:'Outgoing'},0);const out=s.party[0].instanceId;s=stageCapture(s,{name:'Incoming'},'gift');s=placePendingCapture(s,s.pendingCaptures[0].pokemon.instanceId,0,{box:9});assert.equal(s.pcBoxes.placements[out],9);assert.equal(s.party[0].name,'Incoming');
  const full=cleanState({...defaults(),pc:Array.from({length:PC_BOX_SIZE},(_,i)=>({name:'Synthetic '+i}))});const pending=stageCapture(full,{name:'Pending'},'caught');
  assert.throws(()=>placePendingCapture(pending,pending.pendingCaptures[0].pokemon.instanceId,'pc',{box:0}),/box is full/i);assert.equal(pending.pendingCaptures.length,1);assert.equal(pending.pc.length,PC_BOX_SIZE);
+});
+
+test('starting countdown is a durable absolute deadline, independent of revision and scene',()=>{
+ const old=defaults();delete old.startingCountdown;const s=cleanState(old);assert.deepEqual(s.startingCountdown,{visible:false,durationSeconds:300,remainingMs:300000,deadline:0});
+ const set=editStartingCountdown(s.startingCountdown,'duration',65,1000),started=editStartingCountdown(set,'start',undefined,1000);assert.equal(started.deadline,66000);
+ assert.equal(startingClockText(started,1000),'01:05');assert.equal(startingClockText(started,2001),'01:04');assert.equal(startingClockText(started,66001),'00:00');
+ assert.deepEqual(editStartingCountdown(started,'start',undefined,5000),started);
+ const paused=editStartingCountdown(started,'pause',undefined,6000);assert.equal(paused.remainingMs,60000);assert.equal(startingClockText(paused,999999),'01:00');
+ const resumed=editStartingCountdown(paused,'start',undefined,9000);assert.equal(resumed.deadline,69000);assert.equal(startingRemainingMs(resumed,69001),0);
+ const reset=editStartingCountdown(resumed,'reset',undefined,10000);assert.equal(reset.deadline,0);assert.equal(reset.remainingMs,65000);assert.equal(editStartingCountdown(reset,'hide').visible,false);
+ const restored=cleanState(JSON.parse(JSON.stringify({...s,startingCountdown:started})));assert.deepEqual(restored.startingCountdown,started);assert.deepEqual(onAir(restored).startingCountdown,started);assert.equal('startingCountdown' in exportDesign(restored),false);
+ assert.equal(startingClockText(editStartingCountdown(set,'duration',7200),'0'),'02:00:00');assert.equal(cleanStartingCountdown({visible:true,deadline:-1,durationSeconds:0,remainingMs:-1}).remainingMs,0);assert.throws(()=>editStartingCountdown(set,'duration',7201),/duration/);
 });

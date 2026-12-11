@@ -1,6 +1,6 @@
 import confetti from './vendor-confetti.mjs';
 import platform from './platform.mjs';
-import {cleanPopupSettings,popupKind,popupText,popupSpecs,cleanCatchBatch,cleanCatchEvent} from './model.mjs';
+import {cleanPopupSettings,popupKind,popupText,popupSpecs,cleanCatchBatch,cleanCatchEvent,cleanStartingCountdown,startingRemainingMs,startingClockText} from './model.mjs';
 
 // An initial snapshot, reconnect, skipped revision or counter reset is never a celebration.
 export function shouldCelebrate(previous,next){
@@ -153,3 +153,20 @@ export function syncStartingMedia(stage,silent=true){
  }catch{if(!current.disposed){current.dispose();stage.dispatchEvent(new Event('kd-starting-media'))}}})();
 }
 export function refreshStartingMedia(stage,silent=true){const current=startingMedia.get(stage);if(current){startingMedia.delete(stage);current.dispose()}syncStartingMedia(stage,silent)}
+
+// Scene-local presentation. Each output derives time from the same published deadline.
+const countdownDisplays=new WeakMap();
+export function syncStartingCountdown(stage,value){
+ const c=cleanStartingCountdown(value),active=stage.dataset.scene==='starting'&&c.visible;let view=countdownDisplays.get(stage);
+ if(!active){if(view){clearInterval(view.interval);view.element.remove();countdownDisplays.delete(stage)}return}
+ if(!view){
+  const element=document.createElement('div'),label=document.createElement('small'),clock=document.createElement('strong'),status=document.createElement('span');
+  element.className='kd-starting-countdown';element.dataset.startingCountdown='true';element.setAttribute('role','timer');element.setAttribute('aria-label','Stream countdown');element.setAttribute('aria-live','off');label.textContent='STARTING SOON';clock.className='kd-countdown-clock';status.className='kd-countdown-label';
+  element.append(label,clock,status);stage.append(element);
+  view={element,clock,status,value:c,interval:null};countdownDisplays.set(stage,view);
+ }
+ view.value=c;if(view.element.parentNode!==stage)stage.append(view.element);
+ const draw=()=>{if(stage.dataset.scene!=='starting'||!view.value.visible)return;const now=Date.now(),ms=startingRemainingMs(view.value,now),text=startingClockText(view.value,now),label=ms===0?'STARTING SHORTLY':view.value.deadline?'UNTIL THE ADVENTURE':'COUNTDOWN PAUSED';if(view.clock.textContent!==text)view.clock.textContent=text;if(view.status.textContent!==label)view.status.textContent=label;if(ms===0&&view.interval!==null){clearInterval(view.interval);view.interval=null}};
+ draw();if(c.deadline&&startingRemainingMs(c)>0&&view.interval===null)view.interval=setInterval(draw,200);
+ else if(!c.deadline&&view.interval!==null){clearInterval(view.interval);view.interval=null}
+}
