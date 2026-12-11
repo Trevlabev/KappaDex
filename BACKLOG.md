@@ -1,3 +1,6 @@
+## RC3 asset integration
+Recover actual KappaDex-Caught-Popup-v2-OFFICIAL.zip, original icon candidate and Pokémon UI binaries; verify original manifests/checksums and rights. Local production ZIP import implemented, not equivalent to creative approval. Preview captured artwork at 4.8 s, check alpha and dynamic identity; per-ball approved artwork and exact source unavailable. Do not substitute or promote before acceptance.
+
 ## Plug-and-play acceptance — 2026-12-11
 Consumer startup must not wait on encoder downloads. Verify native workspace and Record/Connect & Play controls, single shared encoder acquisition, first-run network failure, unique-device selection, actual HDMI with paired audio, and output preference restoration. Current changes are software candidates until CI and target-device testing pass. Physical capture, signed installer, approved animation files and actual external Twitch transport remain open.
 

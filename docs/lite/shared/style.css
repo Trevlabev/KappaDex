@@ -858,3 +858,5 @@ body:not(.overlay)[data-draft=conflict] #publish{background:#77500b;border-color
 
 /* Studio-only shortcuts: shared layout remains unchanged for browser editions. */
 .studio-record-main{font-weight:700!important;color:#fff!important;background:#9f433b!important;border-color:#b65b50!important}.studio-record-main[data-active=true]{background:#52685f!important;border-color:#52685f!important}.studio-record-main:disabled{opacity:.8}#studio-readiness{display:block;margin:4px 0 6px;font-size:11px;color:inherit}#studio-readiness[data-ready=true]{color:var(--ad-green,#77e6c3)}.local-output-controls{max-width:calc(100vw - 12px);box-sizing:border-box;flex-wrap:wrap;justify-content:flex-end}.local-output-controls select{max-width:155px;min-width:0;font-size:11px}.local-output-controls #studio-output-status{overflow-wrap:anywhere;max-width:100%}.local-output-controls label{white-space:nowrap}
+
+.motion-receipt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.45}.kd-motion-import select{max-width:100%;min-width:0}.kd-motion-import [hidden]{display:none!important}

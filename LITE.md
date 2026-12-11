@@ -91,3 +91,5 @@ User-reported disabled Publish verified in connected Lite session: revision/fing
 
 ## RC2 unified frontend — 2026-12-10
 Canonical RC2 adds private PC, individual history, capture placement, publication batches and pending queue recovery. Candidate https://github.com/Trevlabev/KappaDex/actions/runs/48699138801 passed generated parity and Chromium; 25 canonical files, zero drift after generation. Generated copies committed subsequently. Existing origin, browser quota and export limitations remain. No production promotion.
+
+Local motion import accepts direct WebM or bounded production ZIP with explicit clip selection; checksums/receipt are device-local, not a creative-approval certificate or shared project export. No new external asset requests.

@@ -1,3 +1,6 @@
+## RC3 asset intake validation — 2026-12-11
+Baseline 3cb5cf9: 76/76 runtime, all applicable CI passed. Native run 48798285562 verifies actual checkout launchers and installed synthetic main control room recording workflow. New ZIP reader synthetic stored/deflated, path and CRC rejection tests added. Original approved files not recovered; no original visual acceptance or new CI result claimed.
+
 ## End-to-end control-room gate — 2026-12-11
 The installed Windows test is expanded to simulate a single labelled HDMI capture device and a paired audio group through the real main-window Connect & Play controls, open Program output through main Record, stop from the editor, confirm saved status, decode H.264/AAC and continue existing MP4/recovery/local-FLV checks. Synthetic only; no real card or Twitch account. Added actual codec probe at requested dimensions and CPU fallback for unusable GPU codecs; disk space monitoring while recording. No CI result claimed yet.
 

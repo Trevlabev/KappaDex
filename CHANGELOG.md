@@ -1,3 +1,6 @@
+## RC3 asset intake candidate — 2026-12-11
+- Import production ZIP directly in Animations & Popups, choose WebM, verify CRC and SHA-256 readback, retain local receipt and decoded dimensions/duration. Existing direct WebM path retained. No extraction of scripts or other archive members; no upload, redistribution or automatic publication.
+
 # Studio usability increment — 2026-12-11
 - Open the local workspace before the approved first-run encoder download; share a single setup task, expose nonblocking progress, keep adventure tools available if setup fails.
 - Main-window Record, Connect & Play, recording readiness and Show last recording shortcuts; preserve published/draft separation and explicit stream consent.
