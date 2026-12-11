@@ -51,7 +51,7 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
      storage().setItem(LIVE,encode(next));return reply({revision:next.revision,instance:next.instance,state:next.state});
     });
    }
-   if(u.pathname==='/api/health'&&method==='GET'){readLive();return reply({application:'KappaDex Lite',version:'1.0.0-rc.1',runtime:'Browser',libraryReady:false,libraryLoading:false,speciesCount:0,variantCount:0})}
+   if(u.pathname==='/api/health'&&method==='GET'){readLive();return reply({application:'KappaDex Lite',version:'1.0.0-rc.2',runtime:'Browser',libraryReady:false,libraryLoading:false,speciesCount:0,variantCount:0})}
    if(u.pathname==='/api/profiles'){
     if(method==='GET'){const rows=readProfiles(),id=u.searchParams.get('id');return id?rows.some(x=>x.id===id)?reply(rows.find(x=>x.id===id)):reply({error:'Snapshot not found'},404):reply({entries:rows.map(({state,...meta})=>meta)})}
     return await lock(()=>{

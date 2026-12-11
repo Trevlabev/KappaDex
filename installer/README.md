@@ -1,3 +1,17 @@
+# KappaDex Windows Setup — RC2 candidate
+
+The native x64 installer now builds in the **same validation run** as the tested Windows portable package. CI checks the payload's commit, package version and SHA-256, injects the version and exact checksum into the Go stub, and packages an unsigned per-user executable. A raw unbound stub cannot install. The app folder is version + first 12 SHA-256 characters, allowing side-by-side upgrades without overwriting an earlier installation. Current-user shortcuts and Apps & Features point to the selected build; prior version folders and version-specific uninstall stubs remain. Existing projects and libraries are not overwritten. Back up your projects and private artwork before upgrading; older app versions may discard RC2-only data if used against the same directory.
+
+Download the matched portable and setup artifacts from the same successful runtime workflow. Verify SHA256SUMS.txt. For a locally assembled authorized private edition, use the included SetupStub.exe, pack.py, and the exact portable ZIP and SHA-256 recorded in build-manifest.json:
+
+```powershell
+python pack.py --stub SetupStub.exe --app KappaDex-Live-Windows-x64.zip --app-sha <manifest-sha256> --art <authorized-v0.2-pack.zip> --out KappaDex-Setup-Private.exe
+````
+
+Never upload the private artwork or private installer to public CI. The existing approved artwork checksum remains pinned. A valid preinstalled library is preserved; invalid existing libraries must be backed up and moved manually. The setup does not require elevation. Physical Windows GUI, shortcut and OBS acceptance remain separate from CI; do not bypass device policy. For rollback, close the server and use an isolated copy of the pre-upgrade data backup with the prior version. Do not open RC2 state in an older build without a backup.
+
+## Historical RC1 installer
+
 # KappaDex Windows Setup
 Native per-user installer for the validated 1.0.0-rc.1 Windows x64 ZIP (pinned checksum). Go standard library only, no new runtime dependencies. Windows GUI prompts and progress, Start Menu/Desktop shortcuts, Apps & Features removal (keeps data; small uninstall stub remains). The application remains a browser-based local control room. Installation checks the local port and acquires the data lock, stages files in separate directories, never overwrites saved data or an existing library, checks paths and CRCs, and verifies payload hashes. An existing managed application is reused, not repaired; an invalid existing library must be backed up and moved manually. No administrator access or system-wide changes. Unsigned setup may trigger Windows security warnings; do not bypass organizational policy.
 

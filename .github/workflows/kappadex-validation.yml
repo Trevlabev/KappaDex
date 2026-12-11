@@ -4,12 +4,16 @@ on:
     branches: [main]
     paths:
       - 'standalone/**'
+      - 'installer/**'
+      - '.github/workflows/windows-setup.yml'
       - 'sprite-library.js'
       - 'sprite-library.test.cjs'
       - '.github/workflows/kappadex-validation.yml'
   pull_request:
     paths:
       - 'standalone/**'
+      - 'installer/**'
+      - '.github/workflows/windows-setup.yml'
       - 'sprite-library.js'
       - 'sprite-library.test.cjs'
       - '.github/workflows/kappadex-validation.yml'
@@ -94,12 +98,12 @@ jobs:
       - name: Build source-only distribution
         run: |
           mkdir -p dist
-          git archive --format=zip --output=dist/KappaDex-Live-1.0.0-rc.1-source.zip HEAD standalone sprite-library.js sprite-library.test.cjs README.md ARCHITECTURE.md PRODUCT-SPEC.md DESIGN-SYSTEM.md RELEASE.md ASSET-AUDIT.md WINDOWS.md START-HERE.txt
-          unzip -t dist/KappaDex-Live-1.0.0-rc.1-source.zip
-          sha256sum dist/KappaDex-Live-1.0.0-rc.1-source.zip > dist/SHA256SUMS.txt
+          git archive --format=zip --output=dist/KappaDex-Live-source.zip HEAD standalone sprite-library.js sprite-library.test.cjs README.md ARCHITECTURE.md PRODUCT-SPEC.md DESIGN-SYSTEM.md RELEASE.md ASSET-AUDIT.md WINDOWS.md START-HERE.txt
+          unzip -t dist/KappaDex-Live-source.zip
+          sha256sum dist/KappaDex-Live-source.zip > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: kappadex-local-source-v1.0.0-rc.1
+          name: kappadex-local-source
           path: dist/
           if-no-files-found: error
           retention-days: 30
@@ -131,15 +135,17 @@ jobs:
           $runtime = Join-Path $stage 'runtime/node.exe'
           if ((& $runtime --version) -ne "v$version") { throw 'Bundled runtime version mismatch' }
           New-Item -ItemType Directory -Path dist -Force | Out-Null
-          Compress-Archive -Path "$stage/*" -DestinationPath dist/KappaDex-Live-1.0.0-rc.1-Windows-x64.zip
-          $sum = (Get-FileHash dist/KappaDex-Live-1.0.0-rc.1-Windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$sum  KappaDex-Live-1.0.0-rc.1-Windows-x64.zip" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+          Compress-Archive -Path "$stage/*" -DestinationPath dist/KappaDex-Live-Windows-x64.zip
+          $sum = (Get-FileHash dist/KappaDex-Live-Windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$sum  KappaDex-Live-Windows-x64.zip" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+          $appVersion = (Get-Content standalone/package.json -Raw | ConvertFrom-Json).version
+          @{version=$appVersion; commit=$env:GITHUB_SHA; sha256=$sum; file="KappaDex-Live-Windows-x64.zip"} | ConvertTo-Json | Set-Content dist/build-manifest.json -Encoding ascii
       - name: Test extracted Windows package with bundled runtime
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $test = Join-Path $env:RUNNER_TEMP 'KappaDex Extracted Test'
-          Expand-Archive dist/KappaDex-Live-1.0.0-rc.1-Windows-x64.zip $test
+          Expand-Archive dist/KappaDex-Live-Windows-x64.zip $test
           $env:KAPPADEX_DATA_DIR = Join-Path $env:RUNNER_TEMP 'kd-pack-test-data'
           $env:KAPPADEX_NO_PAUSE = '1'
           $env:PORT = '4291'
@@ -162,7 +168,13 @@ jobs:
           exit 0
       - uses: actions/upload-artifact@v4
         with:
-          name: kappadex-windows-x64-v1.0.0-rc.1
+          name: kappadex-windows-x64
           path: dist/
           if-no-files-found: error
           retention-days: 30
+
+  windows-setup:
+    needs: [windows-portable]
+    uses: ./.github/workflows/windows-setup.yml
+    permissions:
+      contents: read

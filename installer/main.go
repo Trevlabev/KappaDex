@@ -18,13 +18,17 @@ import (
  "strings"
  "time"
 )
-const version="1.0.0-rc.1"
-const appSHA="709c682b1c9fde2e16c4762a339609b905afed8696ef5e49cbe2495c6269f323"
+// The same-run CI packager injects these values into the executable. An unbound stub fails closed.
+var version="1.0.0-rc.2"
+var appSHA=""
+func validAppHash()bool{b,e:=hex.DecodeString(appSHA);return e==nil&&len(b)==32&&strings.ToLower(appSHA)==appSHA}
+func installTarget(root string)string{return filepath.Join(root,"versions",version+"-"+appSHA[:12])}
 const artSHA="cb5fe293b6cd99b4fce7f744202bd16a37be90204b918ee86969f33e6b6c6754"
 const footerSize=88
 type payload struct { file *os.File; app,art *zip.Reader; stub int64; appHash string }
 func hashSection(s *io.SectionReader) (string,error){h:=sha256.New();_,e:=io.Copy(h,s);return hex.EncodeToString(h.Sum(nil)),e}
 func openPayload(name string)(p *payload,err error){
+ if !validAppHash(){return nil,errors.New("Setup stub is not bound to a verified application")}
  f,e:=os.Open(name);if e!=nil{return nil,e};defer func(){if err!=nil{f.Close()}}()
  st,e:=f.Stat();if e!=nil{return nil,e};if st.Size()<footerSize{return nil,errors.New("Incomplete setup file")}
  footer:=make([]byte,footerSize);if _,e=f.ReadAt(footer,st.Size()-footerSize);e!=nil{return nil,e}
@@ -67,7 +71,7 @@ func install(p *payload,root,data,library string,progress func(string))(string,s
  port:=env("PORT","4180");if c,e:=net.DialTimeout("tcp","127.0.0.1:"+port,300*time.Millisecond);e==nil{c.Close();return "","",errors.New("Close KappaDex or the application using its local port before installing")}
  unlock,e:=lockData(data);if e!=nil{return "","",e};defer unlock()
  versions:=filepath.Join(root,"versions");if e=os.MkdirAll(versions,0700);e!=nil{return "","",e}
- target:=filepath.Join(versions,version);have,e:=exists(target);if e!=nil{return "","",e};var appStage,artStage string
+ target:=installTarget(root);have,e:=exists(target);if e!=nil{return "","",e};var appStage,artStage string
  if have{b,e:=os.ReadFile(filepath.Join(target,".kappadex-installed"));if e!=nil||string(b)!=p.appHash{return "","",errors.New("Installation folder already exists and is not this verified build. Nothing overwritten.")};if e=checkApp(target);e!=nil{return "","",e}}else{appStage,e=os.MkdirTemp(versions,".setup-");if e!=nil{return "","",e};defer os.RemoveAll(appStage);if e=extract(p.app,appStage,"Installing application",progress);e!=nil{return "","",e};if e=checkApp(appStage);e!=nil{return "","",e};if e=os.WriteFile(filepath.Join(appStage,".kappadex-installed"),[]byte(p.appHash),0600);e!=nil{return "","",e}}
  artStatus:="No artwork bundled."
  already,e:=exists(library);if e!=nil{return "","",e};if already{if e=checkLibrary(library);e!=nil{return "","",e};artStatus="Existing artwork library preserved."}else if p.art!=nil{if e=os.MkdirAll(filepath.Dir(library),0700);e!=nil{return "","",e};artStage,e=os.MkdirTemp(filepath.Dir(library),".artwork-");if e!=nil{return "","",e};defer os.RemoveAll(artStage);if e=extract(p.art,artStage,"Installing Pokémon artwork",progress);e!=nil{return "","",e};if e=checkLibrary(artStage);e!=nil{return "","",e};artStatus="Included Pokémon artwork installed."}
@@ -79,7 +83,8 @@ func main(){
  silent:=flag.Bool("silent",false,"Install without dialogs or launch");verify:=flag.Bool("verify-only",false,"Verify payload without changes");noShortcuts:=flag.Bool("no-shortcuts",false,"Skip Windows shortcuts");noLaunch:=flag.Bool("no-launch",false,"Skip launching");uninstall:=flag.Bool("uninstall",false,"Remove application, keep data");flag.Parse()
  fail:=func(e error){if !*silent{message("KappaDex Setup",e.Error(),true)};fmt.Fprintln(os.Stderr,e);os.Exit(1)}
  root,data,lib,e:=paths();if e!=nil{fail(e)}
- if *uninstall{if !*silent&&!confirm("Remove KappaDex Live? Your artwork, adventures and backups will remain."){return};unlock,e:=lockData(data);if e!=nil{fail(e)};target:=filepath.Join(root,"versions",version);b,e:=os.ReadFile(filepath.Join(target,".kappadex-installed"));if e!=nil||string(b)!=appSHA{unlock();fail(errors.New("No matching managed application found"))};if e=removeShortcuts(root,target);e==nil{e=os.RemoveAll(target)};unlock();if e!=nil{fail(e)};if !*silent{message("KappaDex Setup","Application removed. Your projects and artwork were preserved.",false)};return}
+ if !validAppHash(){fail(errors.New("Setup stub is not bound to a verified application"))}
+ if *uninstall{if !*silent&&!confirm("Remove KappaDex Live? Your artwork, adventures and backups will remain."){return};unlock,e:=lockData(data);if e!=nil{fail(e)};target:=installTarget(root);b,e:=os.ReadFile(filepath.Join(target,".kappadex-installed"));if e!=nil||string(b)!=appSHA{unlock();fail(errors.New("No matching managed application found"))};if e=removeShortcuts(root,target);e==nil{e=os.RemoveAll(target)};unlock();if e!=nil{fail(e)};if !*silent{message("KappaDex Setup","Application removed. Your projects and artwork were preserved.",false)};return}
  exe,e:=os.Executable();if e!=nil{fail(e)};p,e:=openPayload(exe);if e!=nil{fail(e)};defer p.file.Close()
  if *verify{fmt.Println("Application payload verified; artwork included:",p.art!=nil);return}
  art:="No artwork included in this edition.";if p.art!=nil{art="Includes the local Pokémon artwork library."}

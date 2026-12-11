@@ -13,6 +13,7 @@ setInterval(()=>{void twitch.validate()},60000).unref();
 import {defaults,cleanState,onAir,exactQuery,safeVariants} from './public/model.mjs';
 const require=createRequire(import.meta.url),{buildIndex,searchIndex}=require('../sprite-library.js');
 const root=path.dirname(fileURLToPath(import.meta.url));
+const version=JSON.parse(await readFile(new URL('./package.json',import.meta.url),'utf8')).version;
 const home=process.env.KAPPADEX_DATA_DIR||path.join(os.homedir(),'.kappadex-live');
 const lib=process.env.KAPPADEX_LIBRARY_DIR||path.join(home,'library-pack');
 const port=Number(process.env.PORT||4180),host='127.0.0.1';
@@ -62,7 +63,7 @@ const server=http.createServer(async(req,res)=>{
   let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>1024)return json(res,413,{error:'Request too large'})}
   const action=p.split('/').pop();return json(res,200,await twitch[action]());
  }
- if(req.method==='GET'&&p==='/api/health')return json(res,200,{application:'KappaDex Live',version:'1.0.0-rc.1',runtime:process.versions.node,instance,revision,libraryReady:!!library,libraryLoading:loading,librarySource:library?.sourceClass==='fan-game-unverified'?'rejuvenation':library?'local':'unavailable',speciesCount:library?.species.length||0,variantCount:library?.variantCount||0});
+ if(req.method==='GET'&&p==='/api/health')return json(res,200,{application:'KappaDex Live',version,runtime:process.versions.node,instance,revision,libraryReady:!!library,libraryLoading:loading,librarySource:library?.sourceClass==='fan-game-unverified'?'rejuvenation':library?'local':'unavailable',speciesCount:library?.species.length||0,variantCount:library?.variantCount||0});
  if(req.method==='GET'&&p==='/api/state')return json(res,200,data(u.searchParams.get('broadcast')==='1'));
  if(req.method==='GET'&&p==='/api/events'){if(clients.size>=32)return json(res,503,{error:'Too many clients'});const broadcast=u.searchParams.get('broadcast')==='1';res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive'});res.write(event(broadcast));clients.set(res,broadcast);res.on('close',()=>clients.delete(res));return}
  if(req.method==='POST'&&p==='/api/library/reload'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});if(loading)return json(res,409,{error:'Library indexing is already running'});let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>1024)return json(res,413,{error:'Request too large'})}await loadLibrary();return json(res,200,{ready:!!library,generation:libraryGeneration,error:libraryError})}
@@ -78,4 +79,4 @@ setInterval(()=>{for(const c of clients.keys()){if(c.writableLength>5000000)c.en
 async function shutdown(){if(closing)return;closing=true;for(const c of clients.keys())c.end();server.close(async()=>{await queue;await vault.flush();unlock();process.exit(0)});server.closeIdleConnections?.()}
 process.on('SIGINT',shutdown);process.on('SIGTERM',shutdown);process.on('message',m=>{if(m==='shutdown')shutdown()});process.on('disconnect',shutdown);
 server.on('error',e=>{console.error(e.message);process.exit(1)});
-server.listen(port,host,()=>{console.log('KappaDex Live v1.0.0-rc.1\nControl room: http://'+host+':'+port+'/\nOverlay: http://'+host+':'+port+'/overlay\nLibrary: '+(library?library.species.length+' species':libraryError)+'\nKeep this process running during OBS capture.')});
+server.listen(port,host,()=>{console.log('KappaDex Live v'+version+'\nControl room: http://'+host+':'+port+'/\nOverlay: http://'+host+':'+port+'/overlay\nLibrary: '+(library?library.species.length+' species':libraryError)+'\nKeep this process running during OBS capture.')});

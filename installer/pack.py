@@ -1,18 +1,18 @@
 """Append verified local ZIPs to a native setup stub; never upload artwork."""
 import argparse,hashlib,pathlib,struct,zipfile
-APP="709c682b1c9fde2e16c4762a339609b905afed8696ef5e49cbe2495c6269f323"
 ART="cb5fe293b6cd99b4fce7f744202bd16a37be90204b918ee86969f33e6b6c6754"
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--stub",required=True,type=pathlib.Path)
     p.add_argument("--app",required=True,type=pathlib.Path)
+    p.add_argument("--app-sha",required=True,help="SHA-256 from the matching validated portable artifact")
     p.add_argument("--art",type=pathlib.Path)
     p.add_argument("--out",required=True,type=pathlib.Path)
     a=p.parse_args()
     app=a.app.read_bytes()
     art=a.art.read_bytes() if a.art else b""
-    assert hashlib.sha256(app).hexdigest()==APP,"wrong application ZIP"
-    assert not art or hashlib.sha256(art).hexdigest()==ART,"wrong private artwork ZIP"
+    if hashlib.sha256(app).hexdigest()!=a.app_sha.lower(): raise ValueError("wrong application ZIP")
+    if art and hashlib.sha256(art).hexdigest()!=ART: raise ValueError("wrong private artwork ZIP")
     for f in (a.app,a.art):
         if f:
             with zipfile.ZipFile(f) as z:
