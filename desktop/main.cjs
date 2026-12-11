@@ -6,12 +6,13 @@ const {getEncoder}=require('./encoder.cjs');
 const dev=process.argv.includes('--dev'),test=process.argv.includes('--self-test'),port=test?4298:dev?4181:4180,origin='http://127.0.0.1:'+port;
 const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
 let server,main,quitting=false,sessionDir,active=null,starting=false,exitCode=0;
+const testTrace=[];const trace=message=>{if(test)testTrace.push(message)};
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 function local(url){try{return new URL(url).origin===origin}catch{return false}}
 function output(url){try{const u=new URL(url);return local(url)&&u.pathname==='/overlay'&&/^#local-media=[0-9a-f-]{36}$/i.test(u.hash)}catch{return false}}
 function prefs(){return {preload,contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,backgroundThrottling:false}}
 function parentWindow(event){return BrowserWindow.fromWebContents(event.sender)||main}
-function requireOutput(event){if(!output(event.senderFrame?.url)||event.senderFrame!==event.sender.mainFrame)throw Error('Studio recording is restricted to the dedicated output window.');return event.sender.id}
+function requireOutput(event){const frame=event.senderFrame,top=event.sender.mainFrame;if(!frame||!top||!output(frame.url)||frame.routingId!==top.routingId||frame.processId!==top.processId)throw Error('Studio recording is restricted to the dedicated output window.');return event.sender.id}
 async function health(){try{const r=await fetch(origin+'/api/health',{signal:AbortSignal.timeout(800)});return r.ok?await r.json():null}catch{return null}}
 async function startServer(){
  if(await health())throw Error('Close the existing KappaDex server on port '+port+' first. Studio will not take ownership of another process.');
@@ -32,7 +33,7 @@ function installSecurity(){
   try{
    const frame=request.frame;if(!frame||!local(frame.url)||!request.userGesture||!request.videoRequested)return callback({});
    // Recording captures precisely the dedicated composition, never a desktop or camera chooser.
-   if(output(frame.url))return callback({video:frame});
+   if(output(frame.url)){trace('display capture authorized for program frame');return callback({video:frame})}
    const sources=await desktopCapturer.getSources({types:['window','screen'],thumbnailSize:{width:0,height:0}});
    const choices=sources.slice(0,20);if(!choices.length)return callback({});
    const answer=await dialog.showMessageBox(main,{type:'question',title:'Choose game capture',message:'Select the window or display to share locally.',buttons:[...choices.map(s=>s.name.slice(0,90)),'Cancel'],cancelId:choices.length,defaultId:choices.length,noLink:true});
@@ -56,7 +57,7 @@ async function finalize(s){if(!s||s.closing)return; s.closing=true; await s.pend
  try{s.process.stdin.end();const done=await Promise.race([s.exited,delay(12000).then(()=>null)]);if(!done){s.process.kill();throw Error('Encoder stop timed out.')}if(done.code!==0)throw Error('Encoder stopped with an error. Check FFmpeg and Twitch connection.');return{mode:'twitch',bytes:s.bytes}}finally{if(active===s)active=null}
 }
 ipcMain.handle('studio:start',async(event,options)=>{
- const owner=requireOutput(event),mode=validateOptions(options);if(active||starting)throw Error('An output session already exists.');starting=true;
+ const owner=requireOutput(event),mode=validateOptions(options);trace('output session requested: '+mode);if(active||starting)throw Error('An output session already exists.');starting=true;
  try{
   if(mode==='record'){
    const choice=test?{canceled:false,filePath:path.join(sessionDir,'program-recording.webm')}:await dialog.showSaveDialog(parentWindow(event),{title:'Save KappaDex recording',defaultPath:path.join(app.getPath('videos'),'KappaDex-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm'),filters:[{name:'WebM video',extensions:['webm']}]});if(choice.canceled||!choice.filePath)return{canceled:true};
@@ -91,27 +92,27 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   main=new BrowserWindow({title:'KappaDex Studio',width:1440,height:960,minWidth:760,minHeight:540,autoHideMenuBar:true,webPreferences:prefs()});
   await main.loadURL(origin+'/');main.on('close',e=>{if(active&&!quitting){e.preventDefault();const win=BrowserWindow.getAllWindows().find(w=>w.webContents.id===active.owner);if(win){win.show();win.focus();void win.webContents.executeJavaScript('window.kdStopStudioOutput?.()').catch(()=>{})}}});main.on('closed',()=>{main=null;app.quit()});
   if(test){
-   const result=await main.webContents.executeJavaScript("({title:document.title,ready:!!document.querySelector('#quick-species'),studio:!!window.kdStudio})");
+   trace('editor loaded');const result=await main.webContents.executeJavaScript("({title:document.title,ready:!!document.querySelector('#quick-species'),studio:!!window.kdStudio})");
    if(!result.ready||!result.studio)throw Error('Studio shell smoke check failed');
    const childReady=new Promise(resolve=>main.webContents.once('did-create-window',resolve));
    await main.webContents.executeJavaScript("window.open('/overlay?filled=1#local-media=11111111-1111-4111-8111-111111111111','_blank');void 0",true);
-   const out=await Promise.race([childReady,delay(10000).then(()=>null)]);if(!out)throw Error('Program window did not open');
+   const out=await Promise.race([childReady,delay(10000).then(()=>null)]);if(!out)throw Error('Program window did not open');trace('program window created');
    const evaluate=code=>out.webContents.executeJavaScript(code,true);
-   async function waitFor(code,description){for(let i=0;i<100;i++){try{if(await evaluate(code))return}catch{}await delay(100)}throw Error(description)}
-   await waitFor("!!document.querySelector('#studio-record') && !!window.kdReceiveLocalMedia && !!document.querySelector('#stage [data-part=game]')",'Program controls unavailable');
+   async function waitFor(code,description){for(let i=0;i<100;i++){try{if(await evaluate(code))return}catch{}await delay(100)}let detail='';try{detail=await evaluate("JSON.stringify({url:location.href,opener:!!window.opener,ready:document.readyState,status:document.querySelector('#studio-output-status')?.textContent})")}catch{}throw Error(description+' · '+detail)}
+   await waitFor("!!document.querySelector('#studio-record') && !!window.kdReceiveLocalMedia && !!document.querySelector('#stage [data-part=game]')",'Program controls unavailable');trace('program controls ready');
    await evaluate(`(()=>{const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');let i=0;x.fillStyle='#326f57';x.fillRect(0,0,640,360);window.kdSyntheticTimer=setInterval(()=>{x.fillStyle=i++%2?'#ff38b0':'#326f57';x.fillRect(0,0,640,360)},100);window.kdSyntheticTrack=c.captureStream(15).getVideoTracks()[0];return window.kdReceiveLocalMedia('11111111-1111-4111-8111-111111111111',{game:window.kdSyntheticTrack})})()`);
-   await waitFor("!!document.querySelector('video[data-output-media=game]')",'Synthetic game video not attached');
+   await waitFor("!!document.querySelector('video[data-output-media=game]')",'Synthetic game video not attached');trace('synthetic source attached');
    out.show();out.focus();await evaluate("document.querySelector('#studio-record').click();true");
-   await waitFor("document.body.classList.contains('studio-recording')",'Program recording did not start');
+   await waitFor("document.body.classList.contains('studio-recording')",'Program recording did not start');trace('recording started');
    await delay(1800);await evaluate("window.kdStopStudioOutput();true");
-   await waitFor("!document.body.classList.contains('studio-recording') && document.querySelector('#studio-output-status').textContent.startsWith('Saved ')",'Recording did not finalize successfully');
+   await waitFor("!document.body.classList.contains('studio-recording') && document.querySelector('#studio-output-status').textContent.startsWith('Saved ')",'Recording did not finalize successfully');trace('recording finalized');
    const bytes=await fsp.readFile(path.join(sessionDir,'program-recording.webm'));
    if(bytes.length<1000||bytes.subarray(0,4).toString('hex')!=='1a45dfa3')throw Error('Invalid WebM recording');
-   result.recordingBytes=bytes.length;result.programOutput=true;result.recordingVerified=true;
+   result.recordingBytes=bytes.length;result.programOutput=true;result.recordingVerified=true;result.trace=testTrace;
    console.log('PASS native program recording '+bytes.length+' bytes');
    if(process.env.KAPPADEX_STUDIO_TEST_MARKER)await fsp.writeFile(process.env.KAPPADEX_STUDIO_TEST_MARKER,JSON.stringify(result));out.close();app.quit()
   }
- }).catch(e=>{console.error('Studio startup failed: '+e.message);if(!test)dialog.showErrorBox('KappaDex Studio',e.message);exitCode=1;app.quit()});
+ }).catch(async e=>{console.error('Studio startup failed: '+e.message);if(test&&process.env.KAPPADEX_STUDIO_TEST_MARKER){try{await fsp.writeFile(process.env.KAPPADEX_STUDIO_TEST_MARKER,JSON.stringify({error:e.message,trace:testTrace},null,2))}catch{}}if(!test)dialog.showErrorBox('KappaDex Studio',e.message);exitCode=1;app.quit()});
  app.on('window-all-closed',()=>app.quit());
  app.on('before-quit',e=>{if(quitting)return;e.preventDefault();quitting=true;void(async()=>{try{if(active)await finalize(active);if(server&&server.exitCode===null){if(server.connected)server.send('shutdown',()=>{});else server.kill('SIGINT');await Promise.race([new Promise(r=>server.once('exit',r)),delay(15000)]);if(server.exitCode===null&&server.signalCode===null)server.kill()}if(sessionDir)await fsp.rm(sessionDir,{recursive:true,force:true})}catch(err){console.error('Studio shutdown: '+err.message)}app.exit(exitCode)})()});
 }

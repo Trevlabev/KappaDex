@@ -87,7 +87,8 @@ jobs:
           if (!(Test-Path $exe)) { throw 'Installed EXE missing' }
           $p=Start-Process -FilePath $exe -ArgumentList '--self-test' -PassThru
           if (!$p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw 'Studio launch timed out' }
-          if ($p.ExitCode -ne 0 -or !(Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER)) { throw 'Native desktop self-test failed' }
+          if (Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER) { Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER }
+          if ($p.ExitCode -ne 0 -or !(Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER)) { throw "Native desktop self-test failed (exit $($p.ExitCode))" }
           $result=Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER -Raw | ConvertFrom-Json
           if (!$result.recordingVerified -or $result.recordingBytes -lt 1000) { throw 'Native program recording not verified' }
           Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER
