@@ -1,0 +1,40 @@
+name: KappaDex Checkout EXEs
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/checkout-launcher/**'
+      - 'desktop/package.json'
+      - '.github/workflows/checkout-launcher.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-launchers:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.2'
+          cache: false
+      - name: Build native GUI launchers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:GOOS='windows'
+          $env:GOARCH='amd64'
+          $env:CGO_ENABLED='0'
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          go build -trimpath -ldflags="-s -w -H=windowsgui" -o dist/KappaDex.exe desktop/checkout-launcher/main.go
+          if ($LASTEXITCODE -ne 0) { throw 'Launcher build failed' }
+          Copy-Item dist/KappaDex.exe dist/KappaDex-Dev.exe
+          $hash=(Get-FileHash dist/KappaDex.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  KappaDex.exe" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+          "$hash  KappaDex-Dev.exe" | Add-Content dist/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KappaDex-Checkout-EXEs
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30

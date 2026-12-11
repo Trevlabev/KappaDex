@@ -8,3 +8,6 @@ library-pack/
 standalone/kappadex-*.png
 
 desktop/package-lock.json
+
+/KappaDex.exe
+/KappaDex-Dev.exe
