@@ -108,3 +108,67 @@ export function importDesign(value){
  if(!value||value.format!=='kappadex-design'||value.version!==1||!value.layouts||!value.theme||!value.decor)throw Error('Invalid KappaDex design template');
  return exportDesign({schema:1,layouts:value.layouts,layers:value.layers,theme:value.theme,decor:value.decor});
 }
+
+
+// Adventure 02 candidate transaction foundation. Integration is intentionally deferred.
+// Uses current six-slot party records; no parallel party implementation.
+export function migrateAdventureParty(state) {
+ const next=JSON.parse(JSON.stringify(state));
+ if(!Array.isArray(next.party)||next.party.length!==6)throw Error("Invalid party");
+ if(next.adventureStorage!=null)throw Error("Adventure storage already exists; migration is not repair");
+ const used=new Set(next.party.filter(p=>p?.name&&p.instanceId).map(p=>p.instanceId));
+ for(let i=0;i<6;i++){
+  const p=next.party[i];if(!p?.name||p.instanceId)continue;
+  let id="legacy-party-"+(i+1);while(used.has(id))id+="-legacy";
+  p.instanceId=id;used.add(id);
+ }
+ const ids=next.party.filter(p=>p?.name).map(p=>p.instanceId);
+ if(ids.some(id=>typeof id!=="string"||!id.trim())||new Set(ids).size!==ids.length)throw Error("Invalid legacy identities");
+ next.adventureStorage={pc:[],pending:[],events:[]};return next;
+}
+export function adventureTransfer(state,command,blankSlot,pcCapacity=300) {
+ const copy=value=>JSON.parse(JSON.stringify(value));
+ const fail=message=>{throw new Error(message)};
+ if(!state||!Array.isArray(state.party)||state.party.length!==6||!blankSlot||blankSlot.name)fail("Invalid party or empty slot");
+ if(!Number.isSafeInteger(pcCapacity)||pcCapacity<1)fail("Invalid PC capacity");
+ if(!command||typeof command.id!=="string"||!command.id.trim()||!Number.isSafeInteger(command.at)||command.at<0)fail("Invalid command identity");
+ const next=copy(state);
+ const store=next.adventureStorage??{pc:[],pending:[],events:[]};
+ if(!Array.isArray(store.pc)||!Array.isArray(store.pending)||!Array.isArray(store.events))fail("Invalid adventure storage");
+ next.adventureStorage=store;
+ const all=[...next.party.filter(p=>p?.name),...store.pc,...store.pending];
+ const ids=new Set();
+ for(const p of all){if(!p||typeof p.name!=="string"||!p.name.trim()||typeof p.instanceId!=="string"||!p.instanceId.trim()||ids.has(p.instanceId))fail("Missing or duplicate Pokémon identity");ids.add(p.instanceId)}
+ if(store.events.some(e=>e.id===command.id))fail("Duplicate adventure command");
+ if(store.pc.length>pcCapacity)fail("PC exceeds capacity");
+ const snapshot=p=>({instanceId:p.instanceId,name:p.name,nickname:p.nickname??"",level:p.level??"",formLabel:p.formLabel??"",shiny:p.shiny===true,ball:p.ball??"",ballLabel:p.ballLabel??""});
+ const addPC=p=>{if(store.pc.length>=pcCapacity)fail("PC is full");store.pc.push(p)};
+ const partyIndex=id=>next.party.findIndex(p=>p?.name&&p.instanceId===id);
+ const freeIndex=()=>next.party.findIndex(p=>!p?.name);
+ let p,from,to,swapped=null;
+ if(command.kind==="capture"){
+  p=copy(command.pokemon??{});
+  if(typeof p.name!=="string"||!p.name.trim()||typeof p.instanceId!=="string"||!p.instanceId.trim()||ids.has(p.instanceId))fail("Invalid or existing captured Pokémon identity");
+  store.pending.push(p);from="capture";to="pending";
+ }else if(command.kind==="place"||command.kind==="withdraw"){
+  const source=command.kind==="place"?store.pending:store.pc;
+  const index=source.findIndex(x=>x.instanceId===command.pokemonId);
+  if(index<0)fail("Pokémon is not at the expected source");
+  p=source[index];from=command.kind==="place"?"pending":"pc";
+  if(command.kind==="place"&&command.destination==="pc"){source.splice(index,1);addPC(p);to="pc"}
+  else{
+   if(command.kind==="place"&&command.destination!=="party")fail("Invalid placement destination");
+   const slot=command.replaceId?partyIndex(command.replaceId):freeIndex();
+   if(slot<0)fail("Choose an available party slot or a valid replacement");
+   if(command.replaceId)swapped=next.party[slot];
+   source.splice(index,1);
+   if(swapped)addPC(swapped);
+   next.party[slot]=p;to="party";
+  }
+ }else if(command.kind==="deposit"){
+  const slot=partyIndex(command.pokemonId);if(slot<0)fail("Pokémon is not in the party");
+  p=next.party[slot];addPC(p);next.party[slot]=copy(blankSlot);from="party";to="pc";
+ }else fail("Unknown adventure command");
+ store.events.push({id:command.id,at:command.at,kind:command.kind,pokemonId:p.instanceId,correlationId:command.correlationId??command.id,from,to,snapshot:snapshot(p),...(swapped?{swapped:snapshot(swapped)}:{})});
+ return next;
+}
