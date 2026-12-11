@@ -162,3 +162,6 @@ PR #6: canonical persistent PC, individual identities, atomic captures/transfers
 
 ## Main integration — 2026-12-10
 User explicitly directed direct commits to main. Main was fast-forwarded to validated a0c580fb60db762ba92b6b888ec21733d9026e9c (Desktop run 48700889868 and Lite 48700889745 all passed). Subsequent main-only checkout launchers and native HDMI rehearsal are new changes requiring their own CI; physical devices/OBS and original production clips not verified. Earlier branches retained to avoid loss of unique work. Latest previously validated installer: https://github.com/Trevlabev/KappaDex/actions/runs/48700889868/artifacts/16481767236 .
+
+## Studio packaging follow-up — 2026-12-10 ET
+Main includes Adventure/Motion/Quick Actions/HDMI and desktop shell integration. The shared runtime, browser, Windows portable and legacy setup jobs on ff44a6c passed (48705892992). The first Studio-specific executable run 48705892902 failed before packaging because the Electron npm dependency did not install its binary; no Studio executable artifact was produced. Explicit install-electron binary acquisition and shortcut quoting correction committed; rerun native install/launch gate. Actual approved INKLITH media, physical HDMI/OBS, real Twitch ingest and complete recording acceptance remain open. No separate branches.

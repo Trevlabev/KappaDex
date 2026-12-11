@@ -25,7 +25,14 @@ jobs:
           cache: false
       - name: Install pinned Electron
         working-directory: desktop
-        run: npm install --no-audit --no-fund
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw 'Electron npm dependency installation failed' }
+          npx --no-install install-electron
+          if ($LASTEXITCODE -ne 0) { throw 'Electron binary installation failed' }
+          if (!(Test-Path node_modules/electron/dist/electron.exe)) { throw 'Electron Windows binary missing after explicit download' }
       - name: Package self-contained Windows application
         shell: pwsh
         run: |
