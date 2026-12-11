@@ -8,7 +8,7 @@ on:
       - '.github/workflows/checkout-launcher.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build-launchers:
     runs-on: windows-latest
@@ -32,6 +32,24 @@ jobs:
           $hash=(Get-FileHash dist/KappaDex.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  KappaDex.exe" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
           "$hash  KappaDex-Dev.exe" | Add-Content dist/SHA256SUMS.txt -Encoding ascii
+      - name: Synchronize verified launchers into repository root
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git fetch origin main
+          if ($LASTEXITCODE -ne 0) { throw 'Fetch failed' }
+          if ((git rev-parse origin/main) -ne $env:GITHUB_SHA) { throw 'Main advanced during build; refuse stale binary publication' }
+          Copy-Item dist/KappaDex.exe,dist/KappaDex-Dev.exe .
+          git add -- KappaDex.exe KappaDex-Dev.exe
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { Write-Host 'Root EXEs already current'; exit 0 }
+          if ($LASTEXITCODE -ne 1) { throw 'Git diff failed' }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Build: synchronize native checkout launchers"
+          if ($LASTEXITCODE -ne 0) { throw 'Commit failed' }
+          git push origin HEAD:main
+          if ($LASTEXITCODE -ne 0) { throw 'Push failed; no force push permitted' }
       - uses: actions/upload-artifact@v4
         with:
           name: KappaDex-Checkout-EXEs

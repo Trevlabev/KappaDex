@@ -183,3 +183,6 @@ Native recorder changed from Chromium MediaRecorder (zero bytes in Windows CI) t
 
 ## Native local-checkout entry points
 Two Win64 GUI launchers (KappaDex.exe and KappaDex-Dev.exe) cross-compiled from Go 1.23.2. They locate the adjacent desktop source, request a one-time verified Electron 45.6.2 download, and launch its native application window without Node/npm. Development mode requires Git and an actual clone, uses the existing isolated update supervisor. Source and reproducible CI build committed; executable files ignored to preserve clean Git status. Windows first-run runtime acquisition and update behavior not yet tested. The full Studio installer remains separate.
+
+## Checkout executable placement correction
+Root launchers are now intended to be tracked generated files, not ignored local downloads. The Windows build synchronizes both binaries directly to main after checking that its source commit is still current. First synchronization must be verified; until then use the previously successful checkout launcher artifact (run 48715994292, artifact 16488666458). No force push or new branch.
