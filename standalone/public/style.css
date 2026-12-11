@@ -835,3 +835,6 @@ body:not(.overlay)[data-draft=conflict] #publish{background:#77500b;border-color
  .projected-meter>span{transition:none}
 }
 @media(max-width:540px){.kd-pc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kd-history-row{flex-direction:column}}
+
+.kd-pc-details{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:8px}
+.kd-pc-details p{flex:1 1 180px}

@@ -32,6 +32,13 @@ export function cleanCatchBatch(v){
  const ids=new Set(),events=[];for(const item of v.slice(0,CATCH_BATCH_LIMIT)){const event=cleanCatchEvent(item);if(event&&!ids.has(event.id)){ids.add(event.id);events.push(event)}}
  return events;
 }
+// Only explicitly persisted operator queue IDs may restore unpublished effects.
+export function restorePendingCatches(draft,ids,published){
+ if(!Array.isArray(ids))return [];
+ const allowed=new Set(ids.filter(id=>typeof id==='string').slice(0,CATCH_BATCH_LIMIT));
+ const sent=new Set([...cleanCatchBatch(published?.catchBatch),cleanCatchEvent(published?.catchEvent)].filter(Boolean).map(e=>e.id));
+ return cleanCatchBatch(draft?.catchBatch).filter(e=>allowed.has(e.id)&&!sent.has(e.id));
+}
 export function emptySlot(){return{instanceId:"",name:"",nickname:"",level:"",...cleanVitals(),image:"",artSource:"",artFrames:1,formLabel:"",shiny:false}}
 export function cleanPartyDisplay(v={}){
  v=v||{};

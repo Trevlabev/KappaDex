@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,cleanState,acquirePokemon,transferPokemon,onAir,cleanCatchBatch,CATCH_BATCH_LIMIT,PC_CAPACITY,archiveSummary} from '../public/model.mjs';
+import {defaults,cleanState,acquirePokemon,transferPokemon,onAir,cleanCatchBatch,CATCH_BATCH_LIMIT,PC_CAPACITY,archiveSummary,restorePendingCatches} from '../public/model.mjs';
 import {publishedCatchEvents} from '../public/effects.mjs';
 
 test('legacy adventure migration preserves existing party and produces distinct stable instance ids',()=>{
@@ -52,3 +52,5 @@ test('capture batches are bounded, deduplicated and never replay on reconnect or
  assert.equal(cleanCatchBatch([make(1),make(1)]).length,1);
  assert.equal(cleanCatchBatch([{...make(1),image:'javascript:alert(1)'}])[0].image,undefined);
 });
+
+test('restore only explicit pending operator IDs and never already published events',()=>{const one={id:'11111111-1111-4111-8111-000000000001',name:'One',at:1},two={id:'11111111-1111-4111-8111-000000000002',name:'Two',at:2};const draft={catchBatch:[one,two]};assert.deepEqual(restorePendingCatches(draft,undefined),[]);assert.deepEqual(restorePendingCatches(draft,[one.id,two.id],{catchBatch:[one]}),[two]);assert.deepEqual(restorePendingCatches(draft,[one.id],{}),[one]);});
