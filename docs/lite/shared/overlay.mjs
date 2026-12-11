@@ -1,10 +1,14 @@
 import platform from './platform.mjs';
-import {celebrate,shouldCelebrate,publishedCatchEvents,positionCatch,createPopupQueue,syncStartingMedia,syncStartingCountdown} from './effects.mjs';
+import {celebrate,shouldCelebrate,publishedCatchEvents,positionCatch,createPopupQueue,syncStartingMedia,syncStartingCountdown,setStartingAudio} from './effects.mjs';
 import {cleanState,scenes,holdingScenes} from './model.mjs';
 import {renderStage,fit} from './render.mjs';
 import {mountLocalOutput} from './local-output.mjs';
 const wrap=document.querySelector('#output'),stage=document.querySelector('#stage'),scene=new URLSearchParams(location.search).get('scene');
 const local=mountLocalOutput({desktop:platform.desktop,stage});
+// An explicit gesture is required when a browser rejects audible autoplay. Native encoder audio is independently routed.
+const unlock=document.createElement('button');unlock.type='button';unlock.id='starting-output-audio';unlock.textContent='Enable Starting Soon music';unlock.hidden=true;document.body.append(unlock);
+function updateAudioUnlock(){unlock.hidden=local.native||stage.dataset.scene!=='starting'||stage.dataset.startingAudio!=='blocked'}
+stage.addEventListener('kd-starting-media-status',updateAudioUnlock);unlock.onclick=()=>void setStartingAudio(stage,true);
 const params=new URLSearchParams(location.search),fillEmpty=params.get('transparent')!=='1'&&(!platform.desktop||params.get('filled')==='1');
 let revision=-1,instance='',previous=null,activeLayout=null;const popups=createPopupQueue(wrap);
 const events=platform.events(true);

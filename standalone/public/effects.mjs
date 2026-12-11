@@ -141,18 +141,31 @@ export function createPopupQueue(container){
 // A private, full-screen starting-soon clip can contain its own stereo music.
 // Its lifetime is tied to the selected/published scene, not to state revisions.
 const startingMedia=new WeakMap();
-export function syncStartingMedia(stage,silent=true){
- const active=stage.dataset.scene==='starting'&&stage.dataset.startingMedia==='true';let current=startingMedia.get(stage);
- if(!active){if(current){startingMedia.delete(stage);current.dispose();stage.dispatchEvent(new Event('kd-starting-media'))}return}
- if(current){if(current.video&&current.video.parentNode!==stage)stage.append(current.video);return}
- current={silent,video:null,disposed:false,dispose(){this.disposed=true;if(this.video){this.video.pause();this.video.removeAttribute('src');this.video.load();this.video.remove()}if(this.url)URL.revokeObjectURL(this.url)}};
- startingMedia.set(stage,current);
- void (async()=>{try{const blob=await readMotionClip('starting-soon');if(!blob||current.disposed)return;const v=document.createElement('video');current.video=v;current.url=URL.createObjectURL(blob);v.className='kd-starting-media';v.dataset.startingMedia='true';v.loop=true;v.playsInline=true;v.muted=true;v.setAttribute('aria-label','Starting soon animation');v.hidden=true;v.onloadeddata=()=>{if(current.disposed)return;v.hidden=false;stage.dispatchEvent(new Event('kd-starting-media'))};v.onerror=()=>{if(current.disposed)return;current.dispose();stage.dispatchEvent(new Event('kd-starting-media'))};v.src=current.url;stage.append(v);
- if(!silent){v.muted=false;v.onclick=()=>{v.muted=false;void v.play().catch(()=>{})}}
- try{await v.play()}catch{if(!current.disposed){v.muted=true;await v.play().catch(()=>{})}}
- }catch{if(!current.disposed){current.dispose();stage.dispatchEvent(new Event('kd-starting-media'))}}})();
+function reportStarting(stage,state,audio='off'){stage.dataset.startingState=state;stage.dataset.startingAudio=audio;stage.dispatchEvent(new Event('kd-starting-media-status'))}
+export async function setStartingAudio(stage,enabled){
+ const current=startingMedia.get(stage),v=current?.video;if(!v||current.disposed||v.hidden)return false;
+ v.muted=!enabled;
+ try{await v.play();if(current.disposed)return false;reportStarting(stage,'playing',enabled?'on':'muted');return true}
+ catch{if(current.disposed)return false;v.muted=true;void v.play().catch(()=>{});reportStarting(stage,'playing',enabled?'blocked':'muted');return false}
 }
-export function refreshStartingMedia(stage,silent=true){const current=startingMedia.get(stage);if(current){startingMedia.delete(stage);current.dispose()}syncStartingMedia(stage,silent)}
+export function syncStartingMedia(stage,silent=true){
+ const active=stage.dataset.scene==='starting'&&stage.dataset.startingMedia==='true',key=stage.dataset.startingMediaRevision||'';let current=startingMedia.get(stage);
+ if(!active||current&&(current.key!==key||current.silent!==silent)){
+  if(current){startingMedia.delete(stage);current.dispose();stage.dispatchEvent(new Event('kd-starting-media'))}current=null;
+ }
+ if(!active){const status=stage.dataset.scene==='starting'?'disabled':'off';if(stage.dataset.startingState!==status)reportStarting(stage,status);return}
+ if(current){if(!current.disposed&&current.video&&current.video.parentNode!==stage)stage.append(current.video);if(!current.retryAt||Date.now()<current.retryAt)return;startingMedia.delete(stage);current.dispose()}
+ current={key,silent,video:null,disposed:false,retryAt:0,dispose(){this.disposed=true;if(this.video){this.video.pause();this.video.removeAttribute('src');this.video.load();this.video.remove()}if(this.url)URL.revokeObjectURL(this.url)}};
+ startingMedia.set(stage,current);reportStarting(stage,'loading');
+ const fail=state=>{if(current.disposed)return;current.dispose();current.retryAt=Date.now()+1500;reportStarting(stage,state);stage.dispatchEvent(new Event('kd-starting-media'))};
+ void (async()=>{try{
+  const blob=await readMotionClip('starting-soon');if(current.disposed)return;if(!blob){fail('missing');return}
+  const v=document.createElement('video');current.video=v;current.url=URL.createObjectURL(blob);v.className='kd-starting-media';v.dataset.startingMedia='true';v.loop=true;v.playsInline=true;v.muted=true;v.preload='auto';v.setAttribute('aria-label','Starting soon animation');v.hidden=true;
+  v.onloadeddata=()=>{if(current.disposed)return;v.hidden=false;reportStarting(stage,'playing',v.muted?'muted':'on');stage.dispatchEvent(new Event('kd-starting-media'));if(!silent)void setStartingAudio(stage,true)};
+  v.onerror=()=>fail('error');v.src=current.url;stage.append(v);try{await v.play()}catch{if(!current.disposed)fail('error')}
+ }catch{fail('error')}})();
+}
+export function refreshStartingMedia(stage,silent=true){const current=startingMedia.get(stage);if(current){startingMedia.delete(stage);current.dispose();stage.dispatchEvent(new Event('kd-starting-media'))}syncStartingMedia(stage,silent)}
 
 // Scene-local presentation. Each output derives time from the same published deadline.
 const countdownDisplays=new WeakMap();
