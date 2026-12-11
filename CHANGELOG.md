@@ -205,3 +205,7 @@ UI Overhaul 01 (development candidate): reordered preview and quick actions, mov
 
 ## UI Overhaul 02 — 2026-12-11
 UI Overhaul 02: clarified Record acquisition / Record & publish and Replay announcement labels, added Scenes shortcut and persistent auto-publish status.
+
+
+## UI Overhaul 03 — 2026-12-11
+UI Overhaul 03: restored desktop preview size floor, compacted command strip, reset stale workspace scroll on switching workspaces. No change to saved data.

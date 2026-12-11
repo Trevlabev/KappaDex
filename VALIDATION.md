@@ -268,3 +268,7 @@ UI Overhaul 01 candidate static checks: unique source anchors; existing 361 stat
 
 ## UI Overhaul 02 — 2026-12-11
 UI Overhaul 02: source anchor and ID-preservation assertions passed; added assertions to both browser suites for Scenes shortcut, visible status, and acquisition labels. New runtime/browser/deployment/physical results pending.
+
+
+## UI Overhaul 03 — 2026-12-11
+81b804b: local runtime workflow Linux/Windows passed; Desktop Chromium smoke failed at browser-smoke.mjs:19:426 (12000ms timeout waiting for preview/stage bounds and 285px minimum at 1366×768). Focused live navigation passed. Lite downstream and static QA passed. See https://github.com/Trevlabev/KappaDex/actions/runs/48896231715. UI Overhaul 03 source correction: minimum 300px preview in desktop viewport, compact command strip, reset stale workspace scroll; existing browser gate not relaxed. Await exact-commit validation.

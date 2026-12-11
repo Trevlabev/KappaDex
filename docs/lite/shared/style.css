@@ -902,3 +902,6 @@ body:not(.overlay)[data-workspace=live] .left>.preview{min-height:220px}
 
 /* UI Overhaul 02 — always-visible publication status and command clarity. */
 body:not(.overlay) .kd-command-strip{flex-direction:column;gap:4px}body:not(.overlay) .kd-command-strip #kd-live-state{display:block;font-size:11px;line-height:1.35;overflow-wrap:anywhere}body:not(.overlay) .kd-command-strip #kd-live-actions .kd-live-switch{white-space:normal;font-size:11px}
+
+/* UI Overhaul 03 — preserve the existing desktop composition acceptance floor. */
+@media(min-width:1001px) and (min-height:650px){body:not(.overlay)[data-workspace=live] .left>.preview{min-height:300px;flex:1 0 300px}body:not(.overlay)[data-workspace=live] .left>.kd-command-strip{padding-block:4px;gap:2px}body:not(.overlay)[data-workspace=live] .left>.kd-command-strip #kd-live-actions{gap:4px}body:not(.overlay)[data-workspace=live] .left>.kd-command-strip #kd-live-actions button{min-height:28px;padding:4px 6px}}

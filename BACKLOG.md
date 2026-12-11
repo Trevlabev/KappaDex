@@ -210,3 +210,7 @@ UI Overhaul 01 next gate: run canonical runtime, generated Lite parity, Desktop/
 
 ## UI Overhaul 02 — 2026-12-11
 UI Overhaul 01/02 are incremental main-only development changes. Next: assess exact CI outcomes, test capture and placement with real artwork, and verify holding media and private OBS rehearsal.
+
+
+## UI Overhaul 03 — 2026-12-11
+P0: verify UI Overhaul 03 at 1366×768 using the unchanged 285px minimum stage and viewport-fit browser gate; investigate measured geometry if it fails. Continue private rehearsal only after critical failures resolved.

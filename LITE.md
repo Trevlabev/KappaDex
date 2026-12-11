@@ -157,3 +157,7 @@ UI Overhaul 01 candidate uses one canonical shell, CSS and controllers; downstre
 
 ## UI Overhaul 02 — 2026-12-11
 UI Overhaul 02: shared source and downstream shell generated with unchanged sync-lite transformation; publication policy and platform adapters unchanged. Full CI and deployed acceptance pending.
+
+
+## UI Overhaul 03 — 2026-12-11
+UI Overhaul 03 updates identical shared CSS and desk controllers; browser-specific adapter and shell unchanged. Desktop sizing fix applies to Lite too. Exact-commit test and deployment evidence pending.

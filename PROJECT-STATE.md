@@ -267,3 +267,7 @@ UI Overhaul 01 candidate: preview-first ordering, persistent inspector navigatio
 
 ## UI Overhaul 02 — 2026-12-11
 UI Overhaul 02: acquisition vs replay terminology, direct Scenes shortcut, persistent quick auto-publication state, and single-pass focus navigation. No state-model or publication-policy changes.
+
+
+## UI Overhaul 03 — 2026-12-11
+UI Overhaul 03: preserve minimum desktop preview size and reset workspace scroll on actual workspace changes. Prior 81b804b Desktop browser smoke failed the 1366×768 composition geometry gate (not the new tool navigation checks); Linux and Windows runtime, Lite and static QA passed. Correction awaits CI.
