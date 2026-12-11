@@ -152,7 +152,7 @@ function showVariant(){assignmentToken++;const s=results.find(x=>x.id===$('speci
 function showSpecies(){const s=results.find(x=>x.id===$('species').value);options($('variant'),eligibleVariants(s).map(v=>[v.path,v.label]),'No matching variant');showVariant()}
 function clearSpriteUrls(){for(const url of spriteUrls.values())URL.revokeObjectURL(url);spriteUrls.clear()}
 function artUrl(path){if(path.startsWith('public:'))return publicUrls(path)[0]||'';if(platform.desktop)return '/api/art?path='+encodeURIComponent(path);if(!browserFiles.has(path))return '';if(!spriteUrls.has(path))spriteUrls.set(path,URL.createObjectURL(browserFiles.get(path)));return spriteUrls.get(path)}
-async function libraryQuery(q,blind,reveal,palette){if(platform.desktop){const r=await platform.request('/api/library?q='+encodeURIComponent(q)+'&blind='+(blind?'1':'0')+'&reveal='+(reveal?'1':'0')+'&palette='+encodeURIComponent(palette));if(!r.ok)throw Error('Library unavailable');return r.json()}const index=mergeIndexes(browserIndex);return {ready:true,generation:browserGeneration,speciesCount:index.species.length,variantCount:index.variantCount,source:browserIndex?'Local override + default online sprites':'Default online sprites via PokéAPI',error:'',results:safeVariants(exactQuery(index,q,blind,searchIndex),blind,reveal,palette)}}
+async function libraryQuery(q,blind,reveal,palette,signal){if(platform.desktop){const r=await platform.request('/api/library?q='+encodeURIComponent(q)+'&blind='+(blind?'1':'0')+'&reveal='+(reveal?'1':'0')+'&palette='+encodeURIComponent(palette),{signal});if(!r.ok)throw Error('Library unavailable');return r.json()}const index=mergeIndexes(browserIndex);return {ready:true,generation:browserGeneration,speciesCount:index.species.length,variantCount:index.variantCount,source:browserIndex?'Local override + default online sprites':'Default online sprites via PokéAPI',error:'',results:safeVariants(exactQuery(index,q,blind,searchIndex),blind,reveal,palette)}}
 function clearSearch(){clearSpriteUrls();clearTimeout(searchTimer);$('filter-palette').value='';$('filter-pose').value='';searchToken++;assignmentToken++;results=[];options($('species'),[],'Search a discovered species');showSpecies()}
 async function search(q,{exact=false}={}){clearSearch();const token=searchToken;try{const d=await libraryQuery(q,exact||draft.spoiler&&!$('picker-browse').checked,$('reveal-variants').checked,$('picker-palette').value);if(token!==searchToken)return false;if(libraryGeneration!==d.generation){spriteCache.clear();libraryGeneration=d.generation}results=d.results||[];$('library-status').textContent=d.ready?d.speciesCount+' species · '+d.variantCount+' sprites · '+d.source+(q&&!results.length?' · No match (exact species name in spoiler-safe mode).':''):d.error;options($('species'),results.map(s=>[s.id,s.name]),'No results');showSpecies();return true}catch(e){if(token===searchToken)$('library-status').textContent=e.message;return false}}
 $('filter-palette').onchange=$('filter-pose').onchange=showSpecies;
@@ -167,33 +167,49 @@ async function assignSelected(guard=()=>true){const s=results.find(x=>x.id===$('
 $('assign').onclick=()=>assignSelected();
 
 // Capture is a real adventure transaction. Sprite lookup never modifies a party slot.
+// Sprite lookup is best effort, never an acquisition prerequisite.
+async function quickArtwork(q,palette){
+ const controller=new AbortController(),signal=controller.signal;let timer;
+ const timeout=new Promise(resolve=>{timer=setTimeout(()=>{controller.abort();resolve(null)},4500)});
+ const lookup=(async()=>{
+  const d=await libraryQuery(q,true,false,palette,signal),m=d.results?.length===1?d.results[0]:null,v=m?.variants.find(v=>palette==='Shiny'?v.preferredShiny===true:v.preferred===true);
+  if(!v||!m)return null;
+  let blob;if(v.path.startsWith('public:'))blob=await fetchPublicSprite(v.path,(url,options)=>{if(signal.aborted)throw Error('Artwork lookup ended');return fetch(url,{...options,signal:AbortSignal.any([signal,options.signal])})});else if(platform.desktop){const r=await platform.request(artUrl(v.path),{signal});if(!r.ok)throw Error('Artwork unavailable');blob=await r.blob()}else{blob=browserFiles.get(v.path);if(!blob)throw Error('Reconnect the sprite folder.')}
+  if(signal.aborted)return null;
+  return {name:m.name.slice(0,48),image:await toImage(blob),artFrames:v.artFrames===2?2:1,artSource:((v.sourceClass==='pokeapi-public'?'PokéAPI · ':v.sourceClass==='fan-game-unverified'?'Fan-game · ':'Local pack · ')+v.label).slice(0,160)};
+ })().catch(()=>null);
+ try{return await Promise.race([lookup,timeout])}finally{clearTimeout(timer);controller.abort()}
+}
 async function quickAdd(name,{manual=false,palette='Normal',publishNow=false}={}){
  const q=String(name).trim().slice(0,48);if(!q)return 'Enter a Pokémon name.';
- const startingDraft=draft, before=JSON.stringify(draft), cleanBefore=!dirty;
- let p={...emptySlot(),name:q,shiny:palette==='Shiny',ball:$('kd-capture-ball').value};
- if(!manual){
-  const d=await libraryQuery(q,true,false,palette),m=d.results?.length===1?d.results[0]:null,v=m?.variants.find(v=>palette==='Shiny'?v.preferredShiny===true:v.preferred===true);
-  if(!v)return 'No matching '+palette.toLowerCase()+' sprite. Check the name or choose name only.';
-  let blob;if(v.path.startsWith('public:'))blob=await fetchPublicSprite(v.path);else if(platform.desktop){const r=await platform.request(artUrl(v.path));if(!r.ok)throw Error('Artwork unavailable');blob=await r.blob()}else{blob=browserFiles.get(v.path);if(!blob)throw Error('Reconnect the sprite folder.')}
-  p={...p,name:m.name.slice(0,48),image:await toImage(blob),artFrames:v.artFrames===2?2:1,artSource:((v.sourceClass==='pokeapi-public'?'PokéAPI · ':v.sourceClass==='fan-game-unverified'?'Fan-game · ':'Local pack · ')+v.label).slice(0,160)};
- }
- if(draft!==startingDraft||JSON.stringify(draft)!==before)return 'Adventure changed during lookup. Try again.';
- const free=draft.party.findIndex(member=>!occupiedPokemon(member)),method=$('kd-acquisition-method').value;
+ const before=JSON.stringify(draft),cleanBefore=!dirty,method=$('kd-acquisition-method').value,ball=$('kd-capture-ball').value;
+ const autoRequested=$('kd-capture-auto').checked||$('kd-live-mode').checked;
+ let p={...emptySlot(),name:q,shiny:palette==='Shiny',ball};
+ const art=manual?null:await quickArtwork(q,palette);
+ if(art)p={...p,...art};
+ const notice=art?'':manual?' Name-only capture; artwork can be assigned later.':' '+palette+' artwork unavailable; recorded by name. Assign the correct sprite later.';
+ if(JSON.stringify(draft)!==before)return 'Adventure changed during lookup. Nothing was recorded; try again.';
+ const free=draft.party.findIndex(member=>!occupiedPokemon(member));
  const staged=stageCapture(draft,p,method),pending=staged.pendingCaptures.at(-1);
  snapshotParty();adventureHistoryDirty=true;draft=staged;changed();
- if(!persist())return 'Capture pending in memory; export backup before closing.';
- // Stage confirms acquisition. The roster is unchanged until placement.
- const queued=online&&draft.decor.catchAlerts&&draft.decor.popups[method].enabled&&!holdingScenes.includes(draft.scene)&&queueCatch(p.nickname||p.name,method,pending.pokemon,pending.acquisitionId);
- if(queued&&!persist())return 'Capture pending in memory; popup queued but local save failed. Export backup.';
- const auto=cleanBefore&&!conflictNow()&&($('kd-capture-auto').checked||$('kd-live-mode').checked);
+ if(!persist())return 'Capture pending in memory; export backup before closing.'+notice;
+ // An explicit capture may queue its effect offline; only a later authorized publication can emit it.
+ const queued=draft.decor.catchAlerts&&draft.decor.popups[method].enabled&&!holdingScenes.includes(draft.scene)&&queueCatch(p.nickname||p.name,method,pending.pokemon,pending.acquisitionId);
+ if(queued&&!persist())return 'Capture pending in memory; popup queued but local save failed. Export backup.'+notice;
+ const auto=cleanBefore&&!conflictNow()&&autoRequested;
  if((publishNow||auto)&&online&&!busy)await $('publish').onclick();
  const stagePublished=live.pendingCaptures.some(x=>x.pokemon.instanceId===pending.pokemon.instanceId);
+ const publicationNotice=publishNow&&!stagePublished?' Not published; use Publish output when connected and resolve any conflict.':'';
+ $('quick-add-feedback').textContent='Capture recorded. Choose a destination.'+notice+publicationNotice;
  const safeFree=free>=0&&captureDestinations(draft).some(x=>x.destination===free&&x.available&&!x.occupied);
- const placement=publishNow&&safeFree&&stagePublished&&!dirty?{destination:free}:await chooseCaptureDestination(p,publishNow&&stagePublished);
- if(placement===null)return 'Capture pending — resume placement from Quick Actions or Pokémon PC.';
- // Do not retry an unapproved/conflicted automatic publication during placement.
- return finishPending(pending.pokemon.instanceId,placement.destination,stagePublished&&!dirty,false,!stagePublished,placement.box);
+ try{
+  const placement=publishNow&&safeFree&&stagePublished&&!dirty?{destination:free}:await chooseCaptureDestination(p,publishNow&&stagePublished);
+  if(placement===null)return 'Capture pending — resume placement from Quick Actions or Pokémon PC.'+notice+publicationNotice;
+  const message=await finishPending(pending.pokemon.instanceId,placement.destination,stagePublished&&!dirty,false,!stagePublished,placement.box);
+  return message+notice+publicationNotice+(publishNow&&stagePublished&&dirty?' Placement saved locally; publish output to synchronize.':'');
+ }catch(e){return 'Capture pending — placement could not finish: '+(e.message||'Unknown error')+'. Resume the existing capture; do not add it again.'+notice+publicationNotice}
 }
+
 async function finishPending(id,destination,publishNow=false,cleanBefore=!dirty,alreadySnapshot=false,box){
  const pending=draft.pendingCaptures.find(x=>x.pokemon.instanceId===id);if(!pending)return 'Pending capture no longer exists.';
  const p=pending.pokemon,kind=pending.method;
@@ -226,7 +242,7 @@ function initPC(){
  $('archive-metrics').after(section);
  const form=$('quick-add-form'),opts=document.createElement('div');$('quick-add').textContent='Record capture';$('quick-species').placeholder='Exact Pokémon name…';opts.className='kd-capture-options';
  opts.innerHTML='<label>Capture ball<select id="kd-capture-ball"></select></label><label>Acquisition<select id="kd-acquisition-method"><option value="caught">Wild capture</option><option value="starter">Starter</option><option value="gift">Gift</option><option value="trade">Trade</option><option value="hatched">Egg hatch</option></select></label><button type="button" id="kd-resume-pending" hidden>Resume pending capture</button><label><input type="checkbox" id="kd-capture-auto"> Auto-publish captures (only from a clean draft)</label><button type="button" id="kd-pc-open">Open Pokémon PC</button>';
- form.after(opts);for(const b of balls)$('kd-capture-ball').add(new Option(b,b));
+ form.after(opts);form.after($('quick-add-feedback'));$('quick-add-feedback').textContent='Record capture saves locally. Catch & publish sends to output. Missing artwork is allowed.';for(const b of balls)$('kd-capture-ball').add(new Option(b,b));
  $('kd-capture-ball').value='Poké Ball';
  $('kd-pc-open').onclick=()=>{desk.tab('adventure');section.scrollIntoView({block:'start'});$('kd-pc-slot').focus()};$('kd-fast-capture').onclick=()=>{desk.tab('party');$('quick-species').scrollIntoView({block:'center'});$('quick-species').focus()};$('kd-fast-pc').onclick=()=>$('kd-pc-open').click();$('kd-fast-encounter').onclick=()=>$('quick-encounter').click();$('kd-fast-poll').onclick=()=>$('quick-poll').click();$('kd-fast-hdmi').onclick=()=>$('hdmi-open').click();$('kd-fast-popups').onclick=()=>{desk.tab('party');$('popup-live-panel').scrollIntoView({block:'center'});$('popup-live-kind').focus()};$('kd-publish-now').onclick=()=>$('publish').click();$('kd-live-mode').onchange=status;
  $('kd-resume-pending').onclick=()=>{const p=draft.pendingCaptures[0];if(p)void resumePending(p.pokemon.instanceId)};$('kd-pending-grid').onclick=e=>{const b=e.target.closest('[data-pending-id]');if(!b)return;if(b.dataset.discard==='true'){if(confirm('Remove this unplaced Pokémon? Its recorded acquisition remains in history if already confirmed.')){snapshotParty();draft=discardPendingCapture(draft,b.dataset.pendingId);changed();persist()}}else void resumePending(b.dataset.pendingId)};
@@ -291,7 +307,7 @@ function chooseCaptureDestination(p,publishNow=false){
  return new Promise(resolve=>{
   const dialog=document.createElement('dialog');dialog.className='kd-capture-dialog';
   const title=document.createElement('h3');title.textContent='Place '+p.name+(p.shiny?' ✦':'');
-  const desc=document.createElement('p');desc.textContent='Acquisition recorded. Choose a destination; occupied slots send the previous Pokémon to the PC. Placement does not replay the capture effect.';
+  const desc=document.createElement('p');desc.textContent='Acquisition recorded. Choose a destination; occupied slots send the previous Pokémon to the PC. Placement does not replay the capture effect.'+(p.image?'':' Sprite unavailable; your Pokémon is still recorded. Assign artwork later.');
   const select=document.createElement('select');select.setAttribute('aria-label','Capture destination');
   const planned=captureDestinations(draft),counts=pcBoxCounts(draft);const boxLabel=document.createElement('label');boxLabel.textContent='Storage destination';const boxSelect=document.createElement('select');boxSelect.setAttribute('aria-label','Capture storage box');for(const [i,name] of draft.pcBoxes.names.entries()){const o=new Option(name+' · '+counts[i]+'/'+PC_BOX_SIZE,String(i));o.disabled=counts[i]>=PC_BOX_SIZE;boxSelect.add(o)}const selectedBox=selectedPCBox(),firstOpen=counts.findIndex(n=>n<PC_BOX_SIZE);boxSelect.value=String(selectedBox!==null&&counts[selectedBox]<PC_BOX_SIZE?selectedBox:firstOpen);boxLabel.append(boxSelect);
   for(const choice of planned){const member=choice.destination==='pc'?null:draft.party[choice.destination],label=member?'Slot '+(choice.destination+1)+' · '+(choice.occupied?'Replace '+(member.nickname||member.name||'Unnamed'):'Empty'):'Send directly to PC';const option=new Option(label,String(choice.destination));option.disabled=!choice.available;select.add(option)}

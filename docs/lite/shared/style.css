@@ -866,3 +866,6 @@ body:not(.overlay)[data-draft=conflict] #publish{background:#77500b;border-color
 
 /* Adventure archive storage controls and private timeline. */
 .kd-pc-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;align-items:end;margin:10px 0}.kd-pc-controls label{min-width:0}.kd-pc-controls select,.kd-pc-controls input,.kd-pc-card select{width:100%;min-width:0;max-width:100%}.kd-pc-card select{min-height:36px}.kd-timeline-day{margin:14px 0 5px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.85rem}.kd-timeline-copy{display:grid;gap:3px;min-width:0;flex:1;overflow-wrap:anywhere}.kd-timeline-copy small:first-child{font-size:.68rem;letter-spacing:.08em;font-weight:700}.kd-timeline-copy strong{white-space:normal}#kd-timeline-more{margin-top:10px;width:100%}
+
+/* Capture feedback stays next to the action buttons, not below the acquisition options. */
+#quick-add-feedback{margin:6px 0 8px;overflow-wrap:anywhere;line-height:1.35}#quick-add-form [disabled]{cursor:wait}
