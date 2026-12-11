@@ -40,3 +40,18 @@ test('projected party migrates, exports and renders nickname, status and unknown
  m.decor.partyDisplay.style='classic';assert.match(partyMarkup(m,m.layouts.balanced.party),/class="mon /);
  m.decor.partyDisplay=cleanPartyDisplay({empty:true});assert.match(partyMarkup(m,m.layouts.balanced.party),/data-count="6"/);
 });
+
+test('Emerald Signal is opt-in, roundtrips and uses actual projected sprite renderer',async()=>{
+ const {partyMarkup,renderStage}=await import('../public/render.mjs');
+ const {themes}=await import('../public/model.mjs');
+ const s=defaults();const original=JSON.stringify(s.layouts);
+ assert.equal(s.theme.style,'rejuvenation');
+ s.theme={...themes['emerald-signal'],style:'emerald-signal'};
+ s.party[0]={...s.party[0],name:'Sample partner',level:'12',hp:84};
+ s.decor.partyDisplay.level=true;
+ const d=importDesign(exportDesign(s));assert.equal(d.theme.style,'emerald-signal');assert.deepEqual(d.theme,s.theme);assert.equal(JSON.stringify(s.layouts),original);
+ const stage={dataset:{},style:{},innerHTML:''};renderStage(stage,s,false);
+ assert.equal(stage.dataset.theme,'emerald-signal');assert.match(stage.innerHTML,/signal-stats/);assert.match(stage.innerHTML,/projected-hud/);assert.match(stage.innerHTML,/data-count="1"/);assert.match(stage.innerHTML,/aria-valuenow="84"/);assert.doesNotMatch(stage.innerHTML,/class="placeholder"/);
+ const party=partyMarkup(s,s.layouts.balanced.party);assert.match(party,/--party-cell:400px/);
+ s.theme={...themes.rejuvenation,style:'rejuvenation'};renderStage(stage,s,false);assert.equal(stage.dataset.theme,'standard');assert.doesNotMatch(stage.innerHTML,/signal-stats/);
+});
