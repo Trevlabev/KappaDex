@@ -209,3 +209,7 @@ UI Overhaul 02: clarified Record acquisition / Record & publish and Replay annou
 
 ## UI Overhaul 03 — 2026-12-11
 UI Overhaul 03: restored desktop preview size floor, compacted command strip, reset stale workspace scroll on switching workspaces. No change to saved data.
+
+
+## Output Reliability 01 — 2026-12-11
+Output Reliability 01: preserve capture-region media across ordinary publications, resynchronize refreshed output windows, transfer camera framing, and resume authorized browser audio after holding scenes. No audio auto-authorization on new output window.

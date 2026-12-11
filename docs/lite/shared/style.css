@@ -905,3 +905,6 @@ body:not(.overlay) .kd-command-strip{flex-direction:column;gap:4px}body:not(.ove
 
 /* UI Overhaul 03 — preserve the existing desktop composition acceptance floor. */
 @media(min-width:1001px) and (min-height:650px){body:not(.overlay)[data-workspace=live] .left>.preview{min-height:300px;flex:1 0 300px}body:not(.overlay)[data-workspace=live] .left>.kd-command-strip{padding-block:4px;gap:2px}body:not(.overlay)[data-workspace=live] .left>.kd-command-strip #kd-live-actions{gap:4px}body:not(.overlay)[data-workspace=live] .left>.kd-command-strip #kd-live-actions button{min-height:28px;padding:4px 6px}}
+
+/* Output Reliability 01: connected media replaces its waiting placeholder. */
+#stage [data-local-output-media=active] .placeholder{visibility:hidden}

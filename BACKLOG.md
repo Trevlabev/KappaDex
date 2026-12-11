@@ -214,3 +214,7 @@ UI Overhaul 01/02 are incremental main-only development changes. Next: assess ex
 
 ## UI Overhaul 03 — 2026-12-11
 P0: verify UI Overhaul 03 at 1366×768 using the unchanged 285px minimum stage and viewport-fit browser gate; investigate measured geometry if it fails. Continue private rehearsal only after critical failures resolved.
+
+
+## Output Reliability 01 — 2026-12-11
+Output Reliability 01 implemented: OUT-01 reload handoff, OUT-02 same-structure media continuity, OUT-03 holding scene audio preference, OUT-04 framing. Pending: actual scene layout reorders, full clean-program separation, diagnostic status, holding preload/clock, deployment verification and physical acceptance.

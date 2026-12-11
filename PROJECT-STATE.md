@@ -271,3 +271,7 @@ UI Overhaul 02: acquisition vs replay terminology, direct Scenes shortcut, persi
 
 ## UI Overhaul 03 — 2026-12-11
 UI Overhaul 03: preserve minimum desktop preview size and reset workspace scroll on actual workspace changes. Prior 81b804b Desktop browser smoke failed the 1366×768 composition geometry gate (not the new tool navigation checks); Linux and Windows runtime, Lite and static QA passed. Correction awaits CI.
+
+
+## Output Reliability 01 — 2026-12-11
+Output Reliability 01: receiver-instance handshake restores unchanged tracks after program reload; same-structure graphics updates preserve capture media nodes; camera framing synchronized; authorized browser audio resumes on gameplay return from holding scenes; waiting placeholder hidden while output video attached. No schema, OBS writes, encoder or asset changes. UI Overhaul 03 baseline passed all four workflows. New exact-commit tests pending.

@@ -161,3 +161,7 @@ UI Overhaul 02: shared source and downstream shell generated with unchanged sync
 
 ## UI Overhaul 03 — 2026-12-11
 UI Overhaul 03 updates identical shared CSS and desk controllers; browser-specific adapter and shell unchanged. Desktop sizing fix applies to Lite too. Exact-commit test and deployment evidence pending.
+
+
+## Output Reliability 01 — 2026-12-11
+Output Reliability 01 retains local same-origin explicit media handoff and graphics-only default output. Shared renderer, capture controller, output controller and CSS synchronized. New output instances require a fresh audio authorization; holding transitions within an authorized output retain preference. Latest CI and hosted behavior pending.

@@ -72,13 +72,24 @@ function patchParty(old,next){
  const handles=Array.from(old.children).filter(x=>x!==a),newHandles=Array.from(next.children).filter(x=>x!==b);
  if(handles.length===newHandles.length)for(let i=0;i<handles.length;i++)patchNode(handles[i],newHandles[i]);else{for(const h of handles)h.remove();for(const h of newHandles)old.append(h)}
 }
+// A live capture region owns transient media nodes, not serialized graphics.
+// Patch its static children and geometry without detaching an active stream.
+function patchCaptureRegion(old,next){
+ const runtimeAttr=name=>['data-local-camera','data-local-game','data-local-output-media'].includes(name);
+ for(const a of Array.from(old.attributes))if(!runtimeAttr(a.name)&&!next.hasAttribute(a.name))old.removeAttribute(a.name);
+ for(const a of Array.from(next.attributes))if(!runtimeAttr(a.name)&&old.getAttribute(a.name)!==a.value)old.setAttribute(a.name,a.value);
+ const transient=node=>node.nodeType===1&&node.matches('.local-camera-video,.local-game-video,.local-output-video,.local-camera-label');
+ const before=Array.from(old.childNodes).filter(node=>!transient(node)),after=Array.from(next.childNodes);
+ for(let i=0;i<after.length;i++){if(before[i]){if(!before[i].isEqualNode(after[i]))patchNode(before[i],after[i])}else old.append(after[i])}
+ for(const node of before.slice(after.length))node.remove();
+}
 function installStage(el,html){
  // The string-only render harness has no DOM; retain its existing contract.
  if(!el.ownerDocument){el.innerHTML=html;return}
  const t=el.ownerDocument.createElement('template');t.innerHTML=html;
  const preserved=x=>x.hasAttribute('data-starting-media')||x.hasAttribute('data-starting-countdown');const old=Array.from(el.children).filter(x=>!preserved(x)),next=Array.from(t.content.children);
  if(old.length===next.length&&old.every((x,i)=>x.nodeName===next[i].nodeName&&x.getAttribute('data-part')===next[i].getAttribute('data-part'))){
-  for(let i=0;i<old.length;i++){if(old[i].getAttribute('data-part')==="party")patchParty(old[i],next[i]);else if(!old[i].isEqualNode(next[i]))old[i].replaceWith(next[i]);}
+  for(let i=0;i<old.length;i++){const part=old[i].getAttribute('data-part');if(part==="party")patchParty(old[i],next[i]);else if(part==='game'||part==='camera')patchCaptureRegion(old[i],next[i]);else if(!old[i].isEqualNode(next[i]))old[i].replaceWith(next[i]);}
  }else{for(const child of old)child.remove();el.prepend(t.content)}
 }
 

@@ -272,3 +272,7 @@ UI Overhaul 02: source anchor and ID-preservation assertions passed; added asser
 
 ## UI Overhaul 03 — 2026-12-11
 81b804b: local runtime workflow Linux/Windows passed; Desktop Chromium smoke failed at browser-smoke.mjs:19:426 (12000ms timeout waiting for preview/stage bounds and 285px minimum at 1366×768). Focused live navigation passed. Lite downstream and static QA passed. See https://github.com/Trevlabev/KappaDex/actions/runs/48896231715. UI Overhaul 03 source correction: minimum 300px preview in desktop viewport, compact command strip, reset stale workspace scroll; existing browser gate not relaxed. Await exact-commit validation.
+
+
+## Output Reliability 01 — 2026-12-11
+UI Overhaul 03 270a1e5: four CI workflows successful (48896690486 local runtime, 48896690453 Lite, 48896690405 Studio, 48896690490 static). Output Reliability 01: exact source anchors checked; canonical/generated modified modules identical. Added Lite synthetic media assertions for node identity across publish, output reload, camera framing parity and authorized audio resume. Existing expectation of forced re-enable after holding is deliberately replaced. Runtime/browser/physical validation of this change pending; same-structure preservation only, not arbitrary scene changes.
