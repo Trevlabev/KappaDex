@@ -83,3 +83,7 @@ Opt-in broadcast theme under Settings / Broadcast details. Deep pine, moss, mute
 
 ## Emerald Signal Battle Edition — 2026-12-10
 New-project and explicit default-design preset uses Emerald Signal with 206px roster, 16:9 game/camera regions, bounded sprite-only rise (up to 52px), original masked vector texture and layered terrain bands, muted warm-metal health plates, red seams, and original K identity (fallback signature if header hidden). Existing schema-1 saved layouts/themes preserved; legacy defaults available by explicit style, default reset follows chosen theme. Existing motion and sprite frame nodes retained. Added regression checks for new default, legacy roundtrip, geometry, sprite rise and fallback logo; previous theme test imports template helpers explicitly. Visual/OBS verification pending.
+
+
+## Adventure 02 candidate — 2026-12-10
+Canonical and generated model copies have matching blob hashes. Candidate transfer functions are not invoked by either edition; existing schema and storage behavior are unchanged. Lite quota, privacy, persistence and browser regression require validation before activation.
