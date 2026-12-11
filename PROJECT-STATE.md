@@ -159,3 +159,6 @@ Connected user session showed `Live changed · export or reload draft`: editor c
 
 ## RC2 candidate — 2026-12-10 ET
 PR #6: canonical persistent PC, individual identities, atomic captures/transfers, private history/inspector, bounded broadcast batches and reload-safe unpublished queue. Same-run checksum-bound Windows native installer with side-by-side upgrades. Application commit 005b7e6d043da69d6e2b85c154feaff2b91ec41a passed all Desktop and Lite validation, including 69/69 Linux and Windows tests, Chromium, portable and native setup. Subsequent generated Lite sync a34622a05c1cffd28df72df925bbb19d3b626063 does not change canonical app code. Main unchanged; other candidate branches retained. Physical Windows/OBS and rights-cleared approved capture media remain outstanding.
+
+## Main integration — 2026-12-10
+User explicitly directed direct commits to main. Main was fast-forwarded to validated a0c580fb60db762ba92b6b888ec21733d9026e9c (Desktop run 48700889868 and Lite 48700889745 all passed). Subsequent main-only checkout launchers and native HDMI rehearsal are new changes requiring their own CI; physical devices/OBS and original production clips not verified. Earlier branches retained to avoid loss of unique work. Latest previously validated installer: https://github.com/Trevlabev/KappaDex/actions/runs/48700889868/artifacts/16481767236 .

@@ -129,3 +129,6 @@ Connected user session showed `Live changed · export or reload draft`: editor c
 
 ## 1.0.0-rc.2 candidate — 2026-12-10
 Adventure 02 / Motion 02: persistent PC, individual contextual inspection, private capture/transfer history, atomic swaps, transaction undo/redo and reload-safe pending popup IDs; procedural capture choreography, roster reactions and three additional palettes. Same-run native Windows setup with payload provenance, verified SHA-256 and version/digest-specific installation directories. Candidate validation passed; no public release promotion.
+
+## Main — live operation and checkout launch — 2026-12-10
+Quick Actions toolbar, single-click Catch & publish, optional live actions, direct popup publication, local WebM animation import with procedural fallback, HDMI device/audio selection and negotiated mode display, native OBS HDMI rehearsal, root Windows launch/update/development scripts. Main is canonical. Remote auto-updates are isolated to dev mode on 4181. Physical card/OBS acceptance and exact authored animation files remain outstanding.

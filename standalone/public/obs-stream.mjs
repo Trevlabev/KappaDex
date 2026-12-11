@@ -1,5 +1,5 @@
 // OBS streaming preparation and mixer; desktop-only, no third-party runtime.
-import {createMediaRehearsalScene,makeTransform,transformMatches} from './obs.mjs';
+import {createRehearsalScene,createMediaRehearsalScene,makeTransform,transformMatches} from './obs.mjs';
 const kind=x=>x.unversionedInputKind||x.inputKind;
 const audioKinds=new Set(['wasapi_input_capture','wasapi_output_capture','wasapi_process_output_capture','dshow_input','browser_source','ffmpeg_source','vlc_source','window_capture','game_capture']);
 async function idle(client){const [s,r]=await Promise.all([client.request('GetStreamStatus'),client.request('GetRecordStatus')]);if(s.outputActive!==false||r.outputActive!==false)throw Error('Stop streaming and recording before changing OBS.')}
@@ -40,6 +40,36 @@ export async function createStreamRehearsal(client,name,url,layout,choose,{deskt
   return{gameName:actualGame,desktopName,globalDesktop:!!globalDesktop};
  }});
 }
+// Dedicated HDMI route; existing sources are never reconfigured.
+export async function createHDMIRehearsal(client,name,url,layout,choose){
+ if(!validRect(layout?.game))throw Error('Select and publish a layout with visible gameplay.');
+ await idle(client);
+ const [kinds,all]=await Promise.all([client.request('GetInputKindList',{unversioned:true}),client.request('GetInputList')]);
+ const existing=all.inputs||[],supported=kinds.inputKinds||[],sourceName=name+' — HDMI';
+ const options=existing.filter(x=>kind(x)==='dshow_input').map(x=>({name:'Reuse '+x.inputName,value:x.inputName}));
+ if(supported.includes('dshow_input'))options.push({name:'Choose a new HDMI capture device',value:''});
+ if(!options.length)throw Error('OBS has no supported Windows video capture device source.');
+ const choice=await choose(options,'Select HDMI game source',true);if(!choice||!options.some(x=>x.value===choice.value))throw Error('HDMI source selection canceled.');
+ if(!choice.value&&existing.some(x=>x.inputName===sourceName))throw Error('Source name already exists.');
+ return createRehearsalScene(client,name,url,{prepare:async scene=>{
+  let item,actual=choice.value||sourceName;await idle(client);
+  if(choice.value)item=await client.request('CreateSceneItem',{sceneName:scene,sourceName:actual,sceneItemEnabled:true});
+  else{
+   item=await client.request('CreateInput',{sceneName:scene,inputName:sourceName,inputKind:'dshow_input',inputSettings:{deactivate_when_not_showing:true},sceneItemEnabled:false});
+   if(!Number.isSafeInteger(item.sceneItemId))throw Error('HDMI scene item ID unavailable');
+   const props=await client.request('GetInputPropertiesListPropertyItems',{inputName:sourceName,propertyName:'video_device_id'});
+   const devices=(props.propertyItems||[]).filter(x=>x.itemEnabled!==false&&typeof x.itemValue==='string'&&x.itemValue).map(x=>({name:x.itemName,value:x.itemValue}));
+   const selected=await choose(devices,'Select the HDMI capture card (not your webcam)',true);if(!selected||!devices.some(x=>x.value===selected.value))throw Error('HDMI device selection canceled.');
+   await idle(client);await client.request('SetInputSettings',{inputName:sourceName,inputSettings:{video_device_id:selected.value},overlay:true});
+   if((await client.request('GetInputSettings',{inputName:sourceName})).inputSettings?.video_device_id!==selected.value)throw Error('HDMI device readback mismatch');
+   await idle(client);await client.request('SetSceneItemEnabled',{sceneName:scene,sceneItemId:item.sceneItemId,sceneItemEnabled:true});
+  }
+  if(!Number.isSafeInteger(item.sceneItemId))throw Error('HDMI scene item ID unavailable');
+  const data={sceneName:scene,sceneItemId:item.sceneItemId},target=makeTransform(layout.game);await idle(client);await client.request('SetSceneItemTransform',{...data,sceneItemTransform:target});if(!transformMatches((await client.request('GetSceneItemTransform',data)).sceneItemTransform||{},target))throw Error('HDMI transform readback mismatch');
+  if(!((await client.request('GetSceneItemList',{sceneName:scene})).sceneItems||[]).some(x=>x.sourceName===actual&&x.sceneItemEnabled!==false))throw Error('HDMI scene item readback mismatch');
+  return {gameName:actual};
+ }});
+}
 export async function readMixer(client,scene){
  const [all,special,program,collection]=await Promise.all([client.request('GetInputList'),client.request('GetSpecialInputs'),client.request('GetCurrentProgramScene'),client.request('GetSceneCollectionList')]);
  const collectionName=collection.currentSceneCollectionName;if(typeof collectionName!=='string'||!collectionName)throw Error('OBS scene collection unavailable');
@@ -69,5 +99,6 @@ export function mountStreamControls({client,getLayout,releaseMedia,run,connect,s
  $('mixer-close').onclick=()=>mixer.close();$('mixer-refresh').onclick=()=>void refresh();$('mixer-connect').onclick=()=>{mixer.close();dialog.showModal();$('stream-password').focus()};
  $('stream-connect-only').onclick=()=>run(async()=>{const b=$('stream-connect-only'),result=$('stream-result');b.disabled=true;try{const password=$('stream-password').value;$('stream-password').value='';await connect(password);result.textContent='OBS connected. No scene or output changes made.';$('stream-open-mixer').disabled=false}catch(e){result.textContent=e.message}finally{b.disabled=false}});
  $('stream-open-mixer').onclick=()=>{dialog.close();mixer.showModal();void refresh()};
+ $('stream-hdmi-prepare').onclick=()=>run(async()=>{const result=$('stream-result'),state=getLayout();if(!state.published){result.textContent='Publish the selected layout first.';return}if(!confirm('Create a new idle OBS rehearsal scene with your selected HDMI capture card and the published KappaDex overlay? No existing source settings will be changed and no stream or recording will start.'))return;const buttons=['stream-hdmi-prepare','stream-prepare','stream-connect-only'];buttons.forEach(id=>$(id).disabled=true);try{releaseMedia();const password=$('stream-password').value;$('stream-password').value='';await connect(password);const name='KappaDex HDMI '+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,17);const done=await createHDMIRehearsal(client,name,state.overlayUrl,state.layout,choose);await selectScene(done.scene);result.textContent='Created '+done.scene+' · '+done.media.gameName+'. Verify video, resolution and HDMI audio in OBS; no output started.';$('stream-open-mixer').disabled=false}catch(e){result.textContent=e.message}finally{buttons.forEach(id=>$(id).disabled=false)}});
  $('stream-prepare').onclick=()=>run(async()=>{const button=$('stream-prepare'),result=$('stream-result'),state=getLayout();if(!state.published){result.textContent='Publish the selected layout first.';return}if(!confirm('Create a new idle OBS rehearsal scene with the selected game, camera, mic and optional desktop audio? Desktop audio can include other applications. No stream or recording will start.'))return;button.disabled=true;$('stream-connect-only').disabled=true;$('stream-open-mixer').disabled=true;try{releaseMedia();const password=$('stream-password').value;$('stream-password').value='';result.textContent='Connecting and preparing sources…';await connect(password);const name='KappaDex Stream '+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,17);const done=await createStreamRehearsal(client,name,state.overlayUrl,state.layout,choose,{desktopAudio:$('stream-desktop-audio').checked});await selectScene(done.scene);result.textContent='Created '+done.scene+'. Game: '+done.media.gameName+' · Mic: '+done.media.micName+' · Desktop audio: '+(done.media.desktopName||'not added')+'. Inspect actual video and audio in OBS. No output started.';$('stream-open-mixer').disabled=false}catch(e){result.textContent=e.message}finally{button.disabled=false;$('stream-connect-only').disabled=false}});
 }
