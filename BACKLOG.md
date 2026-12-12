@@ -262,3 +262,7 @@ Foundation 06 validate hosted protocol and browser transfer. Before any public r
 
 ## Broadcast Foundation 07 — 2026-12-11
 Next: validate durable admissions, then isolated hosted encoder worker with fixed destinations, supervised process limits and explicit credential consent. Durable single-host byte allocation is not a distributed quota, monetary spend limit or account authentication; no public rollout before these gaps are addressed.
+
+
+## Broadcast Foundation 08 — 2026-12-12
+Next validate hosted encoding and add separately reviewed worker OS isolation and private Twitch adapter, then provider deployment only with cost/authorization. Scratch leftovers block encoding startup; no automatic recovery deletion. No real ingest or distributed budgets.

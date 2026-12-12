@@ -209,3 +209,7 @@ Foundation 06 hosted digest pilot hidden unless compatible same-origin endpoint 
 
 ## Broadcast Foundation 07 — 2026-12-11
 Foundation 07 hosted pilot backend now requires explicit durable ledger initialization; frontend unchanged. Same-origin hosted digest only, no media forwarding. See HOSTED-RELAY-PILOT.md; no hosted deployment.
+
+
+## Broadcast Foundation 08 — 2026-12-12
+Optional private hosted FLV proof via npm run relay:hosted-pilot -- --encode; requires preinitialized durable ledger, compatible FFmpeg, invitation and explicit consent. Temporary file removed on successful verification, crash leftovers block startup. No forwarding. See HOSTED-RELAY-PILOT.md. Build bf08-20261212.1.

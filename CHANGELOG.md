@@ -257,3 +257,7 @@ Foundation 06: private invite-only hosted digest transport, server session/budge
 
 ## Broadcast Foundation 07 — 2026-12-11
 Foundation 07: hosted pilot requires a preinitialized private ledger; consumed invitation and reserved capacity survive restart, no automatic ledger recreation, existing writer lock reused. Browser protocol unchanged.
+
+
+## Broadcast Foundation 08 — 2026-12-12
+Foundation 08: hosted private encoding test with supervised FFmpeg worker, same durable allocation, separate mode consent, temporary FLV removed before successful receipt. Default digest mode unchanged.

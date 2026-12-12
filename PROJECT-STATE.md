@@ -319,3 +319,7 @@ Foundation 05 exact commit 4d88d13 all four CI workflows passed; Linux 93/93, re
 
 ## Broadcast Foundation 07 — 2026-12-11
 Foundation 06 ad010c0 all four workflows passed. Foundation 07 adds mandatory durable admission ledger for actual hosted pilot entrypoint, explicit exclusive initialization, same-host writer lock, hash-chained append+fsync before session issuance, restart-persistent consumed invitation hashes and reserved byte allocations, no refund and fail-closed startup. No media or Twitch key stored. No provider deployment.
+
+
+## Broadcast Foundation 08 — 2026-12-12
+Foundation 07 b559501 runtime and Studio passed. Foundation 08 adds explicit hosted FLV proof, durable-admission-gated one FFmpeg worker, fixed local output and first-second decoding, disposable scratch before success, abort/expiry cleanup, no Twitch or network forwarding. Digest default preserved. CI pending.

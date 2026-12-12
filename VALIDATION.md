@@ -326,3 +326,7 @@ Added mock receiver and target validation tests (no external egress), shared mod
 
 ## Broadcast Foundation 07 — 2026-12-11
 ad010c0 CI passed (48913298633 static, 48913298615 Lite, 48913298693 runtime, 48913298652 Studio). Added ledger tests for missing file, exclusive init, concurrent writer, configuration mismatch, restart, replay, exhaustion, truncated record, allowlist revocation and HTTP admission before issuance. New CI pending; filesystem crash/power-loss, multi-host and deployment not verified.
+
+
+## Broadcast Foundation 08 — 2026-12-12
+b559501 workflows 48915192283 and 48915192263 passed. Added real synthetic WebM HTTP-to-hosted-FFmpeg integration with durable charge before worker startup, cancellation and scratch deletion; tests for ledger requirement, mode mismatch, stale scratch and startup failure. Browser shared marker and parity updated. CI pending. No sandbox/HTTPS deployment/real Twitch test.
