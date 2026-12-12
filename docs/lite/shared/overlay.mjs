@@ -1,4 +1,5 @@
 import platform from './platform.mjs';
+import {FRONTEND_BUILD,APP_VERSION} from './diagnostics.mjs';
 import {celebrate,shouldCelebrate,publishedCatchEvents,positionCatch,createPopupQueue,syncStartingMedia,syncStartingCountdown,setStartingAudio} from './effects.mjs';
 import {cleanState,scenes,holdingScenes} from './model.mjs';
 import {renderStage,fit} from './render.mjs';
@@ -7,7 +8,7 @@ import {mountLocalOutput} from './local-output.mjs';
 const wrap=document.querySelector('#output'),stage=document.querySelector('#stage'),scene=new URLSearchParams(location.search).get('scene');
 const params=new URLSearchParams(location.search),fillEmpty=params.get('transparent')!=='1'&&(!platform.desktop||params.get('filled')==='1');
 const hasLocalMedia=!!window.opener&&/^#local-media=[0-9a-f-]{36}$/i.test(location.hash);
-const root=document.documentElement;
+const root=document.documentElement;root.dataset.frontendBuild=FRONTEND_BUILD;root.dataset.outputConnection='waiting';
 const initialView=params.get('view')==='clean'?'clean':params.get('view')==='monitor'?'monitor':hasLocalMedia||fillEmpty?'monitor':'clean';
 // The view is presentation-only. Neither switching views nor hiding controls grants audio permission.
 function setOutputView(view,remember=true){
@@ -29,9 +30,10 @@ const unlock=document.createElement('button');unlock.type='button';unlock.id='st
 function updateAudioUnlock(){unlock.hidden=local.native||!['starting','intermission'].includes(stage.dataset.scene)||stage.dataset.startingAudio!=='blocked'}
 stage.addEventListener('kd-starting-media-status',updateAudioUnlock);unlock.onclick=()=>void setStartingAudio(stage,true);
 let revision=-1,instance='',previous=null,activeLayout=null;const popups=createPopupQueue(wrap);
+window.kdProgramHealth=()=>({build:FRONTEND_BUILD,version:APP_VERSION,connection:root.dataset.outputConnection,revision:root.dataset.revision??null,scene:stage.dataset.scene||'unknown',view:root.dataset.outputView,holding:{state:stage.dataset.startingState||'off',source:stage.dataset.startingSource||'',attempt:Number(stage.dataset.startingAttempt)||0,audio:stage.dataset.startingAudio||'off'},media:window.kdLocalMediaHealth?.()||null,recording:window.kdBrowserRecordingInfo?.()||null});
 let preloaded=false;const events=platform.events(true);
-events.onerror=()=>{previous=null;popups.cancel()};
-events.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.instance===instance&&d.revision<revision)return;const s=cleanState(d.state);if(!preloaded){preloaded=true;void warmHoldingPresets(['starting-soon','be-right-back'].filter(k=>k==='starting-soon'?s.decor.startingMedia:s.decor.intermissionMedia))}instance=d.instance||'';revision=d.revision;renderStage(stage,s,false,'',scenes.includes(scene)?scene:s.scene,false,fillEmpty);syncStartingMedia(stage,local.native);syncStartingCountdown(stage,s.startingCountdown);local.attach();fit(wrap,stage);activeLayout=s.layouts[scenes.includes(scene)?scene:s.scene];const current={instance,revision,shiny:s.shiny,enabled:s.decor.celebrate,catchEnabled:s.decor.catchAlerts,catchEvent:s.catchEvent,catchBatch:s.catchBatch,holding:holdingScenes.includes(scenes.includes(scene)?scene:s.scene)};popups.update({instance,scene:scenes.includes(scene)?scene:s.scene,enabled:current.catchEnabled,holding:current.holding,theme:s.theme,layout:activeLayout,settings:s.decor.popups});const named=publishedCatchEvents(previous,current);for(const event of named)popups.push(event);if(!named.length&&!current.holding&&shouldCelebrate(previous,current))celebrate(wrap,s.theme);previous=current;document.documentElement.dataset.revision=String(revision);document.documentElement.dataset.outputTheme=s.theme.style}catch(err){console.error(err)}};
+events.onerror=()=>{root.dataset.outputConnection='disconnected';previous=null;popups.cancel()};
+events.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.instance===instance&&d.revision<revision)return;const s=cleanState(d.state);if(!preloaded){preloaded=true;void warmHoldingPresets(['starting-soon','be-right-back'].filter(k=>k==='starting-soon'?s.decor.startingMedia:s.decor.intermissionMedia))}instance=d.instance||'';revision=d.revision;renderStage(stage,s,false,'',scenes.includes(scene)?scene:s.scene,false,fillEmpty);syncStartingMedia(stage,local.native);syncStartingCountdown(stage,s.startingCountdown);local.attach();fit(wrap,stage);activeLayout=s.layouts[scenes.includes(scene)?scene:s.scene];const current={instance,revision,shiny:s.shiny,enabled:s.decor.celebrate,catchEnabled:s.decor.catchAlerts,catchEvent:s.catchEvent,catchBatch:s.catchBatch,holding:holdingScenes.includes(scenes.includes(scene)?scene:s.scene)};popups.update({instance,scene:scenes.includes(scene)?scene:s.scene,enabled:current.catchEnabled,holding:current.holding,theme:s.theme,layout:activeLayout,settings:s.decor.popups});const named=publishedCatchEvents(previous,current);for(const event of named)popups.push(event);if(!named.length&&!current.holding&&shouldCelebrate(previous,current))celebrate(wrap,s.theme);previous=current;root.dataset.outputConnection='connected';document.documentElement.dataset.revision=String(revision);document.documentElement.dataset.outputTheme=s.theme.style}catch(err){root.dataset.outputConnection='render-error';console.error(err)}};
 new ResizeObserver(()=>{fit(wrap,stage);positionCatch(wrap,activeLayout)}).observe(wrap);
 
 // Only the isolated development server exposes this endpoint.

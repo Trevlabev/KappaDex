@@ -291,3 +291,7 @@ Output Reliability 03a: corrected obsolete Lite BRB assertion to require absence
 
 ## Broadcast Foundation 01 — 2026-12-11
 Broadcast Foundation 01 adds Lite-only bounded local program-tab A/V recording: explicit browser picker, Capture Handle identity and origin verification, audio-track requirement, real MediaRecorder WebM, clean-view lock, 60 s / 64 MiB limits, Control Room/Escape stop, local download, cleanup and no uploads. No relay or live Twitch implementation. Exact physical tab capture/scene audio/picture quality remain unverified.
+
+
+## Broadcast Foundation 02 — 2026-12-11
+Broadcast Foundation 01 514a120 all four CI workflows passed. Foundation 02 adds read-only Control Room diagnostics with explicit frontend build marker, editor/program revision comparison, program connection, receiver short identifier, visible track readiness/dimensions/configured FPS, scene audio policy, holding source and attempt, and measured browser recorder average encoded A/V bitrate. No external telemetry, secrets or recording data sent. New CI pending.

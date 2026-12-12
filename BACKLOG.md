@@ -234,3 +234,7 @@ P0: validate 03a, then clean browser program A/V recording with explicit same-ta
 
 ## Broadcast Foundation 01 — 2026-12-11
 Broadcast Foundation 01 source implemented. Next: real Chromium tab-picker and captured A/V quality/scene transition test, build identity diagnostics, stream transport abstraction, local relay loopback, Twitch bandwidth test after explicit approval; hosted relay only after cost/security review. Not a separate canvas compositor; actual browser-tab capture is a reversible proof.
+
+
+## Broadcast Foundation 02 — 2026-12-11
+Foundation 02 diagnostics implemented; next verify physical browser tab recording and transport loopback. Explicit build marker must be bumped on relevant future changes; it is not the provider deployment SHA, and matching revisions alone do not prove matching adventure instance. Encoder frame drops and A/V sync remain unmeasured by browser recording.

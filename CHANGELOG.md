@@ -229,3 +229,7 @@ Corrected holding-scene media test to distinguish capture video from valid BRB v
 
 ## Broadcast Foundation 01 — 2026-12-11
 Lite adds Record 60s test in dedicated output monitor. Verify selected same-origin KappaDex tab via Capture Handle, require shared tab audio, hide controls until stop, expose local WebM download. No network streaming or persistent storage of recording.
+
+
+## Broadcast Foundation 02 — 2026-12-11
+Foundation 02: local diagnostics panel, program build and revision comparison, capture readiness, holding and audio state, measured recording throughput, copyable report. No operator data added to clean program.

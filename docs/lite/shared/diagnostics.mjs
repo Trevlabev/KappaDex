@@ -1,0 +1,24 @@
+// Read-only local diagnostics. Update the explicit frontend marker on each
+// diagnostic-affecting release; this is not a Git commit or provider deployment ID.
+export const FRONTEND_BUILD='bf02-20261211.1';
+export const APP_VERSION='1.0.0-rc.2';
+const finite=n=>Number.isFinite(n)&&n>=0?n:null;
+export function trackHealth(track,video,visible){
+ if(!visible)return{state:'hidden by scene/layout',width:null,height:null,fps:null};
+ if(!track)return{state:'not connected',width:null,height:null,fps:null};
+ const settings=track.getSettings?.()||{};
+ return{state:track.readyState!=='live'?'ended':track.muted||!track.enabled?'muted':!video||video.readyState<2?'waiting for frame':video.paused?'paused':'playing',width:finite(video?.videoWidth)||finite(settings.width),height:finite(video?.videoHeight)||finite(settings.height),fps:finite(settings.frameRate)};
+}
+export function recordingMetrics(bytes,elapsedMs,settings={},mime=''){
+ const seconds=Math.max(0,finite(elapsedMs)||0)/1000;
+ return{bytes:finite(bytes)||0,seconds:Math.round(seconds*10)/10,averageKbps:seconds>0?Math.round((finite(bytes)||0)*8/seconds/1000):null,width:finite(settings.width),height:finite(settings.height),fps:finite(settings.frameRate),mime:String(mime).slice(0,80)};
+}
+export function describeVideo(value){
+ if(!value)return'Unknown';
+ return value.state+(value.width&&value.height?' · '+value.width+'×'+value.height:'')+(value.fps?' · '+Math.round(value.fps*10)/10+' fps configured':'');
+}
+export function describeRecording(value){
+ if(!value)return'Idle';
+ const m=value.metrics;if(!m)return value.state||'Unknown';
+ return[value.state,m.width&&m.height?m.width+'×'+m.height:null,m.fps?Math.round(m.fps*10)/10+' fps capture setting':null,m.seconds+' s',Math.round(m.bytes/1024)+' KiB',m.averageKbps!==null?m.averageKbps+' kbps average (A/V)':null].filter(x=>x!==null&&x!==undefined&&x!=='').join(' · ');
+}

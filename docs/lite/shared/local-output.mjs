@@ -1,5 +1,6 @@
 // Dedicated program output opt-in. Ordinary OBS overlay never receives media.
 import {holdingScenes} from './model.mjs';
+import {trackHealth,recordingMetrics} from './diagnostics.mjs';
 import {refreshStartingMedia} from './effects.mjs';
 export function mountLocalOutput({desktop,stage}){
  const hash=location.hash.match(/^#local-media=([0-9a-f-]{36})$/i);if(!hash||!window.opener)return{attach(){},native:false};
@@ -20,8 +21,9 @@ export function mountLocalOutput({desktop,stage}){
  button.onclick=()=>{if(button.disabled)return;audioEnabled=!audioEnabled;button.textContent=audioEnabled?'Mute output audio':'Enable output audio';label.textContent=audioEnabled?'Local media output · audio enabled':'Local media output · audio off';setAudio()};
  function attach(){for(const key of ['camera','game']){const region=stage.querySelector('[data-part='+key+']');if(!region)continue;const prior=region.querySelector('video[data-output-media]');const track=tracks[key];if(prior&&track?.readyState==='live'&&prior.srcObject?.getVideoTracks()[0]===track){region.dataset.localOutputMedia='active';continue}if(prior){prior.srcObject=null;prior.remove()}if(!track||track.readyState!=='live'){delete region.dataset.localOutputMedia;continue}const el=document.createElement('video');el.dataset.outputMedia=key;el.className='local-output-video';el.autoplay=true;el.muted=true;el.playsInline=true;el.srcObject=new MediaStream([track]);region.dataset.localOutputMedia='active';region.prepend(el);void el.play().catch(()=>{if(el.isConnected&&el.parentElement===region)delete region.dataset.localOutputMedia})}}
  window.kdReceiveLocalMedia=(id,value)=>{if(id!==token||window.opener!==owner)return false;document.documentElement.dataset.cameraFit=value?.cameraFit==='cover'?'cover':'contain';for(const key of ['camera','game','audio']){const track=value?.[key];tracks[key]=track?.kind===(key==='audio'?'audio':'video')&&track.readyState==='live'?track:null}attach();setAudio();if(!value){audioEnabled=false;audio.muted=true;button.textContent='Enable output audio';label.textContent='Media disconnected · audio off'}return true};
+ window.kdLocalMediaHealth=()=>{const holding=holdingScenes.includes(stage.dataset.scene);return{receiver:window.kdLocalOutputInstance?.slice(0,8)||'',camera:trackHealth(tracks.camera,stage.querySelector('[data-output-media=camera]'),!!stage.querySelector('[data-part=camera]')),game:trackHealth(tracks.game,stage.querySelector('[data-output-media=game]'),!!stage.querySelector('[data-part=game]')),audio:holding?'suppressed by scene':!audioTrack||audioTrack.readyState!=='live'?'not shared':!audioEnabled?'not authorized':audio.muted||audio.paused?'muted or paused':'playing'}};
  const recording=mountRecording({stage,controls,tracks}),browserRecording=!desktop&&!window.kdStudio?mountBrowserRecording({stage,controls,owner}):null;setAudio();const monitor=setInterval(()=>{if(owner.closed){browserRecording?.dispose();for(const k of Object.keys(tracks))tracks[k]=null;attach();setAudio();clearInterval(monitor)}},500);
- window.addEventListener('pagehide',()=>{browserRecording?.dispose();clearInterval(monitor);delete window.kdReceiveLocalMedia;delete window.kdLocalOutputInstance;audio.srcObject=null;for(const v of stage.querySelectorAll('video'))v.srcObject=null});return{native:!!window.kdStudio,attach(){attach();setAudio();recording?.sceneChanged()}};
+ window.addEventListener('pagehide',()=>{browserRecording?.dispose();clearInterval(monitor);delete window.kdReceiveLocalMedia;delete window.kdLocalOutputInstance;delete window.kdLocalMediaHealth;audio.srcObject=null;for(const v of stage.querySelectorAll('video'))v.srcObject=null});return{native:!!window.kdStudio,attach(){attach();setAudio();recording?.sceneChanged()}};
 }
 
 // Browser program-stream proof: explicitly selected, identity-verified self-tab only.
@@ -33,7 +35,7 @@ function mountBrowserRecording({stage,controls,owner}){
  status.id='kd-browser-record-status';status.setAttribute('role','status');download.id='kd-browser-record-download';download.textContent='Download test WebM';download.hidden=true;controls.append(record,status,download);
  const handle=window.kdLocalOutputInstance;let supported=false;
  try{if(typeof devices?.getDisplayMedia==='function'&&typeof devices.setCaptureHandleConfig==='function'&&typeof MediaRecorder==='function'){devices.setCaptureHandleConfig({handle,exposeOrigin:true,permittedOrigins:[location.origin]});supported=true}}catch{}
- let session=null,url='',saved=false,bytes=0,state='idle',priorView='monitor',disposed=false;
+ let session=null,url='',saved=false,bytes=0,state='idle',priorView='monitor',disposed=false,lastMetrics=null;
  function report(next,message){state=next;status.textContent=message;record.disabled=!supported||disposed||!!session;document.documentElement.dataset.browserRecording=state}
  const stopTracks=stream=>{for(const track of stream?.getTracks()||[])track.stop()};
  const revoke=()=>{if(url)URL.revokeObjectURL(url);url='';download.hidden=true;download.removeAttribute('href');saved=false;bytes=0};
@@ -52,7 +54,7 @@ function mountBrowserRecording({stage,controls,owner}){
   clearTimeout(x.timer);clearInterval(x.identityTimer);stopTracks(x.stream);session=null;restore();
   if(disposed)return;
   if(x.discard||!x.chunks.length){report('error',x.message||'No recording saved.');return}
-  const blob=new Blob(x.chunks,{type:x.recorder.mimeType||'video/webm'});if(!blob.size||blob.size>MAX_BYTES){report('error','Recording exceeded the local test size limit.');return}
+  lastMetrics=recordingMetrics(x.size,performance.now()-x.started,x.settings,x.recorder.mimeType);const blob=new Blob(x.chunks,{type:x.recorder.mimeType||'video/webm'});if(!blob.size||blob.size>MAX_BYTES){report('error','Recording exceeded the local test size limit.');return}
   revoke();url=URL.createObjectURL(blob);bytes=blob.size;download.href=url;download.download='KappaDex-program-test-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm';download.hidden=false;
   report('ready','Test ready · '+(bytes/1048576).toFixed(2)+' MiB · download in program monitor.');
  }
@@ -60,7 +62,7 @@ function mountBrowserRecording({stage,controls,owner}){
   if(!supported||disposed||session)return;
   if(!document.documentElement.dataset.revision){report('error','Wait for the published program to load.');return}
   if(url&&!saved&&!confirm('Replace the unsaved local test recording?'))return;
-  revoke();priorView=document.documentElement.dataset.outputView||'monitor';
+  revoke();lastMetrics=null;priorView=document.documentElement.dataset.outputView||'monitor';
   const x={stream:null,recorder:null,chunks:[],size:0,timer:0,identityTimer:0,discard:false,message:''};session=x;
   document.body.classList.add('kd-browser-recording');window.kdSetOutputView?.('clean');report('requesting','Choose THIS KappaDex program tab and enable tab audio. No other source is accepted.');
   try{
@@ -71,7 +73,7 @@ function mountBrowserRecording({stage,controls,owner}){
    if(!stream.getAudioTracks().some(t=>t.readyState==='live'))throw Error('Tab audio was not shared. Retry and enable tab audio.');
    const mimeType=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
    if(!mimeType)throw Error('This browser cannot encode the WebM test format.');
-   const rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:3500000,audioBitsPerSecond:128000});x.recorder=rec;
+   const rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:3500000,audioBitsPerSecond:128000});x.recorder=rec;x.settings=video.getSettings();x.started=performance.now();
    rec.ondataavailable=e=>{if(session!==x||x.discard||!e.data?.size)return;x.size+=e.data.size;if(x.size>MAX_BYTES){finish(x,{discard:true,message:'Local recording size limit reached.'});return}x.chunks.push(e.data)};
    rec.onstop=()=>settle(x);rec.onerror=()=>finish(x,{discard:true,message:'Browser encoder failed.'});
    const identityChanged=()=>{if(session===x&&!matching(video))finish(x,{discard:true,message:'Capture source changed. Recording discarded for privacy.'})};
@@ -83,7 +85,7 @@ function mountBrowserRecording({stage,controls,owner}){
   }catch(e){if(session===x)finish(x,{discard:true,message:e?.name==='NotAllowedError'?'Tab sharing canceled or denied. Nothing recorded.':String(e?.message||'Program capture failed.').slice(0,200)})}
  }
  record.onclick=()=>void start();
- window.kdBrowserRecordingInfo=()=>({active:!!session,state,status:status.textContent,bytes});
+ window.kdBrowserRecordingInfo=()=>({active:!!session,state,status:status.textContent,bytes,metrics:session?.started?recordingMetrics(session.size,performance.now()-session.started,session.settings,session.recorder.mimeType):lastMetrics});
  window.kdStopBrowserRecording=()=>{if(session)finish(session,{discard:state==='requesting',message:state==='requesting'?'Tab selection canceled.':''})};
  const escape=e=>{if(e.key==='Escape'&&session){e.preventDefault();window.kdStopBrowserRecording()}};
  document.addEventListener('keydown',escape);

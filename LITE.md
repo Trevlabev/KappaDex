@@ -181,3 +181,7 @@ Direct Twitch transmission is not implemented in Lite. Installation-free OBS-fre
 
 ## Broadcast Foundation 01 — 2026-12-11
 Broadcast Foundation 01 requires a Chromium browser supporting Capture Handle and MediaRecorder. Explicitly select the current KappaDex program tab and share tab audio. Local test only, 60 s / 64 MiB maximum, no upload. Browser support and real self-tab media quality need physical validation; unsupported browsers fail closed.
+
+
+## Broadcast Foundation 02 — 2026-12-11
+Foundation 02 local diagnostics, no uploads or credentials. Build marker bf02-20261211.1 identifies this frontend increment, not the actual Git SHA or deployment. Browser capture FPS is a settings value, not measured encoder FPS; recorded throughput derived from bytes/time.

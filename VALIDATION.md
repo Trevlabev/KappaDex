@@ -292,3 +292,7 @@ e0c83d1 exact-commit CI all passed (48901716554 static, 48901716633 Lite, 489017
 
 ## Broadcast Foundation 01 — 2026-12-11
 Added Lite synthetic browser-picker test using actual canvas/AudioContext tracks and MediaRecorder: wrong-source rejection, track shutdown, clean-view lock, valid WebM header and nontrivial size, stop from editor. Source anchors and shared parity checked. Browser tests pending; synthetic source does not prove physical tab picker or audiovisual fidelity. No actual Twitch ingest performed.
+
+
+## Broadcast Foundation 02 — 2026-12-11
+514a120 workflows 48904609803, 48904609639, 48904609656, 48904609663 passed. Added browser assertions for program diagnostics, matching build/revision, absent panel in output, measured bytes/time/bitrate and scene audio suppression. New CI pending; physical capture and hosting unverified.
