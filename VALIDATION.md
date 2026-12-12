@@ -310,3 +310,7 @@ Added node loopback receiver tests for cross-origin, concurrent sessions, sequen
 78a0dd2 CI all passed (48906168004 Lite, 48906168060 Studio, 48906167899 static, 48906167954 runtime). New integration test generates synthetic WebM, sends ordered HTTP chunks through actual receiver to FFmpeg, checks FLV signature, H.264/AAC decode receipt, SHA-256, abort cleanup, one verified output cap. New CI pending; real browser capture and Twitch ingest not tested.
 
 Fixture correction: FFmpeg's VP8 encoder is named libvpx (not libvpx-vp8); confirmed via local FFmpeg encoder enumeration. Production encoder configuration unchanged.
+
+
+## Foundation 04a — 2026-12-11
+Linux runtime 48907472239 failed at FFmpeg capability preflight, before conversion. Windows runtime and browser smoke passed; prior Lite/static/Studio passed. Provision FFmpeg explicitly on the Linux runner; retain the required integration assertion. New CI pending.

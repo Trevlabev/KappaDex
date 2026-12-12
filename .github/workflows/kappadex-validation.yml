@@ -40,6 +40,11 @@ jobs:
           node --check public/app.mjs
           node --check public/render.mjs
           node --check public/overlay.mjs
+      - name: Install CI encoder for actual FLV integration
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
       - name: Model and HTTP integration
         working-directory: standalone
         run: npm test
