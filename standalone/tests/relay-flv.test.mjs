@@ -21,7 +21,7 @@ test('real WebM over loopback converts to verified H264/AAC FLV; abort removes i
  const send=(action,headers={},body)=>fetch(base+action,{method:'POST',headers:{Origin:origin,'X-KD-Relay':'1',...headers},body});
  try{
   const sample=path.join(root,'sample.webm');
-  await exec(encoder,['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=320x180:rate=15','-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t','2','-c:v','libvpx-vp8','-threads','2','-c:a','libopus','-f','webm','-n',sample],{timeout:20000,windowsHide:true});
+  await exec(encoder,['-hide_banner','-loglevel','error','-f','lavfi','-i','testsrc2=size=320x180:rate=15','-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t','2','-c:v','libvpx','-threads','2','-c:a','libopus','-f','webm','-n',sample],{timeout:20000,windowsHide:true});
   const bytes=await readFile(sample);
   const canceled=await(await send('start')).json();assert.equal(canceled.mode,'flv');
   assert.equal((await send('abort',{'X-KD-Session':canceled.session})).status,200);
