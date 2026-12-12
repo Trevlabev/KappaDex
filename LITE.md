@@ -217,3 +217,7 @@ Optional private hosted FLV proof via npm run relay:hosted-pilot -- --encode; re
 
 ## Broadcast Foundation 09 — 2026-12-12
 Optional operator-bound hosted Twitch test mode (private staging only); invitation and separate consent, no browser Twitch key or destination, mandatory test flag. Not deployed. See HOSTED-RELAY-PILOT.md. Build bf09-20261212.1.
+
+
+## Broadcast Foundation 10 — 2026-12-12
+Foundation 10 backend-only deployment preparation. Static Lite unchanged, private staging origin separate storage; no public route. See RELAY-DEPLOYMENT.md and HOSTED-RELAY-PILOT.md.

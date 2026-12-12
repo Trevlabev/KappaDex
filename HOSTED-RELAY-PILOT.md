@@ -1,4 +1,4 @@
-# Hosted relay pilot — Foundation 09
+# Hosted relay pilot — Foundation 10
 
 Status: development source only; no deployment or Twitch forwarding.
 
@@ -19,6 +19,9 @@ Run `npm run relay:hosted-pilot -- --encode` instead of digest mode, using the s
 
 ## Optional operator-bound hosted Twitch bandwidth test (NOT public streaming)
 Run the private pilot with `--twitch-test` instead of `--encode`, after approved isolated staging and explicit operator authorization. Provision the destination account's key in KAPPADEX_RELAY_TWITCH_KEY via the host's secret mechanism (never commit or paste a key in chat). The server reads and deletes that environment entry, binds the worker to one fixed Twitch RTMPS bandwidth-test endpoint, consumes the credential once, and requires exact hosted-test consent plus a durable invitation admission. The browser supplies no Twitch key or destination. The operator must tell the invited tester which channel receives the media. No public broadcast flag exists. This is a single-account pilot, not Twitch OAuth or multi-user account authorization. FFmpeg arguments still expose the key to privileged host inspection; deleting a JS reference or environment entry does not guarantee memory erasure or removal from OS process metadata. Do not use a shared/untrusted host. Child environment is allowlisted; process cleanup failure disables admission. Check Inspector independently; completion is not independent Twitch ingest verification. No real Twitch test or deployment performed.
+
+## Deployment readiness
+See [RELAY-DEPLOYMENT.md](RELAY-DEPLOYMENT.md) and the example files under standalone/deploy/ for a private staging unit, nginx limits, optional systemd credential override, loopback-only health and emergency shutdown. No infrastructure is provisioned. Default route is deny-all; default service mode is digest. The operator must approve and verify the actual host, isolation, certificate, route, egress, budget and Twitch test separately.
 
 ## Production gates
 Actual HTTPS provider deployment, authenticated account ownership and revocation, persistent atomic quota ledger with hard spending ceiling across restarts/replicas, ingress and denial-of-service controls, media worker sandbox and credential isolation, provider cost review, Twitch Inspector physical acceptance, privacy notice/retention, long-duration tests and explicit release authorization. Digest receipt proves identical bytes received, not audio/video quality, transcoding or Twitch delivery.

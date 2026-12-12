@@ -1,0 +1,6 @@
+# Optional reviewed override, NOT installed by default. Use for private test only.
+# /etc/systemd/system/kappadex-relay.service.d/20-twitch-test.conf
+[Service]
+LoadCredential=twitch-key:/etc/kappadex-relay/secrets/twitch-key
+ExecStart=
+ExecStart=/usr/bin/node /opt/kappadex/current/standalone/relay-hosted-server.mjs --twitch-test

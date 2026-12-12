@@ -270,3 +270,7 @@ Next validate hosted encoding and add separately reviewed worker OS isolation an
 
 ## Broadcast Foundation 09 — 2026-12-12
 Next validate hosted adapter, review process isolation and provider costs, then private deployment only after authorization. Single operator channel is not multi-account OAuth; key remains visible to privileged process inspection. Actual ingest acceptance outstanding.
+
+
+## Broadcast Foundation 10 — 2026-12-12
+Next: verify runtime tests and actual staging host configuration; request explicit approval for private host/cost if needed. Then real browser/Twitch Inspector test and emergency stop. No public release; OS enforcement and egress need physical evidence.

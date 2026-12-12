@@ -1,0 +1,49 @@
+# Example only. Install explicitly on an approved Linux staging host.
+# Dedicated system user kappadex-relay, immutable checkout /opt/kappadex/current.
+[Unit]
+Description=KappaDex private hosted relay pilot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kappadex-relay
+Group=kappadex-relay
+WorkingDirectory=/opt/kappadex/current/standalone
+EnvironmentFile=/etc/kappadex-relay/pilot.env
+Environment=KAPPADEX_RELAY_LEDGER_DIR=/var/lib/kappadex-relay
+ExecStart=/usr/bin/node /opt/kappadex/current/standalone/relay-hosted-server.mjs
+StateDirectory=kappadex-relay
+StateDirectoryMode=0700
+UMask=0077
+Restart=no
+RuntimeMaxSec=30min
+TimeoutStopSec=15s
+KillMode=control-group
+SendSIGKILL=yes
+CPUQuota=200%
+MemoryMax=2G
+MemorySwapMax=0
+TasksMax=64
+LimitNOFILE=256
+LimitCORE=0
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectProc=invisible
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=
+LockPersonality=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

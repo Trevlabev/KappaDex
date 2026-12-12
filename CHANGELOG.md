@@ -265,3 +265,7 @@ Foundation 08: hosted private encoding test with supervised FFmpeg worker, same 
 
 ## Broadcast Foundation 09 — 2026-12-12
 Foundation 09 adds explicit hosted Twitch bandwidth-test-only mode behind existing durable authorization; browser invitation only; no public mode.
+
+
+## Broadcast Foundation 10 — 2026-12-12
+Foundation 10 adds private staging deployment templates, local health endpoint, systemd credential support and operational acceptance/rollback runbook.

@@ -83,5 +83,5 @@ export function createHostedRelay({origin,inviteHashes,maxConcurrent=1,maxProces
   }catch{remove(x);json(res,400,{error:'Invalid media; session closed'})}finally{x.busy=false}
   return true
  }
- return{handle,async dispose(){disposed=true;const pending=[...sessions.values()].map(remove);invites.length=0;await Promise.all([...pending,...[...retiring].map(x=>x.cleanup)])}}
+ return{handle,health(){expire();const durable=ledger?.snapshot?.();return{healthy:!disposed&&!cleanupFailed&&(!ledger||durable?.healthy===true),available:available(),mode,activeSessions:sessions.size,retiringWorkers:retiring.size,reservedBytes:durable?.reserved??reserved,budgetBytes:durable?.budget??maxProcessBytes}},async dispose(){disposed=true;const pending=[...sessions.values()].map(remove);invites.length=0;await Promise.all([...pending,...[...retiring].map(x=>x.cleanup)])}}
 }

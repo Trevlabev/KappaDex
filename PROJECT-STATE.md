@@ -327,3 +327,7 @@ Foundation 07 b559501 runtime and Studio passed. Foundation 08 adds explicit hos
 
 ## Broadcast Foundation 09 — 2026-12-12
 Foundation 08 6b2c773 all four workflows passed. Foundation 09 implements operator-bound hosted Twitch bandwidth-test mode, one-use credential, fixed RTMPS/test flag, durable admission, no client-supplied Twitch credential or destination, restricted child environment and strict cleanup. No actual Twitch egress or deployment.
+
+
+## Broadcast Foundation 10 — 2026-12-12
+Foundation 09 22a6174 all four workflows passed. Foundation 10 adds loopback-only redacted health, bounded operator credential reader supporting systemd LoadCredential, Linux service resource/hardening template, fail-closed nginx staging route, cost and shutdown runbook. No frontend changes, deployment or purchase.

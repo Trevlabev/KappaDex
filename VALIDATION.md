@@ -334,3 +334,7 @@ b559501 workflows 48915192283 and 48915192263 passed. Added real synthetic WebM 
 
 ## Broadcast Foundation 09 — 2026-12-12
 6b2c773 workflows 48965193097, 48965193044, 48965193087, 48965193043 passed. New hosted test uses mock encoder only, checks durable reservation before key use, exact consent, rejected credential body, one-use factory, numeric telemetry, receipt redaction and cleanup. CI pending; no TLS/real ingest/host sandbox verified.
+
+
+## Broadcast Foundation 10 — 2026-12-12
+22a6174 all workflows passed (49030424246 static, 49030424306 Lite, 49030424212 runtime, 49030424364 Studio). New tests cover bounded credential file, ambiguous source, health authorization, redaction and exhausted-but-healthy state. New CI pending. Templates not applied, actual OS/proxy/TLS/provider/Twitch unverified.
