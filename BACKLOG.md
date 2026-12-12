@@ -246,3 +246,7 @@ Resolve Foundation 02 diagnostic timing regression before promotion. Retain actu
 
 ## Broadcast Foundation 03 — 2026-12-11
 Next: validate actual localhost loopback in CI and physical Chromium; then supervised FFmpeg remux/transcode to a local file/FLV sink, private Twitch test with explicit credentials/consent. No public relay endpoints or hosted infrastructure.
+
+
+## Broadcast Foundation 04 — 2026-12-11
+Foundation 04: validate real WebM HTTP chunks to local FLV and abort cleanup. Next: physical browser FLV test, bounded private Twitch ingest design and explicit user authorization, hosted relay auth/cost review. Encoder tests require FFmpeg on Linux CI; optional on other hosts. Packaging remains source-checkout development only.

@@ -241,3 +241,7 @@ Refresh program diagnostics after successful media handshake, including output r
 
 ## Broadcast Foundation 03 — 2026-12-11
 Foundation 03 adds opt-in localhost-only relay QA (npm run relay:loopback), bounded sequential media transport and SHA-256 receipt, no media persisted by relay. Local WebM download retained.
+
+
+## Broadcast Foundation 04 — 2026-12-11
+Foundation 04 adds local FLV conversion with existing FFmpeg, fixed 720p30 profile, bounded process supervision and local verified receipt. Aborted/incomplete output removed; successful artifact kept in private temp location and printed in relay terminal. No Twitch transmission.

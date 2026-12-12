@@ -3,14 +3,14 @@ const PATH='/lite/__relay/',MAX_CHUNK=2*1024*1024,MAX_PENDING=8*1024*1024,MAX_TO
 export function loopbackAllowed(){return location.protocol==='http:'&&location.hostname==='127.0.0.1'}
 export async function probeLoopback(){
  if(!loopbackAllowed())return false;
- try{const r=await fetch(PATH+'status',{cache:'no-store',signal:AbortSignal.timeout(2000)});return r.ok&&(await r.json()).protocol==='kd-loopback-v1'}catch{return false}
+ try{const r=await fetch(PATH+'status',{cache:'no-store',signal:AbortSignal.timeout(2000)});if(!r.ok)return false;const info=await r.json();return info.protocol==='kd-loopback-v1'&&info.available!==false?{mode:info.mode==='flv'?'flv':'digest'}:false}catch{return false}
 }
 export async function openLoopbackTransport({onError=()=>{},isValid=()=>true}={}){
  if(!loopbackAllowed())throw Error('Loopback transport is restricted to the local development server.');
  const controller=new AbortController();
  async function request(action,session='',body=null,seq=null,signal=controller.signal){
   const headers={'X-KD-Relay':'1'};if(session)headers['X-KD-Session']=session;if(seq!==null)headers['X-KD-Sequence']=String(seq);if(body)headers['Content-Type']='application/octet-stream';
-  const response=await fetch(PATH+action,{method:'POST',headers,body,cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(5000)])});
+  const response=await fetch(PATH+action,{method:'POST',headers,body,cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(action==='finish'?35000:5000)])});
   if(!response.ok)throw Error('Loopback '+action+' failed (HTTP '+response.status+').');
   return response.json()
  }
@@ -28,7 +28,7 @@ export async function openLoopbackTransport({onError=()=>{},isValid=()=>true}={}
  }
  async function finish(){
   if(error)throw error;if(closed||finishing)throw Error('Loopback session is closed.');finishing=true;
-  try{await tail;if(error||closed)throw error||Error('Loopback session aborted.');if(!isValid())throw Error('Capture identity changed.');const receipt=await request('finish',id);if(receipt.bytes!==total||receipt.chunks!==next||!(/^[a-f0-9]{64}$/.test(receipt.sha256)))throw Error('Loopback receipt mismatch.');closed=true;return receipt}catch(e){void abort();throw e}
+  try{await tail;if(error||closed)throw error||Error('Loopback session aborted.');if(!isValid())throw Error('Capture identity changed.');const receipt=await request('finish',id);if(receipt.bytes!==total||receipt.chunks!==next||!(/^[a-f0-9]{64}$/.test(receipt.sha256)))throw Error('Loopback receipt mismatch.');if(opened.mode==='flv'&&(!receipt.encoding||receipt.encoding.format!=='flv'||receipt.encoding.video!=='h264'||receipt.encoding.audio!=='aac'||receipt.encoding.bytes<1000))throw Error('FLV verification receipt missing.');closed=true;return receipt}catch(e){void abort();throw e}
  }
  return{push,finish,abort,stats:()=>({pendingBytes:pending,sentBytes:acked,acknowledgedChunks:chunks})}
 }

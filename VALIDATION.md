@@ -304,3 +304,7 @@ Added Lite synthetic browser-picker test using actual canvas/AudioContext tracks
 
 ## Broadcast Foundation 03 — 2026-12-11
 Added node loopback receiver tests for cross-origin, concurrent sessions, sequence, chunk size, digest, expiry and abort; Lite browser synthetic MediaRecorder test transmits real WebM chunks and compares digest. Source parity checked; CI and actual browser capture pending. 02a still awaiting exact commit checks.
+
+
+## Broadcast Foundation 04 — 2026-12-11
+78a0dd2 CI all passed (48906168004 Lite, 48906168060 Studio, 48906167899 static, 48906167954 runtime). New integration test generates synthetic WebM, sends ordered HTTP chunks through actual receiver to FFmpeg, checks FLV signature, H.264/AAC decode receipt, SHA-256, abort cleanup, one verified output cap. New CI pending; real browser capture and Twitch ingest not tested.

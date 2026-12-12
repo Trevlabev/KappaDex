@@ -5,7 +5,10 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {createLoopbackReceiver} from './relay-loopback.mjs';
-const root=fileURLToPath(new URL('../docs/lite/',import.meta.url)),relay=createLoopbackReceiver();
+import {createFlvEncoder,verifyRelayEncoder} from './relay-flv.mjs';
+const encode=process.argv.includes('--encode'),encoder=process.env.KAPPADEX_FFMPEG||'ffmpeg';
+if(encode&&(encoder!=='ffmpeg'&&!path.isAbsolute(encoder)||!await verifyRelayEncoder(encoder))){console.error('Local FLV test requires an existing compatible FFmpeg executable (libx264/AAC). Set KAPPADEX_FFMPEG to its absolute path or install FFmpeg on PATH. No download attempted.');process.exit(1)}
+const root=fileURLToPath(new URL('../docs/lite/',import.meta.url)),relay=createLoopbackReceiver({openEncoder:encode?()=>createFlvEncoder({encoder,onVerified:(file,receipt)=>console.log('Verified local FLV: '+file+' ('+receipt.bytes+' bytes). One successful conversion per server run.')}):null});
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.ttf':'font/ttf','.bin':'application/octet-stream','.txt':'text/plain; charset=utf-8'};
 const server=http.createServer(async(req,res)=>{
  try{
@@ -18,5 +21,5 @@ const server=http.createServer(async(req,res)=>{
  }catch{if(!res.headersSent)res.writeHead(404);res.end()}
 });
 server.requestTimeout=10000;server.headersTimeout=5000;
-server.listen(4317,'127.0.0.1',()=>console.log('KappaDex Lite local relay QA only: http://127.0.0.1:4317/lite/ — separate browser storage, no Twitch or uploads beyond localhost.'));
-server.on('close',()=>relay.dispose());
+server.listen(4317,'127.0.0.1',()=>console.log('KappaDex Lite local '+(encode?'FLV encoder':'digest relay')+' QA: http://127.0.0.1:4317/lite/ — separate browser storage, no Twitch or uploads beyond localhost.'));
+server.on('close',()=>relay.dispose());for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>{relay.dispose();server.close();server.closeAllConnections?.()});

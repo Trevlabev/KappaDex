@@ -54,13 +54,13 @@ function mountBrowserRecording({stage,controls,owner}){
  async function settle(x){
   if(session!==x||x.settling)return;x.settling=true;
   clearTimeout(x.timer);clearInterval(x.identityTimer);
-  if(x.transport){try{if(x.discard)await x.transport.abort();else{const receipt=await x.transport.finish();const blob=new Blob(x.chunks),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');if(receipt.sha256!==hash||receipt.bytes!==blob.size)throw Error('Loopback integrity verification failed.');lastRelay={...receipt,verified:true}}}catch(e){x.discard=true;x.message=String(e?.message||'Loopback failed.').slice(0,200);void x.transport.abort()}}
+  if(x.transport){try{if(x.discard)await x.transport.abort();else{const receipt=await x.transport.finish();const blob=new Blob(x.chunks),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');if(receipt.sha256!==hash||receipt.bytes!==blob.size)throw Error('Loopback integrity verification failed.');lastRelay={...receipt,verified:true};if(receipt.encoding)relayButton.hidden=true}}catch(e){x.discard=true;x.message=String(e?.message||'Loopback failed.').slice(0,200);void x.transport.abort()}}
   if(session!==x)return;stopTracks(x.stream);session=null;restore();
   if(disposed)return;
   if(x.discard||!x.chunks.length){report('error',x.message||'No recording saved.');return}
   lastMetrics=recordingMetrics(x.size,performance.now()-x.started,x.settings,x.recorder.mimeType);const blob=new Blob(x.chunks,{type:x.recorder.mimeType||'video/webm'});if(!blob.size||blob.size>MAX_BYTES){report('error','Recording exceeded the local test size limit.');return}
   revoke();url=URL.createObjectURL(blob);bytes=blob.size;download.href=url;download.download='KappaDex-program-test-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm';download.hidden=false;
-  report('ready',(lastRelay?'Local relay verified · '+lastRelay.chunks+' chunks · ':'Test ready · ')+(bytes/1048576).toFixed(2)+' MiB · download in program monitor.');
+  report('ready',(lastRelay?.encoding?'Local FLV verified · H.264/AAC · ':lastRelay?'Local relay verified · '+lastRelay.chunks+' chunks · ':'Test ready · ')+(bytes/1048576).toFixed(2)+' MiB · download in program monitor.');
  }
  async function start(relayMode=false){
   if(!supported||disposed||session)return;
@@ -89,7 +89,7 @@ function mountBrowserRecording({stage,controls,owner}){
    report('recording',(relayMode?'Local relay A/V test · ':'Recording local A/V test · ')+'max 60 seconds · Escape or Control Room stops.');
   }catch(e){if(session===x)finish(x,{discard:true,message:e?.name==='NotAllowedError'?'Tab sharing canceled or denied. Nothing recorded.':String(e?.message||'Program capture failed.').slice(0,200)})}
  }
- record.onclick=()=>void start();relayButton.onclick=()=>void start(true);void probeLoopback().then(available=>{if(!disposed)relayButton.hidden=!available});
+ record.onclick=()=>void start();relayButton.onclick=()=>void start(true);void probeLoopback().then(available=>{if(!disposed){relayButton.hidden=!available;if(available?.mode==='flv'){relayButton.textContent='Local FLV test';relayButton.title='Convert verified program media to a local H.264/AAC FLV file. No Twitch transmission. Find the verified path in the relay terminal.'}}});
  window.kdBrowserRecordingInfo=()=>({active:!!session,state,status:status.textContent,bytes,relay:session?.transport?.stats()||lastRelay,metrics:session?.started?recordingMetrics(session.size,performance.now()-session.started,session.settings,session.recorder.mimeType):lastMetrics});
  window.kdStopBrowserRecording=()=>{if(session)finish(session,{discard:state==='requesting',message:state==='requesting'?'Tab selection canceled.':''})};
  const escape=e=>{if(e.key==='Escape'&&session){e.preventDefault();window.kdStopBrowserRecording()}};
