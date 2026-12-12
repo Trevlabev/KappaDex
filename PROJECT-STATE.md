@@ -307,3 +307,7 @@ Broadcast Foundation 03: separate localhost QA server, browser transport, bounde
 
 ## Broadcast Foundation 04 — 2026-12-11
 Foundation 03 78a0dd2 all four workflows passed. Foundation 04 adds optional fixed-profile supervised FFmpeg FLV output on localhost only. Explicit npm run relay:encode, existing encoder required; 720p30 H.264/AAC, bounded stdin, private temp file, decode check first second, no overwrite, one verified file per server run. Digest-only mode retained. No Twitch key, RTMP URL or network egress. New CI pending.
+
+
+## Broadcast Foundation 05 — 2026-12-11
+Foundation 05 source: explicit localhost Twitch bandwidth-test mode, fixed RTMPS ingest and mandatory test flag, password field/confirmation, bounded session, numeric encoder progress, no persistent credentials or public-mode switch. Actual Twitch not contacted. CI 04a separately provisions FFmpeg; validation pending.

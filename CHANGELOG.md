@@ -245,3 +245,7 @@ Foundation 03 adds opt-in localhost-only relay QA (npm run relay:loopback), boun
 
 ## Broadcast Foundation 04 — 2026-12-11
 Foundation 04 adds local FLV conversion with existing FFmpeg, fixed 720p30 profile, bounded process supervision and local verified receipt. Aborted/incomplete output removed; successful artifact kept in private temp location and printed in relay terminal. No Twitch transmission.
+
+
+## Broadcast Foundation 05 — 2026-12-11
+Foundation 05 adds npm run relay:twitch-test, explicit credentials and consent, mandatory bandwidth flag, fixed secure ingest and bounded process supervision; no public broadcast.

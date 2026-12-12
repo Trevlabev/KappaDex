@@ -11,11 +11,12 @@ export async function verifyRelayEncoder(exe){
  try{const r=await run(exe,['-hide_banner','-encoders']);return /\blibx264\b/.test(r.stdout)&&/\baac\b/.test(r.stdout)}catch{return false}
 }
 function timed(promise,ms,message){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms)})]).finally(()=>clearTimeout(timer))}
+export function relayEncodingArgs(){return ['-hide_banner','-loglevel','error','-nostdin','-xerror','-max_alloc','134217728','-filter_threads','2','-threads','2','-protocol_whitelist','pipe','-f','matroska','-i','pipe:0','-map','0:v:0','-map','0:a:0','-vf','scale=1280:720:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30','-c:v','libx264','-preset','veryfast','-threads','2','-pix_fmt','yuv420p','-g','60','-keyint_min','60','-sc_threshold','0','-b:v','3500k','-maxrate','3500k','-bufsize','7000k','-c:a','aac','-b:a','128k','-ar','48000','-ac','2','-af','aresample=async=1:first_pts=0']}
 export async function createFlvEncoder({encoder='ffmpeg',root=os.tmpdir(),onVerified=()=>{}}={}){
  if(encoder!=='ffmpeg'&&!path.isAbsolute(encoder))throw Error('Use an absolute FFmpeg executable path.');
  const space=await statfs(root);if(Number(space.bavail)*Number(space.bsize)<256*1024*1024)throw Error('Insufficient local disk space for encoding test.');
  const dir=await mkdtemp(path.join(root,'kappadex-flv-')),file=path.join(dir,'program.flv');
- const args=['-hide_banner','-loglevel','error','-nostdin','-xerror','-max_alloc','134217728','-filter_threads','2','-threads','2','-protocol_whitelist','pipe','-f','matroska','-i','pipe:0','-map','0:v:0','-map','0:a:0','-vf','scale=1280:720:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30','-c:v','libx264','-preset','veryfast','-threads','2','-pix_fmt','yuv420p','-g','60','-keyint_min','60','-sc_threshold','0','-b:v','3500k','-maxrate','3500k','-bufsize','7000k','-c:a','aac','-b:a','128k','-ar','48000','-ac','2','-af','aresample=async=1:first_pts=0','-t','65','-fs',String(MAX_OUTPUT),'-f','flv','-n',file];
+ const args=[...relayEncodingArgs(),'-t','65','-fs',String(MAX_OUTPUT),'-f','flv','-n',file];
  let child;
  try{child=spawn(encoder,args,{stdio:['pipe','ignore','pipe'],shell:false,windowsHide:true})}catch(e){await rm(dir,{recursive:true,force:true});throw e}
  let exited=false,aborted=false,retained=false,verified=null,cleanup=null,finishing=false;

@@ -197,3 +197,7 @@ Run from standalone: npm run relay:loopback; visit http://127.0.0.1:4317/lite/ (
 
 ## Broadcast Foundation 04 — 2026-12-11
 Run npm run relay:encode from source checkout standalone with compatible FFmpeg on PATH or absolute KAPPADEX_FFMPEG. Open localhost:4317/lite/ and use Local FLV test. No automatic download, external relay, stream key or network destination. Verified local file path appears in terminal; one successful FLV per server run, restart intentionally for another. Digest-only npm run relay:loopback unchanged. Frontend marker bf04-20261211.1.
+
+
+## Broadcast Foundation 05 — 2026-12-11
+From full source checkout standalone: npm run relay:twitch-test; open http://127.0.0.1:4317/lite/ (separate local storage). Open program monitor, enter key in password field, confirm, select verified program tab with audio. Max 60s; mandatory bandwidthtest=true, RTMPS, no live mode. Confirm ingest separately at https://inspector.twitch.tv/. Key not persisted by app; FFmpeg process arguments may be visible locally. No hosted relay.

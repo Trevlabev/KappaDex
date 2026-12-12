@@ -250,3 +250,7 @@ Next: validate actual localhost loopback in CI and physical Chromium; then super
 
 ## Broadcast Foundation 04 — 2026-12-11
 Foundation 04: validate real WebM HTTP chunks to local FLV and abort cleanup. Next: physical browser FLV test, bounded private Twitch ingest design and explicit user authorization, hosted relay auth/cost review. Encoder tests require FFmpeg on Linux CI; optional on other hosts. Packaging remains source-checkout development only.
+
+
+## Broadcast Foundation 05 — 2026-12-11
+P0 validate Linux FLV and mock Twitch tests; physical Chromium and private Twitch Inspector test remain explicit operator actions. Key passed to FFmpeg process arguments, visible to sufficiently privileged local inspection; not persisted or logged by app. Hosted relay not implemented.

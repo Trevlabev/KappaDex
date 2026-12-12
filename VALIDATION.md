@@ -314,3 +314,7 @@ Fixture correction: FFmpeg's VP8 encoder is named libvpx (not libvpx-vp8); confi
 
 ## Foundation 04a — 2026-12-11
 Linux runtime 48907472239 failed at FFmpeg capability preflight, before conversion. Windows runtime and browser smoke passed; prior Lite/static/Studio passed. Provision FFmpeg explicitly on the Linux runner; retain the required integration assertion. New CI pending.
+
+
+## Broadcast Foundation 05 — 2026-12-11
+Added mock receiver and target validation tests (no external egress), shared module parity. Official references https://dev.twitch.tv/docs/video-broadcast/ and https://dev.twitch.tv/docs/video-broadcast/reference/ingest. RTMPS TLS backend compatibility and actual Inspector ingest unverified. CI pending.
