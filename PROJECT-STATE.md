@@ -323,3 +323,7 @@ Foundation 06 ad010c0 all four workflows passed. Foundation 07 adds mandatory du
 
 ## Broadcast Foundation 08 — 2026-12-12
 Foundation 07 b559501 runtime and Studio passed. Foundation 08 adds explicit hosted FLV proof, durable-admission-gated one FFmpeg worker, fixed local output and first-second decoding, disposable scratch before success, abort/expiry cleanup, no Twitch or network forwarding. Digest default preserved. CI pending.
+
+
+## Broadcast Foundation 09 — 2026-12-12
+Foundation 08 6b2c773 all four workflows passed. Foundation 09 implements operator-bound hosted Twitch bandwidth-test mode, one-use credential, fixed RTMPS/test flag, durable admission, no client-supplied Twitch credential or destination, restricted child environment and strict cleanup. No actual Twitch egress or deployment.

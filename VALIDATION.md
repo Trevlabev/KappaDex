@@ -330,3 +330,7 @@ ad010c0 CI passed (48913298633 static, 48913298615 Lite, 48913298693 runtime, 48
 
 ## Broadcast Foundation 08 — 2026-12-12
 b559501 workflows 48915192283 and 48915192263 passed. Added real synthetic WebM HTTP-to-hosted-FFmpeg integration with durable charge before worker startup, cancellation and scratch deletion; tests for ledger requirement, mode mismatch, stale scratch and startup failure. Browser shared marker and parity updated. CI pending. No sandbox/HTTPS deployment/real Twitch test.
+
+
+## Broadcast Foundation 09 — 2026-12-12
+6b2c773 workflows 48965193097, 48965193044, 48965193087, 48965193043 passed. New hosted test uses mock encoder only, checks durable reservation before key use, exact consent, rejected credential body, one-use factory, numeric telemetry, receipt redaction and cleanup. CI pending; no TLS/real ingest/host sandbox verified.

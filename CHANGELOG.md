@@ -261,3 +261,7 @@ Foundation 07: hosted pilot requires a preinitialized private ledger; consumed i
 
 ## Broadcast Foundation 08 — 2026-12-12
 Foundation 08: hosted private encoding test with supervised FFmpeg worker, same durable allocation, separate mode consent, temporary FLV removed before successful receipt. Default digest mode unchanged.
+
+
+## Broadcast Foundation 09 — 2026-12-12
+Foundation 09 adds explicit hosted Twitch bandwidth-test-only mode behind existing durable authorization; browser invitation only; no public mode.

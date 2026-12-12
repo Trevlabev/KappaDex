@@ -266,3 +266,7 @@ Next: validate durable admissions, then isolated hosted encoder worker with fixe
 
 ## Broadcast Foundation 08 — 2026-12-12
 Next validate hosted encoding and add separately reviewed worker OS isolation and private Twitch adapter, then provider deployment only with cost/authorization. Scratch leftovers block encoding startup; no automatic recovery deletion. No real ingest or distributed budgets.
+
+
+## Broadcast Foundation 09 — 2026-12-12
+Next validate hosted adapter, review process isolation and provider costs, then private deployment only after authorization. Single operator channel is not multi-account OAuth; key remains visible to privileged process inspection. Actual ingest acceptance outstanding.
