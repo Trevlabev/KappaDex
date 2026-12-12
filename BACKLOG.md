@@ -254,3 +254,7 @@ Foundation 04: validate real WebM HTTP chunks to local FLV and abort cleanup. Ne
 
 ## Broadcast Foundation 05 — 2026-12-11
 P0 validate Linux FLV and mock Twitch tests; physical Chromium and private Twitch Inspector test remain explicit operator actions. Key passed to FFmpeg process arguments, visible to sufficiently privileged local inspection; not persisted or logged by app. Hosted relay not implemented.
+
+
+## Broadcast Foundation 06 — 2026-12-11
+Foundation 06 validate hosted protocol and browser transfer. Before any public route: durable account auth/revocation, atomic persistent quota/spend ledger, worker isolation, provider costs and approval, real Twitch Inspector acceptance. See HOSTED-RELAY-PILOT.md. Default private server one 64 MiB allocation per run; restart resets budget/invites, unsuitable for autoscale/public production.

@@ -1,0 +1,66 @@
+// Private, invite-only hosted transport proof. No encoder, disk writes, or external egress.
+// Single-process lifetime budgets: intentionally not a distributed production quota system.
+import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
+const PREFIX='/lite/__hosted-relay/';
+const MiB=1024*1024;
+export const HOSTED_LIMITS=Object.freeze({maxInvites:16,maxConcurrent:2,maxSessionBytes:64*MiB,maxProcessBytes:128*MiB,maxChunkBytes:2*MiB,maxChunks:256,sessionMs:75000});
+const hash=value=>createHash('sha256').update(value).digest();
+export function createHostedRelay({origin,inviteHashes,maxConcurrent=1,maxProcessBytes=64*MiB,now=Date.now,allowLoopback=false}={}){
+ const parsed=new URL(origin);
+ if(parsed.origin!==origin||!(parsed.protocol==='https:'||allowLoopback&&parsed.protocol==='http:'&&parsed.hostname==='127.0.0.1'))throw Error('An exact HTTPS origin is required.');
+ if(!Array.isArray(inviteHashes)||inviteHashes.length<1||inviteHashes.length>HOSTED_LIMITS.maxInvites||inviteHashes.some(h=>typeof h!=='string'||!(/^[a-f0-9]{64}$/.test(h)))||new Set(inviteHashes).size!==inviteHashes.length)throw Error('Configure 1–16 distinct SHA-256 invite hashes.');
+ if(!Number.isInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>HOSTED_LIMITS.maxConcurrent||!Number.isSafeInteger(maxProcessBytes)||maxProcessBytes<1||maxProcessBytes>HOSTED_LIMITS.maxProcessBytes)throw Error('Invalid relay budget.');
+ const invites=inviteHashes.map(h=>Buffer.from(h,'hex')),sessions=new Map();
+ let reserved=0,disposed=false;
+ const json=(res,status,value)=>{if(!res.destroyed&&!res.headersSent){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});res.end(JSON.stringify(value))}};
+ function reject(req,res,status,error){req.resume();json(res,status,{error});return true}
+ function remove(x){if(sessions.get(x.id)!==x)return;sessions.delete(x.id);clearTimeout(x.timer)}
+ function expire(){for(const x of sessions.values())if(now()>=x.expires)remove(x)}
+ // Reserve the full maximum per admitted session; never refund on abort or failure.
+ // With the default 64 MiB process budget this permits exactly one session per run.
+ const available=()=>!disposed&&invites.length>0&&reserved+HOSTED_LIMITS.maxSessionBytes<=maxProcessBytes;
+ async function handle(req,res){
+  const pathname=new URL(req.url,'http://127.0.0.1').pathname;if(!pathname.startsWith(PREFIX))return false;
+  expire();const action=pathname.slice(PREFIX.length);
+  if(disposed)return reject(req,res,503,'Relay disabled');
+  if(req.headers['sec-fetch-site']&&req.headers['sec-fetch-site']!=='same-origin'&&req.headers['sec-fetch-site']!=='none')return reject(req,res,403,'Same-origin only');
+  if(action==='status'&&req.method==='GET'){json(res,200,{protocol:'kd-hosted-v1',mode:'hosted-digest',available:available()});return true}
+  if(req.method!=='POST'||req.headers.origin!==origin||req.headers['x-kd-relay']!=='1')return reject(req,res,403,'Same-origin request required');
+  if(req.headers['transfer-encoding'])return reject(req,res,400,'Fixed body length required');
+  if(action!=='chunk'&&req.headers['content-length']&&req.headers['content-length']!=='0')return reject(req,res,400,'Unexpected request body');
+  if(action==='start'){
+   if(req.headers['x-kd-consent']!=='hosted-digest')return reject(req,res,400,'Explicit media transfer consent required');
+   const invite=req.headers['x-kd-invite'];if(typeof invite!=='string'||!(/^[a-f0-9]{64}$/.test(invite)))return reject(req,res,401,'Invalid invitation');
+   const digest=hash(invite),i=invites.findIndex(candidate=>timingSafeEqual(candidate,digest));
+   if(i<0)return reject(req,res,401,'Invalid or consumed invitation');
+   if(!available()||sessions.size>=maxConcurrent)return reject(req,res,429,'Relay capacity unavailable');
+   invites.splice(i,1);reserved+=HOSTED_LIMITS.maxSessionBytes;
+   const id=randomBytes(24).toString('hex'),x={id,expires:now()+HOSTED_LIMITS.sessionMs,bytes:0,next:0,digest:createHash('sha256'),busy:false,timer:null};
+   sessions.set(id,x);x.timer=setTimeout(()=>remove(x),HOSTED_LIMITS.sessionMs);x.timer.unref?.();
+   json(res,201,{session:id,mode:'hosted-digest'});return true
+  }
+  const id=req.headers['x-kd-session'],x=typeof id==='string'?sessions.get(id):null;
+  if(!x)return reject(req,res,404,'No matching session');
+  if(action==='abort'){remove(x);json(res,200,{aborted:true});return true}
+  if(x.busy)return reject(req,res,409,'Concurrent request rejected');
+  if(action==='finish'){
+   if(!x.next)return reject(req,res,409,'No media received');
+   remove(x);json(res,200,{bytes:x.bytes,chunks:x.next,sha256:x.digest.digest('hex'),mode:'hosted-digest'});return true
+  }
+  if(action!=='chunk')return reject(req,res,404,'Unknown action');
+  const length=Number(req.headers['content-length']);
+  if(req.headers['content-type']!=='application/octet-stream'||!Number.isSafeInteger(length)||length<1||length>HOSTED_LIMITS.maxChunkBytes||x.bytes+length>HOSTED_LIMITS.maxSessionBytes||x.next>=HOSTED_LIMITS.maxChunks){remove(x);return reject(req,res,413,'Media limit reached; session closed')}
+  if(req.headers['x-kd-sequence']!==String(x.next)){remove(x);return reject(req,res,409,'Sequence mismatch; session closed')}
+  x.busy=true;
+  try{
+   let count=0;const parts=[];
+   for await(const part of req){count+=part.length;if(count>length||count>HOSTED_LIMITS.maxChunkBytes||sessions.get(id)!==x||now()>=x.expires)throw Error('Invalid chunk');parts.push(part)}
+   if(count!==length||sessions.get(id)!==x||now()>=x.expires)throw Error('Incomplete or expired chunk');
+   const bytes=Buffer.concat(parts,count);
+   if(x.next===0&&(bytes.length<4||!bytes.subarray(0,4).equals(Buffer.from([26,69,223,163]))))throw Error('Invalid WebM header');
+   x.digest.update(bytes);x.bytes+=count;json(res,200,{sequence:x.next++,bytes:x.bytes});
+  }catch{remove(x);json(res,400,{error:'Invalid media; session closed'})}finally{x.busy=false}
+  return true
+ }
+ return{handle,dispose(){disposed=true;for(const x of sessions.values())remove(x);invites.length=0}}
+}

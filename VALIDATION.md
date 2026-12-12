@@ -318,3 +318,7 @@ Linux runtime 48907472239 failed at FFmpeg capability preflight, before conversi
 
 ## Broadcast Foundation 05 — 2026-12-11
 Added mock receiver and target validation tests (no external egress), shared module parity. Official references https://dev.twitch.tv/docs/video-broadcast/ and https://dev.twitch.tv/docs/video-broadcast/reference/ingest. RTMPS TLS backend compatibility and actual Inspector ingest unverified. CI pending.
+
+
+## Broadcast Foundation 06 — 2026-12-11
+4d88d13 CI all passed (48912171677 static, 48912171667 Lite, 48912171687 runtime, 48912171703 Studio); Linux runtime job 150430052674: 93 pass, 0 fail, 0 skipped; real FLV and mock Twitch tests passed. New hosted tests cover origin, consumed invite, session isolation, sequence, reservation, expiration and size. Browser synthetic real WebM sent through hosted protocol in local QA; new CI pending. Actual HTTPS and Twitch unverified.

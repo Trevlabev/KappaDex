@@ -201,3 +201,7 @@ Run npm run relay:encode from source checkout standalone with compatible FFmpeg 
 
 ## Broadcast Foundation 05 — 2026-12-11
 From full source checkout standalone: npm run relay:twitch-test; open http://127.0.0.1:4317/lite/ (separate local storage). Open program monitor, enter key in password field, confirm, select verified program tab with audio. Max 60s; mandatory bandwidthtest=true, RTMPS, no live mode. Confirm ingest separately at https://inspector.twitch.tv/. Key not persisted by app; FFmpeg process arguments may be visible locally. No hosted relay.
+
+
+## Broadcast Foundation 06 — 2026-12-11
+Foundation 06 hosted digest pilot hidden unless compatible same-origin endpoint is available; requires one-time invitation and explicit consent. No Twitch forwarding, cloud infrastructure or account migration. Documentation HOSTED-RELAY-PILOT.md; frontend marker bf06-20261211.1.

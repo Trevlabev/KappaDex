@@ -8,6 +8,7 @@
     "relay:loopback": "node lite-relay-dev.mjs",
     "relay:encode": "node lite-relay-dev.mjs --encode",
     "relay:twitch-test": "node lite-relay-dev.mjs --twitch-test",
+    "relay:hosted-pilot": "node relay-hosted-server.mjs",
     "test": "node --test tests/*.test.mjs ../sprite-library.test.cjs"
   },
   "engines": {

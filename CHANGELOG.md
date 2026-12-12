@@ -249,3 +249,7 @@ Foundation 04 adds local FLV conversion with existing FFmpeg, fixed 720p30 profi
 
 ## Broadcast Foundation 05 — 2026-12-11
 Foundation 05 adds npm run relay:twitch-test, explicit credentials and consent, mandatory bandwidth flag, fixed secure ingest and bounded process supervision; no public broadcast.
+
+
+## Broadcast Foundation 06 — 2026-12-11
+Foundation 06: private invite-only hosted digest transport, server session/budget enforcement, browser consent and integrity receipt, no public broadcast or new infrastructure.
