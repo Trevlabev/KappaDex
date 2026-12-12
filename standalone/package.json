@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
+    "relay:loopback": "node lite-relay-dev.mjs",
     "test": "node --test tests/*.test.mjs ../sprite-library.test.cjs"
   },
   "engines": {

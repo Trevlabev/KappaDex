@@ -242,3 +242,7 @@ Foundation 02 diagnostics implemented; next verify physical browser tab recordin
 
 ## Broadcast Foundation 02a — 2026-12-11
 Resolve Foundation 02 diagnostic timing regression before promotion. Retain actual camera/game readiness requirement.
+
+
+## Broadcast Foundation 03 — 2026-12-11
+Next: validate actual localhost loopback in CI and physical Chromium; then supervised FFmpeg remux/transcode to a local file/FLV sink, private Twitch test with explicit credentials/consent. No public relay endpoints or hosted infrastructure.

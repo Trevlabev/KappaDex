@@ -300,3 +300,7 @@ Added Lite synthetic browser-picker test using actual canvas/AudioContext tracks
 
 ## Broadcast Foundation 02a — 2026-12-11
 6d3bef9 static and Windows Studio passed; Lite 48905448258 failed at line 60:334 after passing reload/framing, panel showed not connected while revision matched. Source correction refreshes after handoff and test waits for settled media state without weakening assertion. New CI pending.
+
+
+## Broadcast Foundation 03 — 2026-12-11
+Added node loopback receiver tests for cross-origin, concurrent sessions, sequence, chunk size, digest, expiry and abort; Lite browser synthetic MediaRecorder test transmits real WebM chunks and compares digest. Source parity checked; CI and actual browser capture pending. 02a still awaiting exact commit checks.

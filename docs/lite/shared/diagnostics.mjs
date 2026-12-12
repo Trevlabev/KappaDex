@@ -1,6 +1,6 @@
 // Read-only local diagnostics. Update the explicit frontend marker on each
 // diagnostic-affecting release; this is not a Git commit or provider deployment ID.
-export const FRONTEND_BUILD='bf02a-20261211.1';
+export const FRONTEND_BUILD='bf03-20261211.1';
 export const APP_VERSION='1.0.0-rc.2';
 const finite=n=>Number.isFinite(n)&&n>=0?n:null;
 export function trackHealth(track,video,visible){
@@ -20,5 +20,5 @@ export function describeVideo(value){
 export function describeRecording(value){
  if(!value)return'Idle';
  const m=value.metrics;if(!m)return value.state||'Unknown';
- return[value.state,m.width&&m.height?m.width+'×'+m.height:null,m.fps?Math.round(m.fps*10)/10+' fps capture setting':null,m.seconds+' s',Math.round(m.bytes/1024)+' KiB',m.averageKbps!==null?m.averageKbps+' kbps average (A/V)':null].filter(x=>x!==null&&x!==undefined&&x!=='').join(' · ');
+ return[value.state,m.width&&m.height?m.width+'×'+m.height:null,m.fps?Math.round(m.fps*10)/10+' fps capture setting':null,m.seconds+' s',Math.round(m.bytes/1024)+' KiB',m.averageKbps!==null?m.averageKbps+' kbps average (A/V)':null,value.relay?.verified?'relay verified · '+value.relay.chunks+' chunks':value.relay?'relay ACK '+value.relay.sentBytes+' bytes · pending '+value.relay.pendingBytes+' bytes':null].filter(x=>x!==null&&x!==undefined&&x!=='').join(' · ');
 }

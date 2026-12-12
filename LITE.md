@@ -189,3 +189,7 @@ Foundation 02 local diagnostics, no uploads or credentials. Build marker bf02-20
 
 ## Broadcast Foundation 02a — 2026-12-11
 Diagnostic refresh follows accepted media handoff; build marker bf02a-20261211.1. No deployment or physical validation.
+
+
+## Broadcast Foundation 03 — 2026-12-11
+Run from standalone: npm run relay:loopback; visit http://127.0.0.1:4317/lite/ (separate local origin/storage). Open program monitor, choose Local relay test, select verified program tab with audio, stop via Control Room or Escape. Receiver only hashes and counts bytes; no Twitch, no FFmpeg, no hosted relay. 60s, 64 MiB total, 2 MiB chunk, 8 MiB pending, one active session, 75s TTL. Never point production Lite at localhost automatically.

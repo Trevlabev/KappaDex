@@ -237,3 +237,7 @@ Foundation 02: local diagnostics panel, program build and revision comparison, c
 
 ## Broadcast Foundation 02a — 2026-12-11
 Refresh program diagnostics after successful media handshake, including output reload.
+
+
+## Broadcast Foundation 03 — 2026-12-11
+Foundation 03 adds opt-in localhost-only relay QA (npm run relay:loopback), bounded sequential media transport and SHA-256 receipt, no media persisted by relay. Local WebM download retained.

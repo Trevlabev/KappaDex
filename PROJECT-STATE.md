@@ -299,3 +299,7 @@ Broadcast Foundation 01 514a120 all four CI workflows passed. Foundation 02 adds
 
 ## Broadcast Foundation 02a — 2026-12-11
 Foundation 02a: prior 6d3bef9 Lite regression failed because the editor panel snapshot preceded the media handoff after reload; same published revision did not imply attached tracks. Refresh diagnostics immediately following successful handoff; browser assertion waits for both revision parity and actual media state. New CI pending.
+
+
+## Broadcast Foundation 03 — 2026-12-11
+Broadcast Foundation 03: separate localhost QA server, browser transport, bounded ordered WebM chunks with ACK, server digest verified against local recording, explicit local relay test in compatible browser, no external destination/credentials/FFmpeg. 02a correction committed separately; CI pending. Local test origin is separate from hosted adventure storage.
