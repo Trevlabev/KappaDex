@@ -253,3 +253,7 @@ Foundation 05 adds npm run relay:twitch-test, explicit credentials and consent, 
 
 ## Broadcast Foundation 06 — 2026-12-11
 Foundation 06: private invite-only hosted digest transport, server session/budget enforcement, browser consent and integrity receipt, no public broadcast or new infrastructure.
+
+
+## Broadcast Foundation 07 — 2026-12-11
+Foundation 07: hosted pilot requires a preinitialized private ledger; consumed invitation and reserved capacity survive restart, no automatic ledger recreation, existing writer lock reused. Browser protocol unchanged.

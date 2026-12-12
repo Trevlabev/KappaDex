@@ -322,3 +322,7 @@ Added mock receiver and target validation tests (no external egress), shared mod
 
 ## Broadcast Foundation 06 — 2026-12-11
 4d88d13 CI all passed (48912171677 static, 48912171667 Lite, 48912171687 runtime, 48912171703 Studio); Linux runtime job 150430052674: 93 pass, 0 fail, 0 skipped; real FLV and mock Twitch tests passed. New hosted tests cover origin, consumed invite, session isolation, sequence, reservation, expiration and size. Browser synthetic real WebM sent through hosted protocol in local QA; new CI pending. Actual HTTPS and Twitch unverified.
+
+
+## Broadcast Foundation 07 — 2026-12-11
+ad010c0 CI passed (48913298633 static, 48913298615 Lite, 48913298693 runtime, 48913298652 Studio). Added ledger tests for missing file, exclusive init, concurrent writer, configuration mismatch, restart, replay, exhaustion, truncated record, allowlist revocation and HTTP admission before issuance. New CI pending; filesystem crash/power-loss, multi-host and deployment not verified.

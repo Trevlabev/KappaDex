@@ -315,3 +315,7 @@ Foundation 05 source: explicit localhost Twitch bandwidth-test mode, fixed RTMPS
 
 ## Broadcast Foundation 06 — 2026-12-11
 Foundation 05 exact commit 4d88d13 all four CI workflows passed; Linux 93/93, real FLV conversion and mock Twitch adapter passed, zero skips. Foundation 06 adds invite-only hosted digest pilot, same-origin HTTPS client, private localhost-bound server, one-use invite/session tokens, conservative lifetime byte reservation and expiry. No provider deployment, persistent account auth, encoder or Twitch egress in hosted mode.
+
+
+## Broadcast Foundation 07 — 2026-12-11
+Foundation 06 ad010c0 all four workflows passed. Foundation 07 adds mandatory durable admission ledger for actual hosted pilot entrypoint, explicit exclusive initialization, same-host writer lock, hash-chained append+fsync before session issuance, restart-persistent consumed invitation hashes and reserved byte allocations, no refund and fail-closed startup. No media or Twitch key stored. No provider deployment.

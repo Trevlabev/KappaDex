@@ -1,11 +1,11 @@
 // Private, invite-only hosted transport proof. No encoder, disk writes, or external egress.
-// Single-process lifetime budgets: intentionally not a distributed production quota system.
+// Optional durable admission ledger; in-memory mode is retained only for isolated QA.
 import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
 const PREFIX='/lite/__hosted-relay/';
 const MiB=1024*1024;
 export const HOSTED_LIMITS=Object.freeze({maxInvites:16,maxConcurrent:2,maxSessionBytes:64*MiB,maxProcessBytes:128*MiB,maxChunkBytes:2*MiB,maxChunks:256,sessionMs:75000});
 const hash=value=>createHash('sha256').update(value).digest();
-export function createHostedRelay({origin,inviteHashes,maxConcurrent=1,maxProcessBytes=64*MiB,now=Date.now,allowLoopback=false}={}){
+export function createHostedRelay({origin,inviteHashes,maxConcurrent=1,maxProcessBytes=64*MiB,now=Date.now,allowLoopback=false,ledger=null}={}){
  const parsed=new URL(origin);
  if(parsed.origin!==origin||!(parsed.protocol==='https:'||allowLoopback&&parsed.protocol==='http:'&&parsed.hostname==='127.0.0.1'))throw Error('An exact HTTPS origin is required.');
  if(!Array.isArray(inviteHashes)||inviteHashes.length<1||inviteHashes.length>HOSTED_LIMITS.maxInvites||inviteHashes.some(h=>typeof h!=='string'||!(/^[a-f0-9]{64}$/.test(h)))||new Set(inviteHashes).size!==inviteHashes.length)throw Error('Configure 1–16 distinct SHA-256 invite hashes.');
@@ -18,7 +18,7 @@ export function createHostedRelay({origin,inviteHashes,maxConcurrent=1,maxProces
  function expire(){for(const x of sessions.values())if(now()>=x.expires)remove(x)}
  // Reserve the full maximum per admitted session; never refund on abort or failure.
  // With the default 64 MiB process budget this permits exactly one session per run.
- const available=()=>!disposed&&invites.length>0&&reserved+HOSTED_LIMITS.maxSessionBytes<=maxProcessBytes;
+ const available=()=>!disposed&&invites.some(h=>!ledger?.hasConsumed(h.toString('hex')))&&(ledger?ledger.available():reserved+HOSTED_LIMITS.maxSessionBytes<=maxProcessBytes)&&sessions.size<maxConcurrent;
  async function handle(req,res){
   const pathname=new URL(req.url,'http://127.0.0.1').pathname;if(!pathname.startsWith(PREFIX))return false;
   expire();const action=pathname.slice(PREFIX.length);
@@ -32,9 +32,10 @@ export function createHostedRelay({origin,inviteHashes,maxConcurrent=1,maxProces
    if(req.headers['x-kd-consent']!=='hosted-digest')return reject(req,res,400,'Explicit media transfer consent required');
    const invite=req.headers['x-kd-invite'];if(typeof invite!=='string'||!(/^[a-f0-9]{64}$/.test(invite)))return reject(req,res,401,'Invalid invitation');
    const digest=hash(invite),i=invites.findIndex(candidate=>timingSafeEqual(candidate,digest));
-   if(i<0)return reject(req,res,401,'Invalid or consumed invitation');
+   if(i<0||ledger?.hasConsumed(digest.toString('hex')))return reject(req,res,401,'Invalid or consumed invitation');
    if(!available()||sessions.size>=maxConcurrent)return reject(req,res,429,'Relay capacity unavailable');
-   invites.splice(i,1);reserved+=HOSTED_LIMITS.maxSessionBytes;
+   if(ledger){try{if(!ledger.reserve(digest.toString('hex')))return reject(req,res,429,'Durable relay capacity unavailable')}catch{return reject(req,res,503,'Admission ledger unavailable')}}else reserved+=HOSTED_LIMITS.maxSessionBytes;
+   invites.splice(i,1);
    const id=randomBytes(24).toString('hex'),x={id,expires:now()+HOSTED_LIMITS.sessionMs,bytes:0,next:0,digest:createHash('sha256'),busy:false,timer:null};
    sessions.set(id,x);x.timer=setTimeout(()=>remove(x),HOSTED_LIMITS.sessionMs);x.timer.unref?.();
    json(res,201,{session:id,mode:'hosted-digest'});return true

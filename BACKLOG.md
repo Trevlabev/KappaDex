@@ -258,3 +258,7 @@ P0 validate Linux FLV and mock Twitch tests; physical Chromium and private Twitc
 
 ## Broadcast Foundation 06 — 2026-12-11
 Foundation 06 validate hosted protocol and browser transfer. Before any public route: durable account auth/revocation, atomic persistent quota/spend ledger, worker isolation, provider costs and approval, real Twitch Inspector acceptance. See HOSTED-RELAY-PILOT.md. Default private server one 64 MiB allocation per run; restart resets budget/invites, unsuitable for autoscale/public production.
+
+
+## Broadcast Foundation 07 — 2026-12-11
+Next: validate durable admissions, then isolated hosted encoder worker with fixed destinations, supervised process limits and explicit credential consent. Durable single-host byte allocation is not a distributed quota, monetary spend limit or account authentication; no public rollout before these gaps are addressed.

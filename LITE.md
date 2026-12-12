@@ -205,3 +205,7 @@ From full source checkout standalone: npm run relay:twitch-test; open http://127
 
 ## Broadcast Foundation 06 — 2026-12-11
 Foundation 06 hosted digest pilot hidden unless compatible same-origin endpoint is available; requires one-time invitation and explicit consent. No Twitch forwarding, cloud infrastructure or account migration. Documentation HOSTED-RELAY-PILOT.md; frontend marker bf06-20261211.1.
+
+
+## Broadcast Foundation 07 — 2026-12-11
+Foundation 07 hosted pilot backend now requires explicit durable ledger initialization; frontend unchanged. Same-origin hosted digest only, no media forwarding. See HOSTED-RELAY-PILOT.md; no hosted deployment.
