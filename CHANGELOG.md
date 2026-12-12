@@ -225,3 +225,7 @@ Output Reliability 03: preload enabled built-in Hark/Glyph presets; cap per-clip
 
 ## OBS-free broadcasting foundation / Reliability 03a — 2026-12-11
 Corrected holding-scene media test to distinguish capture video from valid BRB video. Formalized OBS-free broadcast product requirement.
+
+
+## Broadcast Foundation 01 — 2026-12-11
+Lite adds Record 60s test in dedicated output monitor. Verify selected same-origin KappaDex tab via Capture Handle, require shared tab audio, hide controls until stop, expose local WebM download. No network streaming or persistent storage of recording.

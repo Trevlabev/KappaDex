@@ -911,3 +911,6 @@ body:not(.overlay) .kd-command-strip{flex-direction:column;gap:4px}body:not(.ove
 
 /* Output Reliability 02: clean program/overlay excludes every operator control. Native recording remains clean regardless of monitor preference. */
 html[data-output-view=clean] body.overlay :is(.local-output-controls,#starting-output-audio),body.overlay.studio-recording :is(.local-output-controls,#starting-output-audio){display:none!important}
+
+/* Browser A/V proof: the program tab remains clean for the entire capture session. */
+body.overlay.kd-browser-recording :is(.local-output-controls,#starting-output-audio){display:none!important}body.overlay.kd-browser-recording{cursor:none}.local-output-controls #kd-browser-record-download{color:#b5f1c8;text-decoration:underline}.local-output-controls #kd-browser-record-download[hidden]{display:none}

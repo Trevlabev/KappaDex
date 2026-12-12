@@ -288,3 +288,7 @@ e0c83d1 exact-commit CI all passed (48901716554 static, 48901716633 Lite, 489017
 
 ## OBS-free broadcasting foundation / Reliability 03a — 2026-12-11
 8927c6d runs 48902337199, 48902337155, 48902337172 passed; Lite 48902337276 failed at line 43:5466: 1 !== 0, after passing media identity and clean output. Assertion incorrectly counted all video, including intended preloaded BRB. Replace with explicit camera/game absence; retain mute check. New recovery tests not yet reached. New CI pending.
+
+
+## Broadcast Foundation 01 — 2026-12-11
+Added Lite synthetic browser-picker test using actual canvas/AudioContext tracks and MediaRecorder: wrong-source rejection, track shutdown, clean-view lock, valid WebM header and nontrivial size, stop from editor. Source anchors and shared parity checked. Browser tests pending; synthetic source does not prove physical tab picker or audiovisual fidelity. No actual Twitch ingest performed.

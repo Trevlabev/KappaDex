@@ -230,3 +230,7 @@ OUT-03 holding reliability implemented in source; validate new transient HTTP an
 
 ## OBS-free broadcasting foundation / Reliability 03a — 2026-12-11
 P0: validate 03a, then clean browser program A/V recording with explicit same-tab consent and diagnostics; test scene audio, bounded memory, cleanup, and no data transfer. Follow with local relay and Twitch private test before installation-free hosted relay. No new paid commitments.
+
+
+## Broadcast Foundation 01 — 2026-12-11
+Broadcast Foundation 01 source implemented. Next: real Chromium tab-picker and captured A/V quality/scene transition test, build identity diagnostics, stream transport abstraction, local relay loopback, Twitch bandwidth test after explicit approval; hosted relay only after cost/security review. Not a separate canvas compositor; actual browser-tab capture is a reversible proof.

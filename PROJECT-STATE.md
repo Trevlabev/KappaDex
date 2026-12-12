@@ -287,3 +287,7 @@ Output Reliability 02 e0c83d1 passed all four workflows. Output Reliability 03 i
 
 ## OBS-free broadcasting foundation / Reliability 03a — 2026-12-11
 Output Reliability 03a: corrected obsolete Lite BRB assertion to require absence of camera/game video (holding video is intentionally permitted). Baseline 8927c6d static/runtime/Studio passed, Lite failed at line 43:5466 before new retry tests. User approved OBS-free broadcasting workstream. Program-stream validation precedes transmission; no relay provisioned.
+
+
+## Broadcast Foundation 01 — 2026-12-11
+Broadcast Foundation 01 adds Lite-only bounded local program-tab A/V recording: explicit browser picker, Capture Handle identity and origin verification, audio-track requirement, real MediaRecorder WebM, clean-view lock, 60 s / 64 MiB limits, Control Room/Escape stop, local download, cleanup and no uploads. No relay or live Twitch implementation. Exact physical tab capture/scene audio/picture quality remain unverified.

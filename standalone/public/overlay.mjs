@@ -11,7 +11,7 @@ const root=document.documentElement;
 const initialView=params.get('view')==='clean'?'clean':params.get('view')==='monitor'?'monitor':hasLocalMedia||fillEmpty?'monitor':'clean';
 // The view is presentation-only. Neither switching views nor hiding controls grants audio permission.
 function setOutputView(view,remember=true){
- if(!['clean','monitor'].includes(view))return false;
+ if(!['clean','monitor'].includes(view)||view==='monitor'&&document.body.classList.contains('kd-browser-recording'))return false;
  root.dataset.outputView=view;
  if(view==='clean'&&document.activeElement?.closest('.local-output-controls,#starting-output-audio'))document.activeElement.blur();
  if(remember){const url=new URL(location.href);url.searchParams.set('view',view);try{history.replaceState(history.state,'',url.href)}catch{}}

@@ -177,3 +177,7 @@ Output Reliability 03: canonical shared modules synchronized. Same built-in clip
 
 ## OBS-free broadcasting foundation / Reliability 03a — 2026-12-11
 Direct Twitch transmission is not implemented in Lite. Installation-free OBS-free transmission is now a product requirement; local browser A/V proof first, then verified relay. Cloud infrastructure requires separate authorization.
+
+
+## Broadcast Foundation 01 — 2026-12-11
+Broadcast Foundation 01 requires a Chromium browser supporting Capture Handle and MediaRecorder. Explicitly select the current KappaDex program tab and share tab audio. Local test only, 60 s / 64 MiB maximum, no upload. Browser support and real self-tab media quality need physical validation; unsupported browsers fail closed.
