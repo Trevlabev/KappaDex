@@ -346,3 +346,7 @@ d03864b runtime 49034017748 and Studio 49034017715 passed. Foundation 11 dedicat
 
 ## Operator UI 04 — 2026-12-12
 UI04 source ID preservation 365 → 367 (all prior retained), Lite synchronized. Added focused startup/media/party/reentry assertions to browser suites; legacy cross-panel integration explicitly opens All tools. CI pending; live browser connector unavailable, no visual acceptance claimed.
+
+
+## Audit-led UI 05 — 2026-12-12
+UI04 d83c4b7 static 49037263779 and Studio 49037263718 passed; runtime and HTTPS jobs passed; desktop and Lite browser failures caused by ambiguous [data-workspace=live] selector matching body and nav. UI05 scopes selectors and adds pending receipt, disconnected readiness, heading geometry assertions. New CI pending; not yet visually accepted.

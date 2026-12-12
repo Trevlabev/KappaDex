@@ -282,3 +282,7 @@ Deployment gate: validate assembled HTTPS CI, then approved isolated staging hos
 
 ## Operator UI 04 — 2026-12-12
 UI04 first task-first redesign; prioritize actual screenshot and interaction review, task completion on desktop/mobile, simplify archive and design separately. Do not advance hosted relay until operator UX accepted.
+
+
+## Audit-led UI 05 — 2026-12-12
+Audit D01/D02/D06 first corrective increment; verify real browser and CI before closure. D01 full PC/defer/resume replay and backup acceptance outstanding; D02 complete receiver/save status and D03 action policy outstanding; D04 effect capacity/durable recovery next. Then D05/D07 workspace redesign, D08–D15. Internal audit assets remain private; no external promotional release.

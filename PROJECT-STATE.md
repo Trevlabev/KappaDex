@@ -339,3 +339,7 @@ Foundation 10 d03864b runtime and Studio passed. Foundation 11 adds repeatable a
 
 ## Operator UI 04 — 2026-12-12
 UI04 pivots from broadcast infrastructure to task-first operator experience. Default capture inspector on startup/workspace reentry, direct media action, focused Party/Find/Polls, explicit All tools fallback; reordered workspace nav, grouped header/commands, larger form and party controls. All old IDs preserved; no state or overlay renderer changes. CI pending; visual user acceptance still required.
+
+
+## Audit-led UI 05 — 2026-12-12
+Audit-led UI05: December 12 desktop light-mode audit of ui04 (1363×936, synthetic data) reports 17/21 journeys pass, three partial, one untested; D01 stale pending receipt, D06 archive heading overlap, D02 conflated publication/readiness. Source changes refresh resume receipt, derive pending count from draft, clarify graphics publication, expose program source readiness near global button, prevent archive heading flex shrink. No state schema or relay changes. CI pending.

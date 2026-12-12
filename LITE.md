@@ -229,3 +229,7 @@ Foundation 11 adds assembled HTTPS gateway QA; static Lite code and storage unch
 
 ## Operator UI 04 — 2026-12-12
 UI04 shared operator shell and controllers synchronized; build ui04-20261212.1. No schema migration or new external service. Focused capture startup and task-specific inspector. Full visual acceptance pending.
+
+
+## Audit-led UI 05 — 2026-12-12
+UI05 audit-led reliability and clarity: marker ui05-20261212.1; shared sources synchronized; no data migration. Program availability distinct from graphics publication; archive heading intrinsic layout; pending status derived from current draft.
