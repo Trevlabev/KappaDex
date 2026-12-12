@@ -233,3 +233,7 @@ Lite adds Record 60s test in dedicated output monitor. Verify selected same-orig
 
 ## Broadcast Foundation 02 — 2026-12-11
 Foundation 02: local diagnostics panel, program build and revision comparison, capture readiness, holding and audio state, measured recording throughput, copyable report. No operator data added to clean program.
+
+
+## Broadcast Foundation 02a — 2026-12-11
+Refresh program diagnostics after successful media handshake, including output reload.

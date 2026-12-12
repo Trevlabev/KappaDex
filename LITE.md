@@ -185,3 +185,7 @@ Broadcast Foundation 01 requires a Chromium browser supporting Capture Handle an
 
 ## Broadcast Foundation 02 — 2026-12-11
 Foundation 02 local diagnostics, no uploads or credentials. Build marker bf02-20261211.1 identifies this frontend increment, not the actual Git SHA or deployment. Browser capture FPS is a settings value, not measured encoder FPS; recorded throughput derived from bytes/time.
+
+
+## Broadcast Foundation 02a — 2026-12-11
+Diagnostic refresh follows accepted media handoff; build marker bf02a-20261211.1. No deployment or physical validation.

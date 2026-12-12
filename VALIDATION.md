@@ -296,3 +296,7 @@ Added Lite synthetic browser-picker test using actual canvas/AudioContext tracks
 
 ## Broadcast Foundation 02 — 2026-12-11
 514a120 workflows 48904609803, 48904609639, 48904609656, 48904609663 passed. Added browser assertions for program diagnostics, matching build/revision, absent panel in output, measured bytes/time/bitrate and scene audio suppression. New CI pending; physical capture and hosting unverified.
+
+
+## Broadcast Foundation 02a — 2026-12-11
+6d3bef9 static and Windows Studio passed; Lite 48905448258 failed at line 60:334 after passing reload/framing, panel showed not connected while revision matched. Source correction refreshes after handoff and test waits for settled media state without weakening assertion. New CI pending.

@@ -1,6 +1,6 @@
 // Read-only local diagnostics. Update the explicit frontend marker on each
 // diagnostic-affecting release; this is not a Git commit or provider deployment ID.
-export const FRONTEND_BUILD='bf02-20261211.1';
+export const FRONTEND_BUILD='bf02a-20261211.1';
 export const APP_VERSION='1.0.0-rc.2';
 const finite=n=>Number.isFinite(n)&&n>=0?n:null;
 export function trackHealth(track,video,visible){

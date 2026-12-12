@@ -238,3 +238,7 @@ Broadcast Foundation 01 source implemented. Next: real Chromium tab-picker and c
 
 ## Broadcast Foundation 02 — 2026-12-11
 Foundation 02 diagnostics implemented; next verify physical browser tab recording and transport loopback. Explicit build marker must be bumped on relevant future changes; it is not the provider deployment SHA, and matching revisions alone do not prove matching adventure instance. Encoder frame drops and A/V sync remain unmeasured by browser recording.
+
+
+## Broadcast Foundation 02a — 2026-12-11
+Resolve Foundation 02 diagnostic timing regression before promotion. Retain actual camera/game readiness requirement.

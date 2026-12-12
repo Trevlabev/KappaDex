@@ -295,3 +295,7 @@ Broadcast Foundation 01 adds Lite-only bounded local program-tab A/V recording: 
 
 ## Broadcast Foundation 02 — 2026-12-11
 Broadcast Foundation 01 514a120 all four CI workflows passed. Foundation 02 adds read-only Control Room diagnostics with explicit frontend build marker, editor/program revision comparison, program connection, receiver short identifier, visible track readiness/dimensions/configured FPS, scene audio policy, holding source and attempt, and measured browser recorder average encoded A/V bitrate. No external telemetry, secrets or recording data sent. New CI pending.
+
+
+## Broadcast Foundation 02a — 2026-12-11
+Foundation 02a: prior 6d3bef9 Lite regression failed because the editor panel snapshot preceded the media handoff after reload; same published revision did not imply attached tracks. Refresh diagnostics immediately following successful handoff; browser assertion waits for both revision parity and actual media state. New CI pending.
