@@ -283,3 +283,7 @@ Output Reliability 01 af543ec passed all four exact-commit workflows; Lite logs 
 
 ## Output Reliability 03 — 2026-12-11
 Output Reliability 02 e0c83d1 passed all four workflows. Output Reliability 03 implements bounded holding segment concurrency and timeouts, warm enabled bundled presets, autonomous two-retry scene recovery, invalid local override fallback without deletion, cancellation on scene exit, source/attempt diagnostics and corrected audio safety text. No media byte, schema or OBS changes.
+
+
+## OBS-free broadcasting foundation / Reliability 03a — 2026-12-11
+Output Reliability 03a: corrected obsolete Lite BRB assertion to require absence of camera/game video (holding video is intentionally permitted). Baseline 8927c6d static/runtime/Studio passed, Lite failed at line 43:5466 before new retry tests. User approved OBS-free broadcasting workstream. Program-stream validation precedes transmission; no relay provisioned.

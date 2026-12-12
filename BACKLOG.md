@@ -226,3 +226,7 @@ OUT-05: clean output implemented as explicit view selection, default for transpa
 
 ## Output Reliability 03 — 2026-12-11
 OUT-03 holding reliability implemented in source; validate new transient HTTP and invalid override browser regressions and full CI. Next build identity/output diagnostics. Physical acceptance, global playback clock and real CDN verification remain open.
+
+
+## OBS-free broadcasting foundation / Reliability 03a — 2026-12-11
+P0: validate 03a, then clean browser program A/V recording with explicit same-tab consent and diagnostics; test scene audio, bounded memory, cleanup, and no data transfer. Follow with local relay and Twitch private test before installation-free hosted relay. No new paid commitments.

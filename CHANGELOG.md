@@ -221,3 +221,7 @@ Output Reliability 02: transparent overlay defaults clean; program monitor can h
 
 ## Output Reliability 03 — 2026-12-11
 Output Reliability 03: preload enabled built-in Hark/Glyph presets; cap per-clip segment downloads at four concurrent, 10 s request timeout; two automatic retries after first attempt; local decode fallback; explicit status and retry exhaustion. Scene changes cancel scheduled retries.
+
+
+## OBS-free broadcasting foundation / Reliability 03a — 2026-12-11
+Corrected holding-scene media test to distinguish capture video from valid BRB video. Formalized OBS-free broadcast product requirement.

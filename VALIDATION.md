@@ -284,3 +284,7 @@ af543ec workflows 48900740202, 48900740315, 48900740194, 48900740218 all passed;
 
 ## Output Reliability 03 — 2026-12-11
 e0c83d1 exact-commit CI all passed (48901716554 static, 48901716633 Lite, 48901716602 runtime, 48901716515 Studio). New 03 tests cover HTTP 503 recovery without publication and corrupted local IndexedDB override fallback. Source anchor checks and shared parity performed; new browser/runtime/deployed results pending. Warm-up is per document, not a shared cross-window cache.
+
+
+## OBS-free broadcasting foundation / Reliability 03a — 2026-12-11
+8927c6d runs 48902337199, 48902337155, 48902337172 passed; Lite 48902337276 failed at line 43:5466: 1 !== 0, after passing media identity and clean output. Assertion incorrectly counted all video, including intended preloaded BRB. Replace with explicit camera/game absence; retain mute check. New recovery tests not yet reached. New CI pending.

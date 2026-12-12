@@ -173,3 +173,7 @@ Output Reliability 02: filled local output retains monitor by default for browse
 
 ## Output Reliability 03 — 2026-12-11
 Output Reliability 03: canonical shared modules synchronized. Same built-in clip hashes and optional private overrides; bounded fetch, per-document warm-up, automatic recovery and invalid override fallback. No provider or storage reset; actual deployment and physical acceptance pending.
+
+
+## OBS-free broadcasting foundation / Reliability 03a — 2026-12-11
+Direct Twitch transmission is not implemented in Lite. Installation-free OBS-free transmission is now a product requirement; local browser A/V proof first, then verified relay. Cloud infrastructure requires separate authorization.
