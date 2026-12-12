@@ -27,3 +27,6 @@ See [RELAY-DEPLOYMENT.md](RELAY-DEPLOYMENT.md) and the example files under stand
 Actual HTTPS provider deployment, authenticated account ownership and revocation, persistent atomic quota ledger with hard spending ceiling across restarts/replicas, ingress and denial-of-service controls, media worker sandbox and credential isolation, provider cost review, Twitch Inspector physical acceptance, privacy notice/retention, long-duration tests and explicit release authorization. Digest receipt proves identical bytes received, not audio/video quality, transcoding or Twitch delivery.
 
 Rollback: remove the private reverse proxy route and stop the local pilot service. The static Lite and local relay remain independent. No schema migration.
+
+
+Foundation 11: assembled HTTPS acceptance test in standalone/tests/relay-https-acceptance.mjs; see RELAY-DEPLOYMENT.md. No public route or deployment.

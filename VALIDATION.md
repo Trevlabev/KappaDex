@@ -338,3 +338,7 @@ b559501 workflows 48915192283 and 48915192263 passed. Added real synthetic WebM 
 
 ## Broadcast Foundation 10 — 2026-12-12
 22a6174 all workflows passed (49030424246 static, 49030424306 Lite, 49030424212 runtime, 49030424364 Studio). New tests cover bounded credential file, ambiguous source, health authorization, redaction and exhausted-but-healthy state. New CI pending. Templates not applied, actual OS/proxy/TLS/provider/Twitch unverified.
+
+
+## Broadcast Foundation 11 — 2026-12-12
+d03864b runtime 49034017748 and Studio 49034017715 passed. Foundation 11 dedicated relay-https-acceptance job tests trusted local TLS, default denial, actual static bytes, auth/origin/body limits, digest/FLV receipts, restart replay prevention, active worker stop and scratch cleanup. CI pending. systemd service and external provider/Twitch not tested.

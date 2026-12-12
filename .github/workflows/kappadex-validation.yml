@@ -49,6 +49,22 @@ jobs:
         working-directory: standalone
         run: npm test
 
+  relay-https-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install local staging test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nginx ffmpeg openssl
+      - name: Exercise real HTTPS gateway and relay (loopback only)
+        working-directory: standalone
+        run: node tests/relay-https-acceptance.mjs
+
   browser-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

@@ -269,3 +269,7 @@ Foundation 09 adds explicit hosted Twitch bandwidth-test-only mode behind existi
 
 ## Broadcast Foundation 10 — 2026-12-12
 Foundation 10 adds private staging deployment templates, local health endpoint, systemd credential support and operational acceptance/rollback runbook.
+
+
+## Broadcast Foundation 11 — 2026-12-12
+Foundation 11 adds actual nginx/TLS/relay integration acceptance harness without external transmission or new runtime dependencies.

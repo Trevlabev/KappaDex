@@ -331,3 +331,7 @@ Foundation 08 6b2c773 all four workflows passed. Foundation 09 implements operat
 
 ## Broadcast Foundation 10 — 2026-12-12
 Foundation 09 22a6174 all four workflows passed. Foundation 10 adds loopback-only redacted health, bounded operator credential reader supporting systemd LoadCredential, Linux service resource/hardening template, fail-closed nginx staging route, cost and shutdown runbook. No frontend changes, deployment or purchase.
+
+
+## Broadcast Foundation 11 — 2026-12-12
+Foundation 10 d03864b runtime and Studio passed. Foundation 11 adds repeatable assembled-stack loopback HTTPS acceptance: real nginx template and actual relay entrypoint, synthetic media, durable restart, disposable FLV and active worker shutdown; dedicated Linux CI job. No host provisioned; actual cgroup/TLS provider/Twitch unverified.

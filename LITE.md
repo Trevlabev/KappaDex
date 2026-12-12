@@ -221,3 +221,7 @@ Optional operator-bound hosted Twitch test mode (private staging only); invitati
 
 ## Broadcast Foundation 10 — 2026-12-12
 Foundation 10 backend-only deployment preparation. Static Lite unchanged, private staging origin separate storage; no public route. See RELAY-DEPLOYMENT.md and HOSTED-RELAY-PILOT.md.
+
+
+## Broadcast Foundation 11 — 2026-12-12
+Foundation 11 adds assembled HTTPS gateway QA; static Lite code and storage unchanged. No deployment.
