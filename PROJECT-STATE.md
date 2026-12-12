@@ -335,3 +335,7 @@ Foundation 09 22a6174 all four workflows passed. Foundation 10 adds loopback-onl
 
 ## Broadcast Foundation 11 — 2026-12-12
 Foundation 10 d03864b runtime and Studio passed. Foundation 11 adds repeatable assembled-stack loopback HTTPS acceptance: real nginx template and actual relay entrypoint, synthetic media, durable restart, disposable FLV and active worker shutdown; dedicated Linux CI job. No host provisioned; actual cgroup/TLS provider/Twitch unverified.
+
+
+## Operator UI 04 — 2026-12-12
+UI04 pivots from broadcast infrastructure to task-first operator experience. Default capture inspector on startup/workspace reentry, direct media action, focused Party/Find/Polls, explicit All tools fallback; reordered workspace nav, grouped header/commands, larger form and party controls. All old IDs preserved; no state or overlay renderer changes. CI pending; visual user acceptance still required.

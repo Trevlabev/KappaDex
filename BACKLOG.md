@@ -278,3 +278,7 @@ Next: verify runtime tests and actual staging host configuration; request explic
 
 ## Broadcast Foundation 11 — 2026-12-12
 Deployment gate: validate assembled HTTPS CI, then approved isolated staging host and separate synthetic digest/FLV/Twitch Inspector acceptance. No paid provider or public route authorized.
+
+
+## Operator UI 04 — 2026-12-12
+UI04 first task-first redesign; prioritize actual screenshot and interaction review, task completion on desktop/mobile, simplify archive and design separately. Do not advance hosted relay until operator UX accepted.

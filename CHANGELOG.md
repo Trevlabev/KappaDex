@@ -273,3 +273,7 @@ Foundation 10 adds private staging deployment templates, local health endpoint, 
 
 ## Broadcast Foundation 11 — 2026-12-12
 Foundation 11 adds actual nginx/TLS/relay integration acceptance harness without external transmission or new runtime dependencies.
+
+
+## Operator UI 04 — 2026-12-12
+UI04: capture-first focused tools, grouped controls and clearer publication/media labeling, improved party card readability, responsive operator styling. Existing all-tools fallback retained.

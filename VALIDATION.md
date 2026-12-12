@@ -342,3 +342,7 @@ b559501 workflows 48915192283 and 48915192263 passed. Added real synthetic WebM 
 
 ## Broadcast Foundation 11 — 2026-12-12
 d03864b runtime 49034017748 and Studio 49034017715 passed. Foundation 11 dedicated relay-https-acceptance job tests trusted local TLS, default denial, actual static bytes, auth/origin/body limits, digest/FLV receipts, restart replay prevention, active worker stop and scratch cleanup. CI pending. systemd service and external provider/Twitch not tested.
+
+
+## Operator UI 04 — 2026-12-12
+UI04 source ID preservation 365 → 367 (all prior retained), Lite synchronized. Added focused startup/media/party/reentry assertions to browser suites; legacy cross-panel integration explicitly opens All tools. CI pending; live browser connector unavailable, no visual acceptance claimed.

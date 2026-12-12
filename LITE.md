@@ -225,3 +225,7 @@ Foundation 10 backend-only deployment preparation. Static Lite unchanged, privat
 
 ## Broadcast Foundation 11 — 2026-12-12
 Foundation 11 adds assembled HTTPS gateway QA; static Lite code and storage unchanged. No deployment.
+
+
+## Operator UI 04 — 2026-12-12
+UI04 shared operator shell and controllers synchronized; build ui04-20261212.1. No schema migration or new external service. Focused capture startup and task-specific inspector. Full visual acceptance pending.
