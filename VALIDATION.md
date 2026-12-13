@@ -350,3 +350,7 @@ UI04 source ID preservation 365 → 367 (all prior retained), Lite synchronized.
 
 ## Audit-led UI 05 — 2026-12-12
 UI04 d83c4b7 static 49037263779 and Studio 49037263718 passed; runtime and HTTPS jobs passed; desktop and Lite browser failures caused by ambiguous [data-workspace=live] selector matching body and nav. UI05 scopes selectors and adds pending receipt, disconnected readiness, heading geometry assertions. New CI pending; not yet visually accepted.
+
+
+## Audit-led UI 06 — 2026-12-12
+UI05 dbb55e4 static 49042631213, runtime unit/Windows/HTTPS jobs passed; desktop and Lite browser suites failed on strict data-live-tool selectors after focused checks passed. UI06 scopes every tool locator, adds model normalization/placement test and fresh Lite synthetic workflow testing counter guard, 7 acquisitions, deferred PC placement, reload and event-ID retry. CI pending. No actual deployment or visual acceptance.

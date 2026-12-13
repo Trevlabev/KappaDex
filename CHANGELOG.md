@@ -281,3 +281,7 @@ UI04: capture-first focused tools, grouped controls and clearer publication/medi
 
 ## Audit-led UI 05 — 2026-12-12
 UI05: capture resume receipt and authoritative pending count, graphics vs program status distinction, archive heading flow fix, scoped workspace selectors. No storage schema or media renderer changes.
+
+
+## Audit-led UI 06 — 2026-12-12
+UI06: single auto-publish toggle including eligible counter changes, separate local save status, visible queue capacity, durable skipped acquisition effect receipt and manual event-ID retry; Play/Adventure/Studio labels and direct adventure access. Optional validated effectSkip field preserves schema 1; no automatic replay. Starter resets to Wild.

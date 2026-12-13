@@ -233,3 +233,7 @@ UI04 shared operator shell and controllers synchronized; build ui04-20261212.1. 
 
 ## Audit-led UI 05 — 2026-12-12
 UI05 audit-led reliability and clarity: marker ui05-20261212.1; shared sources synchronized; no data migration. Program availability distinct from graphics publication; archive heading intrinsic layout; pending status derived from current draft.
+
+
+## Audit-led UI 06 — 2026-12-12
+UI06 build ui06-20261212.1. Same canonical frontend; compatible additive optional acquisition effectSkip field; single policy and explicit retry, no duplicate capture. No public stream or new provider.

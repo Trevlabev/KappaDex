@@ -286,3 +286,7 @@ UI04 first task-first redesign; prioritize actual screenshot and interaction rev
 
 ## Audit-led UI 05 — 2026-12-12
 Audit D01/D02/D06 first corrective increment; verify real browser and CI before closure. D01 full PC/defer/resume replay and backup acceptance outstanding; D02 complete receiver/save status and D03 action policy outstanding; D04 effect capacity/durable recovery next. Then D05/D07 workspace redesign, D08–D15. Internal audit assets remain private; no external promotional release.
+
+
+## Audit-led UI 06 — 2026-12-12
+Verify UI06 full suites before bigger Play composition refactor. D01/D04 PC defer/resume, reload, retry and D03 counter clean/dirty regression added. Remaining full publication/action matrix, receiver readiness handshake, 200% text, actual light-mode browser and physical media verification; D07 gameplay monitor and distinct archive/studio layout next. Effect retry is explicit, name/ball/shiny only; no claim of receiver playback.

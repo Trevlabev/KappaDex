@@ -1007,3 +1007,18 @@ body:not(.overlay)[data-workspace=archive] #workspace-title{line-height:1.3;over
 body:not(.overlay):has(> #workspace-nav) #kd-program-readiness{font-size:11px;line-height:1.3;max-width:158px;color:var(--operator-muted);flex:0 1 auto;white-space:normal}
 body:not(.overlay):has(> #workspace-nav) #kd-pending-status{font-size:12px;line-height:1.4;color:var(--operator-ink);font-weight:600}
 body:not(.overlay):has(> #workspace-nav) #kd-pending-status[hidden]{display:none!important}
+
+/* Audit D02–D05: quiet destination-aware status, adventure entry and effect receipts. */
+body:not(.overlay):has(> #workspace-nav) #kd-save-readiness{color:var(--operator-muted);font-size:11px}
+body:not(.overlay):has(> #workspace-nav) #kd-adventure-context{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;padding:4px 8px;background:var(--operator-paper);border:1px solid var(--operator-line);border-radius:7px;min-width:0;flex-shrink:0}
+body:not(.overlay):has(> #workspace-nav) #kd-adventure-context[hidden]{display:none!important}
+body:not(.overlay):has(> #workspace-nav) #kd-active-adventure{font-size:13px;overflow-wrap:anywhere;min-width:0}
+body:not(.overlay):has(> #workspace-nav) #kd-adventure-context button{min-height:28px;padding:4px 8px;font-size:11px}
+body:not(.overlay):has(> #workspace-nav) #kd-effect-receipts{padding:7px;border:1px solid var(--operator-line);border-radius:6px;background:var(--operator-paper);display:grid;gap:5px}
+body:not(.overlay):has(> #workspace-nav) #kd-effect-capacity{font-size:12px;line-height:1.35;color:var(--operator-muted);margin:0}
+body:not(.overlay):has(> #workspace-nav) #kd-effect-capacity[data-full=true]{font-weight:700;color:#8a4a1d}
+body:not(.overlay):has(> #workspace-nav) #kd-effect-recovery[hidden]{display:none!important}
+body:not(.overlay):has(> #workspace-nav) .kd-effect-receipt{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--operator-line);font-size:12px}
+body:not(.overlay):has(> #workspace-nav) .kd-effect-receipt button{min-height:36px}
+body:not(.overlay):has(> #workspace-nav) #live-controls .counter button{min-width:36px;min-height:36px;font-size:16px}
+@media(max-width:1000px){body:not(.overlay):has(> #workspace-nav) #live-controls .counter button,body:not(.overlay):has(> #workspace-nav) #kd-adventure-context button,body:not(.overlay):has(> #workspace-nav) .kd-effect-receipt button{min-height:44px}body:not(.overlay):has(> #workspace-nav) #live-controls .counter button{min-width:44px}}
