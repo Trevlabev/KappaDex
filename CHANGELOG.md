@@ -1,3 +1,6 @@
+## Native A/V follow-up — 2026-12-13 ET
+Native Studio follow-up: explicit headphone monitoring label/off default, separate broadcast/recording checkbox, whole-display system sound consent and loopback monitor block, exact-track dedup, source-type diagnostics; native idle stall retry and live video resume, additional background video optimization controls, self-test verifies foreground readiness, background media frame/time progress and muted headphone monitoring with audible encoder input. Source-controlled portable launchers and operator guide now copied into official package. Persistent runtime worklet/routing/stall tests and real FFmpeg MKV/FLV tone regression; all shared frontend changes mirrored by identical Git blobs.
+
 ## Native A/V reliability — 2026-12-13 ET
 Native Studio: authorized raw mic/game tracks mixed in output AudioWorklet, separate audible-signal preflight and explicit silent override, IPC rejection and padding diagnostics; background switches, bounded compositor-frame subscription and active-output power protection; monotonic cadence, bounded PCM queue and low-latency Twitch encoder settings. Strengthen Windows synthetic self-test to require actual audio amplitude and background output progress.
 

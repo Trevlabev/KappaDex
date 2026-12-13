@@ -49,17 +49,21 @@ The standalone Windows Studio app includes the native desktop runtime. You do no
 
 ### 1. Install
 
-For testing the latest Twitch-enabled build, use this **CI-qualified development candidate** (not a new designated public release):
+The last software-qualified HARK baseline is available for private creator rehearsal (not a newly designated public release). The subsequent A/V correction is undergoing Windows qualification; do not treat the earlier baseline as accepted for audio or background playback.
 
-**[Download Windows Studio Setup — Twitch parity candidate](https://github.com/Trevlabev/KappaDex/actions/runs/49069336143/artifacts/16657397998)**
+**[Download Windows Studio Setup — HARK baseline](https://github.com/Trevlabev/KappaDex/actions/runs/49078632764/artifacts/16661292396)** · [Portable HARK baseline](https://github.com/Trevlabev/KappaDex/actions/runs/49078632764/artifacts/16661746199)
 
-- Requires GitHub sign-in. The ZIP artifact expires January 12, 2027 UTC. If expired or inaccessible, ask Trevor for a verified current package; do not download an unknown replacement.
+- Requires GitHub sign-in. These are temporary CI artifacts; verify their availability before distribution. If expired or inaccessible, ask Trevor for a verified current package; do not download an unknown replacement.
 - Extract the ZIP, then double-click `KappaDex-Studio-Setup.exe`. The installer is unsigned; follow Windows security policy. Do not disable security protection.
 - On an upgrade, first export your adventure and back up your existing project and artwork. Close all older KappaDex windows/launchers before installing or opening the new build.
 - Open **KappaDex Studio** from the Start menu. The installer includes Electron; a compatible FFmpeg recording/streaming encoder may require a one-time consent-based, checksum-verified download (about 198 MB). If preparation fails, KappaDex can still open; retry encoder preparation when connected to the internet.
 - Public packages do not include privately archived Pokémon artwork. Use optional authorized artwork imports only.
 
 ### 2. Connect your game and camera
+
+For the A/V follow-up package after qualification, extract the entire portable ZIP and double-click `START KAPPADEX.bat` instead of installing. `OPEN SEPARATE WORKSPACE.bat` opens a separate persistent workspace without deleting existing data. See `START STUDIO.txt`.
+
+**Headphones:** listen to the game directly. Leave Program headphone monitoring off; the native broadcast and recording mixer is separate. Select HDMI audio where applicable. A Windows game-window share may return video only. Whole-display computer audio is an explicit choice that includes other playback and notifications; Studio disables its local monitor for that capture route to prevent feedback. Do not play the live Twitch preview into captured system audio. Isolated per-application audio is not yet implemented.
 
 Follow Option A's KappaDex setup steps using the installed app. Select **720p30** initially in the Program output controls; increase quality only after a successful test. A requested capture mode is not a guarantee of performance.
 
@@ -78,7 +82,7 @@ Follow Option A's KappaDex setup steps using the installed app. Select **720p30*
 4. Only after successful testing, set your title/category in Twitch and repeat the output setup with **Bandwidth test (not public)** unchecked. Read and accept the public broadcast confirmation only when you intend to go live. Do not also press Go Live in Twitch's browser broadcaster or start OBS output.
 5. Confirm your channel is live from another device with headphones or muted playback. When finished choose **Stop output** in KappaDex and confirm Twitch is offline.
 
-The direct encoder pathway is implemented and CI-qualified, but real Twitch ingest, hardware performance and physical audio/video synchronization still require acceptance. See [Twitch Inspector help](https://help.twitch.tv/s/article/guide-to-using-twitch-inspector?language=en_US) and [stream key help](https://help.twitch.tv/s/article/twitch-stream-key-faq?language=en_US).
+The native encoder exists; the current A/V correction must pass Windows qualification and actual Twitch ingest, hardware performance and physical audio/video synchronization remain unaccepted. See [Twitch Inspector help](https://help.twitch.tv/s/article/guide-to-using-twitch-inspector?language=en_US) and [stream key help](https://help.twitch.tv/s/article/twitch-stream-key-faq?language=en_US).
 
 ## Option C — Existing OBS users
 

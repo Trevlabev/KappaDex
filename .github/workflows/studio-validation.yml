@@ -84,6 +84,12 @@ jobs:
           Copy-Item standalone/*.mjs,standalone/package.json (Join-Path $resources 'standalone')
           Copy-Item sprite-library.js $resources
           Copy-Item README.md,WINDOWS.md $stage
+          Copy-Item desktop/portable/* $stage
+          Push-Location $stage
+          try {
+            cmd /d /c '"START KAPPADEX.bat" --check'
+            if ($LASTEXITCODE -ne 0) { throw 'Portable launcher package check failed' }
+          } finally { Pop-Location }
           $version = (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Compress-Archive -Path "$stage/*" -DestinationPath dist/KappaDex-Studio-Windows-x64.zip

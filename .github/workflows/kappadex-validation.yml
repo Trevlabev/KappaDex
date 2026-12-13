@@ -48,6 +48,8 @@ jobs:
       - name: Model and HTTP integration
         working-directory: standalone
         run: npm test
+      - name: Actual native encoder audible MKV and local FLV regression
+        run: node --test desktop/tests/native-av.test.cjs
 
   relay-https-acceptance:
     runs-on: ubuntu-24.04

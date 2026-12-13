@@ -1,0 +1,13 @@
+KAPPADEX STUDIO | WINDOWS PORTABLE
+GreenKappa Labs | Preview build
+
+1. Extract the entire ZIP to a new folder, not inside the ZIP viewer.
+2. Close other KappaDex windows. Double-click START KAPPADEX.bat.
+3. If prompted, approve the pinned recording engine download if you want native recording or streaming. No Git, Node, OBS or admin setup is required for ordinary operation.
+4. Connect your camera and game. Open Program output. Test a short local recording before broadcasting.
+
+AUDIO: Listen to your game normally through headphones. Keep headphone monitoring off unless you need to hear an otherwise inaudible capture source. The native broadcast/recording mixer is independent of headphone monitoring. The entire-display computer-audio option captures all system playback, not just the game; monitoring is blocked for this source to avoid feedback. Window capture may not include audio. HDMI capture requires the selected paired audio device. Check input meters and the native output meter. Silence preflight requires an audible signal or explicit Allow silent output.
+
+RECOVERY: OPEN SEPARATE WORKSPACE.bat opens a persistent isolated workspace under LocalAppData. It does not remove locks or copy/delete your existing adventure. Do not run the two launchers simultaneously. If startup fails, use the app's Open diagnostics action; never share credentials.
+
+This package contains the application, Electron, bundled HARK and holding media, and other redistributable defaults. Private Pokemon artwork and separately acquired FFmpeg are not bundled. No public broadcast starts automatically. This is not proof of physical acceptance or final release. See README.md and WINDOWS.md for details.

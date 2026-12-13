@@ -1,3 +1,7 @@
+# Studio portable A/V follow-up (candidate)
+
+Official Studio packaging now includes `START KAPPADEX.bat`, `OPEN SEPARATE WORKSPACE.bat` and `START STUDIO.txt` from `desktop/portable/`. The first launches the complete extracted Electron application, the second uses a persistent separate workspace and never removes original locks. Headphone monitoring defaults off; broadcast/record audio is independent. Whole-system sound requires separate consent and prevents local monitoring feedback. Window capture may not include game audio. This candidate requires actual Windows and physical acceptance before promotion. The older Node/browser edition notes below are retained for that distribution.
+
 # Windows portable distribution
 The x64 ZIP includes the official Node.js 24.23.0 LTS executable and its license, the local application and launch scripts. No npm install, admin privilege, global PATH changes, installer service, firewall rule, or paid dependency. The distribution is unsigned; Windows security policy may block downloaded executables, and users should not bypass administrator restrictions. ARM64 and native GUI installer are not provided. Use the browser on the same computer. Node.js archive provenance: https://nodejs.org/en/blog/release/v24.23.0 ; SHA-256 of upstream x64 ZIP: 7f8cb5585b380e593928948c25f94dedea987f5f5a8d51fbbf3b2a1511cc8772. The CI build checks that pinned hash and executable version; this is not a separate PGP verification. Source distribution remains available, with supported system Node.js required.
 

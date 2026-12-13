@@ -1,3 +1,6 @@
+## Native A/V follow-up — 2026-12-13 ET
+Hold AV candidate: Windows run 49081771506 failed background idle progression. Do not promote until follow-up installed Electron test passes decoded audible MKV/MP4, background video and PCM progress and monitoring-off separation; retain runtime, Lite, website and packaging gates. Add physical tests for game and mic once each, independent direct headphone playback, monitor off, system loopback feedback block, background/minimized playback, source-referenced latency and A/V sync, 120-minute representative run and separately authorized ingest. Windows per-app audio isolation, lawful FFmpeg redistribution and current permanent public download are unfinished; no public release approval.
+
 ## Native A/V reliability — 2026-12-13 ET
 P0 physical acceptance failure: all-zero encoded audio; reported background media suspension and video delay. Local AV candidate is not final-qualified. Actual Windows self-test must verify audible decoded audio and background frames; real physical recording and A/V offset/drift remain mandatory. Existing Studio workflow extended to run the same mandatory checks for PRs before promotion; no infrastructure or public designation change.
 
