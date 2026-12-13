@@ -1,16 +1,15 @@
 {
-  "version": 5,
+  "version": 6,
   "domain": "kappadex.site",
-  "sourceCommit": "38720f2392f03e0adece9be2939781e445a5d4a6",
-  "homepageBlob": "c96d9156c1a83904c3bfd63542c85efc0d62af83",
-  "sections": 8,
+  "sourceCommit": "df565ac033534e2675ca123aaee81496e415d225",
+  "homepageBlob": "3b7dc2431d60a79d8db8738f90a6d6cb7cf8d204",
+  "sections": 9,
   "scripts": 1,
   "inventory": {
     "studioMarkupUrls": [
       "https://greenkappalabs.art/",
       "https://greenkappalabs.art/assets/motion/arrival/arrival.css?v=1",
-      "https://greenkappalabs.art/privacy.html",
-      "https://greenkappalabs.art/tools/kappadex/"
+      "https://greenkappalabs.art/privacy.html"
     ],
     "studioLiteralCandidates": [
       "https://greenkappalabs.art/assets/brand/GK-BR-005_Emblem.svg",
@@ -42,8 +41,9 @@
       "./lite/shared/brand-tokens.css",
       "./lite/shared/studio-mark.svg",
       "./preview/",
-      "./product-hub.css?v=4",
+      "./product-hub.css?v=5",
       "./setup/",
+      "./setup/#twitch",
       "./showcase/",
       "./start/",
       "./support/"

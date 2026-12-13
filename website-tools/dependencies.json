@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "observedAt": "2026-12-10",
-  "productSourceCommit": "38720f2392f03e0adece9be2939781e445a5d4a6",
+  "observedAt": "2026-12-13",
+  "productSourceCommit": "df565ac033534e2675ca123aaee81496e415d225",
   "studioSourceRepository": "Trevlabev/GreenKappa-Labs",
   "studioSourceCommit": "acb6c0b0dd3fea33d68f58a9dde50219473cf3b4",
   "requiredPages": [
@@ -49,8 +49,7 @@
       "index.html": {
         "studioNavigation": [
           "https://greenkappalabs.art/",
-          "https://greenkappalabs.art/privacy.html",
-          "https://greenkappalabs.art/tools/kappadex/"
+          "https://greenkappalabs.art/privacy.html"
         ],
         "studioResources": [
           "https://greenkappalabs.art/assets/motion/arrival/arrival.css?v=1"
@@ -92,8 +91,7 @@
       "showcase/index.html": {
         "studioNavigation": [
           "https://greenkappalabs.art/",
-          "https://greenkappalabs.art/privacy.html",
-          "https://greenkappalabs.art/tools/kappadex/"
+          "https://greenkappalabs.art/privacy.html"
         ],
         "studioResources": [],
         "externalStyles": [],
