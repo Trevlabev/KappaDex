@@ -1,3 +1,6 @@
+## KD-09B1 — 2026-12-12 ET
+Server-only inactive intake; no change to shared frontend, public assets, Lite capability or served version. No credentials or chat content in Lite.
+
 ## KD-09A — 2026-12-12 ET
 UI08E main downstream CI passed (49049545019); GitHub Pages deploy workflow 49049543707 passed at application SHA aca44fd. Custom-domain/Cloudflare and actual served editor/receiver identity unverified. Shared frontend and version unchanged; hosted relay remains a prototype, not a public service. No new public download or release promotion.
 

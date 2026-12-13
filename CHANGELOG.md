@@ -1,3 +1,6 @@
+## KD-09B1 — 2026-12-12 ET
+KD-09B1: server-side, transport-independent private Twitch chat intake and 8 synthetic tests. Fresh isolated Node 22.16.0 Linux runtime suite 119/119, no skips/failures. Source archive checksum verified and existing session blob matched main. No runtime import, OAuth changes, frontend, public projection, network, new dependencies or actual account use. Studio packaging collects server modules; legacy portable explicit manifest will be extended when the transport is wired. Full Windows/browser/packaging CI pending; no feature or final release promotion. Shared-chat excluded, no moderation/public widget until later gates. Next KD-09B2: mock lifecycle and transport, preserve dedupe during reconnect; separate real account authorization.
+
 ## KD-09A — 2026-12-12 ET
 Reconciled recovered requirements and execution queue in canonical BACKLOG.md and current PRODUCT-SPEC.md; recorded exact UI08E main CI and prior independent package evidence plus Pages-side deployment activity. No new application code, installer designation, hosting or final release. Next KD-09B1.
 
