@@ -1,84 +1,140 @@
-## One-step Studio installation
-
-The Windows setup includes Electron and the application; double-click it and approve the installation once. Studio opens automatically and prepares its recording encoder before opening the workspace. If a compatible FFmpeg is missing, the setup consent covers a one-time approximately 198 MB checksum-verified download directly from upstream. If the internet is unavailable or encoder preparation fails, the application still opens and recording can be retried later. No Git, npm, Node.js, OBS, or command scripts are required for installed use. The first-time root checkout launcher consent similarly includes recording-engine preparation for normal mode; existing checkout runtimes do not force a new download. Development remains isolated and never broadcasts publicly. FFmpeg is not redistributed in the installer because corresponding-source distribution clearance remains outstanding.
-
-## Studio quick start
-
-Double-click the tracked `KappaDex.exe` in the repository root. First launch requires consent to acquire the pinned desktop runtime. Studio opens its own startup window; if the workspace cannot open, use Retry or Open diagnostics. No manual port or lock changes are normally required. In Studio, click **Connect HDMI**, select the card and audio, then **Connect & play**. **Program output** opens the local composed feed; recording and streaming require separate explicit actions. OBS is optional. Development opens the current checkout immediately and checks GitHub after startup; it never discards local work. The packaged setup is still the no-runtime-download option.
-
-## Double-click from a local checkout
-
-The **KappaDex Checkout EXEs** workflow synchronizes the two Windows x64 checkout launchers into the repository root. Pull main to obtain them once synchronization passes. A separate download is also available from the workflow artifact. `KappaDex.exe` opens the checkout's actual Studio desktop application; `KappaDex-Dev.exe` opens isolated development mode with the existing Git update supervisor (requires Git for Windows and a clean main clone). Both are native GUI launchers, not the full packaged app. They acquire the pinned Electron runtime once with consent and verify SHA-256 before extraction. No npm or Node installation is needed. The launchers are tracked generated files; the build workflow updates them directly on main, rejecting stale publication and never force-pushing. The packaged Studio setup remains the recommended standalone distribution outside a checkout. Source: desktop/checkout-launcher/main.go. Runtime v45.6.2 archive digest from official Electron release metadata: 0aa6bf239dec143cff672ff7e86ff8c1d4ff27b6539f604758d0607403905290. Windows first-run and update acceptance are pending.
-
-## Studio recording recovery
-
-In the dedicated Program output window, choose **Recover recording**, select a retained `.partial.mkv`, then choose a new MKV or MP4 destination. The original is never modified. Recovery succeeds only if the recovered file decodes; some abrupt interruptions may leave no recoverable frames. A compatible local FFmpeg is required. Recording requires at least 256 MiB available disk space initially; keep enough space for the whole session and MP4 finalization. For the first run, the encoder download requires consent. 1080p60 and GPU encoders remain target-hardware acceptance items, not guaranteed performance.
-
-# Windows Studio executable
-
-The **KappaDex Studio Windows EXE** Actions workflow builds a self-contained x64 `KappaDex-Studio-Setup.exe`, installing `KappaDex Studio.exe` and its bundled Electron runtime. No separate Node.js or OBS installation is required for the desktop application. Download the setup artifact only from a successful workflow. Direct Twitch streaming uses FFmpeg and offers a consent-based, checksum-verified one-time encoder download if a compatible installation is absent. The installer is unsigned; private sprite assets are not bundled.
-
-# KappaDex Studio (desktop candidate)
-
-Run **Launch-KappaDex-Studio.cmd** from a Git checkout. The first launch installs the pinned Electron runtime with your confirmation. Studio opens a dedicated desktop window and starts its local server; no OBS or external browser required. Close any existing KappaDex server first. **Live-Development-Studio.cmd** uses the isolated auto-updating development server; shell-code changes require restarting Studio. Use HDMI/camera inputs, select mixed audio, publish and open the dedicated program output. Record WebM from that output; press Esc in the program window to stop. Twitch encoding is experimental, offers optional verified FFmpeg acquisition, and is disabled in development mode. Bandwidth test is the default; public streaming requires explicit native confirmation. No stream key is stored; local process inspection can expose encoder arguments. Hardware capture, real Twitch ingest, and Windows GUI acceptance remain to be verified. OBS remains optional.
-
----
-
-# Run KappaDex from your local repository (Windows)
-
-Install Git for Windows and Node.js 22 or 24 LTS. Use a real Git clone of main, not a downloaded ZIP, for updates. Double-click **Launch-KappaDex.cmd** for the normal local control room (port 4180). **Update-and-Launch-KappaDex.cmd** checks a clean main tracking origin/main, fetches and fast-forwards only, then launches. Close any running KappaDex server first. **Live-Development-KappaDex.cmd** checks origin/main every 30 seconds, restarts only its own local server after a clean fast-forward, and refreshes the editor and overlay. Development uses port 4181 and ~/.kappadex-dev, separate from normal adventure data; the existing library is read from ~/.kappadex-live/library-pack. This is a development test environment, not a live broadcast mode; do not use it for an active stream. No automatic merge of divergent commits, reset, stash, or deletion. Keep the console open; Ctrl+C shuts down the server gracefully. Browser camera/HDMI/OBS connections need reconnecting after a development reload. Local working-tree modifications pause remote updates. Normal launch never fetches automatically.
-
----
-
-# KappaDex Live
+# KappaDex
 
 **Your Pokémon adventure. Your stream. One control room.**
 
-KappaDex Live is a Windows companion for Pokémon and creature-collection game streams, built by GreenKappa Labs. Design your overlay, manage your team while playing, and keep a record of your adventure.
+KappaDex is a free Pokémon creator companion from GreenKappa Labs. Play your game, manage your party and PC, record your adventure, and put your gameplay, camera, Pokémon graphics and animations on stream.
 
-## Download & install
+**[Open KappaDex Lite — no download](https://kappadex.site/lite/)** · [Windows Studio downloads and release information](https://kappadex.site/download/) · [Twitch Creator Dashboard](https://dashboard.twitch.tv/)
 
-**Windows 64-bit · Version 1.0.0-rc.1 · 86 MiB**
+## Start here: choose how to stream
 
-[![Download KappaDex with Pokémon assets](https://img.shields.io/badge/Download-KappaDex%20Windows%20Setup-438763?style=for-the-badge&logo=windows)](https://drive.google.com/file/d/1Qiua8u7-MZBCQ6M7Ylv5GZfsKWKtdz1P/view?usp=drivesdk)
-
-**[Download the complete Windows installer](https://drive.google.com/file/d/1Qiua8u7-MZBCQ6M7Ylv5GZfsKWKtdz1P/view?usp=drivesdk)** — private creator edition with Pokémon artwork included. If Google Drive asks for permission, request access from the owner.
-
-1. Download and open `KappaDex-Live-Setup-Private-x64.exe`.
-2. Confirm installation.
-3. Choose to open KappaDex, or launch it from your desktop or Start Menu.
-4. Open the built-in Setup panel when you're ready to connect OBS.
-
-That's it. The installer includes the required runtime and automatically installs the artwork library on a fresh installation. Existing adventures and libraries are preserved. No separate software setup or command-line work is needed.
-
-KappaDex opens in your default browser and runs locally on your computer. Keep its launcher window open while streaming. OBS is needed for broadcast integration, not for exploring KappaDex.
-
-> **Release candidate:** Automated installation and application tests have passed. Physical OBS testing is still pending. The installer is unsigned; follow your Windows device's security policy if a warning appears.
-
-## Make your stream your own
-
-| Workspace | What you can do |
+| I want to… | Use |
 | --- | --- |
-| **Design Studio** | Customize your stream layout, facecam, gameplay area, themes and reusable designs. |
-| **Live Command** | Manage your six Pokémon, select sprites, adjust levels and counters, and publish updates to your overlay. |
-| **Adventure Archive** | Track discoveries, encounters, challenge rules, milestones and saved adventures. |
+| Stream with no downloads or OBS | **Option A: Lite + Twitch's browser streaming beta** |
+| Stream and record directly from a Windows app | **Option B: KappaDex Studio** |
+| Keep using my existing OBS setup | **Option C: OBS** |
 
-The private creator edition includes artwork for **1,025 catalogued species and 7,888 battle and egg sprites**. Spoiler-aware search helps protect blind playthroughs. Artwork is local; KappaDex does not automatically fetch new-game information.
+You do not need Git, coding, a KappaDex account or an AI subscription to use the creator workflows. Twitch requires your own account. KappaDex is currently a preview (1.0.0-rc.2); automated software tests passed, but real Twitch transmission and creator-PC acceptance are not yet certified.
 
-## Good to know
+## Option A — Stream from your browser (try this first)
 
-- No subscription, KappaDex account or AI service required.
-- No administrator access normally required.
-- Your adventures and artwork stay on your computer.
-- Your stream overlay changes when you publish.
-- Uninstalling the application preserves your saved adventures and artwork.
+Use Chrome or Edge on your computer. Twitch's [browser streaming beta](https://help.twitch.tv/s/article/stream-from-browser?language=en_US) supports sharing a browser tab with audio. This lets Twitch do the streaming while KappaDex supplies the finished picture. The combined KappaDex-to-Twitch workflow has not yet been physically rehearsed; check the picture and sound before going live.
 
-## Other downloads & help
+### 1. Set up KappaDex
 
-The [public Windows setup without game artwork](https://github.com/Trevlabev/KappaDex/actions/runs/47559677604/artifacts/15949306860) is also available. This GitHub Actions artifact requires GitHub sign-in and extraction before running `KappaDex-Setup.exe`; it may expire after its 30-day retention period.
+1. Open your Pokémon game, then open [KappaDex Lite](https://kappadex.site/lite/).
+2. Click **Inputs → Share game** for a game running on your PC. Select only the game window, not your entire desktop. For a console connected through a USB capture card, choose **Inputs → HDMI capture**, select the card and its audio device if available, then **Connect to gameplay**.
+3. Click **Inputs → Camera & mic** if you want a facecam or microphone. Allow the relevant device permissions. Select your actual devices and check the preview.
+4. In **Play**, check that your game appears. Use **Studio** if you want to customize the layout, then **Publish graphics** (the button wording may vary with edition or state).
+5. Click **Program output**. In its separate tab/window, choose **Enable output audio** if you want KappaDex to supply sound, then **Clean output** to hide operator controls. Press H to restore controls if needed.
+6. Keep both KappaDex tabs open. The Program output is what viewers should see; the Control Room is private.
 
-For technical help, see [Windows setup and troubleshooting](WINDOWS.md) and [release information](RELEASE.md). Developers can find source setup, testing, architecture and distribution details in the [developer guide](DEVELOPMENT.md).
+### 2. Connect the finished picture to Twitch
+
+1. In another tab, open [Twitch Stream (Beta)](https://dashboard.twitch.tv/stream). Sign into **your own** Twitch account.
+2. Choose **Main Scene**. Set the stream title and category at the top.
+3. Click the screen-share control below the preview (the monitor icon). Select the **Chrome tab** or **Edge tab** containing KappaDex's Program output, not the KappaDex editor, your Twitch dashboard or the entire screen.
+4. Enable **Share tab audio** in the browser's sharing prompt. If tab sharing is unavailable, a separate window may work, but window audio support varies by browser and computer.
+5. Check Twitch's preview. Fit the KappaDex picture to the scene if needed. If you already have your camera, chat or alerts in KappaDex, avoid duplicating them in Twitch's scene. You can still use Twitch's own alerts if desired.
+6. If KappaDex supplies both game sound and your microphone through the shared tab, mute Twitch's separate microphone input to avoid double audio. Alternatively, use Twitch's microphone directly and omit that microphone from KappaDex. Use headphones and test which audio reaches the preview; do not assume screen share carries every source.
+7. Check the entire picture, audio and privacy before clicking **Go Live** in Twitch. When finished, end the stream **in Twitch**, then stop sharing and close the program tab.
+
+> A Twitch warning that its camera is blocked does not mean the shared KappaDex picture is broken. If your facecam is already visible inside KappaDex, you may not need Twitch's separate camera. Do not allow another device unless you intend to use it. If the beta is unavailable or the audio cannot be made reliable, use Option B or C instead.
+
+**No stream key, OBS or KappaDex relay is required for this screen-share method.** It is Twitch's own browser broadcaster, not native Lite streaming. A public KappaDex-hosted relay is not available.
+
+## Option B — Windows Studio: stream directly without OBS
+
+The standalone Windows Studio app includes the native desktop runtime. You do not need a repository clone, Node.js, Git or OBS.
+
+### 1. Install
+
+For testing the latest Twitch-enabled build, use this **CI-qualified development candidate** (not a new designated public release):
+
+**[Download Windows Studio Setup — Twitch parity candidate](https://github.com/Trevlabev/KappaDex/actions/runs/49069336143/artifacts/16657397998)**
+
+- Requires GitHub sign-in. The ZIP artifact expires January 12, 2027 UTC. If expired or inaccessible, ask Trevor for a verified current package; do not download an unknown replacement.
+- Extract the ZIP, then double-click `KappaDex-Studio-Setup.exe`. The installer is unsigned; follow Windows security policy. Do not disable security protection.
+- On an upgrade, first export your adventure and back up your existing project and artwork. Close all older KappaDex windows/launchers before installing or opening the new build.
+- Open **KappaDex Studio** from the Start menu. The installer includes Electron; a compatible FFmpeg recording/streaming encoder may require a one-time consent-based, checksum-verified download (about 198 MB). If preparation fails, KappaDex can still open; retry encoder preparation when connected to the internet.
+- Public packages do not include privately archived Pokémon artwork. Use optional authorized artwork imports only.
+
+### 2. Connect your game and camera
+
+Follow Option A's KappaDex setup steps using the installed app. Select **720p30** initially in the Program output controls; increase quality only after a successful test. A requested capture mode is not a guarantee of performance.
+
+### 3. Test recording first
+
+1. Open **Program output** and check that game, camera, graphics and audio are correct.
+2. Select **Record** and save a short recording (MKV is the recovery-safe option).
+3. Click **Stop output**; play the saved file to confirm game audio and microphone are present once each, with acceptable synchronization.
+4. If recording fails, fix it before attempting Twitch. Keep enough free disk space. For interrupted recordings use **Recover recording** with a retained partial MKV and a new destination; recovery is not guaranteed.
+
+### 4. Test and start Twitch
+
+1. Sign in to your own Twitch account and open [Settings → Stream](https://dashboard.twitch.tv/settings/stream). Copy your stream key privately. Never send it to another person, enter it into chat, or show it on stream.
+2. In the KappaDex Program output window select **Twitch**. Paste the key into the **Twitch stream key** field.
+3. Leave **Bandwidth test (not public)** checked, then choose **Start Twitch output**. Open [Twitch Inspector](https://inspector.twitch.tv/) and check that the test reaches Twitch and remains stable. Stop the output when finished.
+4. Only after successful testing, set your title/category in Twitch and repeat the output setup with **Bandwidth test (not public)** unchecked. Read and accept the public broadcast confirmation only when you intend to go live. Do not also press Go Live in Twitch's browser broadcaster or start OBS output.
+5. Confirm your channel is live from another device with headphones or muted playback. When finished choose **Stop output** in KappaDex and confirm Twitch is offline.
+
+The direct encoder pathway is implemented and CI-qualified, but real Twitch ingest, hardware performance and physical audio/video synchronization still require acceptance. See [Twitch Inspector help](https://help.twitch.tv/s/article/guide-to-using-twitch-inspector?language=en_US) and [stream key help](https://help.twitch.tv/s/article/twitch-stream-key-faq?language=en_US).
+
+## Option C — Existing OBS users
+
+You can use the clean KappaDex Program output as a window capture in OBS. Configure audio in OBS so each source is captured once. For Desktop graphics-only integration, use a 1920 × 1080 OBS Browser Source at `http://127.0.0.1:4180/overlay`, above your existing game and camera sources. Keep KappaDex open and publish graphics. Use the unpinned URL to follow scene changes. Lite uses browser-local state, so a separate OBS browser source may not share the editor's project or media. See the [OBS and local runtime guide](standalone/README.md). OBS setup actions must be performed while idle and explicitly confirmed.
+
+## Twitch chat and viewer voting (optional)
+
+This is separate from transmitting video. You can connect your Twitch account without starting a stream.
+
+1. Click the purple **Twitch setup** button in KappaDex.
+2. Choose **Connect Twitch & start chat**, then follow the Twitch authorization prompts. Desktop may ask you to copy a device code. Return to KappaDex.
+3. Wait for **Chat ready** and verify the correct channel. Open your own channel and send a test message yourself.
+4. Chat stays private unless you explicitly enable the public chat display. Do not enable it unless you want messages on stream.
+5. Set up a question and two to four options in the viewer voting controls. Open voting and explicitly show the results ticker. Viewers type `!vote 1`, `!vote 2`, `!vote 3` or `!vote 4` for their choice. Each eligible viewer can vote once. Close voting when finished; hide/reset the display as needed.
+6. Disconnect when done. Reload or token expiry may require authorization again.
+
+The shared chat/voting software passed synthetic browser and runtime checks. Real Twitch authorization, chat and moderation events remain unverified. Lite requires the studio's Public Twitch application to have the exact callback `https://kappadex.site/lite/twitch-auth.html` registered. If setup fails, report the message to Trevor (never your token or key); you can still use the browser screen-share or native video path without linking KappaDex chat. These are KappaDex chat polls, not Twitch's native channel polls. See [Twitch setup details](docs/TWITCH.md).
+
+## While playing
+
+| Where | What to do |
+| --- | --- |
+| **Play** | Record acquisitions, update your six-Pokémon party, manage the PC, change scenes and control media. |
+| **Adventure** | Review your recorded Pokémon, discoveries, encounters, history and private journal. |
+| **Studio** | Arrange graphics, choose scenes, customize the layout and privately preview animations. |
+
+**Saving your adventure, publishing graphics, connecting Program output and starting a stream are different actions.** A saved change may not yet be visible to viewers. Publish when needed; the app protects unpublished layout edits from automatic publication. Catching Pokémon is currently manual; KappaDex does not yet automatically detect Rejuvenation game events. Imported or restored history does not automatically trigger live effects.
+
+## Before each stream
+
+- [ ] Game and camera look correct in Program output.
+- [ ] Game audio and microphone can be heard without echo or double sound.
+- [ ] No private editor, journal, credentials or unrelated windows are visible.
+- [ ] Correct Twitch account, title and category.
+- [ ] A test recording or preview checked before public output.
+- [ ] Know where to stop the stream in whichever broadcaster you chose.
+
+## If something goes wrong
+
+| Problem | What to try |
+| --- | --- |
+| Black game picture | Reconnect the correct game window or capture card in Inputs. Check game/device permissions. |
+| Camera or microphone blocked | Allow the device in browser/Windows privacy settings for the app that actually needs it. Close conflicting camera apps. |
+| Graphics do not change | Publish graphics; check Program output is connected and showing the intended scene. |
+| Twitch preview is black | Share the Program output tab again, not the private editor. Check that Clean output still shows the composition. |
+| No sound or echo | Enable intended program audio, check tab-audio sharing or the native recording, use headphones and remove duplicate mic/audio sources. |
+| Twitch chat does not connect | Check correct account, readiness and authorization; report the error without credentials. Chat is optional for broadcasting. |
+| Stream stutters | Stop the test, select a lower output quality, check internet upload and Twitch Inspector. |
+| App fails to open | Close duplicate launchers, use Retry or Open diagnostics; do not delete project files or locks blindly. |
+
+## Developers and advanced setup
+
+Most creators should not use the repository launchers. Contributors: [Development guide](DEVELOPMENT.md) · [Windows installation and troubleshooting](WINDOWS.md) · [Local runtime and OBS](standalone/README.md) · [Lite capabilities](LITE.md) · [Release qualification](RELEASE-QUALIFICATION.md) · [Hardware rehearsal](HARDWARE-REHEARSAL.md).
+
+For Windows source checkouts, the tracked `KappaDex.exe` launches the current local Studio checkout after consent to obtain the pinned runtime. `KappaDex-Dev.exe` is isolated development mode with a clean Git checkout and Git for Windows; public streaming is disabled there. The existing `Launch-KappaDex.cmd`, `Update-and-Launch-KappaDex.cmd`, `Live-Development-KappaDex.cmd`, `Launch-KappaDex-Studio.cmd` and `Live-Development-Studio.cmd` workflows remain available for contributors. Do not use automatic development reloads during a stream. See the developer and Windows guides before using them.
 
 ---
 
-A GreenKappa Labs product. KappaDex is an unofficial fan-oriented companion, not affiliated with or endorsed by the Pokémon rights holders. Game artwork is not included in the public repository or public installer. The private edition is restricted to authorized use; only use artwork you have permission to use.
+A GreenKappa Labs product. KappaDex is an unofficial fan-oriented companion, not affiliated with or endorsed by Pokémon or Twitch. Only use assets you have permission to display. Core projects and artwork stay local; streaming and optional Twitch integration communicate with Twitch. The public download designation has not changed.

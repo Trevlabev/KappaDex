@@ -1,3 +1,6 @@
+## Creator quick start and Twitch qualification closure — 2026-12-13
+Rewrite root README for nontechnical creators: browser beta screen-share method first, Windows Studio and OBS alternatives, permissions, private rehearsal, chat/polls and troubleshooting. Remove stale private installer link and distinguish expiring current CI candidate from existing public distribution. No app/runtime change.
+
 ## Twitch parity qualification fix
 Remove obsolete Lite Twitch hiding selectors, retain native OBS hiding and add local CSS regression guard. Full real-browser check retained.
 
