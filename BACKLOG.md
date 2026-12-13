@@ -1,3 +1,6 @@
+## KD-10B session orchestration — 2026-12-13 ET
+Trusted desktop session foundation implemented: selection lifecycle, sanitized minimal preview, revision-bound single-use approval, explicit acknowledgement after confirmed commit, cancellation and uncertain-write recovery. Local 36/36 combined and 1/1 recovered parser/model integration. Next: bind actual trusted Electron selection and sender-scoped IPC to canonical shared parser/reconciliation, prove atomic durable draft compare-and-save and private detailed diff, run browser/Windows qualification before activation. No automatic polling or live telemetry added.
+
 ## KD-10B source-only desktop observation — 2026-12-13 ET
 Stable native save-file reader and 12 synthetic filesystem regression tests integrated independently of recovered UI; isolated recovered parser/model integration 1/1. Main-process trusted selection, private decode/acknowledge after successful reconciliation, exact-version real fixtures, performance/cancellation on Windows, browser parity and active UI qualification remain required. No automatic capture or publication; no claim of genuine real-time game telemetry. Existing browser picker remains the intended Lite adapter.
 

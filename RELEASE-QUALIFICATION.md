@@ -1,3 +1,6 @@
+## KD-10B trusted session source-only boundary — 2026-12-13 ET
+Prior e462a59 Windows Studio run 49173492985 success. New orchestration remains inactive and excluded from shipping list; 36 local regression passes and one recovered synthetic integration pass. Actual trusted sender/dialog, atomic durable revision-guarded persistence, detailed review UI, shared generator/browser and Windows activation gates remain mandatory. No public installer or deployment change.
+
 ## KD-10B stable save-source foundation boundary — 2026-12-13 ET
 Read-only native observation source is inactive and excluded from explicit Studio packaging file list. New source tests run in existing Windows Studio workflow. Prior 49172859071 passed unchanged installed app qualification; process audio isolation still not measured. Source-only integration does not qualify Link UI, Windows real saves, native process capture, active publication or installer promotion. See VALIDATION.md.
 

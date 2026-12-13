@@ -1,3 +1,6 @@
+## KD-10B trusted desktop Link session — 2026-12-13 ET
+Add source-only trusted selection/preview/commit orchestration with cancellation, one-time approvals, revision conflicts and fail-closed ambiguous-write handling. Extend existing Windows synthetic regression step; shipping application unchanged.
+
 ## KD-10B desktop save-source foundation — 2026-12-13 ET
 Add read-only stable snapshot acquisition with content verification, acknowledgement-based deduplication, bounded reads and explicit cancellation; add target-platform regression checks to existing Studio workflow. Source-only, not activated or shipped.
 
