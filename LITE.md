@@ -1,3 +1,6 @@
+## KD-11C integrated / Pages deployed — 2026-12-12 ET
+Frontend kd11c-20261212.1 at 4b8dcb6. Shared historical party evidence, encounter statistics and private recap; no schema or public projection change. 60 generated files, zero drift; pre-merge and main Lite browser/state passed. Pages 49061282522 successful, artifact 16654330047 checksum and six representative files verified. Actual custom-domain served identity inaccessible. No Twitch server/panel modules in Lite. B3a candidate not yet integrated.
+
 ## KD-09B2 activation — 2026-12-12 ET
 Server-only change face3d9, no shared frontend or Lite Twitch capability. Pages 49059561463 deployment ID face3d9ba012e07eca290a905db7bf9e2962b58b succeeded; frontend marker remains kd11b-20261212.1, exact previous Pages artifact verified. Custom domain served identity remains inaccessible. No public download change.
 

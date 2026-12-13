@@ -1,3 +1,6 @@
+## KD-11C integrated — 2026-12-12 ET
+Historical party evidence (slots/complete lineup unknown), duplicate/conflict-aware timeline and encounter stats by recorded area/species, private recap counts. All CI and Pages deployment passed at 4b8dcb6; artifact marker and six files verified. Direct served domain and human gates open. B3a local private panel candidate separately tested, not integrated at this checkpoint.
+
 ## KD-09B2 activation integrated — 2026-12-12 ET
 Private chat transport explicitly starts/stops via same-origin JSON, cancels stale OAuth callbacks, clears private buffer and shutdown resources, portable package includes required modules. PR 18 seven jobs passed, exact candidate merged face3d9. No public output or actual Twitch authorization. Frontend unchanged; Pages reported successful deployment. KD-11A/B main runtime and Studio CI passed; independent artifact verification in VALIDATION.md.
 
