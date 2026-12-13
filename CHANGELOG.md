@@ -1,3 +1,6 @@
+## 2026-12-12 ET — UI 08 production-readiness checkpoint
+Canonical integrated baseline: 3c92aa4 (UI 08D). UI 07 and UI 08A–D integrated after candidate CI success. UI 08D candidate workflows: [static](https://github.com/Trevlabev/KappaDex/actions/runs/49048725862), [Lite](https://github.com/Trevlabev/KappaDex/actions/runs/49048725878), [runtime](https://github.com/Trevlabev/KappaDex/actions/runs/49048725902). UI 08E candidate adds read-only video-element playback counters and a physical acceptance procedure; validation pending at authoring. No physical hardware, public deployment or release promotion claimed. See HARDWARE-REHEARSAL.md and HARDWARE-REHEARSAL-RESULTS.md.
+
 ## RC3 asset intake candidate — 2026-12-11
 - Import production ZIP directly in Animations & Popups, choose WebM, verify CRC and SHA-256 readback, retain local receipt and decoded dimensions/duration. Existing direct WebM path retained. No extraction of scripts or other archive members; no upload, redistribution or automatic publication.
 
