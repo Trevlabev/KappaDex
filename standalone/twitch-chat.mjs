@@ -37,6 +37,7 @@ export function createTwitchChatIntake({broadcasterId, readerId, subscriptionId,
     messages.push(entry);
     return {accepted:true, entry};
   }
+  function rebind(next) { if (closed || !id(next)) throw new TypeError('Invalid chat rebind'); subscriptionId=next; }
   function close() { closed=true; messages.length=0; seenFrames.clear(); seenMessages.clear(); dropped=0; }
-  return Object.freeze({ingest, close, snapshot:()=>messages.slice(), status:()=>({closed,size:messages.length,dropped})});
+  return Object.freeze({ingest, rebind, close, snapshot:()=>messages.slice(), status:()=>({closed,size:messages.length,dropped})});
 }

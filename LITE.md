@@ -1,3 +1,6 @@
+## KD-09B2a — 2026-12-12 ET
+Inactive server-only protocol foundation; no frontend or Lite capability change. Activation candidate withheld pending browser qualification. No public deployment/installer or real account claim.
+
 ## KD-09B1 CI / KD-09B2 candidate — 2026-12-12 ET
 B1 main runtime, Studio and Pages CI succeeded at 95bede5. B2 is a local private server-only candidate, not integrated. No shared frontend, browser token, public chat or capability change. Served custom-domain identity remains unverified; no public download designation change.
 
