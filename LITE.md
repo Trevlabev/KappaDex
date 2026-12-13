@@ -1,3 +1,6 @@
+## KD-09B3a integrated / Pages deployed — 2026-12-12 ET
+Frontend kd09b3a-20261212.1 at 4ce1e96; shared shell text and marker updated, Desktop private chat module excluded from Lite. Existing sync 60 files zero drift, PR Lite state/browser passed including absence of private chat and no external requests. Pages 49062081148 success and artifact 16654720302 checksum/six files verified; served custom-domain response inaccessible. No Lite OAuth/chat capability or private output.
+
 ## KD-11C integrated / Pages deployed — 2026-12-12 ET
 Frontend kd11c-20261212.1 at 4b8dcb6. Shared historical party evidence, encounter statistics and private recap; no schema or public projection change. 60 generated files, zero drift; pre-merge and main Lite browser/state passed. Pages 49061282522 successful, artifact 16654330047 checksum and six representative files verified. Actual custom-domain served identity inaccessible. No Twitch server/panel modules in Lite. B3a candidate not yet integrated.
 

@@ -1,3 +1,6 @@
+## KD-09B3a software checkpoint — 2026-12-12 ET
+App 4ce1e9661e13835e9257afc5bf045b7c3dcda151, tree 57f0289957b89094f8b041601949663f2444ff08, 1.0.0-rc.2 / kd09b3a-20261212.1. Exact three pre-merge workflows passed; PR 20 merged; provider Pages success and matching artifact independently verified. Main workflow states in VALIDATION.md; no final promotion, installer designation change, direct served-domain verification, signing or hardware/real Twitch acceptance. KD-11C main portable checksum independently verified.
+
 ## KD-11C software checkpoint — 2026-12-12 ET
 App 4b8dcb67972f71e6edc760bf762137b392b82d87, tree dd7f8d26ec4e64b9eb1202c6988492ccc7cd4482, version 1.0.0-rc.2 / kd11c-20261212.1. All existing pre-merge and main workflows passed; Pages deployment and artifact verified. Direct served domain, exact new Windows package inner checksums, physical creator acceptance, signing, rights and final installer designation remain open. Prior KD-09B2 main workflows passed. See VALIDATION.md.
 

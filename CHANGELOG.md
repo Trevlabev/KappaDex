@@ -1,3 +1,6 @@
+## KD-09B3a integrated — 2026-12-12 ET
+Desktop operator-only private Twitch chat start/stop/refresh, text-only local feed, diagnostics and local hide; stale authorization cleanup and failure recovery. No actual Twitch connection or published chat; upstream delete/clear and public widget remain gated. Exact PR 20 qualification passed, 4ce1e96 integrated and Pages artifact verified. See VALIDATION.md.
+
 ## KD-11C integrated — 2026-12-12 ET
 Historical party evidence (slots/complete lineup unknown), duplicate/conflict-aware timeline and encounter stats by recorded area/species, private recap counts. All CI and Pages deployment passed at 4b8dcb6; artifact marker and six files verified. Direct served domain and human gates open. B3a local private panel candidate separately tested, not integrated at this checkpoint.
 
