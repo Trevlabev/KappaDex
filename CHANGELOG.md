@@ -1,3 +1,6 @@
+## KD-09B2 activation integrated — 2026-12-12 ET
+Private chat transport explicitly starts/stops via same-origin JSON, cancels stale OAuth callbacks, clears private buffer and shutdown resources, portable package includes required modules. PR 18 seven jobs passed, exact candidate merged face3d9. No public output or actual Twitch authorization. Frontend unchanged; Pages reported successful deployment. KD-11A/B main runtime and Studio CI passed; independent artifact verification in VALIDATION.md.
+
 ## KD-11A/B integrated — 2026-12-12 ET
 Qualified and integrated archive capacity protection and recovery plus living Dex/biographies at 7447f26, exact candidate tree and all pre-merge checks passed. Existing GitHub Pages successfully deployed the matching generated Lite artifact. Served custom-domain smoke remains unknown. See PROJECT-STATE.md and VALIDATION.md for exact runs/checksums. Twitch activation separately rebased; no real connection or public installer change.
 

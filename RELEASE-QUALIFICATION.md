@@ -1,3 +1,6 @@
+## KD-09B2 software checkpoint — 2026-12-12 ET
+App face3d9ba012e07eca290a905db7bf9e2962b58b, tree 2f0e8ffd2a1e2bf9353e85e6b3b916f5346127ea, version 1.0.0-rc.2 / kd11b-20261212.1. Exact pre-merge runtime, browser, Windows and packaging gate passed; Pages success, main post-merge state in VALIDATION.md. KD-11A/B previous main gates and portable/setup independent checksum verification complete. No final promotion, public installer designation change, served-domain/creator-PC acceptance or live Twitch claim.
+
 ## KD-11A/B software checkpoint — 2026-12-12 ET
 Exact integrated app 7447f26c81db6ce6b21b41f67a8c4e661734bd4a, tree b30eebf6a4783ae5bb3876c51744b3a7ff042df7, 1.0.0-rc.2 / kd11b-20261212.1. All three existing PR qualification workflows passed and Pages deployment succeeded at the same app SHA; independent source and Pages archive/inner content evidence in VALIDATION.md. Main native Studio and runtime checks pending at inspection; final release, current public installer designation, physical acceptance, signed distribution and custom-domain served smoke remain open. The UI08F record below describes the previous build, not current app source.
 

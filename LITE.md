@@ -1,3 +1,6 @@
+## KD-09B2 activation — 2026-12-12 ET
+Server-only change face3d9, no shared frontend or Lite Twitch capability. Pages 49059561463 deployment ID face3d9ba012e07eca290a905db7bf9e2962b58b succeeded; frontend marker remains kd11b-20261212.1, exact previous Pages artifact verified. Custom domain served identity remains inaccessible. No public download change.
+
 ## KD-11A/B integrated / Pages deployed — 2026-12-12 ET
 Frontend kd11b-20261212.1 at application 7447f26; no independent Lite fork. Pre-merge Lite browser/state 49058703015 and main Lite 49058965883 passed, generated files committed and zero drift. Pages 49058964509 deployment ID 7447f26c81db6ce6b21b41f67a8c4e661734bd4a success; artifact 16652233915 checksum and six files including marker verified. Actual served custom-domain response and browser smoke inaccessible, not claimed. Twitch remains desktop-only and not activated by this increment. Full evidence in VALIDATION.md.
 
