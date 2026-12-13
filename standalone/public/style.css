@@ -1049,3 +1049,22 @@ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #live-party-panel{
 @media(max-width:1240px){body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1000px){body:not(.overlay)[data-workspace=live] .kd-context-actions :is(button,select){min-height:44px}body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-edit{min-height:60px}}
 @media(max-width:440px){body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party{grid-template-columns:repeat(2,minmax(0,1fr))}body:not(.overlay)[data-workspace=live] .kd-context-actions{flex:1 1 100%}}
+
+/* UI 07B: private game-only monitor. No layout, event or output mutations. */
+#kd-game-monitor[hidden],#kd-game-monitor [hidden],#kd-monitor-mode[hidden]{display:none!important}
+body:not(.overlay) #kd-monitor-mode{gap:3px;flex-wrap:wrap}
+body:not(.overlay) #kd-monitor-mode button{min-height:30px;padding:4px 8px;font-size:11px}
+body:not(.overlay) #kd-monitor-mode button[aria-pressed=true]{background:var(--ad-selected);border-color:var(--ad-action)}
+#preview[data-operator-monitor=game]>#stage{visibility:hidden}
+#preview[data-operator-monitor=game]>:is(.kd-catch,.kd-celebration){visibility:hidden}
+#kd-game-monitor{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:#0c1216;color:#e7f0ea;z-index:2}
+#kd-game-monitor-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;background:#080d10}
+#kd-game-monitor-empty{position:relative;max-width:90%;display:grid;justify-items:center;gap:9px;text-align:center;padding:20px 12px 64px}
+#kd-game-monitor-empty strong{font-size:16px}
+#kd-game-monitor-empty p{color:#b9c9c4;font-size:13px}
+#kd-game-monitor-empty .actions{justify-content:center;flex-wrap:wrap}
+.kd-game-monitor-label{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:6px 9px;background:#111c24e6;color:#e8f3ec;pointer-events:none}
+.kd-game-monitor-label strong{font-size:10px;letter-spacing:.05em}
+.kd-game-monitor-label span{font-size:11px}
+.kd-game-monitor-label small{font-size:10px;color:#b9cbc3;margin-left:auto}
+@media(max-width:1000px){body:not(.overlay) #kd-monitor-mode button{min-height:40px}#kd-game-monitor-empty{padding:8px 8px 60px}.kd-game-monitor-label{gap:2px 8px}.kd-game-monitor-label small{margin-left:0}}
