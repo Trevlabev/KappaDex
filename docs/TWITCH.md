@@ -1,3 +1,11 @@
+# Twitch integration — private Desktop audience development
+
+Current software: optional in-memory Device Code Grant authorization, explicit private read-only EventSub chat transport, local-only operator feed, Start chat, Stop chat, Refresh chat and Hide locally. No real account acceptance is claimed. Lite remains offline/browser-local and does not load the Desktop chat panel. Chat messages never enter project saves or overlays. Provider deletion/clear subscriptions and public widget remain gated; Hide locally is not a Twitch moderation action. No sending, automated voting, alerts or stream management. Existing manual polls remain available.
+
+Open Play > Twitch. Connect and authorize your channel, then explicitly select Start chat. To erase the local session and private buffer, select Stop chat or Cancel / disconnect. Local hides affect only the current view and are not persisted. If the local connection fails the panel removes displayed text; recheck status before restarting. Twitch may remove or clear messages upstream; until moderation subscriptions are implemented this view is not a synchronized moderation feed and must not be used as public chat output.
+
+## Historical authorization documentation (2026-12-10)
+
 # Twitch integration — development increment (2026-12-10)
 
 Current implementation: optional public-client Device Code Grant, token validation, account identity display and local disconnect. No actual Twitch chat, votes, EventSub, alerts or stream management are enabled yet. The studio-supplied public client ID is bundled by default; registration and live account authorization remain unverified. Existing manual polls, project state, OBS and offline features are unchanged.
