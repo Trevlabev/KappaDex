@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
-export const shared=['components.mjs','model.mjs','sprite-index.mjs','default-sprites.mjs','render.mjs','component-panel.mjs','effects.mjs','motion-package.mjs','vendor-confetti.mjs','app.mjs','desk.mjs','media.mjs','capture.mjs','diagnostics.mjs','broadcast-transport.mjs','local-output.mjs','overlay.mjs','style.css','pixelify-sans.ttf','pixelify-sans-OFL.txt','brand-tokens.css','brand-mark.svg','studio-mark.svg','brand-icons.svg','mascot.svg','platform.mjs','holding-presets.mjs',...['starting','brb'].flatMap(k=>Array.from({length:k==='starting'?12:19},(_,i)=>'holding-'+k+'-'+String(i).padStart(2,'0')+'.bin'))];
+export const shared=['components.mjs','model.mjs','sprite-index.mjs','default-sprites.mjs','render.mjs','component-panel.mjs','effects.mjs','motion-package.mjs','vendor-confetti.mjs','app.mjs','desk.mjs','media.mjs','capture.mjs','diagnostics.mjs','broadcast-transport.mjs','local-output.mjs','overlay.mjs','style.css','pixelify-sans.ttf','pixelify-sans-OFL.txt','brand-tokens.css','brand-mark.svg','studio-mark.svg','brand-icons.svg','mascot.svg','platform.mjs','holding-presets.mjs','twitch-panel.mjs','twitch-chat.mjs','twitch-eventsub-lifecycle.mjs','twitch-eventsub-transport.mjs','twitch-audience.mjs','twitch-browser-session.mjs','twitch-browser-api.mjs','twitch-auth-callback.mjs',...['starting','brb'].flatMap(k=>Array.from({length:k==='starting'?12:19},(_,i)=>'holding-'+k+'-'+String(i).padStart(2,'0')+'.bin'))];
 const source=join(root,'standalone/public'),target=join(root,'docs/lite'),sharedDir=join(target,'shared');
 const write=process.argv.includes('--write');
 function shell(html,overlay=false){
@@ -26,7 +26,8 @@ for(const name of shared){
  sync('shared/'+name,bytes);
 }
 for(const name of ['index.html','overlay.html'])sync(name,Buffer.from(shell(readFileSync(join(source,name),'utf8'),name==='overlay.html')));
+sync('twitch-auth.html',readFileSync(join(source,'twitch-auth.html')));
 const extras=readdirSync(sharedDir).filter(n=>!shared.includes(n));
 if(extras.length)throw Error('Unexpected Lite shared files: '+extras.join(', '));
-console.log('Lite canonical files: '+(shared.length+2)+'; '+(write?'updated ':'drift ')+drift);
+console.log('Lite canonical files: '+(shared.length+3)+'; '+(write?'updated ':'drift ')+drift);
 if(drift&&!write)process.exitCode=1;

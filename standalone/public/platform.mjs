@@ -18,7 +18,7 @@ function configure(){
  };details.append(b);
 }
 export default {
- desktop:true, application:'KappaDex Live', initial:defaults, configure,
+ desktop:true, twitch:true, application:'KappaDex Live', initial:defaults, configure,
  request:(url,options)=>fetch(url,options),events:(broadcast=false)=>new EventSource('/api/events'+(broadcast?'?broadcast=1':'')),
  outputUrl:scene=>location.origin+'/overlay'+(scene?'?scene='+encodeURIComponent(scene):''),
  loadDraft:drafts.loadDraft, saveDraft:drafts.saveDraft, recoveryBlocked:drafts.recoveryBlocked,

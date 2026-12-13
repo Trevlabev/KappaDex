@@ -21,7 +21,7 @@ res=await read('/api/profiles',{method:'POST',body:JSON.stringify({name:'Test',s
 assert.equal((await read('/api/profiles',{method:'PATCH',body:JSON.stringify({id,action:'rename',name:'Renamed'})})).status,200);
 assert.equal((await (await read('/api/profiles')).json()).entries[0].name,'Renamed');
 assert.equal((await read('/api/profiles',{method:'PATCH',body:JSON.stringify({id,action:'delete'})})).status,200);
-assert.equal((await read('/api/twitch/start',{method:'POST'})).status,404);
+assert.equal((await read('/api/twitch/start',{method:'POST'})).status,400);assert.equal((await (await read('/api/twitch/status')).json()).state,'unconfigured');
 const raw=mem.get(DRAFT);mem.set(DRAFT,'broken');const corrupted=createLitePlatform({storage:()=>store,listen:()=>{},lock:fn=>fn()});assert.throws(()=>corrupted.loadDraft(JSON.stringify));assert.throws(()=>corrupted.saveDraft(loaded));assert.equal(mem.get(DRAFT),'broken');assert.equal((await corrupted.request('/api/state',{method:'PUT',body:JSON.stringify({revision:2,state:published})})).status,503);mem.set(DRAFT,raw);
 const concurrent=createLitePlatform({storage:()=>store,listen:()=>{},lock:fn=>fn()});concurrent.loadDraft(JSON.stringify);p.saveDraft({...loaded,dirty:false});assert.throws(()=>concurrent.saveDraft(loaded));
 assert.equal(mem.get(LEGACY_DRAFT),oldDraft);assert.equal(mem.get(LEGACY_LIVE),oldLive);

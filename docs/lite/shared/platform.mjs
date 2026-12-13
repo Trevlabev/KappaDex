@@ -1,4 +1,4 @@
-// Browser platform implementation; no server requests or desktop credentials.
+// Browser-local projects. Optional Twitch uses the browser adapter; no local server or persisted credentials.
 import {cleanState,defaults,onAir} from './model.mjs';
 export const LEGACY_DRAFT='kappadex-lite:v1:draft',LEGACY_LIVE='kappadex-lite:v1:published';
 export const DRAFT='kappadex-lite:v2:draft',LIVE='kappadex-lite:v2:state',PROFILES='kappadex-lite:v2:profiles';
@@ -39,6 +39,7 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
  function profileWrite(rows){storage().setItem(PROFILES,encode(rows))}
  async function request(url,options={}){
   const u=new URL(url,'https://local.invalid'),method=options.method||'GET';
+  if(u.origin==='https://local.invalid'&&u.pathname.startsWith('/api/twitch/')&&!u.search){const {browserTwitchRequest}=await import('./twitch-browser-api.mjs');return browserTwitchRequest(u.pathname,options)}
   try{
    if(u.pathname==='/api/state'&&method==='GET')return reply(readLive(u.searchParams.get('broadcast')==='1'));
    if(u.pathname==='/api/state'&&method==='PUT'){
@@ -79,19 +80,19 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
   const $=id=>document.getElementById(id),set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value};
   document.body.dataset.edition='lite';document.title='KappaDex Lite · Control Room';
   set('.app-brand h1 span','Lite');set('.app-brand small','GREENKAPPA LABS / BROWSER');set('#publish','Publish locally');
-  for(const name of ['obs','twitch']){const b=document.querySelector('[data-tab="'+name+'"]');b.hidden=true;b.disabled=true}
+  for(const name of ['obs']){const b=document.querySelector('[data-tab="'+name+'"]');b.hidden=true;b.disabled=true}
   const setup=document.querySelector('[data-desk=setup]');set('[data-desk=setup]>h3','Prepare your browser workspace');set('[data-desk=setup]>p','Projects and output stay in this browser profile. Export a backup before clearing site data.');
   set('#setup-steps article:nth-child(1) strong','01 · Browser storage');
   set('#setup-steps article:nth-child(2) strong','02 · Your artwork');set('#setup-steps article:nth-child(2) p:not([id])','Default online sprites are available without setup. Optional game-specific artwork folders can be loaded in Settings → Sprites.');
-  set('#setup-artwork','Open Pokémon selector');$('setup-obs').closest('article').hidden=true;$('setup-twitch').closest('article').hidden=true;
-  set('#setup-steps article:nth-child(5) p','Export the current project before clearing storage or changing browsers. No account or cross-device sync.');
-  set('[data-desk=project]>p','No accounts · browser-local storage only.');
+  set('#setup-artwork','Open Pokémon selector');$('setup-obs').closest('article').hidden=true;set('#setup-twitch','Twitch setup');set('#twitch-help','Optional browser Twitch connection. Uses PKCE authorization; keep this editor tab open.');const note=document.createElement('p');note.id='twitch-browser-note';note.textContent='Lite opens Twitch authorization in a separate tab. Keep this editor open and return here after approval. No token is stored. If Twitch rejects the redirect, the studio must register https://kappadex.site/lite/twitch-auth.html in its Twitch application.';$('twitch-panel').insertBefore(note,$('twitch-device-step'));
+  set('#setup-steps article:nth-child(5) p','Export the current project before clearing storage or changing browsers. No required account or cross-device sync.');
+  set('[data-desk=project]>p','No required accounts · browser-local storage. Optional Twitch stays in memory.');
   const recoveryDetails=document.querySelector('[data-desk=project] details');if(recoveryDetails){const paragraphs=recoveryDetails.querySelectorAll('p');if(paragraphs[1])paragraphs[1].textContent='The local graphic catalog and saved profiles use this origin. Export important projects and recovery data separately.'}
   set('#copy-positions','Copy layout positions');set('#spoiler + span','Spoiler-free label');
-  const info=document.createElement('p');info.textContent='Same-browser output only. Default online sprites available; optional local folder in Settings. OBS and Twitch integrations require the Windows edition. ';const link=document.createElement('a');link.href='../download/';link.textContent='Get KappaDex Live';info.append(link);setup.append(info);
+  const info=document.createElement('p');info.textContent='Same-browser output. Optional Twitch connects directly in this browser. Native OBS scene management and native encoding remain Windows capabilities. ';const link=document.createElement('a');link.href='../download/';link.textContent='Get KappaDex Live';info.append(link);setup.append(info);
   const b=document.createElement('button');b.type='button';b.textContent='Export raw recovery data';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(recovery(),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='kappadex-lite-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};setup.append(b);
  }
- return {desktop:false,application:'KappaDex Lite',initial,configure,request,events,loadDraft,saveDraft,recovery,recoveryBlocked:()=>blocked,
+ return {desktop:false,twitch:true,application:'KappaDex Lite',initial,configure,request,events,loadDraft,saveDraft,recovery,recoveryBlocked:()=>blocked,
  outputUrl:scene=>{const u=new URL('../overlay.html',import.meta.url);if(scene)u.searchParams.set('scene',scene);return u.href},
  connection:online=>online?'Browser storage ready':'Storage unavailable',publishLabel:'Publish locally',publishedLabel:'Published to browser output',profileLimit:'12 named profiles max · browser quota applies'};
 }

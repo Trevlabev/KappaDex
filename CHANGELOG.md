@@ -1,3 +1,6 @@
+## Twitch parity candidate — 2026-12-12 ET
+Shared chat and voting engine, browser PKCE adapter and same prominent setup panel in both editions; private and opt-in redacted chat, moderated removal, chat voting, result ticker and manual poll draft copy. Local 200/200, Lite sync 69 files zero drift. Qualification and real provider registration/acceptance required; no actual broadcast.
+
 ## Priority Twitch setup candidate — 2026-12-12 ET
 Prominent Desktop header icon button, guided explicit read-only account-to-chat setup, code copy, actionable readiness/failure feedback and existing video setup shortcut. Local 188/188, generated Lite synchronized; existing qualification still required. No real Twitch account, public chat or broadcast action.
 

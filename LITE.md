@@ -1,3 +1,6 @@
+## Twitch parity candidate — 2026-12-12 ET
+Owner requires Desktop/Lite capability parity. Browser PKCE and shared audience engine, same setup button and controls, no local server required for browser Twitch. Register exact HTTPS callback https://kappadex.site/lite/twitch-auth.html in the studio Twitch Public application. Memory-only credentials, exclusive editor ownership and redacted-only ephemeral receiver exchange. Local 200/200 and 69 generated files zero drift; hosted qualification and live provider acceptance pending. Native-only features still require browser-equivalent evaluation, no unrestricted OS/hardware access claimed. Previous setup release all eight workflows passed; Pages 49066654655 success.
+
 ## Priority Twitch setup candidate — 2026-12-12 ET
 Shared shell, desk, CSS and marker generated from canonical source; Lite excludes the private Twitch module and hides the Desktop header button. 60 files zero drift, local state regression passed. Browser/publication qualification pending; no Lite OAuth or Twitch chat capability.
 

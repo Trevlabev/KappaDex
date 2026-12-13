@@ -1,3 +1,6 @@
+## Twitch parity candidate — 2026-12-12 ET
+Proposed frontend kdtwitch-parity-20261212.1; app 1.0.0-rc.2. 200/200 local runtime, 69 generated files zero drift, exact 44-file patch verification. Pre-merge runtime/static/Lite/browser/Windows gates and main packaging/Pages verification pending. Previous setup application 4ded2a4 passed all eight workflows. Actual OAuth/callback registration and CORS, provider event acceptance, served custom-domain response, physical creator PC, signing and public installer designation not certified.
+
 ## Priority Twitch setup candidate — 2026-12-12 ET
 Current B3b main and all eight workflows passed, Pages artifact verified in previous increment. Proposed marker kdtwitch-setup-20261212.1, version 1.0.0-rc.2; 188/188 local and Lite sync/state passed. Browser, Windows, package, exact provider deployment and served validation remain required. No final installer promotion or physical/account acceptance claim.
 

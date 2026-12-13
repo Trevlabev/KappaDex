@@ -1,3 +1,9 @@
+# Twitch setup and audience parity — candidate
+
+Desktop and Lite use the same operator controls, shared private moderated chat and opt-in redacted broadcast chat, plus read-only chat-driven voting (!vote 1 through !vote 4). No native Twitch poll management or chat sends. Use the purple Twitch header button; authorize the account, then verify all four subscriptions. Lite requires the studio Public Twitch app to register exactly `https://kappadex.site/lite/twitch-auth.html`; approve in the Twitch authorization tab and return to the original editor. Credentials remain in memory only; reload/expiry requires reconnect. One browser editor owns Twitch per origin, receivers get only the explicitly enabled program projection. Open voting with two to four options, show/hide the ticker explicitly, close voting, optionally copy closed results to the manual draft. Enabling chat does not publish older private history. No output starts automatically. Actual Twitch OAuth and CORS acceptance remain unverified until a real authorized rehearsal; no change to the developer console performed. Browser secure context, Web Locks, BroadcastChannel and WebSocket required. Candidate pending qualification.
+
+## Previous implementation notes
+
 # Twitch setup — Desktop
 Current qualified baseline: B3b private chat and read-only deletion/clear synchronization. This candidate adds a prominent purple **Twitch setup** icon button in the top header of Play, Adventure and Studio, plus a guided setup action. After qualification, use the current Desktop build (not an older designated installer).
 1. Click **Twitch setup**. Choose **Connect Twitch & start chat**.

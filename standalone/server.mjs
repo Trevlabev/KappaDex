@@ -79,7 +79,7 @@ const server=http.createServer(async(req,res)=>{
   let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>1024)return json(res,413,{error:'Request too large'})}
   const action=p.split('/').pop();if(action==='disconnect')audience.stop();return json(res,200,await twitch[action]());
  }
- // Chat is private, memory-only and deliberately absent from state/SSE/overlay.
+ // Private chat remains memory-only, absent from project state and SSE. Public output is separately opted in.
  if(req.method==='POST'&&['/api/twitch/chat/start','/api/twitch/chat/stop','/api/twitch/chat/snapshot'].includes(p)){
   if(req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']?.split(';')[0].trim()!=='application/json')return json(res,403,{error:'Same-origin JSON required'});
   let bytes=0,chunks=[];for await(const chunk of req){bytes+=chunk.length;if(bytes>1024)return json(res,413,{error:'Request too large'});chunks.push(chunk)}
@@ -87,6 +87,17 @@ const server=http.createServer(async(req,res)=>{
   if(!body||Array.isArray(body)||typeof body!=='object'||Object.keys(body).length)return json(res,400,{error:'Empty JSON object required'});
   if(closing)return json(res,503,{error:'Local server is stopping'});
   const action=p.split('/').pop();return json(res,200,audience[action]());
+ }
+ // Explicit audience controls: no Twitch writes or project-state mutations.
+ if(req.method==='GET'&&p==='/api/twitch/program')return json(res,200,audience.program());
+ if(req.method==='POST'&&p.startsWith('/api/twitch/audience/')){
+  if(req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']?.split(';')[0].trim()!=='application/json')return json(res,403,{error:'Same-origin JSON required'});
+  const action=p.split('/').pop();if(!['status','chat-enable','chat-disable','hide','poll-open','poll-close','poll-show','poll-hide','poll-reset'].includes(action))return json(res,404,{error:'Unknown audience action'});
+  let bytes=0,chunks=[];for await(const chunk of req){bytes+=chunk.length;if(bytes>2048)return json(res,413,{error:'Request too large'});chunks.push(chunk)}
+  let body;try{body=JSON.parse(Buffer.concat(chunks).toString())}catch{return json(res,400,{error:'Invalid JSON'})}
+  const keys=action==='poll-open'?['options','question']:action==='hide'?['messageId']:[];
+  if(!body||Array.isArray(body)||typeof body!=='object'||Object.keys(body).sort().join(',')!==keys.join(',')||action==='hide'&&(typeof body.messageId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(body.messageId)))return json(res,400,{error:'Invalid audience request'});
+  try{return json(res,200,audience.action(action,body))}catch(e){return json(res,409,{error:e.message})}
  }
  if(req.method==='GET'&&p==='/api/dev-version')return process.env.KAPPADEX_DEV==='1'?json(res,200,{instance}):json(res,404,{error:'Development mode disabled'});
  if(req.method==='GET'&&p==='/api/health')return json(res,200,{application:'KappaDex Live',version,runtime:process.versions.node,instance,revision,libraryReady:!!library,libraryLoading:loading,librarySource:library?.sourceClass==='fan-game-unverified'?'rejuvenation':library?'local':'unavailable',speciesCount:library?.species.length||0,variantCount:library?.variantCount||0});

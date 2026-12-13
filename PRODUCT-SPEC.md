@@ -1,3 +1,6 @@
+## Owner-directed Lite parity — 2026-12-12 ET
+Every Desktop user-facing task should have a secure browser equivalent where mechanically possible. Shared Twitch setup, moderated private and opt-in public chat, chat voting and live result ticker are the priority parity candidate. Browser authorization uses PKCE; Desktop retains existing local device-code flow. No native Twitch channel poll API or automatic public output. Existing manual polls preserved. External callback registration, provider acceptance and remaining native-only capabilities stay explicit in BACKLOG.md and LITE.md. Do not fork the product or assume full browser parity is already achieved.
+
 ## Priority Twitch setup direction — 2026-12-12 ET
 Owner requests conspicuous setup entry and simplified Twitch connectivity. Candidate: purple icon and text header control across Desktop workspaces, explicit guided authorization followed by private chat start, real readiness and actionable diagnostics, own-channel test and separate existing video setup navigation. B3b already integrated and software-qualified; live provider/physical acceptance, public chat, voting and alerts not certified. No scope expansion or credential persistence. Lite remains independent of Twitch services.
 
