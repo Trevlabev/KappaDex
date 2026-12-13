@@ -1,3 +1,6 @@
+## KD-11A/B software checkpoint — 2026-12-12 ET
+Exact integrated app 7447f26c81db6ce6b21b41f67a8c4e661734bd4a, tree b30eebf6a4783ae5bb3876c51744b3a7ff042df7, 1.0.0-rc.2 / kd11b-20261212.1. All three existing PR qualification workflows passed and Pages deployment succeeded at the same app SHA; independent source and Pages archive/inner content evidence in VALIDATION.md. Main native Studio and runtime checks pending at inspection; final release, current public installer designation, physical acceptance, signed distribution and custom-domain served smoke remain open. The UI08F record below describes the previous build, not current app source.
+
 # KappaDex release qualification — UI 08F
 **Date:** 2026-12-12 ET (CI timestamps 2026-12-13 UTC)  
 **Disposition:** SOFTWARE CANDIDATE QUALIFIED; final release promotion and creator-PC acceptance blocked.  

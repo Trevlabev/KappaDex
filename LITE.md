@@ -1,3 +1,6 @@
+## KD-11A/B integrated / Pages deployed — 2026-12-12 ET
+Frontend kd11b-20261212.1 at application 7447f26; no independent Lite fork. Pre-merge Lite browser/state 49058703015 and main Lite 49058965883 passed, generated files committed and zero drift. Pages 49058964509 deployment ID 7447f26c81db6ce6b21b41f67a8c4e661734bd4a success; artifact 16652233915 checksum and six files including marker verified. Actual served custom-domain response and browser smoke inaccessible, not claimed. Twitch remains desktop-only and not activated by this increment. Full evidence in VALIDATION.md.
+
 ## KD-11B candidate — 2026-12-12 ET
 Shared model and controller generated from canonical source using existing sync tool; 60 files, zero drift. Lite state, extended session, recovery and new read-only discovery/biography tests passed. Added browser assertions not run; candidate depends on KD-11A, no main frontend or public deployment change, no new platform capability or private-data publication.
 
