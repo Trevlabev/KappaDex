@@ -1,13 +1,21 @@
 // Read-only local diagnostics. Update the explicit frontend marker on each
 // diagnostic-affecting release; this is not a Git commit or provider deployment ID.
-export const FRONTEND_BUILD='ui08d-20261212.1';
+export const FRONTEND_BUILD='ui08e-20261212.1';
 export const APP_VERSION='1.0.0-rc.2';
 const finite=n=>Number.isFinite(n)&&n>=0?n:null;
+// Browser video-element counters only. They do not measure encoder/network drops or source latency.
+export function playbackQuality(video){
+ try{
+  const q=video?.getVideoPlaybackQuality?.(),total=q?.totalVideoFrames,dropped=q?.droppedVideoFrames;
+  if(!Number.isSafeInteger(total)||!Number.isSafeInteger(dropped)||total<0||dropped<0||dropped>total)return null;
+  return {total,dropped,dropPct:total?Math.round(dropped/total*10000)/100:null};
+ }catch{return null}
+}
 export function trackHealth(track,video,visible){
  if(!visible)return{state:'hidden by scene/layout',width:null,height:null,fps:null};
  if(!track)return{state:'not connected',width:null,height:null,fps:null};
  const settings=track.getSettings?.()||{};
- return{state:track.readyState!=='live'?'ended':track.muted||!track.enabled?'muted':!video||video.readyState<2?'waiting for frame':video.paused?'paused':'playing',width:finite(video?.videoWidth)||finite(settings.width),height:finite(video?.videoHeight)||finite(settings.height),fps:finite(settings.frameRate)};
+ return{state:track.readyState!=='live'?'ended':track.muted||!track.enabled?'muted':!video||video.readyState<2?'waiting for frame':video.paused?'paused':'playing',width:finite(video?.videoWidth)||finite(settings.width),height:finite(video?.videoHeight)||finite(settings.height),fps:finite(settings.frameRate),playback:playbackQuality(video)};
 }
 export function recordingMetrics(bytes,elapsedMs,settings={},mime=''){
  const seconds=Math.max(0,finite(elapsedMs)||0)/1000;
@@ -15,7 +23,8 @@ export function recordingMetrics(bytes,elapsedMs,settings={},mime=''){
 }
 export function describeVideo(value){
  if(!value)return'Unknown';
- return value.state+(value.width&&value.height?' · '+value.width+'×'+value.height:'')+(value.fps?' · '+Math.round(value.fps*10)/10+' fps configured':'');
+ const q=value.playback;
+ return value.state+(value.width&&value.height?' · '+value.width+'×'+value.height:'')+(value.fps?' · '+Math.round(value.fps*10)/10+' fps configured':'')+(q?' · browser playback '+q.total+' total / '+q.dropped+' dropped'+(q.dropPct===null?'':' ('+q.dropPct+'%)'):' · browser playback counters unavailable');
 }
 export function describeRecording(value){
  if(!value)return'Idle';
