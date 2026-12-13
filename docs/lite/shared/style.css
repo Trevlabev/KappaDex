@@ -1068,3 +1068,18 @@ body:not(.overlay) #kd-monitor-mode button[aria-pressed=true]{background:var(--a
 .kd-game-monitor-label span{font-size:11px}
 .kd-game-monitor-label small{font-size:10px;color:#b9cbc3;margin-left:auto}
 @media(max-width:1000px){body:not(.overlay) #kd-monitor-mode button{min-height:40px}#kd-game-monitor-empty{padding:8px 8px 60px}.kd-game-monitor-label{gap:2px 8px}.kd-game-monitor-label small{margin-left:0}}
+
+/* UI 07C — shared storage in the Play inspector; the archive owns the same node otherwise. */
+#kd-live-pc[hidden]{display:none!important}
+body:not(.overlay) #kd-live-pc .kd-pc-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+body:not(.overlay) #kd-live-pc .kd-pc-nav button{min-width:0;min-height:36px;font-size:12px;white-space:normal}
+body:not(.overlay) #kd-live-pc .kd-pc{gap:8px;margin:0;padding:7px 0;border:0;min-width:0}
+body:not(.overlay) #kd-live-pc .kd-pc-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+body:not(.overlay) #kd-live-pc .kd-pc-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:6px}
+body:not(.overlay) #kd-live-pc .kd-pc-card{padding:7px;background:var(--operator-paper);border-color:var(--operator-line)}
+body:not(.overlay) #kd-live-pc .kd-pc-card :is(button,select){min-height:36px;font-size:12px;padding:5px;white-space:normal}
+body:not(.overlay) #kd-live-pc .kd-pc-card :is(strong,small){overflow-wrap:anywhere}
+body:not(.overlay) #kd-live-pc #kd-pc-history{max-height:280px;overflow:auto}
+body:not(.overlay) #kd-live-pc #kd-pc-details{min-width:0;overflow-wrap:anywhere}
+body:not(.overlay) #quick-start .kd-capture-options{gap:6px}
+@media(max-width:1000px){body:not(.overlay) #kd-live-pc :is(button,select){min-height:44px}}
