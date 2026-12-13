@@ -23,7 +23,43 @@ export function mountDesk(api){
  $('setup-twitch')?.addEventListener('click',()=>{$('desk-tabs').querySelector('[data-tab="twitch"]')?.click()});
  function element(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
  function button(text,fn){const b=element('button',text);b.type='button';b.onclick=fn;return b}
- function quick(){syncPopupComposer();$('quick-party-count').textContent=get().party.filter(p=>p.name||p.nickname||p.image).length+' / 6';const fingerprint=JSON.stringify(get().party);if(fingerprint===lastParty)return;lastParty=fingerprint;const root=$('quick-party'),focus=document.activeElement?.dataset?.quickKey;root.replaceChildren();get().party.forEach((p,i)=>{const card=element('div',undefined,'quick-mon'+(p.status==='Fainted'?' fainted':'')),edit=button('',()=>api.editSlot(i));edit.className='quick-edit';edit.dataset.quickKey=i+':edit';edit.setAttribute('aria-label','Edit slot '+(i+1));const art=element('span',undefined,'quick-art');if(p.image){const im=element('img');im.src=p.image;im.alt='';if(p.artFrames===2)im.className='strip';art.append(im)}else art.textContent='◉';const meta=element('span',undefined,'quick-meta');meta.append(element('strong',p.nickname||p.name||'Open slot'),element('small',[p.shiny?'Shiny':'',p.level?'Lv. '+p.level:'Slot '+(i+1),p.name&&p.status!=='Healthy'?p.status:''].filter(Boolean).join(' · ')));if(p.name||p.nickname){const line=element('small',undefined,'quick-vitals'),bar=element('span',undefined,'quick-hp-track'),fill=element('span');fill.dataset.tone=hpTone(p.hp);fill.style.width=(p.hp??0)+'%';bar.append(fill);line.append(bar,element('span',p.hp===null?'HP —':p.hp+'%'));line.title=(ballName(p)||'Capture ball not set')+' · '+p.status;meta.append(line);if(ballName(p))meta.append(element('small',ballName(p),'quick-ball-name'))}edit.append(art,meta);card.dataset.occupied=String(!!(p.name||p.nickname));const buttons=element('div',undefined,'quick-actions');for(const [action,label] of [['down','−'],['up','+'],['faint',p.status==='Fainted'?'Revive':'Faint'],['caught','Replay']]){const b=button(label,()=>api.quickAction(i,action));b.disabled=action==='caught'?!p.name:!p.name&&!p.nickname;b.dataset.quickKey=i+':'+action;b.setAttribute('aria-label',(action==='caught'?'Replay capture announcement':label)+' slot '+(i+1));if(action==='caught')b.title='Announcement only; does not add a Pokémon';buttons.append(b)}const find=p.name?document.createElement('select'):button('Add Pokémon',()=>api.findSlot(i));if(p.name){find.add(new Option('More / Change…',''));for(const [v,label] of [['find','Change Pokémon'],['heal','Heal'],['hp-down','Damage 10%'],['hp-up','Recover 10%'],['status','Set status'],['evolved','Evolve'],['hatched','Hatch']])find.add(new Option(label,v));find.setAttribute('aria-label','More actions slot '+(i+1));find.onchange=()=>{const action=find.value;find.value='';if(action==='find')api.findSlot(i);else if(action)api.quickAction(i,action)}}find.className='quick-find';find.dataset.quickKey=i+':find';card.append(edit,buttons,find);root.append(card)});if(focus)root.querySelector('[data-quick-key="'+focus+'"]')?.focus({preventScroll:true})}
+ function quick(){
+  syncPopupComposer();
+  const roster=get().party,selected=Math.max(0,Math.min(5,api.getActiveSlot()));
+  $('quick-party-count').textContent=roster.filter(p=>p.name||p.nickname||p.image).length+' / 6';
+  const fingerprint=JSON.stringify([roster,selected]);if(fingerprint===lastParty)return;lastParty=fingerprint;
+  const root=$('quick-party'),context=$('kd-party-context'),focus=document.activeElement?.dataset?.quickKey;
+  root.replaceChildren();context.replaceChildren();
+  roster.forEach((p,i)=>{
+   const card=element('div',undefined,'quick-mon'+(p.status==='Fainted'?' fainted':''));
+   const edit=button('',()=>api.editSlot(i));edit.className='quick-edit';edit.dataset.quickKey=i+':edit';
+   edit.setAttribute('aria-label','Edit slot '+(i+1));edit.setAttribute('aria-pressed',String(i===selected));
+   card.dataset.occupied=String(!!(p.name||p.nickname||p.image));card.dataset.selected=String(i===selected);
+   const art=element('span',undefined,'quick-art');
+   if(p.image){const im=element('img');im.src=p.image;im.alt='';if(p.artFrames===2)im.className='strip';art.append(im)}else art.textContent=card.dataset.occupied==='true'?'◉':'+';
+   const meta=element('span',undefined,'quick-meta');
+   meta.append(element('strong',p.nickname||p.name||'Open slot'),element('small',[p.shiny?'Shiny':'',p.level?'Lv. '+p.level:'Slot '+(i+1),p.name&&p.status!=='Healthy'?p.status:''].filter(Boolean).join(' · ')));
+   if(p.name||p.nickname){const line=element('small',undefined,'quick-vitals'),bar=element('span',undefined,'quick-hp-track'),fill=element('span');fill.dataset.tone=hpTone(p.hp);fill.style.width=(p.hp??0)+'%';bar.append(fill);line.append(bar,element('span',p.hp===null?'HP —':p.hp+'%'));line.title=(ballName(p)||'Capture ball not set')+' · '+p.status;meta.append(line)}
+   edit.append(art,meta);card.append(edit);root.append(card);
+  });
+  const p=roster[selected],occupied=!!(p.name||p.nickname),identity=element('div',undefined,'kd-context-identity');
+  identity.append(element('strong',p.nickname||p.name||'Empty slot '+(selected+1)),element('small',['Slot '+(selected+1),ballName(p)].filter(Boolean).join(' · ')));
+  context.append(identity);
+  const actions=element('div',undefined,'kd-context-actions');
+  if(occupied){
+   for(const [action,labelText,aria] of [['down','Lv −','Decrease level'],['up','Lv +','Increase level'],['faint',p.status==='Fainted'?'Revive':'Faint',p.status==='Fainted'?'Revive':'Faint'],['caught','Replay','Replay capture announcement']]){
+    const b=button(labelText,()=>api.quickAction(selected,action));b.disabled=action==='caught'&&!p.name;b.dataset.quickKey=selected+':'+action;b.setAttribute('aria-label',aria+' slot '+(selected+1));if(action==='caught')b.title='Announcement only; does not add a Pokémon';actions.append(b);
+   }
+  }
+  const find=p.name?document.createElement('select'):button('Add Pokémon',()=>api.findSlot(selected));
+  if(p.name){
+   find.add(new Option('More actions…',''));
+   for(const [v,labelText] of [['find','Change Pokémon'],['heal','Heal'],['hp-down','Damage 10%'],['hp-up','Recover 10%'],['status','Set status'],['evolved','Evolve'],['hatched','Hatch']])find.add(new Option(labelText,v));
+   find.setAttribute('aria-label','More actions slot '+(selected+1));find.onchange=()=>{const action=find.value;find.value='';if(action==='find')api.findSlot(selected);else if(action)api.quickAction(selected,action)};
+  }
+  find.className='quick-find';find.dataset.quickKey=selected+':find';actions.append(find);context.append(actions);
+  if(focus)(root.querySelector('[data-quick-key="'+focus+'"]')||context.querySelector('[data-quick-key="'+focus+'"]'))?.focus({preventScroll:true});
+ }
  function gallery(variants,selected){const root=$('variant-gallery');root.replaceChildren();variants.slice(0,48).forEach(v=>{const b=button('',()=>api.chooseVariant(v.path));b.className=v.path===selected?'active':'';const im=element('img');im.src=api.artUrl(v.path);im.alt='';im.loading='lazy';b.append(im,element('span',alias(v.path)||v.label));root.append(b)});if(variants.length>48)root.append(element('small','First 48 shown; dropdown includes all.'))}
  function alias(path){return Object.hasOwn(aliases,path)&&typeof aliases[path]==='string'?aliases[path]:''}
  function saveAlias(path,label){if(!path||!label)return;aliases[path]=label.slice(0,60);try{localStorage.setItem('kd-form-labels',JSON.stringify(aliases))}catch{}}

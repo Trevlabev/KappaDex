@@ -595,9 +595,6 @@ body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=f
 body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=false] .quick-find{background:transparent;border-color:#8EA38A;color:var(--ad-action)}
 body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=false] .quick-find:hover{background:var(--ad-selected)}
 body:not(.overlay):has(> #workspace-nav) #quick-party .quick-art{background:transparent}
-body:not(.overlay):has(> #workspace-nav) #quick-party .quick-actions button{background:var(--ad-cream);border-color:#A4AC97}
-body:not(.overlay):has(> #workspace-nav) #quick-party .quick-actions button:last-child{background:#D9C28C;border-color:#A98A43;color:#543A10}
-body:not(.overlay):has(> #workspace-nav) #quick-party .quick-actions button:last-child:hover{background:#D9A638}
 body:not(.overlay):has(> #workspace-nav) #desk-tabs{background:var(--ad-sand);border:0;padding:4px;gap:4px}
 body:not(.overlay):has(> #workspace-nav) #desk-tabs button{min-height:32px;background:var(--ad-cream);border-color:transparent}
 body:not(.overlay):has(> #workspace-nav) #desk-tabs button.active{border-color:var(--ad-action);background:var(--ad-selected)}
@@ -966,11 +963,6 @@ body:not(.overlay):has(> #workspace-nav) #quick-party .quick-edit{display:flex;a
 body:not(.overlay):has(> #workspace-nav) #quick-party .quick-art{width:37px;flex:0 0 37px;max-width:37px}
 body:not(.overlay):has(> #workspace-nav) #quick-party .quick-edit strong{font-size:12px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
 body:not(.overlay):has(> #workspace-nav) #quick-party .quick-edit small{font-size:11px;line-height:1.25;white-space:normal}
-body:not(.overlay):has(> #workspace-nav) #quick-party .quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-body:not(.overlay):has(> #workspace-nav) #quick-party .quick-actions button{min-width:0;min-height:30px;font-size:11px;padding:3px}
-body:not(.overlay):has(> #workspace-nav) #quick-party .quick-actions .quick-find{grid-column:1/-1;min-height:32px;font-size:12px}
-body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=false] .quick-actions button:disabled{display:none}
-body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=false] .quick-actions{margin-top:auto}
 body:not(.overlay):has(> #workspace-nav) #archive-board{padding:16px;gap:14px}
 body:not(.overlay):has(> #workspace-nav) #archive-board h3{font-size:17px}
 @media(min-width:1001px) and (min-height:650px){
@@ -1022,3 +1014,38 @@ body:not(.overlay):has(> #workspace-nav) .kd-effect-receipt{display:flex;align-i
 body:not(.overlay):has(> #workspace-nav) .kd-effect-receipt button{min-height:36px}
 body:not(.overlay):has(> #workspace-nav) #live-controls .counter button{min-width:36px;min-height:36px;font-size:16px}
 @media(max-width:1000px){body:not(.overlay):has(> #workspace-nav) #live-controls .counter button,body:not(.overlay):has(> #workspace-nav) #kd-adventure-context button,body:not(.overlay):has(> #workspace-nav) .kd-effect-receipt button{min-height:44px}body:not(.overlay):has(> #workspace-nav) #live-controls .counter button{min-width:44px}}
+
+/* UI 07: compact roster, one contextual control row, and monitor-first operator sizing.
+   Editor-only. Existing stage geometry and publication semantics remain unchanged. */
+body:not(.overlay)[data-workspace=live] #kd-live-actions [hidden]{display:none!important}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-mon{padding:4px;gap:0;border-radius:7px;min-width:0}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-mon[data-selected=true]{border-color:var(--ad-action);box-shadow:inset 0 0 0 1px var(--ad-action);background:var(--ad-selected)}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-edit{display:flex;align-items:center;gap:5px;width:100%;min-height:54px;padding:3px}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-art{width:32px;max-width:32px;flex:0 0 32px;min-width:0}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-meta{min-width:0;overflow:hidden}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-edit strong{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-edit small{font-size:10px;line-height:1.2}
+body:not(.overlay)[data-workspace=live] #kd-party-context{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;border-top:1px solid var(--operator-line);padding-top:5px;min-width:0}
+body:not(.overlay)[data-workspace=live] .kd-context-identity{display:flex;flex-direction:column;min-width:0;flex:1 1 100px;gap:1px;overflow-wrap:anywhere}
+body:not(.overlay)[data-workspace=live] .kd-context-identity strong{font-size:12px}
+body:not(.overlay)[data-workspace=live] .kd-context-identity small{font-size:11px;color:var(--operator-muted)}
+body:not(.overlay)[data-workspace=live] .kd-context-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+body:not(.overlay)[data-workspace=live] .kd-context-actions :is(button,select){min-height:34px;min-width:0;padding:4px 8px;font-size:12px}
+body:not(.overlay)[data-workspace=live] .kd-context-actions select{width:auto;max-width:100%}
+body:not(.overlay)[data-workspace=live] .kd-context-actions [data-quick-key$=":caught"]{border-color:var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #live-party-panel{padding:7px;gap:5px}
+@media(min-width:1001px) and (min-height:650px){
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .left{gap:5px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .left>.heading{min-height:28px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .left>.preview{flex:1 0 300px;min-height:300px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .kd-command-strip{padding:4px 6px;gap:2px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #kd-live-actions{gap:4px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #kd-live-actions .kd-action-group{gap:3px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #kd-live-actions button{min-height:28px;padding:3px 6px;font-size:11px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #kd-live-state{font-size:11px;padding:2px 0 0}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .stage-toolbar{min-height:28px}
+}
+@media(max-width:1240px){body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){body:not(.overlay)[data-workspace=live] .kd-context-actions :is(button,select){min-height:44px}body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-edit{min-height:60px}}
+@media(max-width:440px){body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party{grid-template-columns:repeat(2,minmax(0,1fr))}body:not(.overlay)[data-workspace=live] .kd-context-actions{flex:1 1 100%}}
