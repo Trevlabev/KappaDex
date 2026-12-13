@@ -1,3 +1,6 @@
+## KD-11A candidate — 2026-12-12 ET
+Reconstructed exact shared source/adapter and sync tool: 60 generated files, zero drift; existing Lite state/extended-session checks and added archive capacity and raw recovery assertions passed. Candidate only, not integrated or served. Browser gate blocked in local environment. B2a server-only CI passed and Pages workflow succeeded; no Twitch capability change or public domain verification.
+
 ## KD-09B2a — 2026-12-12 ET
 Inactive server-only protocol foundation; no frontend or Lite capability change. Activation candidate withheld pending browser qualification. No public deployment/installer or real account claim.
 

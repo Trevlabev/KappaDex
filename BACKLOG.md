@@ -5,7 +5,7 @@ Owner direction: autonomous routine development, direct main, continuous qualifi
 |---|---|---|---|
 | KD-09A | KD-REL-01–04 (R/R/R/P) release evidence | exact application CI, separate archive/inner hashes; provider and served version separately; HW and signing remain open | Evidence reconciled; provider/physical blocked |
 | KD-09B1 | KD-TWI-01–02 (R) normalized private chat intake | inspect OAuth/EventSub docs and mature clients; synthetic malformed/duplicate/wrong-channel/overflow tests; no network by default | Source integrated; runtime/Studio/Pages CI passed; inactive |
-| KD-09B2 | KD-TWI-01–02 (R) scoped EventSub transport | 09B1; mock welcome, keepalive, reconnect, revocation, logout; bounded retry, no tokens in client/logs; real OAuth separately | Protocol foundation integrated inactive; 139/139 local; activation candidate 146/146; browser gate blocked |
+| KD-09B2 | KD-TWI-01–02 (R) scoped EventSub transport | 09B1; mock welcome, keepalive, reconnect, revocation, logout; bounded retry, no tokens in client/logs; real OAuth separately | Protocol foundation integrated, CI passed; activation patch 146/146; browser gate blocked |
 | KD-09B3 | KD-TWI-02 (R) private chat operator panel; opt-in public widget | 09B2; text-only safe rendering, moderation/delete, no default public exposure, platform capability gate, Desktop/Lite parity | Queued |
 | KD-09B4 | KD-TWI-03 (R) viewer voting | 09B1–3; one vote per eligible viewer, explicit poll closure, dedupe, manual polls preserved | Queued |
 | KD-09B5 | KD-TWI-04–05 (P) commands and alerts | 09B2; spoiler-safe public projection, rate limits and explicit authorization; queue/scene tests; no real sends | Proposed implementation lane |
@@ -14,7 +14,7 @@ Owner direction: autonomous routine development, direct main, continuous qualifi
 | KD-10A | KD-LINK-01 (R) Rejuvenation feasibility | public source/version/license review, exact authorized fixture; no guessed mappings or game patches | Official V14 confirmed; exact creator version and authorized fixture unknown; research ongoing |
 | KD-10B | KD-LINK-02 (P) read-only local parser/proposals | 10A evidence; synthetic version/ambiguity/corrupt/restart tests; read only | Conditional |
 | KD-10C | KD-LINK-03 (P) reconcile captures, party, PC, progression | 10B; existing transactions, stable IDs, stale/duplicate detection, manual approval/fallback; imported state silent | Conditional |
-| KD-11A | KD-ADV-01–02 (R), KD-ADV-06/11 (P) storage safeguards | investigate journal/encounter caps; regression on oversized input, atomicity, six slots, unique placement, history preservation, privacy | Queued independent |
+| KD-11A | KD-ADV-01–02 (R), KD-ADV-06/11 (P) storage safeguards | investigate journal/encounter caps; regression on oversized input, atomicity, six slots, unique placement, history preservation, privacy | Candidate 145/145 and Lite state regression pass; browser/packaging gate open |
 | KD-11B | KD-ADV-03–04 (P) living Dex and biography | derive species/form/shiny/encounter/capture/evolution from immutable snapshots; unknown forms explicit; spoiler and privacy tests | Queued |
 | KD-11C | KD-ADV-06/08/10 (P; advanced Nuzlocke D) encounters, timeline and stats | location inheritance, counts reconciled, historical party reconstruct where evidence sufficient; no fabricated past state | Queued |
 | KD-11D | KD-ADV-12 (P) sessions and recap | explicit start/end, reload and event association; private recap, migration and boundary tests | Independent fallback if Link blocked |
