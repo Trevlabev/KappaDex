@@ -1,3 +1,6 @@
+## Native A/V reliability — 2026-12-13 ET
+Physical creator rehearsal exposed all-zero AAC in a 199.7s MKV and reported inactive-window media loss and latency. KD-STR-01 / KD-REL-03 release blocking. Candidate adds direct authorized raw-track mixer, 48 kHz AudioWorklet PCM, audible preflight, native frame subscription with snapshot fallback, bounded audio and pacing metrics. Source locally tested; Windows, actual physical A/V and public ingest remain open.
+
 ## HARK idle media candidate — 2026-12-13 ET
 Owner/operator authorized public distribution of these two supplied HARK derivatives by explicit publication invocation. Independent third-party rights ownership has not been certified. See HARK-IDLE-PROVENANCE.json. Camera: silent 12-second sequence of the three Kat loops; gameplay: silent six-second orbital wordmark. Both shared across Desktop and Lite, individually configurable under Studio / Animations & Popups, with live video priority, reduced motion, local custom imports and unchanged graphics-only transparency. No actual stream, infrastructure change or final installer designation. Candidate runtime 205/205 and 72 generated files zero drift; mandatory PR browser and runtime qualification required before main integration. Actual physical creator acceptance remains pending.
 

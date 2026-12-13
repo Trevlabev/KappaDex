@@ -1,3 +1,6 @@
+## Native A/V reliability — 2026-12-13 ET
+KD-STR-01 / KD-REL-03 — P0: repair physical silent audio and inactive-window media. Candidate implemented; require actual installed Windows regression with decoded audible MKV/MP4 and foreground/background progress, physical synchronized A/V drift and latency measurements, device/long-session acceptance, then authorized ingest. Do not equate capture processing or synthetic encoder FPS with end-to-end latency. Preserve prior product scope.
+
 ## HARK idle media candidate — 2026-12-13 ET
 Owner/operator authorized public distribution of these two supplied HARK derivatives by explicit publication invocation. Independent third-party rights ownership has not been certified. See HARK-IDLE-PROVENANCE.json. Camera: silent 12-second sequence of the three Kat loops; gameplay: silent six-second orbital wordmark. Both shared across Desktop and Lite, individually configurable under Studio / Animations & Popups, with live video priority, reduced motion, local custom imports and unchanged graphics-only transparency. No actual stream, infrastructure change or final installer designation. Candidate runtime 205/205 and 72 generated files zero drift; mandatory PR browser and runtime qualification required before main integration. Actual physical creator acceptance remains pending.
 
