@@ -1,3 +1,6 @@
+## KD-09C source foundation boundary — 2026-12-13 ET
+Inactive native process-audio research source may live on main; current explicit shipping file list and application imports remain unchanged. 11/11 local JS tests do not qualify WASAPI process isolation. Required Windows audio-capable isolation and physical acceptance remain open; no activation, public package inclusion, final installer change or gate bypass.
+
 ## KD-09C / KD-10B recovery gate — 2026-12-13 ET
 Recovered 3aea091 exact candidate previously passed runtime/Lite candidate checks but Windows Studio 49094261010 failed process isolation step (zero playback endpoints). Native build and installed self-test success do not qualify isolation. New private checkpoint correction passed 224/224 local runtime; full generated Lite/browser/Windows/native and physical acceptance still required before integration/promotion. No unqualified deployment or final installer changes. See VALIDATION.md.
 

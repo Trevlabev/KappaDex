@@ -1,3 +1,6 @@
+## KD-09C main-first source foundation — 2026-12-13 ET
+Recovered native process-audio source/test foundation integrated without activation or packaging; 11/11 local synthetic JS tests. Complete audio-capable Windows isolation before connecting the adapter to native mixer/IPC, then qualify source identity, cancellation, routing and physical A/V. No change to mandatory qualification. Link frontend activation remains independently gated; do not accumulate competing implementations.
+
 ## KD-09C / KD-10A/B/C recovery evidence — 2026-12-13 ET
 Recovered earlier 3aea091 candidate source from runtime artifact 16667743089 (220/220 fresh synthetic tests). Private checkpoint capacity correction 224/224 runtime, four focused passes, exact shared-module replay; preserve against later Convergence 03 if recovered. KD-10A recovery is partial (later cumulative source and exact real fixtures still pending); KD-10B remains not integrated; KD-10C genuine live telemetry remains distinct. KD-09C native process helper already exists in recovered Git commit: do not rebuild it from scratch. Windows build and installed self-test previously passed, isolation gate failed without a usable playback endpoint. Require authorized audio-capable Windows test evidence, not a skipped gate or unchanged rerun. See PROJECT-STATE.md and VALIDATION.md.
 

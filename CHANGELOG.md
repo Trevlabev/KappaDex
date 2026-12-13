@@ -1,3 +1,6 @@
+## KD-09C source-only native audio foundation — 2026-12-13 ET
+Recover native WASAPI research helper, PCM ingress and isolation harness; harden finite measurement validation and require both live tone fixtures throughout concurrent measurement. No runtime activation or public package inclusion.
+
 ## KD-10B private candidate recovery — 2026-12-13 ET
 - Recover 14.0.24 candidate source identity and verified runtime package; fix full 50-box private checkpoint restore capacity in candidate patch, not main runtime. Preserve schema-1 and bounded validation. 224/224 runtime; no new dependencies or publication. See VALIDATION.md.
 
