@@ -1,3 +1,6 @@
+## Acquisition and native audio transport — 2026-12-13 ET
+Kenney cue bank and provenance shared offline modules, style and capture/output changes mirrored by exact blobs; source-only native helper/PCM queue/fixtures stay in Desktop and are not exposed via browser. Prior 42b40ed Lite run 49083243303 passed; follow-up browser gate pending. Existing Lite recording and monitoring semantics retained.
+
 ## Native A/V follow-up — 2026-12-13 ET
 Shared capture/output/idle/diagnostic source blobs are mirrored exactly. Native-only monitor labeling, system-audio loopback protection and idle-stall retries conditional on kdStudio; Lite retains browser tab audio behavior and consent. HARK main downstream 49078632789 and first AV PR downstream 49081771480 passed. Follow-up real Chromium gate pending; no hosted relay or native parity claim.
 

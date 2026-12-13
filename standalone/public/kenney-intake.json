@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "source_archives": [
+    {
+      "filename": "kenney_ui-audio.zip",
+      "sha256": "946fc23a63d535d693eb31b2eabb80c8c28d6351e2186b344ceb71b2cb1d5eb6",
+      "url": "https://kenney.nl/assets/ui-audio",
+      "license": "UI SFX Set\r\n\r\n\tby  Kenney Vleugels (Kenney.nl)\r\n\r\n\t\t\t------------------------------\r\n\r\n\tLicense (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou may use these assets in personal and commercial projects.\r\n\tCredit (Kenney or www.kenney.nl) would be nice but is not mandatory.\r\n\r\n\t\t\t------------------------------\r\n\r\n\tDonate:   http://support.kenney.nl\r\n\tRequest:  http://request.kenney.nl\r\n\r\n\tFollow on Twitter for updates:\r\n\t@KenneyNL"
+    },
+    {
+      "filename": "kenney_ui-pack (1).zip",
+      "sha256": "a8a14a234911eb648c062622915c93e79e94e97cb7f9f375a70f6617f1174318",
+      "url": "https://kenney.nl/assets/ui-pack",
+      "license": "UI Pack (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 12-06-2024\r\n\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tThis content is free to use in personal, educational and commercial projects.\r\r\n\tSupport us by crediting Kenney or www.kenney.nl (this is not mandatory)\r\n\r\n\t\t\t------------------------------\r\n\r\n\tDonate:   http://support.kenney.nl\r\n\tPatreon:  http://patreon.com/kenney/\r\n\r\n\tFollow on Twitter for updates:\r\n\thttp://twitter.com/KenneyNL"
+    }
+  ],
+  "selected_files": [
+    {
+      "source": "Audio/switch3.ogg",
+      "role": "confirm",
+      "sha256": "75d87dc60b7d29df838530af8c9e28205102234e07b5f1e849aa3d95c3922bd0",
+      "bytes": 6270
+    },
+    {
+      "source": "Audio/click3.ogg",
+      "role": "change",
+      "sha256": "e3e7fc7ccd9c5cfdf77bffa05aee10d4973812076c76dc889ba2b16ea434127f",
+      "bytes": 4880
+    },
+    {
+      "source": "Audio/switch27.ogg",
+      "role": "warning",
+      "sha256": "a6a3a5fa54037e3b69c0fe7f2d9b50422cb23dd616bb7f72ac0a2a028a810028",
+      "bytes": 6445
+    },
+    {
+      "source": "Audio/rollover2.ogg",
+      "role": "notice",
+      "sha256": "d0bc0fcba496d73df1da8c145e5330df75f87ab5a4f33a9b71461b006b5c338e",
+      "bytes": 4701
+    },
+    {
+      "source": "PNG/Green/Default/icon_checkmark.png",
+      "role": "ready",
+      "sha256": "577dcc143406ab58aa9766482cc9d5e9265a519fd961f9f35fa7468ced87c5d2",
+      "bytes": 377
+    },
+    {
+      "source": "PNG/Grey/Default/icon_circle.png",
+      "role": "idle",
+      "sha256": "a690348d4dc19d93dda438093bccf538445f60da8211f5cb70cd12142c571d15",
+      "bytes": 313
+    },
+    {
+      "source": "PNG/Yellow/Default/icon_cross.png",
+      "role": "muted",
+      "sha256": "02d0a2c4e5046ae689209de201e7e8df532c1c7673363cb9b3e20d0bd19700cf",
+      "bytes": 350
+    }
+  ],
+  "modifications": "Exact selected Ogg and PNG bytes embedded as base64 for offline availability. Playback gain limited to 0.15; source icons rendered at 12px. Original packs kept outside Git.",
+  "status": "Rights-reviewed CC0; technical and creator acceptance pending; no Pok\u00e9mon IP bundled."
+}

@@ -50,6 +50,8 @@ jobs:
         run: npm test
       - name: Actual native encoder audible MKV and local FLV regression
         run: node --test desktop/tests/native-av.test.cjs
+      - name: Bounded process PCM and probe regression
+        run: node --test desktop/native-process-audio/probe.test.cjs desktop/native-process-audio/pcm.test.cjs
 
   relay-https-acceptance:
     runs-on: ubuntu-24.04

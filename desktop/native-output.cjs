@@ -18,7 +18,9 @@ async function recoverRecording(encoder,source,destination){
  const fh=await fs.open(temp,'wx');await fh.close();try{await run(encoder,['-v','error','-fflags','+discardcorrupt','-i',source,'-map','0:v:0','-map','0:a:0','-c','copy',...(format==='mp4'?['-movflags','+faststart']:[]),'-f',format,'-y',temp],180000);const bytes=await verifyRecording(encoder,temp);await fs.link(temp,destination);return{bytes,path:destination}}finally{await fs.unlink(temp).catch(()=>{})}
 }
 async function preflightCodec(encoder,requested,preset){if(!['libx264','h264_nvenc','h264_qsv','h264_amf'].includes(requested))throw Error('Invalid encoder');if(requested==='libx264')return{codec:requested,fallback:false};const {width,height,fps}=selectPreset(preset);try{await run(encoder,['-hide_banner','-loglevel','error','-f','lavfi','-i','color=c=black:s='+width+'x'+height+':r='+fps,'-frames:v','2','-c:v',requested,'-pix_fmt','yuv420p','-f','null','-'],10000);return{codec:requested,fallback:false}}catch{return{codec:'libx264',fallback:true}}}
-async function createNativeOutput({encoder,mode,preset,codec='libx264',capture,target,format='mkv',file,owner}){
+async function createNativeOutput({encoder,mode,preset,codec='libx264',capture,target,format='mkv',file,owner,isolatedGameAudio=null}){
+ // Source-only qualification path. No renderer IPC selects or starts this source.
+ if(isolatedGameAudio!==null){const {ProcessPcm}=require('./native-process-audio/pcm.cjs');if(!(isolatedGameAudio instanceof ProcessPcm)||isolatedGameAudio.closed)throw Error('Invalid isolated process PCM source');}
  const p=selectPreset(preset),{width,height,fps,bitrate}=p;
  if(!['libx264','h264_nvenc','h264_qsv','h264_amf'].includes(codec))throw Error('Invalid encoder');
  const state={mode,owner,preset:p,codec,bytes:0,frames:0,dropped:0,audioDropped:0,failed:false,closing:false,error:'',started:performance.now(),audio:Buffer.alloc(0),audioFrames:0,audioReceived:0,audioMissing:0,audioPeak:0,audioLastAt:null,captureMs:0,frameAgeMs:null,captureMethod:'snapshot',captureMissed:0,encodedFrames:0,encoderFPS:0,file,format};
@@ -42,7 +44,7 @@ async function createNativeOutput({encoder,mode,preset,codec='libx264',capture,t
   const now=performance.now();if(last<0)base=now;const slot=last<0?0:Math.max(lastSlot+1,Math.round((now-base)*fps/1000));const ts=Math.round(slot*1000/fps);
   if(last>=0)state.captureMissed+=Math.max(0,slot-lastSlot-1);if(last>=0&&ts-last>2500)throw Error('Program capture stalled');
   const audioEnd=Math.round((slot+1)*48000/fps),samples=Math.max(0,audioEnd-state.audioFrames);
-  const audioTS=Math.round(state.audioFrames/48),audio=takeAudio(samples);state.audioFrames+=samples;
+  const audioTS=Math.round(state.audioFrames/48),audio=takeAudio(samples);if(isolatedGameAudio)isolatedGameAudio.mix(audio);state.audioFrames+=samples;
   // Keep presentation order by timestamp, with a continuous PCM clock and bounded audio.
   await write(Buffer.concat(audioTS<=ts?[packet(2,audioTS,audio),packet(1,ts,jpg)]:[packet(1,ts,jpg),packet(2,audioTS,audio)]));
   last=ts;lastSlot=slot;state.frames++;
@@ -50,13 +52,13 @@ async function createNativeOutput({encoder,mode,preset,codec='libx264',capture,t
  if(!state.closing&&!state.failed){const next=base+(lastSlot+1)*1000/fps;timer=setTimeout(()=>{inflight=tick()},Math.max(0,next-performance.now()))}}
  try{await new Promise((resolve,reject)=>{child.once('spawn',resolve);child.once('error',()=>reject(Error('Could not start native encoder')))});await write(header(width,height,fps))}catch(e){child.kill();throw e}
  state.started=performance.now();inflight=tick();
- state.stop=()=>stopPromise||(stopPromise=(async()=>{state.closing=true;clearTimeout(timer);await inflight.catch(()=>{});if(!child.stdin.destroyed)child.stdin.end();const done=await Promise.race([exited,delay(15000).then(()=>null)]);if(!done){child.kill();throw Error('Encoder stop timed out. Partial recording preserved.')}if(state.failed||done.code!==0)throw Error(state.error||'Encoder failed; partial recording preserved.');
+ state.stop=()=>stopPromise||(stopPromise=(async()=>{state.closing=true;clearTimeout(timer);await inflight.catch(()=>{});isolatedGameAudio?.close();if(!child.stdin.destroyed)child.stdin.end();const done=await Promise.race([exited,delay(15000).then(()=>null)]);if(!done){child.kill();throw Error('Encoder stop timed out. Partial recording preserved.')}if(state.failed||done.code!==0)throw Error(state.error||'Encoder failed; partial recording preserved.');
   if(mode==='record'){await verifyRecording(encoder,temporary);let source=temporary;if(format==='mp4'){source=file+'.partial.mp4';const f=await fs.open(source,'wx');await f.close();await run(encoder,['-v','error','-i',temporary,'-map','0:v:0','-map','0:a:0','-c','copy','-movflags','+faststart','-y',source],120000);await verifyRecording(encoder,source)}
    // Never replace an existing recording, including a file created while encoding.
    const fh=await fs.open(source,'r+');try{await fh.sync()}finally{await fh.close()}await fs.link(source,file);await fs.unlink(source);if(format==='mp4')await fs.unlink(temporary);state.bytes=(await fs.stat(file)).size;return{mode,bytes:state.bytes,path:file,frames:state.frames};
   }return{mode,bytes:state.bytes,frames:state.frames};
  })());
- state.status=()=>({mode,bytes:state.bytes,frames:state.frames,encodedFrames:state.encodedFrames,encoderFPS:state.encoderFPS,dropped:state.dropped,audioDropped:state.audioDropped,audioReceived:state.audioReceived,audioMissing:state.audioMissing,audioPeak:state.audioLastAt!==null&&performance.now()-state.audioLastAt<1000?state.audioPeak:0,audioAgeMs:state.audioLastAt===null?null:Math.round(performance.now()-state.audioLastAt),captureMs:state.captureMs,frameAgeMs:state.frameAgeMs,captureMethod:state.captureMethod,captureMissed:state.captureMissed,failed:state.failed,error:state.error,elapsed:Math.floor((performance.now()-state.started)/1000),preset:p,codec});
+ state.status=()=>({mode,bytes:state.bytes,frames:state.frames,encodedFrames:state.encodedFrames,encoderFPS:state.encoderFPS,dropped:state.dropped,audioDropped:state.audioDropped,audioReceived:state.audioReceived,audioMissing:state.audioMissing,audioPeak:state.audioLastAt!==null&&performance.now()-state.audioLastAt<1000?state.audioPeak:0,audioAgeMs:state.audioLastAt===null?null:Math.round(performance.now()-state.audioLastAt),captureMs:state.captureMs,frameAgeMs:state.frameAgeMs,captureMethod:state.captureMethod,captureMissed:state.captureMissed,failed:state.failed,error:state.error,elapsed:Math.floor((performance.now()-state.started)/1000),preset:p,codec,...(isolatedGameAudio?{isolatedGameAudio:isolatedGameAudio.status()}: {})});
  return state;
 }
 module.exports={createNativeOutput,selectPreset,verifyRecording,verifyAudibleRecording,recoverRecording,preflightCodec};

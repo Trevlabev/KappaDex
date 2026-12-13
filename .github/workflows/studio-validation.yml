@@ -105,6 +105,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Installer packaging failed' }
           $hash = (Get-FileHash dist/KappaDex-Studio-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  KappaDex-Studio-Setup.exe" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+      - name: Build isolated process-audio research helper and fixture
+        id: process_audio_build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cmake -S desktop/native-process-audio -B build/process-audio -A x64
+          if ($LASTEXITCODE -ne 0) { throw 'Native audio configure failed' }
+          cmake --build build/process-audio --config Release
+          if ($LASTEXITCODE -ne 0) { throw 'Native audio build failed' }
+          ctest --test-dir build/process-audio -C Release --output-on-failure
+          if ($LASTEXITCODE -ne 0) { throw 'Native audio argument gate failed' }
       - name: Install and launch actual desktop EXE
         shell: pwsh
         run: |
@@ -133,6 +144,12 @@ jobs:
           Run-Setup -Arguments @('--uninstall','--silent')
           if (Test-Path $target) { throw 'Uninstall failed' }
           Write-Host 'PASS native EXE installed, desktop window loaded, and uninstall verified'
+      - name: Verify synthetic two-process audio isolation
+        if: ${{ !cancelled() && steps.process_audio_build.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          node desktop/native-process-audio/isolation.cjs build/process-audio/Release/kd-process-audio.exe build/process-audio/Release/kd-tone-fixture.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Native process audio isolation not qualified' }
       - uses: actions/upload-artifact@v4
         with:
           name: KappaDex-Studio-Setup

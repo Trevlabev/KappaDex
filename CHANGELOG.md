@@ -1,3 +1,6 @@
+## Acquisition and native audio transport — 2026-12-13 ET
+Acquisition candidate: seven selected CC0 Kenney UI/sound assets with provenance; optional native cue style, original capture/shiny choreography and chimes retained. Added bounded Microsoft MIT process-audio helper, synthetic two-process Windows isolation fixture, fragmented PCM ingress, separate gain, overflow/gap/clipping metrics and cleanup; existing encoder research-only PCM mix option and audible two-tone regression. Explicit reduced-motion emulation for installed Windows idle-animation qualification only, no user accessibility override. No GPL or raw archive import.
+
 ## Native A/V follow-up — 2026-12-13 ET
 Native Studio follow-up: explicit headphone monitoring label/off default, separate broadcast/recording checkbox, whole-display system sound consent and loopback monitor block, exact-track dedup, source-type diagnostics; native idle stall retry and live video resume, additional background video optimization controls, self-test verifies foreground readiness, background media frame/time progress and muted headphone monitoring with audible encoder input. Source-controlled portable launchers and operator guide now copied into official package. Persistent runtime worklet/routing/stall tests and real FFmpeg MKV/FLV tone regression; all shared frontend changes mirrored by identical Git blobs.
 

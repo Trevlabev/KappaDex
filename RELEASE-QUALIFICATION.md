@@ -1,3 +1,6 @@
+## Acquisition and native audio transport — 2026-12-13 ET
+Hold AV promotion: latest 42b40ed Windows failed foreground idle playback. Mandatory installed EXE/audio/background gate retained; add native helper build, argument validation and two-process isolated synthetic capture in existing Windows workflow. No helper/fixture binary distributed; no claim of per-app live feature. Any unavailable runner audio endpoint means research gate failed or blocked, not passed. Current physical acceptance and end-to-end latency remain mandatory; no public installer designation.
+
 ## Native A/V follow-up — 2026-12-13 ET
 Hold AV candidate: Windows run 49081771506 failed background idle progression. Do not promote until follow-up installed Electron test passes decoded audible MKV/MP4, background video and PCM progress and monitoring-off separation; retain runtime, Lite, website and packaging gates. Add physical tests for game and mic once each, independent direct headphone playback, monitor off, system loopback feedback block, background/minimized playback, source-referenced latency and A/V sync, 120-minute representative run and separately authorized ingest. Windows per-app audio isolation, lawful FFmpeg redistribution and current permanent public download are unfinished; no public release approval.
 
