@@ -294,3 +294,7 @@ UI05 audit-led reliability and clarity: marker ui05-20261212.1; shared sources s
 
 ## Audit-led UI 06 — 2026-12-12
 UI06 build ui06-20261212.1. Same canonical frontend; compatible additive optional acquisition effectSkip field; single policy and explicit retry, no duplicate capture. No public stream or new provider.
+
+
+## HARK idle qualification correction — 2026-12-13 ET
+Candidate d7b2f77 uploaded by owner; public derivative authorization recorded in HARK-IDLE-PROVENANCE.json. Static QA 49075498274 and runtime/package 49075498344 succeeded; Lite browser 49075498342 timed out waiting for both idle regions to become ready. Cause not isolated by original logs. Main remains unchanged. Harden same-origin built-in media loading through bounded, MIME/size-checked complete Blob fetch and per-document cache, preserve per-video cleanup, ignore aborted play promises during reduced-motion transitions, retain explicit error diagnostics, and keep real decode/playback assertions. Local Node 205/205 passed, generated Lite 72 files zero drift. Isolated actual Chromium DOM test with original supplied media bytes and synthetic fetch passed both silent loops (12s and 6s), reduced-motion pause/resume. Full app navigation remains unavailable in local browser environment. Hosted browser qualification pending; no production promotion until all required checks pass. No new branches or artwork changes.

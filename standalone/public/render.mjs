@@ -75,7 +75,7 @@ function patchParty(old,next){
 // A live capture region owns transient media nodes, not serialized graphics.
 // Patch its static children and geometry without detaching an active stream.
 function patchCaptureRegion(old,next){
- const runtimeAttr=name=>['data-local-camera','data-local-game','data-local-output-media','data-idle-state','data-idle-live','data-idle-source'].includes(name);
+ const runtimeAttr=name=>['data-local-camera','data-local-game','data-local-output-media','data-idle-state','data-idle-live','data-idle-source','data-idle-error'].includes(name);
  for(const a of Array.from(old.attributes))if(!runtimeAttr(a.name)&&!next.hasAttribute(a.name))old.removeAttribute(a.name);
  for(const a of Array.from(next.attributes))if(!runtimeAttr(a.name)&&old.getAttribute(a.name)!==a.value)old.setAttribute(a.name,a.value);
  const transient=node=>node.nodeType===1&&node.matches('.local-camera-video,.local-game-video,.local-output-video,.local-camera-label,.kd-idle-video');
