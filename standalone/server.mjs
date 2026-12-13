@@ -6,14 +6,14 @@ import path from 'node:path';
 import os from 'node:os';
 import {createVault} from './vault.mjs';
 import {acquireDataLock,atomicJson} from './storage.mjs';
-import {randomUUID} from 'node:crypto';
+import {randomUUID,createHash} from 'node:crypto';
 import {createTwitchSession} from './twitch-session.mjs';
 import {createTwitchAudience} from './twitch-audience.mjs';
 const twitchClientId=process.env.KAPPADEX_TWITCH_CLIENT_ID??'edfkjoqlh6ew1839orgy6gq0ncafxz';
 const twitch=createTwitchSession({clientId:twitchClientId});
 const audience=createTwitchAudience({session:twitch,clientId:twitchClientId});
 setInterval(()=>{void twitch.validate().then(()=>audience.status())},60000).unref();
-import {defaults,cleanState,ArchiveCapacityError,onAir,exactQuery,safeVariants,popupKinds} from './public/model.mjs';
+import {defaults,cleanState,ArchiveCapacityError,onAir,exactQuery,safeVariants,popupKinds,isIdleClipKey} from './public/model.mjs';
 const require=createRequire(import.meta.url),{buildIndex,searchIndex}=require('../sprite-library.js');
 const root=path.dirname(fileURLToPath(import.meta.url));
 const version=JSON.parse(await readFile(new URL('./package.json',import.meta.url),'utf8')).version;
@@ -45,8 +45,8 @@ async function loadLibrary(){
  finally{loading=false}
 }
 await loadLibrary();
-const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/render.mjs':'render.mjs','/components.mjs':'components.mjs','/component-panel.mjs':'component-panel.mjs','/effects.mjs':'effects.mjs','/motion-package.mjs':'motion-package.mjs','/vendor-confetti.mjs':'vendor-confetti.mjs','/app.mjs':'app.mjs','/platform.mjs':'platform.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/pixelify-sans.ttf':'pixelify-sans.ttf','/pixelify-sans-OFL.txt':'pixelify-sans-OFL.txt','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/obs-stream.mjs':'obs-stream.mjs','/desk.mjs':'desk.mjs','/media.mjs':'media.mjs','/sprite-index.mjs':'sprite-index.mjs','/default-sprites.mjs':'default-sprites.mjs','/capture.mjs':'capture.mjs','/diagnostics.mjs':'diagnostics.mjs','/broadcast-transport.mjs':'broadcast-transport.mjs','/local-output.mjs':'local-output.mjs','/twitch-panel.mjs':'twitch-panel.mjs','/brand-mark.svg':'brand-mark.svg','/studio-mark.svg':'studio-mark.svg','/brand-icons.svg':'brand-icons.svg','/mascot.svg':'mascot.svg','/brand-tokens.css':'brand-tokens.css'};
-const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8'};
+const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/render.mjs':'render.mjs','/idle-media.mjs':'idle-media.mjs','/idle-hark-kat.webm':'idle-hark-kat.webm','/idle-hark-orbital.mp4':'idle-hark-orbital.mp4','/components.mjs':'components.mjs','/component-panel.mjs':'component-panel.mjs','/effects.mjs':'effects.mjs','/motion-package.mjs':'motion-package.mjs','/vendor-confetti.mjs':'vendor-confetti.mjs','/app.mjs':'app.mjs','/platform.mjs':'platform.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/pixelify-sans.ttf':'pixelify-sans.ttf','/pixelify-sans-OFL.txt':'pixelify-sans-OFL.txt','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/obs-stream.mjs':'obs-stream.mjs','/desk.mjs':'desk.mjs','/media.mjs':'media.mjs','/sprite-index.mjs':'sprite-index.mjs','/default-sprites.mjs':'default-sprites.mjs','/capture.mjs':'capture.mjs','/diagnostics.mjs':'diagnostics.mjs','/broadcast-transport.mjs':'broadcast-transport.mjs','/local-output.mjs':'local-output.mjs','/twitch-panel.mjs':'twitch-panel.mjs','/brand-mark.svg':'brand-mark.svg','/studio-mark.svg':'studio-mark.svg','/brand-icons.svg':'brand-icons.svg','/mascot.svg':'mascot.svg','/brand-tokens.css':'brand-tokens.css'};
+const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8','.mp4':'video/mp4','.webm':'video/webm'};
 const data=(broadcast=false)=>({state:broadcast?onAir(live):live,revision,instance});
 const event=(broadcast)=>'data: '+JSON.stringify(data(broadcast))+'\n\n';
 function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
@@ -58,15 +58,15 @@ const server=http.createServer(async(req,res)=>{
  if(closing)return json(res,503,{error:'Local server is stopping'});
  const u=new URL(req.url,'http://'+host+':'+port),p=u.pathname;
  if(p==='/api/motion'){
-  const kind=u.searchParams.get('kind');if(!popupKinds.includes(kind)&&!['starting-soon','be-right-back'].includes(kind))return json(res,400,{error:'Unknown animation event or scene'});
-  const dir=path.join(home,'motion-clips'),file=path.join(dir,kind+'.webm'),limit=16*1024*1024;
+  const kind=u.searchParams.get('kind'),idle=isIdleClipKey(kind);if(!popupKinds.includes(kind)&&!['starting-soon','be-right-back'].includes(kind)&&!idle)return json(res,400,{error:'Unknown animation event or scene'});
+  const dir=path.join(home,'motion-clips'),file=path.join(dir,kind+(idle?'.clip':'.webm')),limit=16*1024*1024;const mediaType=bytes=>bytes.subarray(0,4).toString('hex')==='1a45dfa3'?'video/webm':idle&&bytes.subarray(4,8).toString()==='ftyp'?'video/mp4':'';
   let info;try{const d=await lstat(dir);if(!d.isDirectory()||d.isSymbolicLink())return json(res,403,{error:'Invalid local animation directory'});info=await lstat(file);if(!info.isFile()||info.isSymbolicLink()||info.size>limit)return json(res,422,{error:'Invalid local animation file'})}catch(e){if(e.code!=='ENOENT')throw e}
-  if(req.method==='GET'){if(u.searchParams.get('status')==='1')return json(res,200,{available:!!info,bytes:info?.size||0});if(!info)return json(res,404,{error:'No local animation'});const bytes=await readFile(file);if(bytes.length>limit||bytes.subarray(0,4).toString('hex')!=='1a45dfa3')return json(res,422,{error:'Invalid WebM'});res.writeHead(200,{'Content-Type':'video/webm','Cache-Control':'no-store'});res.end(bytes);return}
+  if(req.method==='GET'){if(u.searchParams.get('status')==='1')return json(res,200,{available:!!info,bytes:info?.size||0});if(!info)return json(res,404,{error:'No local animation'});const bytes=await readFile(file);const type=mediaType(bytes);if(bytes.length>limit||!type||idle&&!kind.endsWith(createHash('sha256').update(bytes).digest('hex')))return json(res,422,{error:'Invalid animation or checksum'});res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});res.end(bytes);return}
   if(req.headers.origin!=='http://'+req.headers.host)return json(res,403,{error:'Same-origin request required'});
-  if(req.method==='DELETE'){if(info)await rm(file);return json(res,200,{available:false})}
-  if(req.method!=='PUT'||req.headers['content-type']!=='video/webm')return json(res,400,{error:'WebM required'});
+  if(req.method==='DELETE'){if(idle)return json(res,400,{error:'Idle media may be referenced by saved designs; reset to built-in in Settings.'});if(info)await rm(file);return json(res,200,{available:false})}
+  if(req.method!=='PUT'||!['video/webm',...(idle?['video/mp4']:[])].includes(req.headers['content-type']))return json(res,400,{error:'WebM required'});
   let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)return json(res,413,{error:'Animation exceeds 16 MB'});chunks.push(chunk)}
-  const bytes=Buffer.concat(chunks);if(bytes.length<32||bytes.subarray(0,4).toString('hex')!=='1a45dfa3')return json(res,422,{error:'Invalid WebM'});
+  const bytes=Buffer.concat(chunks);if(bytes.length<32||mediaType(bytes)!==req.headers['content-type']||idle&&!kind.endsWith(createHash('sha256').update(bytes).digest('hex')))return json(res,422,{error:'Invalid animation or checksum'});if(idle&&info)return json(res,200,{available:true,bytes:info.size});
   await mkdir(dir,{recursive:true});const d=await lstat(dir);if(!d.isDirectory()||d.isSymbolicLink())return json(res,403,{error:'Invalid local animation directory'});const tmp=path.join(dir,randomUUID()+'.tmp');
   try{await writeFile(tmp,bytes,{flag:'wx',mode:0o600});await rename(tmp,file)}finally{await rm(tmp,{force:true}).catch(()=>{})}return json(res,200,{available:true,bytes:bytes.length});
  }

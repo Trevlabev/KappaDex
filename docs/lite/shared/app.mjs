@@ -1,6 +1,7 @@
 import {defaults,cleanState,preset,clampRect,emptySlot,scenes,parts,themes,statuses,updatePartyField,adjustLevel,createPartyHistory,editRect,moveLayer,archiveSummary,livingDex,pokemonBiography,layoutOverlaps,exportDesign,importDesign,editStartingCountdown,startingRemainingMs} from './model.mjs';
 import {occupiedPokemon,transferPokemon,acquirePokemon,stageCapture,placePendingCapture,discardPendingCapture,progressPokemon,PC_CAPACITY,cleanCatchBatch,cleanCatchEvent,CATCH_BATCH_LIMIT,restorePendingCatches,JOURNAL_LIMIT,captureDestinations,validateCaptureDestination,PC_BOX_SIZE,pcBoxCounts,renamePCBox,movePCPokemon,selectPCPokemon,adventureTimeline,historicalPartyEvidence,encounterStatistics} from './model.mjs';
 import {renderStage,fit,captureIcon} from './render.mjs';
+import {mountIdleMedia} from './idle-media.mjs';
 import {warmHoldingPresets} from './holding-presets.mjs';
 import {positionCatch,createPopupQueue,publishedCatchEvents,shouldCelebrate,celebrate,showCatch,syncStartingMedia,refreshStartingMedia,syncStartingCountdown,setStartingAudio} from './effects.mjs';
 import {popupKinds,popupKind,popupSpecs,holdingScenes} from './model.mjs';
@@ -91,11 +92,12 @@ $('kd-monitor-composition').onclick=()=>{operatorMonitor='composition';preview()
 $('kd-monitor-game').onclick=()=>{operatorMonitor='game';preview()};
 $('kd-monitor-share').onclick=()=>$('game-capture').click();
 $('kd-monitor-hdmi').onclick=()=>$('hdmi-open').click();
+let idlePreview;
 function preview(){
  syncOperatorMonitor();
  const mode=previewMode==='live'?'live':'draft',state=mode==='live'?live:draft,interactive=mode==='draft'&&document.body.dataset.workspace==='design';
  const key=JSON.stringify([state.scene,state.layouts[state.scene],state.layers[state.scene],state.theme,state.decor,state.party,state.creator,state.title,state.game,state.episode,state.note,state.poll,state.encounters,state.shiny,state.milestones,state.spoiler,interactive,interactive?selected:'']);
- if(key!==previewKey){renderStage(stage,state,true,selected,state.scene,interactive);media.attachPreview();capture.attachPreview();previewKey=key}syncStartingMedia(stage,true);syncStartingCountdown(stage,state.startingCountdown);syncCountdownControls();syncStartingControls();
+ if(key!==previewKey){renderStage(stage,state,true,selected,state.scene,interactive);media.attachPreview();capture.attachPreview();previewKey=key}if(!idlePreview)idlePreview=mountIdleMedia(stage,{preview:true});idlePreview.sync();syncStartingMedia(stage,true);syncStartingCountdown(stage,state.startingCountdown);syncCountdownControls();syncStartingControls();
  scale=fitPreview();positionCatch(wrap,state.layouts[state.scene]);if(previewPopups.active)previewPopups.update(previewMotionContext());document.querySelector('.stage-indicator').textContent=wrap.dataset.operatorMonitor==='game'?'PRIVATE GAME INPUT':mode==='live'?'PUBLISHED REVISION '+rev:'EDITING PREVIEW';document.querySelectorAll('[data-preview]').forEach(b=>{b.classList.toggle('active',b.dataset.preview===mode);b.setAttribute('aria-pressed',String(b.dataset.preview===mode))})
 }
 $('preview-mode').onclick=e=>{const mode=e.target.dataset.preview;if(mode==='draft'||mode==='live'){previewMode=mode;preview()}};

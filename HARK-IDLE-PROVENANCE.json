@@ -1,0 +1,58 @@
+{
+  "status": "Specific supplied derivatives authorized for public KappaDex use by explicit owner/operator invocation; qualification and independent rights verification distinct.",
+  "sourceArchives": [
+    {
+      "name": "Hark_Kat_Loops_v0.2-P_UNAPPROVED.zip",
+      "sha256": "919fde144f02bef67e81ce9e8bc916bc3ff4b6e72023fad43ff982dc5aff00bc"
+    },
+    {
+      "name": "Hark_Orbital_Wordmark_Preview.mp4",
+      "sha256": "83ea037e7de92b91de4a76cacdea49d49f8f74580a72c1b1741f4f7d833a45e4"
+    }
+  ],
+  "assets": [
+    {
+      "id": "hark-kat-idle",
+      "sourceOrder": [
+        "transparent/01-pocket-groove.webm",
+        "transparent/02-sly-kat.webm",
+        "transparent/03-live-wire.webm"
+      ],
+      "sourceClipSha256": [
+        "7908f7bd99d23dd39a8b6d98f50cc7a0cdc262572e5dbd29bbd3010054c5f01a",
+        "2eb5ca23ac20a1fc03ba931bc008214e220b160c06ca42f0be44e9d1b101c4f6",
+        "8807e814755c963a8c725fff342384e81582e8176bb7e618139745c266686b6f"
+      ],
+      "derivative": "standalone/public/idle-hark-kat.webm",
+      "sha256": "44bebb849b62e9a261feb0a462f6bda6f93d25ba471cbc7fa3eabf8119047be4",
+      "bytes": 11128486,
+      "durationSeconds": 12,
+      "fps": 30,
+      "resolution": [
+        800,
+        640
+      ],
+      "codec": "VP9 with alpha",
+      "audio": false,
+      "transform": "FFmpeg concat stream copy, explicit alpha_mode=1, 360 decoded RGBA frames byte-identical to source sequence; independent clip seams intentionally sequential; no frame interpolation or artwork changes"
+    },
+    {
+      "id": "hark-orbital-wordmark-idle",
+      "source": "Hark_Orbital_Wordmark_Preview.mp4",
+      "derivative": "standalone/public/idle-hark-orbital.mp4",
+      "sha256": "83ea037e7de92b91de4a76cacdea49d49f8f74580a72c1b1741f4f7d833a45e4",
+      "bytes": 1870602,
+      "durationSeconds": 6,
+      "fps": 30,
+      "resolution": [
+        720,
+        720
+      ],
+      "codec": "H.264",
+      "audio": false,
+      "transform": "Exact source bytes, no recode"
+    }
+  ],
+  "rightsHolder": "Not independently established in supplied files",
+  "publication": "Only the two derivative media files and their generated Lite copies; no source ZIP, masters or private links."
+}

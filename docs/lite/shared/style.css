@@ -1159,3 +1159,14 @@ body:not(.overlay):has(> #workspace-nav) header #twitch-setup:focus-visible{outl
 /* Opt-in, redacted Twitch output; the existing chat region controls placement. */
 .kd-twitch-program-chat{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;box-sizing:border-box;padding:16px;overflow:hidden;background:var(--surface,#20242b);color:var(--fg,#fff);text-align:left;overflow-wrap:anywhere;font:600 22px/1.3 system-ui,sans-serif;pointer-events:none}.kd-twitch-program-chat>strong{font-size:18px;letter-spacing:1px;color:var(--accent,#a970ff)}.kd-twitch-program-chat p{margin:0;max-height:4em;overflow:hidden}.kd-twitch-program-chat b{color:var(--accent,#a970ff)}
 #kd-twitch-voting,#kd-twitch-public-controls{margin-top:12px;padding:10px;border:1px solid #a970ff;border-radius:8px}#kd-twitch-voting button,#kd-twitch-public-controls button{margin:3px 3px 3px 0}#kd-twitch-vote-results{white-space:pre-line;overflow-wrap:anywhere}
+
+/* Idle media is local program/preview presentation, never part of a graphics-only overlay. */
+#stage .kd-idle-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#10191c;pointer-events:none;z-index:1}
+#stage .kd-idle-video[hidden]{display:none!important}
+#stage [data-idle-state=ready] .placeholder{visibility:hidden}
+#stage [data-idle-live=unusable] :is(.local-output-video,.local-camera-video,.local-game-video,.local-camera-label){visibility:hidden}
+#stage [data-idle-live=unusable]:not([data-idle-state=ready]) .placeholder{visibility:visible}
+#stage [data-idle-choice] :is(.drag,.resize){z-index:3}
+.kd-idle-setting{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.kd-idle-setting h4{margin:0;font-size:14px}.kd-idle-setting input{max-width:100%}
+
+#stage [data-idle-source=default] .kd-idle-video{background:#e4e2ea}

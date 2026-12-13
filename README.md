@@ -99,6 +99,9 @@ The shared chat/voting software passed synthetic browser and runtime checks. Rea
 
 ## While playing
 
+Camera and gameplay areas display the bundled HARK idle loops when their live sources are unavailable. Customize or disable either under **Studio → Animations & Popups → Idle screen animations**. Publish to update Program output.
+
+
 | Where | What to do |
 | --- | --- |
 | **Play** | Record acquisitions, update your six-Pokémon party, manage the PC, change scenes and control media. |
