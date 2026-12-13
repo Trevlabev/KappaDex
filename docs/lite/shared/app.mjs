@@ -31,6 +31,10 @@ function queueCatch(name,kind='caught',pokemon=null,eventId=null){
 platform.configure();
 let capture;const media=mountMedia({desktop:platform.desktop,onChange:()=>capture?.syncAudio()});capture=mountCapture({desktop:platform.desktop,getCamera:media.getPreviewStream,stopCamera:media.stop,outputUrl:()=>platform.outputUrl()});
 const $=id=>document.getElementById(id),clone=s=>JSON.parse(JSON.stringify(s)),stage=$('stage'),wrap=$('preview');
+// Native disclosure keeps input setup out of the persistent command row.
+const inputMenu=$('kd-input-menu');
+document.addEventListener('pointerdown',e=>{if(inputMenu.open&&!inputMenu.contains(e.target)&&!document.querySelector('dialog[open]'))inputMenu.open=false});
+inputMenu.addEventListener('keydown',e=>{if(e.key==='Escape'&&inputMenu.open){e.preventDefault();e.stopPropagation();inputMenu.open=false;$('kd-input-menu-toggle').focus()}});
 const labels={starting:'Starting soon',intermission:'Be right back',ending:'Stream ended',balanced:'KappaDex default',gameplay:'Gameplay focus',reaction:'Reaction focus',chatting:'Just chatting',game:'Gameplay',camera:'Facecam',chat:'Chat',party:'Party',header:'Header',footer:'Ticker'};
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let desk=null,pendingLive=null,libraryGeneration=-1,previewMode='draft',operatorMonitor='composition',previewKey='',activeSlot=0;const positionLocks=new Set();const spriteCache=new Map();let browserIndex=null,browserFiles=new Map(),browserGeneration=0;const spriteUrls=new Map();
