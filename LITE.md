@@ -1,3 +1,6 @@
+## Twitch parity CSS correction
+Initial real-browser gate detected stale edition CSS hiding the Twitch panel. Canonical CSS corrected and regenerated; local regression guards Twitch visibility and native OBS exclusion. Full browser gate remains required; no promotion of failed candidate.
+
 ## Twitch parity candidate — 2026-12-12 ET
 Owner requires Desktop/Lite capability parity. Browser PKCE and shared audience engine, same setup button and controls, no local server required for browser Twitch. Register exact HTTPS callback https://kappadex.site/lite/twitch-auth.html in the studio Twitch Public application. Memory-only credentials, exclusive editor ownership and redacted-only ephemeral receiver exchange. Local 200/200 and 69 generated files zero drift; hosted qualification and live provider acceptance pending. Native-only features still require browser-equivalent evaluation, no unrestricted OS/hardware access claimed. Previous setup release all eight workflows passed; Pages 49066654655 success.
 

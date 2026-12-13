@@ -1,4 +1,10 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+// A supported Twitch workspace must not be hidden by legacy edition CSS.
+const liteCss=readFileSync(new URL('../docs/lite/shared/style.css',import.meta.url),'utf8');
+assert.doesNotMatch(liteCss,/body\[data-edition=lite\][^{}]*\[data-(?:tab|desk)=twitch\][^{}]*\{[^{}]*display\s*:\s*none/);
+assert.match(liteCss,/body\[data-edition=lite\] \[data-tab=obs\],body\[data-edition=lite\] \[data-desk=obs\]\{display:none!important\}/);
+console.log('Lite Twitch setup CSS gate: Twitch workspace reachable, native OBS hidden');
 import {createLitePlatform,initial,LEGACY_DRAFT,LEGACY_LIVE,DRAFT,LIVE,PROFILES} from '../docs/lite/shared/platform.mjs';
 import {renderStage} from '../docs/lite/shared/render.mjs';
 const mem=new Map();let fail=false;

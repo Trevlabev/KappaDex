@@ -1,3 +1,6 @@
+## Twitch parity qualification fix
+Remove obsolete Lite Twitch hiding selectors, retain native OBS hiding and add local CSS regression guard. Full real-browser check retained.
+
 ## Twitch parity candidate — 2026-12-12 ET
 Shared chat and voting engine, browser PKCE adapter and same prominent setup panel in both editions; private and opt-in redacted chat, moderated removal, chat voting, result ticker and manual poll draft copy. Local 200/200, Lite sync 69 files zero drift. Qualification and real provider registration/acceptance required; no actual broadcast.
 
