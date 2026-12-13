@@ -103,7 +103,7 @@ export function editRect(rect,patch,{snap=0,lock=false}={}){
 }
 export function archiveSummary(s,dex=livingDex(s)){
  const log=s.encounterLog||[];
- return {discovered:dex.entries.length,caught:log.filter(x=>x.outcome==='Caught').length,missed:log.filter(x=>x.outcome==='Missed').length,deaths:log.filter(x=>x.outcome==='Death').length,notes:s.journal.length,captures:(s.adventureEvents||[]).filter(e=>e.kind==='caught').length,stored:(s.pc||[]).length,owned:s.party.filter(occupiedPokemon).length+(s.pc||[]).length+(s.pendingCaptures||[]).length};
+ return {discovered:dex.entries.length,caught:log.filter(x=>x.outcome==='Caught').length,missed:log.filter(x=>x.outcome==='Missed').length,deaths:log.filter(x=>x.outcome==='Death').length,notes:s.journal.length,captures:recordedEvents(s).events.filter(e=>e.kind==='caught').length,stored:(s.pc||[]).length,owned:s.party.filter(occupiedPokemon).length+(s.pc||[]).length+(s.pendingCaptures||[]).length};
 }
 
 // Private derived archive views. Input is the existing normalized schema-1 draft.
@@ -177,9 +177,31 @@ export function selectPCPokemon(s,{box=null,query='',filter='all',sort='storage'
  const byName=(a,b)=>(a.nickname||a.name).localeCompare(b.nickname||b.name,undefined,{sensitivity:'base'});const level=p=>/^\d+$/.test(p.level)?Number(p.level):-1;
  if(sort==='name')rows.sort(byName);else if(sort==='level')rows.sort((a,b)=>level(b)-level(a)||byName(a,b));else if(sort==='shiny')rows.sort((a,b)=>Number(b.shiny)-Number(a.shiny)||byName(a,b));return rows;
 }
+// Private, read-only evidence derived from recorded order, not wall-clock order.
+// Legacy/manual edits may not have events; a complete historical lineup is unknown.
+export function historicalPartyEvidence(s,eventId){
+ const {events,duplicateIds,conflictingIds}=recordedEvents(s),end=events.findIndex(e=>e.id===eventId);if(end<0)return null;
+ const members=new Map();let ambiguous=0;
+ const snapshot=e=>({instanceId:e.pokemonId,name:e.name||null,level:e.level||null,status:e.status||null,hp:e.hp??null,slot:null,evidenceEventId:e.id});
+ for(let i=0;i<=end;i++){const e=events[i];
+  if(e.kind==='deposited'||e.kind==='box-move')members.delete(e.pokemonId);
+  else if(e.kind==='swapped'){if(!e.otherId||e.otherId===e.pokemonId){ambiguous++;members.clear();continue}members.delete(e.otherId);members.set(e.pokemonId,snapshot(e))}
+  else if(['party-entry','withdrawn'].includes(e.kind)||['level-up','leveled-down','evolved','fainted','recovered','damaged','status'].includes(e.kind)||e.kind==='hatched'&&!acquisitionKind(e))members.set(e.pokemonId,snapshot(e));
+  else if(acquisitionKind(e))members.delete(e.pokemonId);
+ }
+ return {eventId,recordedOrder:end+1,at:events[end].at||null,members:[...members.values()],complete:false,slotsRecorded:false,capacityConflict:members.size>6,ambiguousTransitions:ambiguous,duplicateEventIds:duplicateIds,conflictingEventIds:conflictingIds};
+}
+export function encounterStatistics(s){
+ const outcomes=['Caught','Missed','Fainted','Seen','Death'],counts=()=>Object.fromEntries(outcomes.map(k=>[k,0])),total=counts(),areas=new Map(),species=new Map();let unknown=0;
+ function add(map,label,outcome){const key=archiveKey(label);if(!map.has(key))map.set(key,{label:key?label.trim():null,total:0,outcomes:counts(),unknown:0});const r=map.get(key);r.total++;if(outcomes.includes(outcome))r.outcomes[outcome]++;else r.unknown++}
+ for(const e of s.encounterLog||[]){if(outcomes.includes(e.outcome))total[e.outcome]++;else unknown++;add(areas,e.area,e.outcome);add(species,e.species,e.outcome)}
+ const sort=map=>[...map.values()].sort((a,b)=>b.total-a.total||(a.label||'').localeCompare(b.label||''));
+ return {records:(s.encounterLog||[]).length,outcomes:total,unknown,areas:sort(areas),species:sort(species),acquisitions:recordedEvents(s).events.filter(acquisitionKind).length,individualEncounterLinksRecorded:false};
+}
+
 export function adventureTimeline(s,{query='',category='all',pokemonId=''}={}){
  const acquisitions=['caught','starter','gift','trade','hatched'],transfers=['party-entry','deposited','withdrawn','swapped','box-move'];
- const entries=[...(s.adventureEvents||[])].reverse().map(e=>({source:'pokemon',category:acquisitions.includes(e.kind)?'acquisition':transfers.includes(e.kind)?'storage':'progression',at:e.at,title:e.name+' · '+e.kind+(e.otherName?' · '+e.otherName:''),detail:[e.shiny?'Shiny':'',e.ball,e.level?'Lv. '+e.level:'',e.fromBox&&e.toBox?e.fromBox+' → '+e.toBox:'',e.previousName&&e.previousName!==e.name?'Previously '+e.previousName:''].filter(Boolean).join(' · '),event:e}));
+ const entries=[...recordedEvents(s).events].reverse().map(e=>({source:'pokemon',category:acquisitions.includes(e.kind)?'acquisition':transfers.includes(e.kind)?'storage':'progression',at:e.at,title:e.name+' · '+e.kind+(e.otherName?' · '+e.otherName:''),detail:[e.shiny?'Shiny':'',e.ball,e.level?'Lv. '+e.level:'',e.fromBox&&e.toBox?e.fromBox+' → '+e.toBox:'',e.previousName&&e.previousName!==e.name?'Previously '+e.previousName:''].filter(Boolean).join(' · '),event:e}));
  for(const e of s.encounterLog||[])entries.push({source:'encounter',category:'encounter',at:e.at,title:e.species+' · '+e.outcome,detail:e.area});
  for(const e of s.journal||[])entries.push({source:'journal',category:'journal',at:e.at,title:e.text,detail:'Journal note'});
  const q=String(query).trim().toLowerCase();return entries.filter(e=>(category==='all'||e.category===category)&&(!pokemonId||e.event&&(e.event.pokemonId===pokemonId||e.event.otherId===pokemonId))&&(!q||(e.title+' '+e.detail).toLowerCase().includes(q))).sort((a,b)=>(Date.parse(b.at)||0)-(Date.parse(a.at)||0));

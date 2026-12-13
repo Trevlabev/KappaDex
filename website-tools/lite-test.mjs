@@ -71,3 +71,8 @@ console.log('Lite adapter: legacy recovery, revision conflict, quota, private ou
  const dex=livingDex(s);assert.equal(dex.entries.length,2);assert.equal(dex.completion,null);assert.equal(dex.entries.find(x=>x.name==='Lite Fixture').acquisitions,1);assert.equal(pokemonBiography(s,id).current.name,'Lite Evolved');
  console.log('Lite living Dex and biography: shared derivation, immutable acquisition and unknown completion passed');
 }
+{
+ const {historicalPartyEvidence,encounterStatistics}=await import('../docs/lite/shared/model.mjs');
+ const s=initial();s.adventureEvents=[{id:'e1',pokemonId:'p1',name:'Fixture',kind:'party-entry',level:'5'},{id:'e2',pokemonId:'p1',name:'Fixture',kind:'deposited'}];s.encounterLog=[{area:'Private route',species:'Fixture',outcome:'Seen',at:''}];
+ assert.equal(historicalPartyEvidence(s,'e1').members[0].slot,null);assert.equal(historicalPartyEvidence(s,'e1').complete,false);assert.deepEqual(historicalPartyEvidence(s,'e2').members,[]);assert.equal(encounterStatistics(s).areas[0].total,1);console.log('Lite historical membership evidence and encounter statistics passed');
+}
