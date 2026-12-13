@@ -52,3 +52,20 @@ test('Both KappaLink paths coexist without conflicting static or dynamically mou
  assert.ok(html.includes('id="kd-link-host"'));assert.ok(manual.includes('id="kd-ironmon-status"'));
  for(const id of [...manual.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]))assert.ok(!panel.includes("'"+id+"'"),id);
 });
+
+// Synthetic-only compatibility cases. No creator save or personal identity is embedded.
+test('14.0.24 read, fifty-box import, checkpoint and silent sync preserve identities',async()=>{
+ const fixture=Buffer.from(first);const offset=fixture.indexOf(Buffer.from('14.0.20'));assert.ok(offset>=0);fixture.write('14.0.24',offset);
+ const o=await observeRejuvSave(fixture,key);assert.equal(o.version,'14.0.24');
+ const prototype=o.storage[0];o.storage=Array.from({length:60},(_,i)=>({...prototype,identity:(i+1000).toString(16).padStart(64,'0'),box:i<30?48:49,slot:i%30}));
+ o.progress.boxNames=Array.from({length:50},(_,i)=>'Synthetic Box '+(i+1));
+ let s=bootstrapObservedRoster(defaults(),o);let binding=bindObservedRoster(s,o);s=attachLinkEvidence(s,o,{},binding);
+ assert.equal(s.pc.length,60);assert.equal(s.pcBoxes.names.length,50);assert.equal(s.pcBoxes.names[49],'Synthetic Box 50');
+ assert.equal(s.pcBoxes.placements[s.pc[29].instanceId],48);assert.equal(s.pcBoxes.placements[s.pc[59].instanceId],49);
+ const {next,binding:updated}=reconcileObservedRoster(s,{...o,saveCount:o.saveCount+1},{},new Map(),binding,{automatic:true});
+ const after=attachLinkEvidence(next,{...o,saveCount:o.saveCount+1},{},updated);
+ assert.deepEqual(after.pc.map(p=>p.instanceId),s.pc.map(p=>p.instanceId));assert.deepEqual(after.pcBoxes.placements,s.pcBoxes.placements);assert.equal(after.linkEvidence.history.length,2);assert.ok(!('linkEvidence' in onAir(after)));
+ assert.throws(()=>bootstrapObservedRoster(defaults(),{...o,storage:[{...prototype,box:50,slot:0}]}),/layout/);
+ assert.throws(()=>bootstrapObservedRoster(defaults(),{...o,storage:[{...prototype,box:49,slot:30}]}),/layout/);
+ const unknown=Buffer.from(fixture);unknown.write('14.0.25',offset);await assert.rejects(()=>observeRejuvSave(unknown,key),/Unverified save version/);
+});

@@ -2,6 +2,7 @@
 // Copyright (c) 2026 JB Brawley. MIT; see rejuv-link-MIT.txt and docs/third-party/rejuv-board/LICENSE.
 // Private read-only candidate; no network, filesystem, storage or publication calls.
 const decoder = new TextDecoder('utf-8', {fatal:true});
+export const supportedRejuvVersion=v=>v==='14.0.20'||v==='14.0.24';
 const LIMIT = Object.freeze({bytes:32*1024*1024, depth:128, nodes:500000, collection:100000, string:4*1024*1024});
 export function decodeRejuvMarshal(bytes) {
   if (!(bytes instanceof Uint8Array) || bytes.length > LIMIT.bytes) throw Error('Invalid or oversized Marshal input');
@@ -59,12 +60,12 @@ function extractSnapshot(bytes,identify=null){
   const d=decodeRejuvMarshal(bytes)[0];if(!(d instanceof Map))throw Error('Unsupported save root');
   const trainer=d.get('Trainer'),storage=d.get('PokemonStorage');
   const version=scalar(get(d.get('system'),'@game_version'));
-  if(version!=='14.0.20')throw Error('Unverified save version; expected 14.0.20');
+  if(!supportedRejuvVersion(version))throw Error('Unverified save version; supported: 14.0.20 and 14.0.24');
   const party=get(trainer,'@party'),boxes=get(storage,'@boxes');
   if(!Array.isArray(party)||party.length>6||!Array.isArray(boxes)||boxes.length>100)throw Error('Unsupported party/storage shape');
   const stored=[];boxes.forEach((b,bi)=>{const mons=get(b,'@pokemon');if(!Array.isArray(mons)||mons.length>100)throw Error('Unsupported box shape');mons.forEach((p,si)=>{if(p!==null)stored.push(pokemon(p,si,bi,identify))})});
   const dexData=get(get(trainer,'@pokedex'),'@dexList'),badgeData=get(trainer,'@badges');const dex=[];for(const [species,e] of fields(dexData)){const forms=[];for(const [name,v] of fields(get(e,'@forms'))){const seen=get(v,'seen')===true,owned=integer(get(v,'owned'))??0;if(seen||owned>0)forms.push({name:scalar(name),seen,owned:Math.max(0,owned),shiny:get(v,'shiny')===true})}if(forms.length)dex.push({species:scalar(species),forms});}
-  const result={schema:'kappadex.rejuv-observation.v1',version,confidence:'unverified-fixture-only',saveCount:integer(get(d.get('system'),'@save_count')),mapId:integer(d.get('map_id')),badges:Array.isArray(badgeData)&&badgeData.every(x=>typeof x==='boolean')?badgeData.filter(x=>x===true).length:null,dexAvailable:dexData instanceof Map||dexData?.iv instanceof Map,party:party.flatMap((p,i)=>p===null?[]:[pokemon(p,i,null,identify)]),storage:stored,dex};
+  const result={schema:'kappadex.rejuv-observation.v1',version,confidence:version==='14.0.24'?'sample-validated':'unverified-fixture-only',saveCount:integer(get(d.get('system'),'@save_count')),mapId:integer(d.get('map_id')),badges:Array.isArray(badgeData)&&badgeData.every(x=>typeof x==='boolean')?badgeData.filter(x=>x===true).length:null,dexAvailable:dexData instanceof Map||dexData?.iv instanceof Map,party:party.flatMap((p,i)=>p===null?[]:[pokemon(p,i,null,identify)]),storage:stored,dex};
   if(identify)result.trainerIdentity=identify(get(trainer,'@id'),get(trainer,'@secretID')??0);
   return result;
 }

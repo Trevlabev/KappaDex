@@ -1,7 +1,7 @@
 // Private, bounded projection of explicitly accepted Rejuvenation save observations.
 // No raw game identity, trainer ID, filesystem path, live telemetry or public event.
 export const LINK_EVIDENCE_LIMIT=500;
-const MAX_MEMBERS=506;
+const MAX_MEMBERS=1506;
 const idOK=v=>typeof v==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(v);
 const txt=(v,max)=>{if(v==null)return '';if(typeof v!=='string'||v.length>max)throw Error('Invalid or oversized Link evidence text; previous project retained.');return v};
 const num=(v,max=Number.MAX_SAFE_INTEGER)=>{if(v==null)return null;if(!Number.isSafeInteger(v)||v<0||v>max)throw Error('Invalid Link evidence number.');return v};
@@ -14,7 +14,7 @@ function cleanRow(v){
  return {...base,name:txt(v.name,48),form:txt(v.form,60),level:num(v.level,10000),hp:num(v.hp,10000000),totalHp:num(v.totalHp,10000000),ability:txt(v.ability,96),item:txt(v.item,96),nature:txt(v.nature,96),status:txt(v.status,64),types:rows(v.types,2,x=>txt(x,48)),iv:ivs(v.iv,31),ev:ivs(v.ev,252),moves:rows(v.moves,4,m=>({name:txt(m?.name,96),pp:num(m?.pp,10000),maxpp:num(m?.maxpp,10000)}))};
 }
 function cleanSummary(v){
- if(!v)throw Error('Invalid Link observation.');return {at:at(v.at),version:txt(v.version,24),saveCount:num(v.saveCount),mapId:num(v.mapId),location:txt(v.location,128),badges:num(v.badges,9999),party:num(v.party,6),pc:num(v.pc,500),seen:num(v.seen,100000),owned:num(v.owned,100000),shiny:num(v.shiny,100000),questsActive:num(v.questsActive,100000),questsCompleted:num(v.questsCompleted,100000),changes:num(v.changes,MAX_MEMBERS)};
+ if(!v)throw Error('Invalid Link observation.');return {at:at(v.at),version:txt(v.version,24),saveCount:num(v.saveCount),mapId:num(v.mapId),location:txt(v.location,128),badges:num(v.badges,9999),party:num(v.party,6),pc:num(v.pc,1500),seen:num(v.seen,100000),owned:num(v.owned,100000),shiny:num(v.shiny,100000),questsActive:num(v.questsActive,100000),questsCompleted:num(v.questsCompleted,100000),changes:num(v.changes,MAX_MEMBERS)};
 }
 export function cleanLinkEvidence(v){
  if(v===undefined)return undefined;

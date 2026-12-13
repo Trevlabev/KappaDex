@@ -1,3 +1,6 @@
+## Rejuvenation 14.0.24 compatibility — 2026-12-13 ET
+KD-LINK-01/02/03: support exact Rejuvenation 14.0.20 (synthetic fixture) and 14.0.24 (authorized sample tested); reject other versions pending structural and behavioral evidence. Expand canonical schema-1 PC capacity to 50 boxes × 30 individuals (1,500 total), keep six party positions, preserve previously assigned identities and box placements; legacy rosters lacking box metadata and with at most 500 entries retain old deterministic 20 × 25 placement. Retain project byte budget and fail explicitly at limits. Preserve exact source box index and do not claim exact within-box slot persistence in the existing PC model. Do not downgrade expanded projects to older clients.
+
 ## Unified Link convergence — 2026-12-13 ET
 KD-LINK-01/02/03: version-gated inert Rejuvenation decode, explicit pairing, private draft reconciliation with canonical IDs, opt-in published footer only; preserve Ironmon comparison and metadata reference. Memorial/Hall of Fame and raw evidence private, no automatic public effects. Retain isolated rehearsal profile, no inferred game mapping.
 

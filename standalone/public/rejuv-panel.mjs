@@ -12,7 +12,7 @@ async function fileBytes(file,limit=maxFile){if(!file||file.size<1||file.size>li
 export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,onStatus=()=>{}}){
  const panel=el('details',null,{id:'kd-rejuv-link',class:'kd-rejuv-link'});panel.append(el('summary','KappaDex Link · Rejuvenation (experimental)'));
  const body=el('div',null,{class:'kd-link-body'});panel.append(body);root.append(panel);
- body.append(el('p','Private, local save observations. Expected source version 14.0.20; real-save compatibility is not yet verified. No game changes, no automatic captures or broadcast effects. Select a disposable copy first.'));
+ body.append(el('p','Private, local save observations. Supported source versions: 14.0.20 (synthetic fixtures) and 14.0.24 (sample-tested). Other versions require review. No game changes, no automatic captures or broadcast effects. Select a disposable copy first.'));
  const status=el('p','Choose a local save to begin.',{id:'kd-link-status',role:'status','aria-live':'polite'});body.append(status);
  const setStatus=t=>{status.textContent=t;onStatus(t)};const key=crypto.getRandomValues(new Uint8Array(32));let current=null,catalog={},catalogSizes={},changes=null,handle=null,timer=null,lastSignature='',history=[],logs=[],busy=false,epoch=0,watchEpoch=0,cropEpoch=0,worker=null,workerCancel=null,spoilers=false,cropReady=false,binding=null,choices=new Map();
  const row=()=>{const x=el('div',null,{class:'actions kd-link-actions'});body.append(x);return x};

@@ -1,3 +1,6 @@
+## Rejuvenation 14.0.24 compatibility — 2026-12-13 ET
+KD-LINK-01/02/03 / KD-10A–C: exact 14.0.24 sample compatibility and 50 × 30 PC layout corrected; validate actual creator workflow and exact game catalogs/graphics separately. Reject unknown versions; no guessed mappings. KD-REL-03: continue actual Windows startup and physical acceptance. KD-STR-01: hosted process-isolation remains blocked by zero playback endpoints; no gate bypass.
+
 ## Unified Link convergence — 2026-12-13 ET
 KD-LINK-01/02/03: recovered bounded inert Rejuvenation parser, worker, version gating, roster pairing, private reconciliation and local asset selection; retained Ironmon path. Exact creator game version and real fixture, browser/Windows acceptance and original test source recovery pending. KD-STR-01/KD-REL-03: direct readiness probe and error diagnostics; no deletion, no process ownership bypass. Native process isolation remains blocked by hosted runner zero endpoints.
 

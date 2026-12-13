@@ -1,3 +1,6 @@
+## Rejuvenation 14.0.24 compatibility — 2026-12-13 ET
+Shared model, Link decoder/controller, private evidence and diagnostics mirrored byte-for-byte; PC expands to 50 × 30, historical box assignments preserved. 14.0.24 private local save sample exercised through same parser/model; hosted browser/file-picker and storage limits still require candidate qualification. No external game data upload.
+
 ## Unified Link convergence — 2026-12-13 ET
 Six Rejuvenation shared modules/notice added to canonical generator allowlist; same model, app, render, CSS, overlay and Ironmon tools. Mirror by exact Git blobs and canonical shell transformation; full generator/browser gate pending. Raw evidence and archive private, selected footer opt-in; native helper not exposed.
 

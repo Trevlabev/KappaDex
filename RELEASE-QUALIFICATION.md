@@ -1,3 +1,6 @@
+## Rejuvenation 14.0.24 compatibility — 2026-12-13 ET
+14.0.24 exact save compatibility and expanded PC capacity are locally tested, not full release acceptance. Preserve prior candidate's startup fix and mandatory Windows isolation gate. New candidate requires consolidated runtime, Lite, static and Windows checks; do not promote or change public download before required gates pass. Do not downgrade after creating expanded-layout adventures.
+
 ## Unified Link convergence — 2026-12-13 ET
 Hold main: 85a73d5 installed EXE pass but mandatory isolation not measured (zero waveOut endpoints). New readiness probe/diagnostics and convergence locally tested; all existing gates remain mandatory. Physical creator/game acceptance and provider deployment pending; no release designation change.
 

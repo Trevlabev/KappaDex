@@ -1,3 +1,6 @@
+## Rejuvenation 14.0.24 compatibility — 2026-12-13 ET
+Add Rejuvenation 14.0.24 sample-validated save compatibility; extend PC to 50 × 30 (1,500) while preserving legacy assignments, six party slots and schema-1. Extend private observation and checkpoint bounds; strict source slot bounds; retain 14.0.20 fixtures and reject unverified versions.
+
 ## Unified Link convergence — 2026-12-13 ET
 Converged recovered Candidate 3 with PR25: Rejuvenation decode/pair/sync, observations, memorial and Hall of Fame, local artwork selection and game footer alongside Ironmon, offline metadata, A/V, assets and clips. Repaired startup error detail and bounded loopback HTTP readiness probe. Added synthetic convergence and startup regressions.
 
