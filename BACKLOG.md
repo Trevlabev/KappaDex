@@ -4,8 +4,8 @@ Owner direction: autonomous routine development, direct main, continuous qualifi
 | Increment | Requirement IDs / scope | Dependency and acceptance gate | State |
 |---|---|---|---|
 | KD-09A | KD-REL-01–04 (R/R/R/P) release evidence | exact application CI, separate archive/inner hashes; provider and served version separately; HW and signing remain open | Evidence reconciled; provider/physical blocked |
-| KD-09B1 | KD-TWI-01–02 (R) normalized private chat intake | inspect OAuth/EventSub docs and mature clients; synthetic malformed/duplicate/wrong-channel/overflow tests; no network by default | Source integrated, local tests passed; CI pending; inactive |
-| KD-09B2 | KD-TWI-01–02 (R) scoped EventSub transport | 09B1; mock welcome, keepalive, reconnect, revocation, logout; bounded retry, no tokens in client/logs; real OAuth separately | Next |
+| KD-09B1 | KD-TWI-01–02 (R) normalized private chat intake | inspect OAuth/EventSub docs and mature clients; synthetic malformed/duplicate/wrong-channel/overflow tests; no network by default | Source integrated; runtime/Studio/Pages CI passed; inactive |
+| KD-09B2 | KD-TWI-01–02 (R) scoped EventSub transport | 09B1; mock welcome, keepalive, reconnect, revocation, logout; bounded retry, no tokens in client/logs; real OAuth separately | Local candidate 139/139; integration, packaging and real account gates open |
 | KD-09B3 | KD-TWI-02 (R) private chat operator panel; opt-in public widget | 09B2; text-only safe rendering, moderation/delete, no default public exposure, platform capability gate, Desktop/Lite parity | Queued |
 | KD-09B4 | KD-TWI-03 (R) viewer voting | 09B1–3; one vote per eligible viewer, explicit poll closure, dedupe, manual polls preserved | Queued |
 | KD-09B5 | KD-TWI-04–05 (P) commands and alerts | 09B2; spoiler-safe public projection, rate limits and explicit authorization; queue/scene tests; no real sends | Proposed implementation lane |

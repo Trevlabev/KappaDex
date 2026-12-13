@@ -1,3 +1,6 @@
+## KD-09B1 CI / KD-09B2 candidate — 2026-12-12 ET
+B1 main runtime, Studio and Pages CI succeeded at 95bede5. B2 is a local private server-only candidate, not integrated. No shared frontend, browser token, public chat or capability change. Served custom-domain identity remains unverified; no public download designation change.
+
 ## KD-09B1 — 2026-12-12 ET
 Server-only inactive intake; no change to shared frontend, public assets, Lite capability or served version. No credentials or chat content in Lite.
 
