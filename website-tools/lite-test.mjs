@@ -26,3 +26,24 @@ const raw=mem.get(DRAFT);mem.set(DRAFT,'broken');const corrupted=createLitePlatf
 const concurrent=createLitePlatform({storage:()=>store,listen:()=>{},lock:fn=>fn()});concurrent.loadDraft(JSON.stringify);p.saveDraft({...loaded,dirty:false});assert.throws(()=>concurrent.saveDraft(loaded));
 assert.equal(mem.get(LEGACY_DRAFT),oldDraft);assert.equal(mem.get(LEGACY_LIVE),oldLive);
 console.log('Lite adapter: legacy recovery, revision conflict, quota, private output, graphics, profiles, concurrent draft and unsupported endpoints passed');
+
+ // Independent extended-session fixture: many consecutive commits, reopen and quota failure.
+ const longMem=new Map();let longFail=false;
+ const longStore={getItem:k=>longMem.get(k)??null,setItem:(k,v)=>{if(longFail)throw new DOMException('full','QuotaExceededError');longMem.set(k,v)}};
+ const reopen=()=>createLitePlatform({storage:()=>longStore,listen:()=>{},lock:fn=>fn()});
+ let session=reopen(),state=initial();state.journal=[{text:'SOAK PRIVATE',at:''}];
+ const {stageCapture,placePendingCapture,transferPokemon,progressPokemon}=await import('../docs/lite/shared/model.mjs');
+ for(let i=0;i<7;i++){state=stageCapture(state,{name:'Soak '+i,level:'5'},'caught');state=placePendingCapture(state,state.pendingCaptures[0].pokemon.instanceId,i<6?i:'pc')}
+ const original=state.party[0].instanceId,stored=state.pc[0].instanceId;
+ let rev=0;
+ const publish=()=>session.request('/api/state',{method:'PUT',body:JSON.stringify({revision:rev,state})});
+ for(let i=0;i<48;i++){
+  state=transferPokemon(state,{slot:0,pcId:state.pc[0].instanceId});state=progressPokemon(state,0,i%4<2?'up':'down');
+  const response=await publish();assert.equal(response.status,200);rev=(await response.json()).revision;
+  assert.equal(rev,i+1);if(i%8===7){session=reopen();const saved=await (await session.request('/api/state')).json();assert.deepEqual(saved.state,state);assert.equal(saved.revision,rev)}
+ }
+ assert.equal(state.party[0].instanceId,original);assert.equal(state.pc[0].instanceId,stored);assert.equal(new Set([...state.party,...state.pc].map(p=>p.instanceId)).size,7);
+ const oldPublication=longMem.get(LIVE);longFail=true;assert.equal((await publish()).status,503);assert.equal(longMem.get(LIVE),oldPublication);longFail=false;
+ const recovered=reopen().recovery();assert.equal(recovered.records[LIVE],oldPublication);
+ const output=(await (await session.request('/api/state?broadcast=1')).json()).state;for(const key of ['journal','pc','adventureEvents','pendingCaptures'])assert.ok(!(key in output));
+ console.log('Lite extended session: 48 publications, six reopens, 96 gameplay operations, exact identity and recovery data, quota rollback and private output passed');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,cleanState,acquirePokemon,transferPokemon,onAir,cleanCatchBatch,CATCH_BATCH_LIMIT,PC_CAPACITY,archiveSummary,restorePendingCatches,stageCapture,placePendingCapture,progressPokemon,captureDestinations,validateCaptureDestination,PENDING_CAPTURE_LIMIT,PC_BOX_SIZE,PC_BOX_COUNT,pcBoxCounts,renamePCBox,movePCPokemon,selectPCPokemon,adventureTimeline,cleanStartingCountdown,startingRemainingMs,startingClockText,editStartingCountdown,exportDesign} from '../public/model.mjs';
+import {ADVENTURE_EVENT_LIMIT,defaults,cleanState,acquirePokemon,transferPokemon,onAir,cleanCatchBatch,CATCH_BATCH_LIMIT,PC_CAPACITY,archiveSummary,restorePendingCatches,stageCapture,placePendingCapture,progressPokemon,captureDestinations,validateCaptureDestination,PENDING_CAPTURE_LIMIT,PC_BOX_SIZE,PC_BOX_COUNT,pcBoxCounts,renamePCBox,movePCPokemon,selectPCPokemon,adventureTimeline,cleanStartingCountdown,startingRemainingMs,startingClockText,editStartingCountdown,exportDesign} from '../public/model.mjs';
 import {publishedCatchEvents} from '../public/effects.mjs';
 
 test('legacy adventure migration preserves existing party and produces distinct stable instance ids',()=>{
@@ -148,4 +148,21 @@ test('starting countdown is a durable absolute deadline, independent of revision
  const reset=editStartingCountdown(resumed,'reset',undefined,10000);assert.equal(reset.deadline,0);assert.equal(reset.remainingMs,65000);assert.equal(editStartingCountdown(reset,'hide').visible,false);
  const restored=cleanState(JSON.parse(JSON.stringify({...s,startingCountdown:started})));assert.deepEqual(restored.startingCountdown,started);assert.deepEqual(onAir(restored).startingCountdown,started);assert.equal('startingCountdown' in exportDesign(restored),false);
  assert.equal(startingClockText(editStartingCountdown(set,'duration',7200),'0'),'02:00:00');assert.equal(cleanStartingCountdown({visible:true,deadline:-1,durationSeconds:0,remainingMs:-1}).remainingMs,0);assert.throws(()=>editStartingCountdown(set,'duration',7201),/duration/);
+});
+
+test('extended adventure retains oldest acquisition and receipt beyond the previous 1000-event limit',()=>{
+ let s=acquirePokemon(defaults(),{name:'Original visitor',level:'5'},0);
+ const first=s.adventureEvents[0];first.effectSkip='queue-full';
+ const template=s.adventureEvents[1];s.adventureEvents.push(...Array.from({length:1000},(_,i)=>({...template,id:'fixture-'+i,kind:'level-up'})));
+ s=progressPokemon(s,0,'up');assert.equal(s.adventureEvents.length,1003);assert.deepEqual(s.adventureEvents[0],first);
+ assert.equal(archiveSummary(s).captures,1);assert.equal(s.party[0].level,'6');
+ const restored=cleanState(JSON.parse(JSON.stringify(s)));assert.deepEqual(restored,s);assert.ok(!('adventureEvents' in onAir(restored)));
+});
+test('explicit history ceiling rejects overflow without mutating existing state',()=>{
+ const s=acquirePokemon(defaults(),{name:'Visitor',level:'5'},0),template=s.adventureEvents[0];
+ s.adventureEvents=Array.from({length:ADVENTURE_EVENT_LIMIT},(_,i)=>({...template,id:'history-'+i}));
+ const before=JSON.stringify(s);
+ assert.throws(()=>progressPokemon(s,0,'up'),/Adventure history limit reached/);
+ assert.equal(JSON.stringify(s),before);
+ assert.throws(()=>cleanState({...s,adventureEvents:[...s.adventureEvents,template]}),/Adventure history limit reached/);
 });
