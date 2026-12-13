@@ -1,3 +1,6 @@
+## Unified Link convergence — 2026-12-13 ET
+KD-LINK-01/02/03: version-gated inert Rejuvenation decode, explicit pairing, private draft reconciliation with canonical IDs, opt-in published footer only; preserve Ironmon comparison and metadata reference. Memorial/Hall of Fame and raw evidence private, no automatic public effects. Retain isolated rehearsal profile, no inferred game mapping.
+
 ## Acquisition and native audio transport — 2026-12-13 ET
 KD-STR-01: per-process audio requires explicit selected process tree consent, identity/lifecycle validation, independent gain, bounded PCM and no headphone replay; test distinct synthetic processes both directions and audible decoded mix before production exposure. Do not substitute whole-system capture silently. Keep separate clock/sync measurements and no automatic stream. Kenney CC0 optional utility cues/status indicators supplement existing brand and motion assets.
 

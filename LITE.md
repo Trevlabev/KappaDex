@@ -1,3 +1,6 @@
+## Unified Link convergence — 2026-12-13 ET
+Six Rejuvenation shared modules/notice added to canonical generator allowlist; same model, app, render, CSS, overlay and Ironmon tools. Mirror by exact Git blobs and canonical shell transformation; full generator/browser gate pending. Raw evidence and archive private, selected footer opt-in; native helper not exposed.
+
 ## Rapid integration / KappaLink — 2026-12-13 ET
 KappaLink private observation, species reference and bridge downloads shared across editions; native clip export capability conditional on kdStudio. All shared source files mirrored; new browser qualification pending. No automatic game or native audio parity claim.
 

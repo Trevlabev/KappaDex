@@ -49,7 +49,7 @@ jobs:
         working-directory: standalone
         run: npm test
       - name: Actual native encoder audible MKV and local FLV regression
-        run: node --test desktop/tests/native-av.test.cjs desktop/tests/clip.test.cjs
+        run: node --test desktop/tests/native-av.test.cjs desktop/tests/clip.test.cjs desktop/tests/startup-health.test.cjs
       - name: Bounded process PCM and probe regression
         run: node --test desktop/native-process-audio/probe.test.cjs desktop/native-process-audio/pcm.test.cjs
 

@@ -1,3 +1,6 @@
+## Unified Link convergence — 2026-12-13 ET
+Converged recovered Candidate 3 with PR25: Rejuvenation decode/pair/sync, observations, memorial and Hall of Fame, local artwork selection and game footer alongside Ironmon, offline metadata, A/V, assets and clips. Repaired startup error detail and bounded loopback HTTP readiness probe. Added synthetic convergence and startup regressions.
+
 ## Rapid integration / KappaLink — 2026-12-13 ET
 KappaLink private observation inspection, manual Ironmon export, offline modern default-species type reference, selected Lucide control icons, local native FFmpeg clip export, and explicit test endpoint fallback. Preserve original recordings and adventure data; no automatic game writes or publication.
 

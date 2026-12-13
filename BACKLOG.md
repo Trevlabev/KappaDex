@@ -1,3 +1,6 @@
+## Unified Link convergence — 2026-12-13 ET
+KD-LINK-01/02/03: recovered bounded inert Rejuvenation parser, worker, version gating, roster pairing, private reconciliation and local asset selection; retained Ironmon path. Exact creator game version and real fixture, browser/Windows acceptance and original test source recovery pending. KD-STR-01/KD-REL-03: direct readiness probe and error diagnostics; no deletion, no process ownership bypass. Native process isolation remains blocked by hosted runner zero endpoints.
+
 ## Rapid integration / KappaLink — 2026-12-13 ET
 KD-LINK-01/02: private manual Ironmon snapshot bridge and six-slot comparison implemented; actual tracker integration, exact Rejuvenation version/fixtures, stable identity reconciliation (KD-LINK-03) outstanding. KD-STR-01: native clip export implemented; actual process isolation still blocked by endpoint availability; no production process capture. Automatic event-to-recording bookmarks, native video, Lottie and OBS backend remain outstanding; preserve existing IDs and scope.
 

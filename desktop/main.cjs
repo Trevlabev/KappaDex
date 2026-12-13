@@ -4,10 +4,12 @@ const {app,BrowserWindow,session,desktopCapturer,dialog,shell,ipcMain,Menu,power
 for(const flag of ['disable-renderer-backgrounding','disable-background-timer-throttling','disable-backgrounding-occluded-windows','disable-background-media-suspend'])app.commandLine.appendSwitch(flag);
 const disabledFeatures=new Set((app.commandLine.getSwitchValue('disable-features')||'').split(',').filter(Boolean));for(const name of ['CalculateNativeWinOcclusion','BackgroundVideoTrackOptimization','BackgroundSrcVideoTrackOptimization'])disabledFeatures.add(name);app.commandLine.appendSwitch('disable-features',[...disabledFeatures].join(','));
 const {spawn}=require('node:child_process');
+const http=require('node:http');
 const fs=require('node:fs');const fsp=require('node:fs/promises');const path=require('node:path');const os=require('node:os');const {randomUUID}=require('node:crypto');
 const {getEncoder}=require('./encoder.cjs');
 const {createNativeOutput,recoverRecording,extractRecordingClip,verifyRecording,verifyAudibleRecording,preflightCodec}=require('./native-output.cjs');
-const prepareEncoder=process.argv.includes('--prepare-encoder'),dev=process.argv.includes('--dev'),startupTest=process.argv.includes('--startup-test'),test=startupTest||process.argv.includes('--self-test'),port=test?4298:dev?4181:4180,origin='http://127.0.0.1:'+port;
+const linkCandidate=process.argv.includes('--link-candidate')||process.env.KAPPADEX_LINK_CANDIDATE==='1'||fs.existsSync(path.resolve(__dirname,'..','..','LINK-BUILD-MANIFEST.json'));
+const prepareEncoder=process.argv.includes('--prepare-encoder'),dev=process.argv.includes('--dev'),startupTest=process.argv.includes('--startup-test'),test=startupTest||process.argv.includes('--self-test'),port=test?4298:dev?4181:linkCandidate?4190:4180,origin='http://127.0.0.1:'+port;
 const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
 let server,main,quitting=false,sessionDir,active=null,starting=false,exitCode=0,serverLog='',preparedEncoder=null,encoderPreparationError='',encoderTask=null,encoderPhase='idle',encoderPercent=0,lastRecording=null;
 const testTrace=[];const trace=message=>{if(test)testTrace.push(message)};
@@ -17,18 +19,27 @@ function output(url){try{const u=new URL(url);return local(url)&&u.pathname==='/
 function prefs(){return {preload,contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true,backgroundThrottling:false}}
 function parentWindow(event){return BrowserWindow.fromWebContents(event.sender)||main}
 function requireOutput(event){const frame=event.senderFrame,top=event.sender.mainFrame;if(!frame||!top||!output(frame.url)||frame.routingId!==top.routingId||frame.processId!==top.processId)throw Error('Studio recording is restricted to the dedicated output window.');return event.sender.id}
-async function health(){try{const r=await fetch(origin+'/api/health',{signal:AbortSignal.timeout(800)});return r.ok?await r.json():null}catch{return null}}
+let healthFailure='No response';
+async function health(){return new Promise(resolve=>{
+ let finished=false,timer,req;const done=(value,reason)=>{if(finished)return;finished=true;clearTimeout(timer);healthFailure=reason||'';resolve(value)};
+ try{req=http.get({hostname:'127.0.0.1',port,path:'/api/health',agent:false,headers:{Accept:'application/json'}},res=>{
+  if(res.statusCode!==200){done(null,'HTTP '+res.statusCode);res.destroy();return}
+  let size=0,body='';res.setEncoding('utf8');res.on('data',chunk=>{size+=Buffer.byteLength(chunk);if(size>16384){done(null,'Health response too large');req.destroy()}else body+=chunk});
+  res.on('error',e=>done(null,e.code||e.message));res.on('aborted',()=>done(null,'Health response aborted'));res.on('end',()=>{try{const value=JSON.parse(body);if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Expected object');done(value)}catch{done(null,'Invalid health JSON')}})
+ });timer=setTimeout(()=>{done(null,'Loopback request timed out');req.destroy()},1200);req.on('error',e=>done(null,e.code||e.message))}catch(e){done(null,e.code||e.message)}
+})}
 async function stopOwnedServer(){const p=server;if(!p)return;if(p.exitCode===null&&p.signalCode===null){const done=new Promise(r=>p.once('exit',r));if(p.connected)p.send('shutdown',()=>{});else p.kill();let timer;try{await Promise.race([done,new Promise(r=>{timer=setTimeout(r,5000)})])}finally{clearTimeout(timer)}if(p.exitCode===null&&p.signalCode===null){p.kill();await Promise.race([done,delay(2000)])}}if(p.exitCode===null&&p.signalCode===null)throw Error('The previous Studio session has not stopped. Close Studio and retry.');if(server===p)server=null}
 async function startServer(){
  serverLog='';if(await health())throw Error('Close the existing KappaDex server on port '+port+' first. Studio will not take ownership of another process.');
  const env={...process.env,ELECTRON_RUN_AS_NODE:'1',PORT:String(port),KAPPADEX_INSTANCE:instance};
+ if(linkCandidate&&!test&&!dev){env.KAPPADEX_DATA_DIR=path.join(app.getPath('userData'),'adventure');env.KAPPADEX_LIBRARY_DIR=path.join(env.KAPPADEX_DATA_DIR,'library-pack')}
  if(test){sessionDir=await fsp.mkdtemp(path.join(os.tmpdir(),'kd-studio-test-'));env.KAPPADEX_DATA_DIR=sessionDir;env.KAPPADEX_LIBRARY_DIR=path.join(sessionDir,'no-library');if(dev)env.KAPPADEX_DEV_STARTUP_TEST='1'}
  const args=dev?['dev.mjs','--no-browser']:['server.mjs'];
  server=spawn(process.execPath,args,{cwd:path.join(root,'standalone'),env,stdio:['ignore','pipe','pipe','ipc'],windowsHide:true});
  const collect=b=>{serverLog=(serverLog+b.toString()).slice(-12000)};server.stdout.on('data',b=>{collect(b);if(test)process.stdout.write(b)});server.stderr.on('data',b=>{collect(b);if(test)process.stderr.write(b)});
  let error;server.on('error',e=>error=e);
- for(let n=0;n<180;n++){if(error)throw error;if(server.exitCode!==null||server.signalCode!==null)throw Error('Local server exited (code '+String(server.exitCode??server.signalCode)+').');const h=await health();if(h?.application==='KappaDex Live'&&(dev||h.instance===instance))return;await delay(500)}
- throw Error('Local server readiness timed out.');
+ for(const deadline=Date.now()+90000;Date.now()<deadline;){if(error)throw error;if(server.exitCode!==null||server.signalCode!==null)throw Error('Local server exited (code '+String(server.exitCode??server.signalCode)+').');const h=await health();if(h?.application==='KappaDex Live'&&(dev||h.instance===instance))return;if(h)healthFailure='Unexpected application or workspace instance';await delay(500)}
+ throw Error('Local server readiness timed out on port '+port+' ('+healthFailure+').');
 }
 function installSecurity(){
  const ses=session.defaultSession;
@@ -93,7 +104,7 @@ ipcMain.handle('studio:audio',(event,bytes)=>{const owner=requireOutput(event),s
 ipcMain.handle('studio:audio-clear',event=>{const owner=requireOutput(event),s=active;if(s?.owner!==owner)return false;s.audio=Buffer.alloc(0);return true});
 ipcMain.handle('studio:finish',async event=>{const owner=requireOutput(event);if(!active||active.owner!==owner)return null;return finalize(active)});
 ipcMain.handle('studio:status',event=>{const owner=requireOutput(event);return active?.owner===owner?active.status():null});
-app.setName('KappaDex Studio');if(dev)app.setPath('userData',path.join(app.getPath('appData'),'KappaDex Studio Dev'));if(test)app.setPath('userData',path.join(os.tmpdir(),'kd-studio-electron-test-'+process.pid));
+app.setName('KappaDex Studio');if(linkCandidate)app.setPath('userData',path.join(app.getPath('appData'),dev?'KappaDex Studio Link Candidate Dev':'KappaDex Studio Link Candidate'));else if(dev)app.setPath('userData',path.join(app.getPath('appData'),'KappaDex Studio Dev'));if(test)app.setPath('userData',path.join(os.tmpdir(),'kd-studio-electron-test-'+process.pid));
 if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('second-instance',()=>{if(main&&!main.isDestroyed()){main.show();main.focus()}});
  app.on('web-contents-created',(_e,wc)=>protect(wc));
@@ -101,7 +112,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
   installSecurity();Menu.setApplicationMenu(null);
   main=new BrowserWindow({title:'KappaDex Studio',width:1440,height:960,minWidth:760,minHeight:540,autoHideMenuBar:true,webPreferences:prefs()});
   if(!test||startupTest){const html='<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>KappaDex Studio</title></head><body style="margin:0;background:#162c24;color:#e5efdf;font:16px system-ui;display:grid;place-items:center;height:100vh"><main style="text-align:center"><div style="font-size:12px;letter-spacing:3px;color:#9cc6a8">GREENKAPPA LABS</div><h1 style="font-size:36px;margin:12px">KappaDex Studio</h1><p id="startup-status">Opening your adventure and preparing local devices…</p><progress aria-label="Starting KappaDex"></progress><p style="color:#9cc6a8">Your existing saves stay on this computer.</p></main></body></html>';await main.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));}
-  for(;;){try{await startServer();break}catch(e){if(test||quitting)throw e;try{await stopOwnedServer()}catch{}const logPath=path.join(app.getPath('userData'),'startup-error.log');const details=serverLog.trim().replace(/https?:\/\/[^\s/@]+:[^\s/@]+@/gi,'https://[redacted]@');try{await fsp.mkdir(path.dirname(logPath),{recursive:true});await fsp.writeFile(logPath,new Date().toISOString()+'\n'+e.message+'\n'+details+'\n',{mode:0o600})}catch{}const reason=/locked|already running|existing KappaDex server|EADDRINUSE|occupied/i.test(e.message+' '+details)?'Another KappaDex session or local service is using the workspace. Close the other session and select Retry. Your adventure files have not been changed.':/Saved project cannot be loaded/i.test(details)?'Your saved adventure needs attention. Studio has preserved it unchanged. Open diagnostics to inspect the saved-file error.':'Studio could not open its local workspace. Retry or open diagnostics for the underlying error.';const answer=await dialog.showMessageBox(main,{type:'warning',title:'KappaDex Studio',message:'Could not open your adventure',detail:reason+'\n\n'+(details||e.message).slice(-1200),buttons:['Retry','Open diagnostics','Close'],defaultId:0,cancelId:2,noLink:true});if(answer.response===1){shell.showItemInFolder(logPath);continue}if(answer.response!==0){app.quit();return}}}
+  for(;;){try{await startServer();break}catch(e){if(test||quitting)throw e;try{await stopOwnedServer()}catch{}const logPath=path.join(app.getPath('userData'),'startup-error.log');const details=serverLog.trim().replace(/https?:\/\/[^\s/@]+:[^\s/@]+@/gi,'https://[redacted]@');try{await fsp.mkdir(path.dirname(logPath),{recursive:true});await fsp.writeFile(logPath,new Date().toISOString()+'\n'+e.message+'\n'+details+'\n',{mode:0o600})}catch{}const reason=/locked|already running|existing KappaDex server|EADDRINUSE|occupied/i.test(e.message+' '+details)?'Another KappaDex session or local service is using the workspace. Close the other session and select Retry. Your adventure files have not been changed.':/Saved project cannot be loaded/i.test(details)?'Your saved adventure needs attention. Studio has preserved it unchanged. Open diagnostics to inspect the saved-file error.':'Studio could not open its local workspace. Retry or open diagnostics for the underlying error.';const answer=await dialog.showMessageBox(main,{type:'warning',title:'KappaDex Studio',message:'Could not open your adventure',detail:reason+'\n\n'+e.message+'\n'+details.slice(-1200),buttons:['Retry','Open diagnostics','Close'],defaultId:0,cancelId:2,noLink:true});if(answer.response===1){shell.showItemInFolder(logPath);continue}if(answer.response!==0){app.quit();return}}}
   if(test&&prepareEncoder&&!startupTest)await prepareMediaEncoder(main);
   if(quitting||main.isDestroyed())return;
   await main.loadURL(origin+'/');if(!test){if(prepareEncoder)void prepareMediaEncoder(main);else void acquireEncoder(main,async()=>false).catch(()=>{})}main.on('close',e=>{if(active&&!quitting){e.preventDefault();const win=BrowserWindow.getAllWindows().find(w=>w.webContents.id===active.owner);if(win){win.show();win.focus();void win.webContents.executeJavaScript('window.kdStopStudioOutput?.()').catch(()=>{})}}});main.on('closed',()=>{main=null;app.quit()});

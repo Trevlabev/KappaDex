@@ -1,3 +1,6 @@
+## Unified Link convergence — 2026-12-13 ET
+Hold main: 85a73d5 installed EXE pass but mandatory isolation not measured (zero waveOut endpoints). New readiness probe/diagnostics and convergence locally tested; all existing gates remain mandatory. Physical creator/game acceptance and provider deployment pending; no release designation change.
+
 ## Rapid integration / KappaLink — 2026-12-13 ET
 82e7e37 installed EXE and audible/background tests passed; actual process isolation not measured, Windows workflow failed. Keep existing gate. New candidate adds endpoint diagnostics and bounded explicit endpoint retry only; no qualification claims or new installer designation. Physical creator acceptance remains separate.
 

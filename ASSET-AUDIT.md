@@ -1,3 +1,6 @@
+## Unified Link convergence — 2026-12-13 ET
+Recovered Rejuv Board adaptation carries JB Brawley MIT notice; blob 66ab640e771466aa280a4c682f23924aad4e2f4d matches upstream LICENSE at observed 2d38820ef8b1cd39817fa70317283bbb22d1a20b (original acquisition revision unknown). Headers identify rmarshal.py, board.py, gamedata.py and static boxes/dex. Notice retained in runtime and docs/third-party/rejuv-board/LICENSE. No raw saves, game files, ROM, private art or raw archive imported. Additional provenance review remains.
+
 ## Rapid integration / KappaLink — 2026-12-13 ET
 Lucide pinned bc3f40176b3c9a1a1a926652a1c4de414d8d6356 scissors (f87bf20b71a29cf4f4039cf0c8b001010310c1c2), file-search (0a840b82913819f9a869aefb9ad653e25c94275f), headphones (4cee5b50ab8d19e0136b97646db9b017c55775d7) selected into brand sprite; original ISC/MIT notice preserved. PokéAPI 8ad646541e6b13fd4a51734ea7444bfd4da224be factual type IDs derived from pokemon.csv a425fe0fda9d4682cc016225a642518d789d1ab3, pokemon_types.csv 5567064b22c77c4082c1dfb30674102c669968d8, types.csv d0ec10c324fb7d1529269ddbffac4778fdf99836; BSD notice retained; no sprites, cries or fan-game forms. Original manual bridge uses Ironmon pinned public API and exact notice; no upstream raw archive or codebase wholesale imported.
 
