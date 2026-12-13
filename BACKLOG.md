@@ -1,5 +1,40 @@
+# Current execution queue — KD-09A, 2026-12-12 ET
+Owner direction: autonomous routine development, direct main, continuous qualified publication. This is the canonical queue; older entries below are history or detailed acceptance references, not competing instructions. The 49 recovered KD requirement IDs remain traceability keys (previous audit's count of 48 was incorrect). R = requested; P = proposed; D = deferred. Approval of routine execution does not authorize paid services, public broadcast, final promotion, private artwork redistribution or major migration. D items stay parked absent scope decision. Existing tests, schema-1, shared frontend and private data boundaries remain mandatory.
+
+| Increment | Requirement IDs / scope | Dependency and acceptance gate | State |
+|---|---|---|---|
+| KD-09A | KD-REL-01–04 (R/R/R/P) release evidence | exact application CI, separate archive/inner hashes; provider and served version separately; HW and signing remain open | Evidence reconciled; provider/physical blocked |
+| KD-09B1 | KD-TWI-01–02 (R) normalized private chat intake | inspect OAuth/EventSub docs and mature clients; synthetic malformed/duplicate/wrong-channel/overflow tests; no network by default | Next |
+| KD-09B2 | KD-TWI-01–02 (R) scoped EventSub transport | 09B1; mock welcome, keepalive, reconnect, revocation, logout; bounded retry, no tokens in client/logs; real OAuth separately | Queued |
+| KD-09B3 | KD-TWI-02 (R) private chat operator panel; opt-in public widget | 09B2; text-only safe rendering, moderation/delete, no default public exposure, platform capability gate, Desktop/Lite parity | Queued |
+| KD-09B4 | KD-TWI-03 (R) viewer voting | 09B1–3; one vote per eligible viewer, explicit poll closure, dedupe, manual polls preserved | Queued |
+| KD-09B5 | KD-TWI-04–05 (P) commands and alerts | 09B2; spoiler-safe public projection, rate limits and explicit authorization; queue/scene tests; no real sends | Proposed implementation lane |
+| KD-09C | KD-STR-01 (R) native output reliability | synthetic FFmpeg decode, failure and cleanup; installed A/V, encoder and transmission measurements require operator | Partial / hardware gate |
+| KD-09D | KD-STR-02 (R) hosted Lite feasibility | reuse relay pilot; auth, quotas, isolation, egress, budget threat model; mock HTTPS tests; host/payment and actual ingest separately approved | Research only |
+| KD-10A | KD-LINK-01 (R) Rejuvenation feasibility | public source/version/license review, exact authorized fixture; no guessed mappings or game patches | Independent research; real fixture unknown |
+| KD-10B | KD-LINK-02 (P) read-only local parser/proposals | 10A evidence; synthetic version/ambiguity/corrupt/restart tests; read only | Conditional |
+| KD-10C | KD-LINK-03 (P) reconcile captures, party, PC, progression | 10B; existing transactions, stable IDs, stale/duplicate detection, manual approval/fallback; imported state silent | Conditional |
+| KD-11A | KD-ADV-01–02 (R), KD-ADV-06/11 (P) storage safeguards | investigate journal/encounter caps; regression on oversized input, atomicity, six slots, unique placement, history preservation, privacy | Queued independent |
+| KD-11B | KD-ADV-03–04 (P) living Dex and biography | derive species/form/shiny/encounter/capture/evolution from immutable snapshots; unknown forms explicit; spoiler and privacy tests | Queued |
+| KD-11C | KD-ADV-06/08/10 (P; advanced Nuzlocke D) encounters, timeline and stats | location inheritance, counts reconciled, historical party reconstruct where evidence sufficient; no fabricated past state | Queued |
+| KD-11D | KD-ADV-12 (P) sessions and recap | explicit start/end, reload and event association; private recap, migration and boundary tests | Independent fallback if Link blocked |
+| KD-11E | KD-ADV-07/09/13 (P) milestones, memorial and Hall of Fame | immutable completion roster and archived loss, game-specific unknowns, separate explicit completion action | Queued |
+| KD-11F | KD-ADV-05 (P), KD-UX-01 (R), KD-UX-02 (P) PC and workflow | atomic bulk operations, protected/favorite, keyboard/touch equivalent, recent balls, location and queue controls; responsive regressions | Queued |
+| KD-12A | KD-ASSET-01–03 (R/R+P/R), KD-MOT-01 (R) original media recovery and bundled library | concurrent from every increment; discover/evaluate licensed mature code/assets; hash, license, mapping, private preservation; approved 4.8s closed-ball original unavailable | Active lane; original/rights gate |
+| KD-12B | KD-MOT-02/05 (R) lifecycle and maximum footprint | existing registry, scene-safe bounding envelope including moving elements, fallback, no duplicate/restart or leak | Queued |
+| KD-12C | KD-MOT-03/04 (R/R+P), KD-ASSET-02 (R+P) production identity and effects | exact variant/ball/item/type/status mapping, all event families; no silent variant substitution, private originals and clearance distinct | Queued; artwork conditional |
+| KD-12D | KD-MOT-06 (P), KD-UX-04 (P) presets and library | four tiers, standard/cinematic/competitive, opt-in sound/cry, reduced motion, licensed offline/cache/theme/profile/widget behavior | Queued |
+| KD-13A | KD-CRE-01 (D/P), KD-ADV-12 (P) recording markers | session foundation; event ID and monotonic recording clock, calibrated offset and private export; research/candidate only until deferred scope promoted | Conditional |
+| KD-13B | KD-CRE-02–03 (P) stream markers, local clips/montages | scoped consent, mock API, non-destructive media extraction and timing; actual sends separately authorized | Queued |
+| KD-13C | KD-UX-03 (P), KD-CRE-04 (P/D) remote/companion | threat model, authenticated pairing, least privilege, revocation, conflicts, sanitized exports; network remote design and public sharing need approval | Design only |
+| KD-14A | KD-REL-01–04, KD-PROMO-01 (R/P) distribution and tutorial candidates | verify provider SHA and served smoke, packaging manifest/checksums, accessible current synthetic screenshots/docs, authorized footage and stable installer | Continuous evidence; promotion blocked |
+| KD-14B | KD-REL-02–04, KD-STR-01 (R), KD-PROMO-01 | HW-01–12 applicable results, privacy/security/accessibility, rights, signing status, stable rollback and explicit owner approval | Human gates |
+| Parked | KD-TWI-06, KD-ADV-14, KD-MOT-07, KD-UX-05 (D); deferred portions of KD-ADV-10, KD-CRE-01/04 | Channel Points/Extension, replay/cards, layered rig/structured INKLITH, notification designer and advanced analytics require separate scope | Deferred |
+
+Scheduling: prefer first dependency-ready requested work; if external consent/fixture/rights unavailable, log blocker and advance independent Living Adventure/motion/asset work. No new branches, no force, no alternate release pipeline. Each increment requires actual precommit checks, exact main lease, CI verification and provider/served verification when affected. If direct-main auto-deployment precedes mandatory validation, do not push application changes until existing gates can be satisfied without bypass. A docs-only change does not establish a new app build. Use isolated test data. Record evidence and next increment in current state, validation, changelog, Lite and release record as applicable.
+
 ## Current release blockers — UI 08F, 2026-12-12 ET
-P0: independently verify deployed commit/build; finish main packaging and verify downloadable artifact; run hardware rehearsal on disposable data; complete actual recovery/OBS/Twitch where applicable. P1: recover approved motion assets and rights evidence; security/accessibility and signing review. Preserve existing public installer designation until replacement is qualified. [Detailed qualification and rollback](RELEASE-QUALIFICATION.md).
+P0: independently verify deployed commit/build; retain verified UI08E package evidence and qualify stable distribution; run hardware rehearsal on disposable data; complete actual recovery/OBS/Twitch where applicable. P1: recover approved motion assets and rights evidence; security/accessibility and signing review. Preserve existing public installer designation until replacement is qualified. [Detailed qualification and rollback](RELEASE-QUALIFICATION.md).
 
 ## 2026-12-12 ET — UI 08 production-readiness checkpoint
 Canonical integrated baseline: 3c92aa4 (UI 08D). UI 07 and UI 08A–D integrated after candidate CI success. UI 08D candidate workflows: [static](https://github.com/Trevlabev/KappaDex/actions/runs/49048725862), [Lite](https://github.com/Trevlabev/KappaDex/actions/runs/49048725878), [runtime](https://github.com/Trevlabev/KappaDex/actions/runs/49048725902). UI 08E candidate adds read-only video-element playback counters and a physical acceptance procedure; validation pending at authoring. No physical hardware, public deployment or release promotion claimed. See HARDWARE-REHEARSAL.md and HARDWARE-REHEARSAL-RESULTS.md.
@@ -31,7 +66,7 @@ UI follow-up: actual creator usability rehearsal, full accessibility audit, adva
 
 Verify portable package CI, physical Windows and OBS rehearsal, creator acceptance, accessibility and security review. Native signed installer and ARM64 are optional future work.
 
-P0 next: physical creator rehearsal and defect correction, actual authorized private pack installation, keyboard/screen-reader review, further focused security review, public distribution licensing and final release decision. Automated candidate gate passed; do not expand features before acceptance.
+P0 next: physical creator rehearsal and defect correction, actual authorized private pack installation, keyboard/screen-reader review, further focused security review, public distribution licensing and final release decision. Historical gate: automated candidate passed; final promotion awaits acceptance. Independently testable development continues per current queue.
 
 P0 UI acceptance: verify graphite operator design across all three workspaces at desktop and narrow widths; check focus, contrast, active/disabled states, preview and transparent OBS output. Candidate branch fix/control-room-visual-system; do not promote before validation.
 

@@ -1,3 +1,6 @@
+## KD-09A — 2026-12-12 ET
+UI08E main downstream CI passed (49049545019); GitHub Pages deploy workflow 49049543707 passed at application SHA aca44fd. Custom-domain/Cloudflare and actual served editor/receiver identity unverified. Shared frontend and version unchanged; hosted relay remains a prototype, not a public service. No new public download or release promotion.
+
 ## UI 08F Lite status — 2026-12-12 ET
 Shared application candidate validated; integrated application commit aca44fd. Browser playback counters are cumulative per element, not encoder statistics. Lite remains browser-local, not an independent native broadcast encoder. Served public build and post-merge workflow completion require separate evidence. [Qualification](RELEASE-QUALIFICATION.md).
 

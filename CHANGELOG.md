@@ -1,3 +1,6 @@
+## KD-09A — 2026-12-12 ET
+Reconciled recovered requirements and execution queue in canonical BACKLOG.md and current PRODUCT-SPEC.md; recorded exact UI08E main CI and prior independent package evidence plus Pages-side deployment activity. No new application code, installer designation, hosting or final release. Next KD-09B1.
+
 ## UI 08F — 2026-12-12 ET
 UI 08E merged after static, Lite and runtime candidate validation. Record software-candidate qualification and residual release blockers; no application code, version, public installer or hosting change in UI 08F. [Evidence](RELEASE-QUALIFICATION.md).
 
