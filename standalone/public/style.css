@@ -1083,3 +1083,21 @@ body:not(.overlay) #kd-live-pc #kd-pc-history{max-height:280px;overflow:auto}
 body:not(.overlay) #kd-live-pc #kd-pc-details{min-width:0;overflow-wrap:anywhere}
 body:not(.overlay) #quick-start .kd-capture-options{gap:6px}
 @media(max-width:1000px){body:not(.overlay) #kd-live-pc :is(button,select){min-height:44px}}
+
+/* UI 07D: native input disclosure; always-visible stop and publication controls. */
+body:not(.overlay):has(> #workspace-nav) header .header-tools{gap:6px}
+body:not(.overlay):has(> #workspace-nav) header .kd-header-group{gap:4px}
+#kd-input-menu{position:relative;min-width:0;flex:0 0 auto}
+#kd-input-menu-toggle{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;min-height:34px;padding:5px 9px;border:1px solid var(--ad-edge);border-radius:7px;background:var(--ad-cream);color:var(--ad-ink);font-size:12px;font-weight:650;white-space:nowrap}
+#kd-input-menu-toggle::-webkit-details-marker{display:none}
+#kd-input-menu-toggle::after{content:'▾';font-size:11px;margin-left:2px}
+#kd-input-menu[open] #kd-input-menu-toggle{background:var(--ad-selected);border-color:var(--ad-action)}
+#kd-input-summary{font-size:10px;font-weight:500;color:var(--operator-muted)}
+#kd-input-summary[data-active=true]{font-weight:700;color:var(--ad-action)}
+#kd-input-menu:not([open]) .kd-input-menu-panel{display:none}
+.kd-input-menu-panel{position:absolute;top:calc(100% + 5px);right:0;z-index:30;width:250px;max-width:calc(100vw - 24px);display:grid;gap:6px;padding:10px;border:1px solid var(--operator-line);border-radius:9px;background:var(--operator-paper);box-shadow:0 6px 20px #182a2533}
+body:not(.overlay):has(> #workspace-nav) header .kd-input-menu-panel button{width:100%;min-height:38px;text-align:left;justify-content:flex-start;white-space:normal}
+.kd-input-menu-panel small{color:var(--operator-muted);line-height:1.35;font-size:11px}
+body:not(.overlay):has(> #workspace-nav) header :is(#game-stop,#media-preview-stop){border-color:var(--ad-dex-deep);font-weight:650}
+@media(max-width:1000px){#kd-input-menu-toggle{min-height:40px}.kd-input-menu-panel{right:auto;left:0}}
+@media(max-width:760px){body:not(.overlay):has(> #workspace-nav) header .kd-header-inputs{position:relative;flex-wrap:wrap}#kd-input-menu[open]{flex:1 1 100%}.kd-input-menu-panel{position:static;width:100%;margin-top:5px;box-shadow:none}body:not(.overlay):has(> #workspace-nav) header #kd-program-readiness{max-width:none;flex:1 1 100%}}
