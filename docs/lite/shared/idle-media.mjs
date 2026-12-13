@@ -3,9 +3,9 @@
 import {idleClipKey} from './model.mjs';
 import {readMotionClip} from './effects.mjs';
 import {sha256} from './motion-package.mjs';
-const defaults=Object.freeze({camera:new URL('./idle-hark-kat.webm',import.meta.url).href,game:new URL('./idle-hark-orbital.mp4',import.meta.url).href});
+const defaults=Object.freeze({camera:new URL('./idle-hark-kat.webm',import.meta.url).href,game:new URL('./idle-hark-orbital.webm',import.meta.url).href});
 const regions=['camera','game'];
-const bundledTypes={camera:'video/webm',game:'video/mp4'};
+const bundledTypes={camera:'video/webm',game:'video/webm'};
 const bundledCache=new Map();
 // Fetch complete same-origin media before decoding, as with holding-scene assets.
 // Bound network work; cache only successful immutable clips, never object URLs.

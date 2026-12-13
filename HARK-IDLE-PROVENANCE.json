@@ -51,8 +51,24 @@
       "codec": "H.264",
       "audio": false,
       "transform": "Exact source bytes, no recode"
+    },
+    {
+      "id": "hark-orbital-wordmark-browser-compatible",
+      "source": "standalone/public/idle-hark-orbital.mp4",
+      "derivative": "standalone/public/idle-hark-orbital.webm",
+      "sha256": "b1c5ba4e06265794d0e02b278debed733501d643a287fe1062b11cd70372aadc",
+      "bytes": 502296,
+      "durationSeconds": 6,
+      "fps": 30,
+      "resolution": [
+        720,
+        720
+      ],
+      "codec": "VP9",
+      "audio": false,
+      "transform": "FFmpeg VP9 conversion of authorized existing H.264 derivative; same duration, dimensions and frame rate. Original retained; VP9 selected for cross-browser playback."
     }
   ],
   "rightsHolder": "Not independently established in supplied files",
-  "publication": "Only the two derivative media files and their generated Lite copies; no source ZIP, masters or private links."
+  "publication": "Only authorized derivative media and generated Lite copies; no source ZIP, masters or private links."
 }
