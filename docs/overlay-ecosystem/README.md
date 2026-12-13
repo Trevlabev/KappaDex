@@ -35,3 +35,6 @@ The external KappaDex-Tabler-Broadcast-Pack-v1.json contains 30 outline designs 
 
 ## Bundled content policy supersedes staging-only artwork rule — 2026-12-10
 Free distribution for GreenKappa Labs brand recognition. Rights-reviewed assets are intended to ship by default; acquisition scripts are developer tools, never user prerequisites. The 30-design Tabler pack is now embedded in shared source, with full MIT notice and pinned per-item URLs. Raw downloads, private art, unreviewed assets and archives remain external. Browser/packaging acceptance pending.
+
+## Acquisition reconciliation — 2026-12-13 ET
+Earlier scaffold-only status superseded by observed Drive listings: 15 source snapshot ZIPs, five Kenney original packs, provenance archive, approved v2 capture ZIP/exports, and three quarantined Pokémon UI packs. Separately Issue #26 records newer native media and game-tool acquisitions (12 of 14 after retry). Raw bytes and full per-file licenses still require verification, and duplicate snapshots are not new integrations. Use existing motion package/vector/effects controls. See canonical ASSET-AUDIT.md and BACKLOG.md for evidence, disposition and release gates; no parallel roadmap or raw private paths here.
