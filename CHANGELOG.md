@@ -1,3 +1,6 @@
+## Priority Twitch setup candidate — 2026-12-12 ET
+Prominent Desktop header icon button, guided explicit read-only account-to-chat setup, code copy, actionable readiness/failure feedback and existing video setup shortcut. Local 188/188, generated Lite synchronized; existing qualification still required. No real Twitch account, public chat or broadcast action.
+
 ## KD-09B3b candidate — 2026-12-12 ET
 Private read-only moderation synchronization (individual delete, user clear, full clear) on the existing socket, readiness withholding, gap clearing and bounded fail-closed processing; local tests passed. Public chat and live account qualification remain outstanding. Compute conservation directive recorded in AGENTS.md; existing qualification required.
 

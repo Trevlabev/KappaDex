@@ -35,7 +35,7 @@ export function createTwitchSession({clientId='',request=globalThis.fetch,now=Da
   return exclusive(async g=>{
    lastStart=now();
    const r=await call('device',{client_id:clientId,scopes:SCOPES});if(g!==generation)return;
-   if(!r.ok){message='Twitch authorization could not start. Verify the public client registration.';return}
+   if(!r.ok){message=r.code===429?'Twitch is rate limiting authorization. Wait and retry.':r.code>=500?'Twitch authorization service unavailable. Retry later.':'Twitch authorization could not start. Verify the public client registration.';return}
    const d=r.data;
    let url;try{url=new URL(d.verification_uri)}catch{}
    if(!url||url.protocol!=='https:'||!['www.twitch.tv','twitch.tv'].includes(url.hostname)||url.username||url.password||url.port||url.pathname!=='/activate'||typeof d.device_code!=='string'||d.device_code.length>512||!/^[A-Z0-9-]{4,32}$/i.test(d.user_code||'')||!Number.isFinite(d.expires_in)||d.expires_in<=0){message='Unexpected authorization response.';return}
@@ -49,15 +49,15 @@ export function createTwitchSession({clientId='',request=globalThis.fetch,now=Da
    const d=device;d.next=now()+d.interval;
    const r=await call('token',{client_id:clientId,scopes:SCOPES,device_code:d.code,grant_type:GRANT});if(g!==generation||device!==d||now()>=d.deadline)return;
    if(!r.ok){
-    if(r.data.message==='authorization_pending'){message='Waiting for Twitch authorization.';return}
-    if(r.data.message==='slow_down'||r.code===429){d.interval=Math.min(120000,d.interval+5000);d.next=now()+d.interval;return}
+    if((r.data.message??r.data.error)==='authorization_pending'){message='Waiting for Twitch authorization.';return}
+    if((r.data.message??r.data.error)==='slow_down'||r.code===429){d.interval=Math.min(120000,d.interval+5000);d.next=now()+d.interval;message='Twitch asked KappaDex to slow down. Waiting before checking again.';return}
     if(r.code>=500){message='Twitch temporarily unavailable. Retry.';return}
-    device=null;message='Authorization ended. Connect again.';return;
+    device=null;const reason=r.data.message??r.data.error;message=reason==='access_denied'?'Twitch authorization was denied. Connect again when ready.':['expired_token','invalid device code'].includes(reason)?'Twitch authorization code expired or was already used. Connect again.':'Authorization ended. Connect again.';return;
    }
    device=null;
    if(typeof r.data.access_token!=='string'||!r.data.access_token||r.data.access_token.length>2048){message='No valid access token returned.';return}
    const verified=await verify(r.data.access_token);if(g!==generation)return;session=verified;
-   lastValidation=now();message=session?'Account verified. Chat connection requires a separate explicit action.':'Token validation failed. Connect again.';
+   lastValidation=now();message=session?'Account verified. Private chat can now connect; video transmission is separate.':'Token validation failed. Connect again.';
   });
  }
  async function validate(){

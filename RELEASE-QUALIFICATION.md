@@ -1,3 +1,6 @@
+## Priority Twitch setup candidate — 2026-12-12 ET
+Current B3b main and all eight workflows passed, Pages artifact verified in previous increment. Proposed marker kdtwitch-setup-20261212.1, version 1.0.0-rc.2; 188/188 local and Lite sync/state passed. Browser, Windows, package, exact provider deployment and served validation remain required. No final installer promotion or physical/account acceptance claim.
+
 ## KD-09B3b qualification candidate — 2026-12-12 ET
 Local runtime 184/184, exact Lite sync and state passed. Existing pre-merge browser, runtime, static, source/Windows package and main release gates still required. App version 1.0.0-rc.2 remains; proposed marker kd09b3b-20261212.1. No final promotion, actual account, creator-PC, custom-domain served or installer designation claim. See VALIDATION.md.
 

@@ -1,3 +1,12 @@
+# Twitch setup — Desktop
+Current qualified baseline: B3b private chat and read-only deletion/clear synchronization. This candidate adds a prominent purple **Twitch setup** icon button in the top header of Play, Adventure and Studio, plus a guided setup action. After qualification, use the current Desktop build (not an older designated installer).
+1. Click **Twitch setup**. Choose **Connect Twitch & start chat**.
+2. Select **Open Twitch authorization** and approve read-only chat on Twitch; copy the displayed code if requested. The activation page is Twitch-hosted. Return to KappaDex.
+3. Wait for **Chat ready** (all four subscriptions acknowledged). Select **Open your Twitch channel**, type a test message in your own channel and confirm it appears privately. No stream is needed. If already authorized without guided intent, select **Start chat** explicitly.
+4. Stop chat or disconnect when finished. Restart/expiry requires reauthorization; tokens are memory-only. If denied, expired, throttled or disconnected, follow the displayed diagnostics. A local status indicator is not evidence of real message reception until tested.
+**Video output setup** opens the existing program/OBS setup surface; account authorization is not Twitch video transmission. Never paste a stream key into the chat authorization flow. No stream/recording starts from this setup action. Real video/OBS acceptance requires separate operator action and existing safeguards. Public chat projection, automatic votes, alerts, provider-side moderation writes and real account acceptance remain outstanding. Hide locally is not Twitch moderation. Lite does not support native Twitch chat. Existing offline and manual poll workflows unchanged.
+
+## Prior documentation (historical)
 # Twitch integration — private Desktop audience development
 
 Current software: optional in-memory Device Code Grant authorization, explicit private read-only EventSub chat transport, local-only operator feed, Start chat, Stop chat, Refresh chat and Hide locally. No real account acceptance is claimed. Lite remains offline/browser-local and does not load the Desktop chat panel. Chat messages never enter project saves or overlays. Candidate B3b adds read-only provider deletion/clear subscriptions, withheld text until four subscriptions acknowledge, stale-buffer clearing and local diagnostics. The public widget remains gated; Hide locally is not a Twitch moderation action. No sending, automated voting, alerts or stream management. Existing manual polls remain available.

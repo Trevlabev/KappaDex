@@ -1,3 +1,6 @@
+## Priority Twitch setup candidate — 2026-12-12 ET
+Shared shell, desk, CSS and marker generated from canonical source; Lite excludes the private Twitch module and hides the Desktop header button. 60 files zero drift, local state regression passed. Browser/publication qualification pending; no Lite OAuth or Twitch chat capability.
+
 ## KD-09B3b candidate — 2026-12-12 ET
 Shared shell wording and frontend marker updated through canonical sync, 60 generated files, zero drift; private chat code remains Desktop-only. Local Lite state/regression passed; browser and deployment evidence pending qualification. No Lite Twitch capability or public chat.
 

@@ -20,7 +20,8 @@ export function mountDesk(api){
  $('desk-tabs').onclick=e=>{const t=e.target.closest('[data-tab]')?.dataset.tab;if(t){tab(t,true,['party','artwork','poll'].includes(t)?'detail':'all');jumpTo(document.querySelector('[data-desk="'+active+'"]'))}};
  $('kd-live-tools').onclick=e=>{const b=e.target.closest('[data-live-tool]');if(b)focusLiveTool(b.dataset.liveTool)};
  $('kd-archive-jumps').onclick=e=>{const b=e.target.closest('[data-archive-jump]');if(b)jumpTo($(b.dataset.archiveJump))};
- $('setup-twitch')?.addEventListener('click',()=>{$('desk-tabs').querySelector('[data-tab="twitch"]')?.click()});
+ function openTwitchSetup(){if(!platform.desktop)return;tab('twitch');jumpTo($('twitch-panel'));document.querySelector('[data-tab="twitch"]')?.dispatchEvent(new Event('kd-twitch-open'));}
+ $('setup-twitch')?.addEventListener('click',openTwitchSetup);$('twitch-setup').hidden=!platform.desktop;$('twitch-setup').onclick=openTwitchSetup;$('twitch-video-setup').onclick=()=>{if(!$('local-output-open').hidden)$('local-output-open').click();else $('quick-stream').click()};
  function element(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
  function button(text,fn){const b=element('button',text);b.type='button';b.onclick=fn;return b}
  function quick(){
@@ -120,7 +121,7 @@ export function mountDesk(api){
  $('quick-projects').onclick=()=>tab('project');
  $('quick-library').onclick=()=>tab('artwork',true,'detail');$('quick-connect-library').onclick=()=>tab('sprites');
  $('quick-obs').onclick=()=>{tab('obs');$('obs-panel').open=true;$('obs-password').focus()};
- $('quick-twitch').onclick=()=>tab('twitch');
+ $('quick-twitch').onclick=openTwitchSetup;
  $('obs-open-guide').onclick=()=>{$('obs-panel').open=true;$('obs-password').focus()};
  if(!platform.desktop){$('quick-obs').hidden=true;$('quick-twitch').hidden=true;$('quick-library-status').textContent='Default sprites · online';$('quick-library').dataset.state='ready';$('quick-add-feedback').textContent='Enter a discovered Pokémon and choose Normal or Shiny. Missing artwork never prevents recording a capture.';$('quick-connect-library').hidden=true}
  async function refreshQuickHealth(){if(!platform.desktop||healthBusy||document.visibilityState==='hidden')return;healthBusy=true;try{const res=await platform.request('/api/health',{cache:'no-store',signal:AbortSignal.timeout(3000)});if(!res.ok)throw Error('Unavailable');const v=await res.json();if(v.application!==platform.application)throw Error('Unavailable');$('quick-library-status').textContent=v.libraryReady?(v.librarySource==='rejuvenation'?'Rejuvenation ready':'Local pack ready'):v.libraryLoading?'Indexing… · default catalog available':'Default catalog · online artwork';$('quick-library').dataset.state=v.libraryReady?'ready':v.libraryLoading?'checking':'ready'}catch{$('quick-library-status').textContent='Unavailable';$('quick-library').dataset.state='idle'}finally{healthBusy=false}}

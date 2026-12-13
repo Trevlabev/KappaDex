@@ -1,3 +1,6 @@
+## Priority Twitch setup direction — 2026-12-12 ET
+Owner requests conspicuous setup entry and simplified Twitch connectivity. Candidate: purple icon and text header control across Desktop workspaces, explicit guided authorization followed by private chat start, real readiness and actionable diagnostics, own-channel test and separate existing video setup navigation. B3b already integrated and software-qualified; live provider/physical acceptance, public chat, voting and alerts not certified. No scope expansion or credential persistence. Lite remains independent of Twitch services.
+
 ## KD-09B3b candidate boundary — 2026-12-12 ET
 Read-only provider deletion and clear synchronization candidate, four acknowledged subscriptions before private chat display. Public widget, real provider acceptance and voting remain outstanding. No automatic public output or provider moderation writes; see current backlog and qualification evidence.
 
