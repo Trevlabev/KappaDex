@@ -32,3 +32,11 @@ test('cancel clears device and session',async()=>{
 test('token for wrong client is never accepted',async()=>{
  const f=fixture();f.responses.push([200,device]);await f.session.start();f.advance(5000);f.responses.push([200,{access_token:'private'}],[200,{client_id:'otherclient',user_id:'123',login:'test_creator',scopes:['user:read:chat'],expires_in:14400}]);assert.equal((await f.session.check()).state,'disconnected');
 });
+test('disconnect aborts pending authorization and ignores late device response',async()=>{
+ let resolve,signal;const s=createTwitchSession({clientId,request:(_url,opt)=>{signal=opt.signal;return new Promise(r=>resolve=r)}});
+ const pending=s.start();assert.equal(s.disconnect().state,'disconnected');assert.ok(signal.aborted);resolve({ok:true,status:200,json:async()=>device});assert.equal((await pending).state,'disconnected');assert.equal(s.getAuthorization(),null);
+});
+test('disconnect during token validation cannot revive credentials',async()=>{
+ let clock=100000,resolve,signal;const replies=[device,{access_token:'private-access-token'}];const s=createTwitchSession({clientId,now:()=>clock,request:(_url,opt)=>{if(replies.length)return Promise.resolve({ok:true,status:200,json:async()=>replies.shift()});signal=opt.signal;return new Promise(r=>resolve=r)}});
+ await s.start();clock+=5000;const pending=s.check();for(let n=0;n<10&&!resolve;n++)await new Promise(r=>setImmediate(r));assert.ok(resolve);s.disconnect();assert.ok(signal.aborted);resolve({ok:true,status:200,json:async()=>({client_id:clientId,user_id:'123',login:'fixture',scopes:['user:read:chat'],expires_in:14400})});await pending;assert.equal(s.getAuthorization(),null);assert.equal(s.status().state,'disconnected');
+});

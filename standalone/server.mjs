@@ -8,8 +8,11 @@ import {createVault} from './vault.mjs';
 import {acquireDataLock,atomicJson} from './storage.mjs';
 import {randomUUID} from 'node:crypto';
 import {createTwitchSession} from './twitch-session.mjs';
-const twitch=createTwitchSession({clientId:process.env.KAPPADEX_TWITCH_CLIENT_ID??'edfkjoqlh6ew1839orgy6gq0ncafxz'});
-setInterval(()=>{void twitch.validate()},60000).unref();
+import {createTwitchAudience} from './twitch-audience.mjs';
+const twitchClientId=process.env.KAPPADEX_TWITCH_CLIENT_ID??'edfkjoqlh6ew1839orgy6gq0ncafxz';
+const twitch=createTwitchSession({clientId:twitchClientId});
+const audience=createTwitchAudience({session:twitch,clientId:twitchClientId});
+setInterval(()=>{void twitch.validate().then(()=>audience.status())},60000).unref();
 import {defaults,cleanState,ArchiveCapacityError,onAir,exactQuery,safeVariants,popupKinds} from './public/model.mjs';
 const require=createRequire(import.meta.url),{buildIndex,searchIndex}=require('../sprite-library.js');
 const root=path.dirname(fileURLToPath(import.meta.url));
@@ -74,7 +77,16 @@ const server=http.createServer(async(req,res)=>{
  if(req.method==='POST'&&['/api/twitch/start','/api/twitch/check','/api/twitch/disconnect'].includes(p)){
   if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});
   let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>1024)return json(res,413,{error:'Request too large'})}
-  const action=p.split('/').pop();return json(res,200,await twitch[action]());
+  const action=p.split('/').pop();if(action==='disconnect')audience.stop();return json(res,200,await twitch[action]());
+ }
+ // Chat is private, memory-only and deliberately absent from state/SSE/overlay.
+ if(req.method==='POST'&&['/api/twitch/chat/start','/api/twitch/chat/stop','/api/twitch/chat/snapshot'].includes(p)){
+  if(req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']?.split(';')[0].trim()!=='application/json')return json(res,403,{error:'Same-origin JSON required'});
+  let bytes=0,chunks=[];for await(const chunk of req){bytes+=chunk.length;if(bytes>1024)return json(res,413,{error:'Request too large'});chunks.push(chunk)}
+  let body;try{body=JSON.parse(Buffer.concat(chunks).toString())}catch{return json(res,400,{error:'Empty JSON object required'})}
+  if(!body||Array.isArray(body)||typeof body!=='object'||Object.keys(body).length)return json(res,400,{error:'Empty JSON object required'});
+  if(closing)return json(res,503,{error:'Local server is stopping'});
+  const action=p.split('/').pop();return json(res,200,audience[action]());
  }
  if(req.method==='GET'&&p==='/api/dev-version')return process.env.KAPPADEX_DEV==='1'?json(res,200,{instance}):json(res,404,{error:'Development mode disabled'});
  if(req.method==='GET'&&p==='/api/health')return json(res,200,{application:'KappaDex Live',version,runtime:process.versions.node,instance,revision,libraryReady:!!library,libraryLoading:loading,librarySource:library?.sourceClass==='fan-game-unverified'?'rejuvenation':library?'local':'unavailable',speciesCount:library?.species.length||0,variantCount:library?.variantCount||0});
@@ -91,7 +103,7 @@ const server=http.createServer(async(req,res)=>{
 });
 server.requestTimeout=15000;server.headersTimeout=10000;server.maxHeadersCount=64;
 setInterval(()=>{for(const c of clients.keys()){if(c.writableLength>5000000)c.end();else c.write(': heartbeat\n\n')}},15000).unref();
-async function shutdown(){if(closing)return;closing=true;for(const c of clients.keys())c.end();server.close(async()=>{await queue;await vault.flush();unlock();process.exit(0)});server.closeIdleConnections?.()}
+async function shutdown(){if(closing)return;closing=true;audience.stop();twitch.disconnect();for(const c of clients.keys())c.end();server.close(async()=>{await queue;await vault.flush();unlock();process.exit(0)});server.closeIdleConnections?.()}
 process.on('SIGINT',shutdown);process.on('SIGTERM',shutdown);process.on('message',m=>{if(m==='shutdown')shutdown()});process.on('disconnect',shutdown);
 server.on('error',e=>{console.error(e.message);process.exit(1)});
 server.listen(port,host,()=>{console.log('KappaDex Live v'+version+'\nControl room: http://'+host+':'+port+'/\nOverlay: http://'+host+':'+port+'/overlay\nLibrary: '+(library?library.species.length+' species':libraryError)+'\nKeep this process running during OBS capture.')});

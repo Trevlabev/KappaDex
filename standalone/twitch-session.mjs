@@ -4,7 +4,7 @@ const SCOPES='user:read:chat';
 const GRANT='urn:ietf:params:oauth:grant-type:device_code';
 export function createTwitchSession({clientId='',request=globalThis.fetch,now=Date.now}={}){
  const configured=/^[a-zA-Z0-9]{10,80}$/.test(clientId);
- let device=null,session=null,working=false,lastStart=-Infinity,message='',lastValidation=0;
+ let device=null,session=null,working=false,lastStart=-Infinity,message='',lastValidation=0,generation=0,operation=null;
  const expire=()=>{if(device&&now()>=device.deadline){device=null;message='Authorization expired. Connect again.'}if(session&&now()>=session.deadline){session=null;message='Session expired. Connect again.'}};
  function status(){
   expire();
@@ -14,7 +14,7 @@ export function createTwitchSession({clientId='',request=globalThis.fetch,now=Da
    ...(session?{login:session.login,expiresIn:Math.max(0,Math.ceil((session.deadline-now())/1000))}:{})};
  }
  async function call(endpoint,params,token){
-  const opt={signal:AbortSignal.timeout(8000),redirect:'error'};
+  const opt={signal:AbortSignal.any([AbortSignal.timeout(8000),operation.signal]),redirect:'error'};
   if(params){opt.method='POST';opt.body=new URLSearchParams(params)}
   if(token)opt.headers={Authorization:'OAuth '+token};
   const res=await request(ID+endpoint,opt);
@@ -28,13 +28,13 @@ export function createTwitchSession({clientId='',request=globalThis.fetch,now=Da
  }
  async function exclusive(fn){
   if(working)return status();
-  working=true;try{await fn()}catch{message='Twitch request failed. Check connectivity and retry.'}finally{working=false}return status();
+  working=true;const g=generation;operation=new AbortController();try{await fn(g)}catch{if(g===generation)message='Twitch request failed. Check connectivity and retry.'}finally{working=false;operation=null}return status();
  }
  async function start(){
   expire();if(!configured||device||session||now()-lastStart<10000)return status();
-  return exclusive(async()=>{
+  return exclusive(async g=>{
    lastStart=now();
-   const r=await call('device',{client_id:clientId,scopes:SCOPES});
+   const r=await call('device',{client_id:clientId,scopes:SCOPES});if(g!==generation)return;
    if(!r.ok){message='Twitch authorization could not start. Verify the public client registration.';return}
    const d=r.data;
    let url;try{url=new URL(d.verification_uri)}catch{}
@@ -45,9 +45,9 @@ export function createTwitchSession({clientId='',request=globalThis.fetch,now=Da
  }
  async function check(){
   expire();if(!device||now()<device.next)return status();
-  return exclusive(async()=>{
+  return exclusive(async g=>{
    const d=device;d.next=now()+d.interval;
-   const r=await call('token',{client_id:clientId,scopes:SCOPES,device_code:d.code,grant_type:GRANT});
+   const r=await call('token',{client_id:clientId,scopes:SCOPES,device_code:d.code,grant_type:GRANT});if(g!==generation||device!==d||now()>=d.deadline)return;
    if(!r.ok){
     if(r.data.message==='authorization_pending'){message='Waiting for Twitch authorization.';return}
     if(r.data.message==='slow_down'||r.code===429){d.interval=Math.min(120000,d.interval+5000);d.next=now()+d.interval;return}
@@ -56,18 +56,20 @@ export function createTwitchSession({clientId='',request=globalThis.fetch,now=Da
    }
    device=null;
    if(typeof r.data.access_token!=='string'||!r.data.access_token||r.data.access_token.length>2048){message='No valid access token returned.';return}
-   session=await verify(r.data.access_token);
-   lastValidation=now();message=session?'Account verified. Chat/events are not enabled in this build.':'Token validation failed. Connect again.';
+   const verified=await verify(r.data.access_token);if(g!==generation)return;session=verified;
+   lastValidation=now();message=session?'Account verified. Chat connection requires a separate explicit action.':'Token validation failed. Connect again.';
   });
  }
  async function validate(){
   expire();if(!session||now()-lastValidation<45*60*1000)return status();
-  return exclusive(async()=>{
+  return exclusive(async g=>{
    lastValidation=now();
-   try{session=await verify(session.token);if(!session)message='Authorization no longer valid. Connect again.'}
-   catch{session=null;message='Unable to validate Twitch session. Connect again.'}
+   const prior=session;try{const verified=await verify(prior.token);if(g!==generation||session!==prior||now()>=prior.deadline)return;session=verified;if(!session)message='Authorization no longer valid. Connect again.'}
+   catch{if(g===generation){session=null;message='Unable to validate Twitch session. Connect again.'}}
   });
  }
- function disconnect(){if(working)return status();device=null;session=null;message='Disconnected locally. You can revoke access in Twitch settings.';return status()}
- return {status,start,check,validate,disconnect};
+ function disconnect(){generation++;operation?.abort();device=null;session=null;message='Disconnected locally. You can revoke access in Twitch settings.';return status()}
+ // Internal server-only credential accessor; never serialize or expose via a route.
+ function getAuthorization(){expire();return session?{userId:session.userId,token:session.token,deadline:session.deadline}:null}
+ return {status,start,check,validate,disconnect,getAuthorization};
 }
