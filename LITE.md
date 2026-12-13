@@ -1,3 +1,6 @@
+## KD-11B candidate — 2026-12-12 ET
+Shared model and controller generated from canonical source using existing sync tool; 60 files, zero drift. Lite state, extended session, recovery and new read-only discovery/biography tests passed. Added browser assertions not run; candidate depends on KD-11A, no main frontend or public deployment change, no new platform capability or private-data publication.
+
 ## KD-11A candidate — 2026-12-12 ET
 Reconstructed exact shared source/adapter and sync tool: 60 generated files, zero drift; existing Lite state/extended-session checks and added archive capacity and raw recovery assertions passed. Candidate only, not integrated or served. Browser gate blocked in local environment. B2a server-only CI passed and Pages workflow succeeded; no Twitch capability change or public domain verification.
 
