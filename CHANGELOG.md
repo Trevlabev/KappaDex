@@ -1,3 +1,6 @@
+## KD-10B private candidate recovery — 2026-12-13 ET
+- Recover 14.0.24 candidate source identity and verified runtime package; fix full 50-box private checkpoint restore capacity in candidate patch, not main runtime. Preserve schema-1 and bounded validation. 224/224 runtime; no new dependencies or publication. See VALIDATION.md.
+
 ## Website — 2026-12-13
 - Modernized product pages and audience/edition messaging without changing application styling, palette or runtime.
 - Removed retired studio exhibit links and clarified previous installer artifact versus current release candidate.
