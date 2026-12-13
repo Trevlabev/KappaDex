@@ -1,3 +1,6 @@
+## KD-10B source-only desktop observation — 2026-12-13 ET
+Stable native save-file reader and 12 synthetic filesystem regression tests integrated independently of recovered UI; isolated recovered parser/model integration 1/1. Main-process trusted selection, private decode/acknowledge after successful reconciliation, exact-version real fixtures, performance/cancellation on Windows, browser parity and active UI qualification remain required. No automatic capture or publication; no claim of genuine real-time game telemetry. Existing browser picker remains the intended Lite adapter.
+
 ## KD-09C main-first source foundation — 2026-12-13 ET
 Recovered native process-audio source/test foundation integrated without activation or packaging; 11/11 local synthetic JS tests. Complete audio-capable Windows isolation before connecting the adapter to native mixer/IPC, then qualify source identity, cancellation, routing and physical A/V. No change to mandatory qualification. Link frontend activation remains independently gated; do not accumulate competing implementations.
 

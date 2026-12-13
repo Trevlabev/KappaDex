@@ -1,3 +1,6 @@
+## KD-10B desktop save-source foundation — 2026-12-13 ET
+Add read-only stable snapshot acquisition with content verification, acknowledgement-based deduplication, bounded reads and explicit cancellation; add target-platform regression checks to existing Studio workflow. Source-only, not activated or shipped.
+
 ## KD-09C source-only native audio foundation — 2026-12-13 ET
 Recover native WASAPI research helper, PCM ingress and isolation harness; harden finite measurement validation and require both live tone fixtures throughout concurrent measurement. No runtime activation or public package inclusion.
 

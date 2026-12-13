@@ -1,3 +1,6 @@
+## KD-10B stable save-source foundation boundary — 2026-12-13 ET
+Read-only native observation source is inactive and excluded from explicit Studio packaging file list. New source tests run in existing Windows Studio workflow. Prior 49172859071 passed unchanged installed app qualification; process audio isolation still not measured. Source-only integration does not qualify Link UI, Windows real saves, native process capture, active publication or installer promotion. See VALIDATION.md.
+
 ## KD-09C source foundation boundary — 2026-12-13 ET
 Inactive native process-audio research source may live on main; current explicit shipping file list and application imports remain unchanged. 11/11 local JS tests do not qualify WASAPI process isolation. Required Windows audio-capable isolation and physical acceptance remain open; no activation, public package inclusion, final installer change or gate bypass.
 
