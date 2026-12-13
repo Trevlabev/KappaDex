@@ -1,3 +1,6 @@
+## Rapid integration / KappaLink — 2026-12-13 ET
+KappaLink private observation, species reference and bridge downloads shared across editions; native clip export capability conditional on kdStudio. All shared source files mirrored; new browser qualification pending. No automatic game or native audio parity claim.
+
 ## Acquisition and native audio transport — 2026-12-13 ET
 Kenney cue bank and provenance shared offline modules, style and capture/output changes mirrored by exact blobs; source-only native helper/PCM queue/fixtures stay in Desktop and are not exposed via browser. Prior 42b40ed Lite run 49083243303 passed; follow-up browser gate pending. Existing Lite recording and monitoring semantics retained.
 

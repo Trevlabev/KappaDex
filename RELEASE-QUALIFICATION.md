@@ -1,3 +1,6 @@
+## Rapid integration / KappaLink — 2026-12-13 ET
+82e7e37 installed EXE and audible/background tests passed; actual process isolation not measured, Windows workflow failed. Keep existing gate. New candidate adds endpoint diagnostics and bounded explicit endpoint retry only; no qualification claims or new installer designation. Physical creator acceptance remains separate.
+
 ## Acquisition and native audio transport — 2026-12-13 ET
 Hold AV promotion: latest 42b40ed Windows failed foreground idle playback. Mandatory installed EXE/audio/background gate retained; add native helper build, argument validation and two-process isolated synthetic capture in existing Windows workflow. No helper/fixture binary distributed; no claim of per-app live feature. Any unavailable runner audio endpoint means research gate failed or blocked, not passed. Current physical acceptance and end-to-end latency remain mandatory; no public installer designation.
 

@@ -1,3 +1,6 @@
+## Rapid integration / KappaLink — 2026-12-13 ET
+KappaLink private observation inspection, manual Ironmon export, offline modern default-species type reference, selected Lucide control icons, local native FFmpeg clip export, and explicit test endpoint fallback. Preserve original recordings and adventure data; no automatic game writes or publication.
+
 ## Acquisition and native audio transport — 2026-12-13 ET
 Acquisition candidate: seven selected CC0 Kenney UI/sound assets with provenance; optional native cue style, original capture/shiny choreography and chimes retained. Added bounded Microsoft MIT process-audio helper, synthetic two-process Windows isolation fixture, fragmented PCM ingress, separate gain, overflow/gap/clipping metrics and cleanup; existing encoder research-only PCM mix option and audible two-tone regression. Explicit reduced-motion emulation for installed Windows idle-animation qualification only, no user accessibility override. No GPL or raw archive import.
 

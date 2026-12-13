@@ -17,6 +17,23 @@ async function recoverRecording(encoder,source,destination){
  const format=path.extname(destination).toLowerCase()==='.mp4'?'mp4':'matroska',temp=path.join(path.dirname(destination),'.kappadex-recovery-'+randomUUID()+'.tmp');
  const fh=await fs.open(temp,'wx');await fh.close();try{await run(encoder,['-v','error','-fflags','+discardcorrupt','-i',source,'-map','0:v:0','-map','0:a:0','-c','copy',...(format==='mp4'?['-movflags','+faststart']:[]),'-f',format,'-y',temp],180000);const bytes=await verifyRecording(encoder,temp);await fs.link(temp,destination);return{bytes,path:destination}}finally{await fs.unlink(temp).catch(()=>{})}
 }
+// A bounded, local, explicitly selected recording export. Exact trim by transcoding.
+async function extractRecordingClip(encoder,source,destination,startSeconds,durationSeconds){
+ if(typeof startSeconds!=='number'||!Number.isFinite(startSeconds)||startSeconds<0||startSeconds>43200||typeof durationSeconds!=='number'||!Number.isFinite(durationSeconds)||durationSeconds<1||durationSeconds>120)throw Error('Clip start must be 0–43200 seconds; duration 1–120 seconds.');
+ const ext=path.extname(source).toLowerCase();if(!['.mkv','.mp4'].includes(ext)||/\.partial\.(mkv|mp4)$/i.test(source)||path.extname(destination).toLowerCase()!=='.mp4'||path.resolve(source)===path.resolve(destination))throw Error('Choose a finalized local MKV/MP4 recording and a new MP4 destination.');
+ const st=await fs.lstat(source);if(!st.isFile()||st.isSymbolicLink()||st.size<1000)throw Error('Recording unavailable or invalid.');
+ try{await fs.lstat(destination);throw Error('Destination already exists. Choose a new name.')}catch(e){if(e.code!=='ENOENT')throw e}
+ const free=await fs.statfs(path.dirname(destination));if(free.bavail*free.bsize<256*1024*1024)throw Error('At least 256 MiB free disk space required.');
+ const temp=path.join(path.dirname(destination),'.kappadex-clip-'+randomUUID()+'.tmp'),fh=await fs.open(temp,'wx');await fh.close();
+ try{
+  const {stdout}=await run(encoder,['-nostdin','-hide_banner','-v','error','-xerror','-progress','pipe:1','-ss',String(startSeconds),'-protocol_whitelist','file,pipe','-f',ext==='.mkv'?'matroska':'mov','-i',source,'-map','0:v:0','-map','0:a:0','-map_metadata','-1','-map_chapters','-1','-t',String(durationSeconds),'-c:v','libx264','-preset','veryfast','-threads','2','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-f','mp4','-y',temp],180000);
+  const times=[...stdout.matchAll(/^out_time_us=(\d+)\s*$/gm)].map(m=>Number(m[1])/1000000),actual=Math.max(0,...times);
+  if(actual<durationSeconds-.25)throw Error('Selected recording does not contain the complete clip range.');
+  const bytes=await verifyRecording(encoder,temp),after=await fs.lstat(source);if(after.size!==st.size||after.mtimeMs!==st.mtimeMs||after.ino!==st.ino)throw Error('Source recording changed during export.');
+  const out=await fs.open(temp,'r+');try{await out.sync()}finally{await out.close()}
+  await fs.link(temp,destination);return {bytes,path:destination,startSeconds,durationSeconds,encodedSeconds:actual};
+ }finally{await fs.unlink(temp).catch(()=>{})}
+}
 async function preflightCodec(encoder,requested,preset){if(!['libx264','h264_nvenc','h264_qsv','h264_amf'].includes(requested))throw Error('Invalid encoder');if(requested==='libx264')return{codec:requested,fallback:false};const {width,height,fps}=selectPreset(preset);try{await run(encoder,['-hide_banner','-loglevel','error','-f','lavfi','-i','color=c=black:s='+width+'x'+height+':r='+fps,'-frames:v','2','-c:v',requested,'-pix_fmt','yuv420p','-f','null','-'],10000);return{codec:requested,fallback:false}}catch{return{codec:'libx264',fallback:true}}}
 async function createNativeOutput({encoder,mode,preset,codec='libx264',capture,target,format='mkv',file,owner,isolatedGameAudio=null}){
  // Source-only qualification path. No renderer IPC selects or starts this source.
@@ -61,4 +78,4 @@ async function createNativeOutput({encoder,mode,preset,codec='libx264',capture,t
  state.status=()=>({mode,bytes:state.bytes,frames:state.frames,encodedFrames:state.encodedFrames,encoderFPS:state.encoderFPS,dropped:state.dropped,audioDropped:state.audioDropped,audioReceived:state.audioReceived,audioMissing:state.audioMissing,audioPeak:state.audioLastAt!==null&&performance.now()-state.audioLastAt<1000?state.audioPeak:0,audioAgeMs:state.audioLastAt===null?null:Math.round(performance.now()-state.audioLastAt),captureMs:state.captureMs,frameAgeMs:state.frameAgeMs,captureMethod:state.captureMethod,captureMissed:state.captureMissed,failed:state.failed,error:state.error,elapsed:Math.floor((performance.now()-state.started)/1000),preset:p,codec,...(isolatedGameAudio?{isolatedGameAudio:isolatedGameAudio.status()}: {})});
  return state;
 }
-module.exports={createNativeOutput,selectPreset,verifyRecording,verifyAudibleRecording,recoverRecording,preflightCodec};
+module.exports={createNativeOutput,selectPreset,verifyRecording,verifyAudibleRecording,recoverRecording,extractRecordingClip,preflightCodec};
