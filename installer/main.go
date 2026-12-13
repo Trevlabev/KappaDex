@@ -59,9 +59,10 @@ func extract(z *zip.Reader,dest,label string,progress func(string))error{
 }
 func env(key,otherwise string)string{if v:=os.Getenv(key);v!=""{return v};return otherwise}
 func paths()(root,data,library string,err error){home,e:=os.UserHomeDir();if e!=nil{return "","","",e};local:=env("LOCALAPPDATA",filepath.Join(home,".local","share"));root=filepath.Join(local,"GreenKappa Labs","KappaDex");data=env("KAPPADEX_DATA_DIR",filepath.Join(home,".kappadex-live"));library=env("KAPPADEX_LIBRARY_DIR",filepath.Join(data,"library-pack"));return root,data,library,nil}
-func lockData(data string)(func(),error){
- if e:=os.MkdirAll(data,0700);e!=nil{return nil,e}
- file:=filepath.Join(data,".kappadex-writer.lock");var token [16]byte;if _,e:=rand.Read(token[:]);e!=nil{return nil,e};id:=hex.EncodeToString(token[:]);f,e:=os.OpenFile(file,os.O_WRONLY|os.O_CREATE|os.O_EXCL,0600);if e!=nil{return nil,errors.New("KappaDex data is locked. Close all KappaDex windows and servers. If this follows a crash, see WINDOWS.md; setup will not remove an existing lock.")}
+func lockData(data string)(func(),error){return lockFolder(data,".kappadex-writer.lock","adventure data")}
+func lockFolder(dir,name,label string)(func(),error){
+ if e:=os.MkdirAll(dir,0700);e!=nil{return nil,fmt.Errorf("Cannot access KappaDex %s folder: %w",label,e)}
+ file:=filepath.Join(dir,name);var token [16]byte;if _,e:=rand.Read(token[:]);e!=nil{return nil,e};id:=hex.EncodeToString(token[:]);f,e:=os.OpenFile(file,os.O_WRONLY|os.O_CREATE|os.O_EXCL,0600);if e!=nil{if os.IsExist(e){return nil,fmt.Errorf("KappaDex %s is locked. Close other KappaDex sessions or setup windows and retry. Existing locks are preserved.",label)};return nil,fmt.Errorf("Cannot create KappaDex %s lock: %w",label,e)}
  b,_:=json.Marshal(map[string]any{"pid":os.Getpid(),"token":id,"startedAt":time.Now().UTC()});_,e=f.Write(b);ce:=f.Close();if e!=nil||ce!=nil{os.Remove(file);return nil,errors.New("Could not save data lock")}
  return func(){var v struct{Token string};b,e:=os.ReadFile(file);if e==nil&&json.Unmarshal(b,&v)==nil&&v.Token==id{os.Remove(file)}},nil
 }
@@ -69,14 +70,22 @@ func exists(p string)(bool,error){_,e:=os.Lstat(p);if os.IsNotExist(e){return fa
 func checkApp(d string)error{if edition=="studio"{b,e:=os.ReadFile(filepath.Join(d,"resources","app","package.json"));var v struct{Version string};if e!=nil||json.Unmarshal(b,&v)!=nil||v.Version!=version{return errors.New("Studio version mismatch")};for _,n:=range []string{"KappaDex Studio.exe","resources/app/main.cjs","resources/app/preload.cjs","resources/app/encoder.cjs","resources/app/mux.cjs","resources/app/native-output.cjs","resources/standalone/server.mjs","resources/standalone/public/index.html","resources/sprite-library.js","icudtl.dat","resources.pak","LICENSE","LICENSES.chromium.html"}{st,e:=os.Stat(filepath.Join(d,filepath.FromSlash(n)));if e!=nil||!st.Mode().IsRegular()||st.Size()==0{return errors.New("Studio file missing: "+n)}};return nil};b,e:=os.ReadFile(filepath.Join(d,"standalone","package.json"));var v struct{Version string};if e!=nil||json.Unmarshal(b,&v)!=nil||v.Version!=version{return errors.New("Application version mismatch")};for _,n:=range []string{"runtime/node.exe","runtime/LICENSE","standalone/server.mjs","standalone/launcher.mjs","standalone/public/index.html","sprite-library.js"}{s,e:=os.Stat(filepath.Join(d,filepath.FromSlash(n)));if e!=nil||!s.Mode().IsRegular()||s.Size()==0{return errors.New("Required application file missing: "+n)}};return nil}
 func checkLibrary(d string)error{b,e:=os.ReadFile(filepath.Join(d,"catalog.json"));var v struct{Schema int;Species []json.RawMessage;Sprites []json.RawMessage};if e!=nil||json.Unmarshal(b,&v)!=nil||v.Schema!=1||len(v.Species)==0||len(v.Sprites)==0{return errors.New("Existing artwork folder is not a valid library. Back it up and move it aside before installing. Nothing was overwritten.")};return nil}
 func install(p *payload,root,data,library string,progress func(string))(string,string,error){
- // Old application versions do not share the writer-lock protocol. Reject a listening server as well.
- port:=env("PORT","4180");if c,e:=net.DialTimeout("tcp","127.0.0.1:"+port,300*time.Millisecond);e==nil{c.Close();return "","",errors.New("Close KappaDex or the application using its local port before installing")}
- unlock,e:=lockData(data);if e!=nil{return "","",e};defer unlock()
+ // Studio application-only installation never writes to adventure data or artwork.
+ // Serialize installers separately; the runtime still acquires its writer lock before opening data.
+ appOnly:=edition=="studio"&&p.art==nil
+ unlockSetup,e:=lockInstallation(root);if e!=nil{return "","",e};defer unlockSetup()
+ if !appOnly{
+  // Old application versions do not share the writer-lock protocol. Reject a listening server as well.
+  port:=env("PORT","4180");if c,e:=net.DialTimeout("tcp","127.0.0.1:"+port,300*time.Millisecond);e==nil{c.Close();return "","",errors.New("Close KappaDex or the application using its local port before installing artwork or legacy Live")}
+  unlock,e:=lockData(data);if e!=nil{return "","",e};defer unlock()
+ }
  versions:=filepath.Join(root,"versions");if e=os.MkdirAll(versions,0700);e!=nil{return "","",e}
  target:=installTarget(root);have,e:=exists(target);if e!=nil{return "","",e};var appStage,artStage string
  if have{b,e:=os.ReadFile(filepath.Join(target,".kappadex-installed"));if e!=nil||string(b)!=p.appHash{return "","",errors.New("Installation folder already exists and is not this verified build. Nothing overwritten.")};if e=checkApp(target);e!=nil{return "","",e}}else{appStage,e=os.MkdirTemp(versions,".setup-");if e!=nil{return "","",e};defer os.RemoveAll(appStage);if e=extract(p.app,appStage,"Installing application",progress);e!=nil{return "","",e};if e=checkApp(appStage);e!=nil{return "","",e};if e=os.WriteFile(filepath.Join(appStage,".kappadex-installed"),[]byte(p.appHash),0600);e!=nil{return "","",e}}
  artStatus:="No artwork bundled."
+ if appOnly{artStatus="Application installed. Adventure data and artwork left untouched."}else{
  already,e:=exists(library);if e!=nil{return "","",e};if already{if e=checkLibrary(library);e!=nil{return "","",e};artStatus="Existing artwork library preserved."}else if p.art!=nil{if e=os.MkdirAll(filepath.Dir(library),0700);e!=nil{return "","",e};artStage,e=os.MkdirTemp(filepath.Dir(library),".artwork-");if e!=nil{return "","",e};defer os.RemoveAll(artStage);if e=extract(p.art,artStage,"Installing Pokémon artwork",progress);e!=nil{return "","",e};if e=checkLibrary(artStage);e!=nil{return "","",e};artStatus="Included Pokémon artwork installed."}
+ }
  if appStage!=""{if yes,e:=exists(target);yes||e!=nil{return "","",errors.New("Install destination changed")};if e=os.Rename(appStage,target);e!=nil{return "","",e}}
  if artStage!=""{if yes,e:=exists(library);yes||e!=nil{if appStage!=""{os.RemoveAll(target)};return "","",errors.New("Artwork destination changed")};if e=os.Rename(artStage,library);e!=nil{if appStage!=""{os.RemoveAll(target)};return "","",e}}
  return target,artStatus,nil
@@ -86,7 +95,7 @@ func main(){
  fail:=func(e error){if !*silent{message("KappaDex Setup",e.Error(),true)};fmt.Fprintln(os.Stderr,e);os.Exit(1)}
  root,data,lib,e:=paths();if e!=nil{fail(e)}
  if !validAppHash(){fail(errors.New("Setup stub is not bound to a verified application"))}
- if *uninstall{if !*silent&&!confirm("Remove "+productName()+"? Your artwork, adventures and backups will remain."){return};unlock,e:=lockData(data);if e!=nil{fail(e)};target:=installTarget(root);b,e:=os.ReadFile(filepath.Join(target,".kappadex-installed"));if e!=nil||string(b)!=appSHA{unlock();fail(errors.New("No matching managed application found"))};if e=removeShortcuts(root,target);e==nil{e=os.RemoveAll(target)};unlock();if e!=nil{fail(e)};if !*silent{message("KappaDex Setup","Application removed. Your projects and artwork were preserved.",false)};return}
+ if *uninstall{if !*silent&&!confirm("Remove "+productName()+"? Your artwork, adventures and backups will remain."){return};unlockSetup,e:=lockInstallation(root);if e!=nil{fail(e)};unlock,e:=lockData(data);if e!=nil{unlockSetup();fail(e)};target:=installTarget(root);b,e:=os.ReadFile(filepath.Join(target,".kappadex-installed"));if e!=nil||string(b)!=appSHA{unlock();unlockSetup();fail(errors.New("No matching managed application found"))};if e=removeShortcuts(root,target);e==nil{e=os.RemoveAll(target)};unlock();unlockSetup();if e!=nil{fail(e)};if !*silent{message("KappaDex Setup","Application removed. Your projects and artwork were preserved.",false)};return}
  exe,e:=os.Executable();if e!=nil{fail(e)};p,e:=openPayload(exe);if e!=nil{fail(e)};defer p.file.Close()
  if *verify{fmt.Println("Application payload verified; artwork included:",p.art!=nil);return}
  art:="No artwork included in this edition.";if p.art!=nil{art="Includes the local Pokémon artwork library."}
