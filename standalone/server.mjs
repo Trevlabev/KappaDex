@@ -10,7 +10,7 @@ import {randomUUID} from 'node:crypto';
 import {createTwitchSession} from './twitch-session.mjs';
 const twitch=createTwitchSession({clientId:process.env.KAPPADEX_TWITCH_CLIENT_ID??'edfkjoqlh6ew1839orgy6gq0ncafxz'});
 setInterval(()=>{void twitch.validate()},60000).unref();
-import {defaults,cleanState,onAir,exactQuery,safeVariants,popupKinds} from './public/model.mjs';
+import {defaults,cleanState,ArchiveCapacityError,onAir,exactQuery,safeVariants,popupKinds} from './public/model.mjs';
 const require=createRequire(import.meta.url),{buildIndex,searchIndex}=require('../sprite-library.js');
 const root=path.dirname(fileURLToPath(import.meta.url));
 const version=JSON.parse(await readFile(new URL('./package.json',import.meta.url),'utf8')).version;
@@ -87,7 +87,7 @@ const server=http.createServer(async(req,res)=>{
  if(req.method==='GET'&&(p==='/holding-presets.mjs'||/^\/holding-(?:starting-(?:0[0-9]|1[01])|brb-(?:0[0-9]|1[0-8]))\.bin$/.test(p))){const bytes=await readFile(path.join(root,'public',p.slice(1)));res.writeHead(200,{'Content-Type':p.endsWith('.mjs')?'text/javascript; charset=utf-8':'application/octet-stream','Cache-Control':'no-cache'});res.end(bytes);return}
  if(req.method==='GET'&&Object.hasOwn(routes,p)){const f=routes[p];res.writeHead(200,{'Content-Type':mime[path.extname(f)],'Cache-Control':'no-store'});res.end(await readFile(path.join(root,'public',f)));return}
  return json(res,404,{error:'Not found'});
- }catch(e){if(!res.headersSent)json(res,e instanceof SyntaxError||e.message==='Invalid schema'?400:500,{error:'Request failed'});else res.end()}
+ }catch(e){if(!res.headersSent){if(e instanceof ArchiveCapacityError)json(res,422,{error:e.message});else json(res,e instanceof SyntaxError||e.message==='Invalid schema'?400:500,{error:'Request failed'})}else res.end()}
 });
 server.requestTimeout=15000;server.headersTimeout=10000;server.maxHeadersCount=64;
 setInterval(()=>{for(const c of clients.keys()){if(c.writableLength>5000000)c.end();else c.write(': heartbeat\n\n')}},15000).unref();

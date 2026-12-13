@@ -47,3 +47,27 @@ console.log('Lite adapter: legacy recovery, revision conflict, quota, private ou
  const recovered=reopen().recovery();assert.equal(recovered.records[LIVE],oldPublication);
  const output=(await (await session.request('/api/state?broadcast=1')).json()).state;for(const key of ['journal','pc','adventureEvents','pendingCaptures'])assert.ok(!(key in output));
  console.log('Lite extended session: 48 publications, six reopens, 96 gameplay operations, exact identity and recovery data, quota rollback and private output passed');
+
+// KD-11A: preserve original data on oversized import or recovery.
+{
+ const {JOURNAL_LIMIT,ENCOUNTER_LIMIT}=await import('../docs/lite/shared/model.mjs');
+ const mem=new Map();const storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)};
+ const open=()=>createLitePlatform({storage:()=>storage,listen:()=>{},lock:fn=>fn()});
+ const valid=initial();valid.journal=Array.from({length:JOURNAL_LIMIT},(_,i)=>({text:'Private '+i,at:''}));valid.encounterLog=Array.from({length:ENCOUNTER_LIMIT},(_,i)=>({area:'Fixture',species:'Pokemon '+i,outcome:'Seen',at:''}));
+ const wrapper=draft=>({version:2,draft,dirty:true,baseRevision:1,baseFingerprint:'fixture'});
+ const publication=JSON.stringify({version:2,revision:1,instance:'fixture',state:valid});mem.set(LIVE,publication);mem.set(DRAFT,JSON.stringify(wrapper(valid)));
+ const platform=open();assert.deepEqual(platform.loadDraft(JSON.stringify).draft,valid);
+ for(const key of ['journal','encounterLog']){
+  const over=structuredClone(valid);over[key].push(over[key][0]);const rawDraft=mem.get(DRAFT);
+  assert.throws(()=>platform.saveDraft(wrapper(over)),/no records were discarded/);assert.equal(mem.get(DRAFT),rawDraft);
+  const response=await platform.request('/api/state',{method:'PUT',body:JSON.stringify({revision:1,state:over})});assert.equal(response.status,503);assert.match((await response.json()).error,/no records were discarded/);assert.equal(mem.get(LIVE),publication);
+  const raw=JSON.stringify(wrapper(over));mem.set(DRAFT,raw);const broken=open();assert.throws(()=>broken.loadDraft(JSON.stringify),/Original storage is retained/);assert.equal(broken.recoveryBlocked(),true);assert.throws(()=>broken.saveDraft(wrapper(valid)));assert.equal(broken.recovery().records[DRAFT],raw);assert.equal((await broken.request('/api/state',{method:'PUT',body:JSON.stringify({revision:1,state:valid})})).status,503);assert.equal(mem.get(LIVE),publication);mem.set(DRAFT,rawDraft);
+ }
+ console.log('KD-11A Lite archive capacity: both boundaries, no silent truncation, exact raw recovery and publication preservation passed');
+}
+{
+ const {livingDex,pokemonBiography,stageCapture,placePendingCapture,progressPokemon}=await import('../docs/lite/shared/model.mjs');
+ let s=stageCapture(initial(),{name:'Lite Fixture',formLabel:'Explicit Form',shiny:true},'caught');const id=s.pendingCaptures[0].pokemon.instanceId;s=placePendingCapture(s,id,0);s=progressPokemon(s,0,'evolved','Lite Evolved');
+ const dex=livingDex(s);assert.equal(dex.entries.length,2);assert.equal(dex.completion,null);assert.equal(dex.entries.find(x=>x.name==='Lite Fixture').acquisitions,1);assert.equal(pokemonBiography(s,id).current.name,'Lite Evolved');
+ console.log('Lite living Dex and biography: shared derivation, immutable acquisition and unknown completion passed');
+}
