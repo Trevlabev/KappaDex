@@ -1,3 +1,6 @@
+## UI 08F qualification — 2026-12-12 ET
+Candidate ad19d39 and integrated aca44fd share exact tree a27600b356c67838a1dde0fc93e360b24e2d529c. Runtime 111/111 Linux, 109 passed and 2 skipped of 111 Windows, zero failures; browser, relay, source, portable and setup jobs passed. Candidate Lite/static passed. Main static passed; other main runs ongoing at review. No actual public deployment or hardware acceptance claimed. [Complete evidence and exclusions](RELEASE-QUALIFICATION.md).
+
 ## 2026-12-12 ET — UI 08 production-readiness checkpoint
 Canonical integrated baseline: 3c92aa4 (UI 08D). UI 07 and UI 08A–D integrated after candidate CI success. UI 08D candidate workflows: [static](https://github.com/Trevlabev/KappaDex/actions/runs/49048725862), [Lite](https://github.com/Trevlabev/KappaDex/actions/runs/49048725878), [runtime](https://github.com/Trevlabev/KappaDex/actions/runs/49048725902). UI 08E candidate adds read-only video-element playback counters and a physical acceptance procedure; validation pending at authoring. No physical hardware, public deployment or release promotion claimed. See HARDWARE-REHEARSAL.md and HARDWARE-REHEARSAL-RESULTS.md.
 

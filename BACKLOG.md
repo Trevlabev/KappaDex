@@ -1,3 +1,6 @@
+## Current release blockers — UI 08F, 2026-12-12 ET
+P0: independently verify deployed commit/build; finish main packaging and verify downloadable artifact; run hardware rehearsal on disposable data; complete actual recovery/OBS/Twitch where applicable. P1: recover approved motion assets and rights evidence; security/accessibility and signing review. Preserve existing public installer designation until replacement is qualified. [Detailed qualification and rollback](RELEASE-QUALIFICATION.md).
+
 ## 2026-12-12 ET — UI 08 production-readiness checkpoint
 Canonical integrated baseline: 3c92aa4 (UI 08D). UI 07 and UI 08A–D integrated after candidate CI success. UI 08D candidate workflows: [static](https://github.com/Trevlabev/KappaDex/actions/runs/49048725862), [Lite](https://github.com/Trevlabev/KappaDex/actions/runs/49048725878), [runtime](https://github.com/Trevlabev/KappaDex/actions/runs/49048725902). UI 08E candidate adds read-only video-element playback counters and a physical acceptance procedure; validation pending at authoring. No physical hardware, public deployment or release promotion claimed. See HARDWARE-REHEARSAL.md and HARDWARE-REHEARSAL-RESULTS.md.
 

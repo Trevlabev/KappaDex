@@ -1,0 +1,47 @@
+# KappaDex release qualification — UI 08F
+**Date:** 2026-12-12 ET (CI timestamps 2026-12-13 UTC)  
+**Disposition:** SOFTWARE CANDIDATE QUALIFIED; final release promotion and creator-PC acceptance blocked.  
+**Application version:** 1.0.0-rc.2 (unchanged).  
+**Frontend marker:** ui08e-20261212.1.  
+**Integrated application commit:** `aca44fdfe6bd3fc73ce8eb61ef93ab87c30b6697`.  
+**Validated candidate:** `ad19d39c87766aa4c5ed381d24af28f6d3955e0d`.  
+**Exact tree:** `a27600b356c67838a1dde0fc93e360b24e2d529c` (candidate and merged application commit match).
+
+## Evidence and scope
+| Gate | Status | Evidence |
+|---|---|---|
+| Static website audit | PASS | [49049284104](https://github.com/Trevlabev/KappaDex/actions/runs/49049284104) |
+| Lite downstream candidate | PASS | [49049284037](https://github.com/Trevlabev/KappaDex/actions/runs/49049284037) |
+| Linux model/runtime | PASS | [49049284068](https://github.com/Trevlabev/KappaDex/actions/runs/49049284068): 111 passed, 0 failed, 0 skipped |
+| Windows runtime | PASS with exclusions | Same run: 109 passed, 0 failed, 2 skipped of 111 |
+| Desktop browser, loopback HTTPS relay | PASS | Same run: browser-smoke, relay-https-acceptance |
+| Source package, portable Windows runtime, Windows setup | PASS | Same run: package, windows-portable, windows-setup/setup |
+| UI 08E main push | IN PROGRESS at review | [static](https://github.com/Trevlabev/KappaDex/actions/runs/49049544997) passed; [Lite](https://github.com/Trevlabev/KappaDex/actions/runs/49049545019), [runtime](https://github.com/Trevlabev/KappaDex/actions/runs/49049545003), [Studio EXE](https://github.com/Trevlabev/KappaDex/actions/runs/49049544998) not yet completed at review |
+| Actual public deployment/build identity | UNVERIFIED | Public Lite, diagnostics module and download page could not be read by the available live-verification tool |
+| Physical target-device, OBS/Twitch, A/V and sustained session | NOT RUN | [Hardware rehearsal](HARDWARE-REHEARSAL.md), [results template](HARDWARE-REHEARSAL-RESULTS.md) |
+| Final release/signing and original motion assets | BLOCKED | Outstanding physical, rights and distribution review |
+
+UI 07: focused party controls, private game monitor, shared PC, broadcast controls, responsive refinement. UI 08A–E: adventure lifecycle, bounded motion queue, media interruption isolation, extended history and backup integrity, hardware diagnostics. Synthetic browser and runtime results do not establish actual device latency, encoder performance, OBS/network loss, sustained memory or physical recovery. Browser playback counters are not encoder statistics. Earlier silently truncated history is not reconstructable by the new model. The explicit 10,000-event ceiling and existing byte budget both apply.
+
+## Previous verified Windows fallback and artifacts
+The earlier integrated application commit `3c92aa40f38d1a7119de231cbf47262cab2eee88` passed all four main workflows, including the actual Studio EXE install/launch/uninstall test. This is a known CI-qualified fallback, not proof of physical acceptance.
+| Artifact | GitHub Actions archive | Archive SHA-256 (provider-reported, not independently recomputed) |
+|---|---|---|
+| Studio Setup | [16649135031](https://github.com/Trevlabev/KappaDex/actions/runs/49049092552/artifacts/16649135031) | 20c30f2c3d5c40b901c6f04690f8435715cebd795f89f61aeecd1d00567b2b5d |
+| Studio Portable | [16648254388](https://github.com/Trevlabev/KappaDex/actions/runs/49049092552/artifacts/16648254388) | 4f89eff86dab907ce56f60deea28d20b18d657cc4b7a87fc2850c3e52d7423c8 |
+| Local Windows x64 | [16647979962](https://github.com/Trevlabev/KappaDex/actions/runs/49049092631/artifacts/16647979962) | 1de55e52b2b1bc901e97dba7310d0bd979b45adabf0b455fd6cc8ef62691c491 |
+| Source | [16648750872](https://github.com/Trevlabev/KappaDex/actions/runs/49049092631/artifacts/16648750872) | abc3549ea462111e949371100052532d62dc9c2bb6b99828841db3fba523efe8 |
+
+Archive digests identify the GitHub-generated ZIP, not the executable enclosed within it. Download may require sign-in; artifacts expire. Verify the included build manifest and executable/ZIP checksum separately. Do not use the old public installer as proof of the current version. The source download page currently points to [December 5 setup artifact](https://github.com/Trevlabev/KappaDex/actions/runs/47559677604/artifacts/15949306860), unexpired at review, scheduled expiration 2027-01-04 UTC; no replacement stable release asset is published by this increment.
+
+## Residual blockers, priority and completion conditions
+- **P0 public deployment identity:** independently obtain actual served frontend marker, editor/receiver agreement, Cloudflare deployment commit and representative live checks. Main source and CI are not provider evidence.
+- **P0 creator setup:** run applicable HW-01–12 on the intended edition; private recording first. Record evidence, exceptions and defects. Test actual 1080p60 or a declared supported mode without marketing an unverified rate. Hardware-specific OBS/Twitch validation remains mandatory for those advertised capabilities.
+- **P0 current downloadable package:** after post-merge Studio and runtime packaging pass, obtain the exact artifacts, verify inner checksums and version, qualify on target PC, then authorize publication of stable download assets and update the download page. Do not silently relabel the old package.
+- **P0 recovery:** preserve private data; verify actual isolated recovery after abrupt termination, disk pressure and capture failure. Existing tests cover simulated/controlled paths, not real multi-hour operation.
+- **P1 creative/rights:** recover the approved INKLITH original production clips and authorized sprite/icon mappings; verify provenance, correct alpha/timing/identity and rights before redistribution.
+- **P1 release security/accessibility:** signing status, focused independent security review, manual keyboard/screen-reader and target-device checks remain open. No signing claim or broad release approval.
+- **Governance:** AGENTS.md specifies direct main commits unless expressly authorized otherwise. Previous UI 07–08E candidate branches were used for pre-merge validation; no new development branch is created for this documentation checkpoint. Do not silently revise the governing instruction. Continue to preserve validation gates.
+
+## Promotion and rollback
+Use current application source as the single software candidate. Do not bump version, create a public release, change hosting, change credentials or start streaming on the strength of this record. Verify main workflow conclusions and artifact identities, then run hardware rehearsal using a disposable adventure. Keep previous executable and backup, export unpublished draft and private motion/art separately, and verify restoration into a separate data folder. Stop running instances before switching versions; never run two writers against one data directory or overwrite the only live save. Use existing WINDOWS.md and RELEASE.md recovery procedures. Any public rollout requires a verified deployed commit, representative smoke check and provider-side rollback target. Release decision: **not approved for final production promotion** until the remaining gates are resolved or explicitly accepted by the owner with scope documented.

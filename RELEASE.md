@@ -1,3 +1,6 @@
+# Current qualification — 1.0.0-rc.2 / UI 08F (2026-12-12 ET)
+[Release qualification record](RELEASE-QUALIFICATION.md) is the current evidence and decision authority. UI 08E application commit `aca44fdfe6bd3fc73ce8eb61ef93ab87c30b6697` matches the validated candidate tree. All three candidate workflows passed; main packaging and live deployment are not yet fully verified. Final promotion blocked pending physical acceptance and distribution validation. The older rc.1 record below is historical, not the current build.
+
 # Release candidate — 1.0.0-rc.1
 Application commit be75f464f4a9f3f22ddb5b7aa3ebc85720e8a44b; storage hardening commit 89f457894dd1305d76e7cf2d09b52eebb61127d8.
 Actions: https://github.com/Trevlabev/KappaDex/actions/runs/47439816336 — all five jobs passed.

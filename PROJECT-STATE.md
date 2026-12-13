@@ -1,3 +1,6 @@
+# Current state — UI 08F, 2026-12-12 ET
+Integrated UI 07 and UI 08A–E; application commit `aca44fdfe6bd3fc73ce8eb61ef93ab87c30b6697`, version 1.0.0-rc.2, frontend ui08e-20261212.1. Candidate software gates passed. Actual deployment, post-merge packaging, physical rehearsal and final release promotion remain open. [Qualification record](RELEASE-QUALIFICATION.md).
+
 ## 2026-12-12 ET — UI 08 production-readiness checkpoint
 Canonical integrated baseline: 3c92aa4 (UI 08D). UI 07 and UI 08A–D integrated after candidate CI success. UI 08D candidate workflows: [static](https://github.com/Trevlabev/KappaDex/actions/runs/49048725862), [Lite](https://github.com/Trevlabev/KappaDex/actions/runs/49048725878), [runtime](https://github.com/Trevlabev/KappaDex/actions/runs/49048725902). UI 08E candidate adds read-only video-element playback counters and a physical acceptance procedure; validation pending at authoring. No physical hardware, public deployment or release promotion claimed. See HARDWARE-REHEARSAL.md and HARDWARE-REHEARSAL-RESULTS.md.
 
