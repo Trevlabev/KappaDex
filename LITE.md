@@ -1,3 +1,6 @@
+## KD-09B3b candidate — 2026-12-12 ET
+Shared shell wording and frontend marker updated through canonical sync, 60 generated files, zero drift; private chat code remains Desktop-only. Local Lite state/regression passed; browser and deployment evidence pending qualification. No Lite Twitch capability or public chat.
+
 ## KD-09B3a integrated / Pages deployed — 2026-12-12 ET
 Frontend kd09b3a-20261212.1 at 4ce1e96; shared shell text and marker updated, Desktop private chat module excluded from Lite. Existing sync 60 files zero drift, PR Lite state/browser passed including absence of private chat and no external requests. Pages 49062081148 success and artifact 16654720302 checksum/six files verified; served custom-domain response inaccessible. No Lite OAuth/chat capability or private output.
 

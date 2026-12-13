@@ -4,7 +4,7 @@ const terminal=new Set(['stopped','failed','revoked']);
 export function createTwitchAudience({session,clientId,openSocket=typeof WebSocket==='function'?url=>new WebSocket(url):null,request=globalThis.fetch,transportFactory=createEventSubTransport}={}){
   let transport=null,handledTerminal=false;
   const supported=typeof openSocket==='function';
-  const idle=()=>({supported,state:'idle',buffered:0,dropped:0,retries:0,gaps:0,lastFailure:null});
+  const idle=()=>({supported,state:'idle',buffered:0,dropped:0,retries:0,gaps:0,lastFailure:null,moderationReady:false,moderationFailure:null,subscriptionCount:0,moderatedRemoved:0,suppressed:0});
   function synchronize(){
     if(!transport)return idle();
     // snapshot synchronously checks expiry/token identity and clears private data.

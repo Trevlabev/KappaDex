@@ -1,3 +1,6 @@
+## KD-09B3b qualification candidate — 2026-12-12 ET
+Local runtime 184/184, exact Lite sync and state passed. Existing pre-merge browser, runtime, static, source/Windows package and main release gates still required. App version 1.0.0-rc.2 remains; proposed marker kd09b3b-20261212.1. No final promotion, actual account, creator-PC, custom-domain served or installer designation claim. See VALIDATION.md.
+
 ## KD-09B3a software checkpoint — 2026-12-12 ET
 App 4ce1e9661e13835e9257afc5bf045b7c3dcda151, tree 57f0289957b89094f8b041601949663f2444ff08, 1.0.0-rc.2 / kd09b3a-20261212.1. Exact three pre-merge workflows passed; PR 20 merged; provider Pages success and matching artifact independently verified. Main workflow states in VALIDATION.md; no final promotion, installer designation change, direct served-domain verification, signing or hardware/real Twitch acceptance. KD-11C main portable checksum independently verified.
 

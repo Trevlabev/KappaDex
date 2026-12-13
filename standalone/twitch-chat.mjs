@@ -11,6 +11,8 @@ export function createTwitchChatIntake({broadcasterId, readerId, subscriptionId,
   if (!uid(broadcasterId) || !uid(readerId) || !id(subscriptionId) || typeof now !== 'function') throw new TypeError('Invalid chat binding');
   limit(capacity, 500); limit(dedupeCapacity, 20000); limit(maxAgeMs, 3600000);
   const seenFrames = new Map(), seenMessages = new Map(), messages = [];
+  const deleted = new Map(), userClears = new Map(), moderationFrames=new Map();
+  let clearThrough=-Infinity, moderatedRemoved=0, suppressed=0;
   let closed = false, dropped = 0;
   const outcome = reason => ({accepted:false, reason});
   function ingest(raw) {
@@ -27,6 +29,8 @@ export function createTwitchChatIntake({broadcasterId, readerId, subscriptionId,
     if (!Number.isFinite(t) || ts < t-maxAgeMs || ts > t+30000) return outcome('stale-or-future');
     for (const map of [seenFrames,seenMessages]) for (const [k,expiry] of map) if (expiry < t) map.delete(k);
     if (seenFrames.has(m.message_id) || seenMessages.has(e.message_id)) return outcome('duplicate');
+    pruneModeration(t);
+    if (deleted.has(e.message_id) || ts<=clearThrough || ts<=(userClears.get(e.chatter_user_id)??-Infinity)) { suppressed++; return outcome('moderated'); }
     // Fail closed under dedupe pressure rather than evicting still-valid IDs.
     if (seenFrames.size >= dedupeCapacity || seenMessages.size >= dedupeCapacity) return outcome('dedupe-capacity');
     const expiry=ts+maxAgeMs;
@@ -37,7 +41,38 @@ export function createTwitchChatIntake({broadcasterId, readerId, subscriptionId,
     messages.push(entry);
     return {accepted:true, entry};
   }
+  function pruneModeration(t){
+    for(const [key,expiry] of deleted)if(expiry<t)deleted.delete(key);
+    for(const [key,record] of moderationFrames)if(record.expiry<t)moderationFrames.delete(key);
+    for(const [key,through] of userClears) if(through+maxAgeMs<t)userClears.delete(key);
+  }
+  function removeWhere(predicate){for(let i=messages.length-1;i>=0;i--)if(predicate(messages[i])){messages.splice(i,1);moderatedRemoved++}}
+  // Only called after the lifecycle verifies the exact active subscription and frame.
+  // Timestamp ordering is conservative at millisecond precision; equal times suppress.
+  function moderate(kind,event,at,frameId){
+    if(closed)return outcome('closed');
+    const t=now(),ts=Date.parse(at);
+    if(!id(frameId)||!iso(at)||!Number.isFinite(t)||ts<t-maxAgeMs||ts>t+30000||event?.broadcaster_user_id!==broadcasterId)return outcome('invalid-moderation');
+    pruneModeration(t);
+    if(!['channel.chat.message_delete','channel.chat.clear_user_messages','channel.chat.clear'].includes(kind)||kind!=='channel.chat.clear'&&!uid(event.target_user_id)||kind==='channel.chat.message_delete'&&!id(event.message_id))return outcome('invalid-moderation');
+    const signature=JSON.stringify([kind,kind==='channel.chat.clear'?null:event.target_user_id,kind==='channel.chat.message_delete'?event.message_id:null,at]);
+    if(moderationFrames.has(frameId))return moderationFrames.get(frameId).signature===signature?{accepted:true,duplicate:true}:outcome('conflicting-moderation');
+    if(moderationFrames.size>=dedupeCapacity)return outcome('moderation-capacity');
+    if(kind==='channel.chat.message_delete'){
+      if(!deleted.has(event.message_id)&&deleted.size>=dedupeCapacity)return outcome('moderation-capacity');
+      deleted.set(event.message_id,t+maxAgeMs+30000);removeWhere(m=>m.messageId===event.message_id);
+    }else if(kind==='channel.chat.clear_user_messages'){
+      if(!userClears.has(event.target_user_id)&&userClears.size>=dedupeCapacity)return outcome('moderation-capacity');
+      const through=Math.max(userClears.get(event.target_user_id)??-Infinity,ts);userClears.set(event.target_user_id,through);removeWhere(m=>m.viewerId===event.target_user_id);
+    }else if(kind==='channel.chat.clear'){
+      clearThrough=Math.max(clearThrough,ts);removeWhere(()=>true);
+    }else return outcome('invalid-moderation');
+    moderationFrames.set(frameId,{expiry:t+maxAgeMs+30000,signature});return {accepted:true};
+  }
+  // Any fresh connection can have missed upstream removals. Never carry visible text across a gap.
+  function resetForGap(at=now()){if(!Number.isFinite(at))throw new TypeError('Invalid gap timestamp');messages.length=0;clearThrough=Math.max(clearThrough,at);}
+  function moderationStatus(){return {moderatedRemoved,suppressed}}
   function rebind(next) { if (closed || !id(next)) throw new TypeError('Invalid chat rebind'); subscriptionId=next; }
-  function close() { closed=true; messages.length=0; seenFrames.clear(); seenMessages.clear(); dropped=0; }
-  return Object.freeze({ingest, rebind, close, snapshot:()=>messages.slice(), status:()=>({closed,size:messages.length,dropped})});
+  function close() { closed=true; messages.length=0; seenFrames.clear(); seenMessages.clear(); deleted.clear(); userClears.clear(); moderationFrames.clear(); clearThrough=-Infinity; dropped=0; moderatedRemoved=0; suppressed=0; }
+  return Object.freeze({ingest, moderate, resetForGap, moderationStatus, rebind, close, snapshot:()=>messages.slice(), status:()=>({closed,size:messages.length,dropped})});
 }

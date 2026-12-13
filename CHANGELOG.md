@@ -1,3 +1,6 @@
+## KD-09B3b candidate — 2026-12-12 ET
+Private read-only moderation synchronization (individual delete, user clear, full clear) on the existing socket, readiness withholding, gap clearing and bounded fail-closed processing; local tests passed. Public chat and live account qualification remain outstanding. Compute conservation directive recorded in AGENTS.md; existing qualification required.
+
 ## KD-09B3a integrated — 2026-12-12 ET
 Desktop operator-only private Twitch chat start/stop/refresh, text-only local feed, diagnostics and local hide; stale authorization cleanup and failure recovery. No actual Twitch connection or published chat; upstream delete/clear and public widget remain gated. Exact PR 20 qualification passed, 4ce1e96 integrated and Pages artifact verified. See VALIDATION.md.
 

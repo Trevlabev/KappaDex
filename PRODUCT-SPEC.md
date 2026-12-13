@@ -1,3 +1,6 @@
+## KD-09B3b candidate boundary — 2026-12-12 ET
+Read-only provider deletion and clear synchronization candidate, four acknowledged subscriptions before private chat display. Public widget, real provider acceptance and voting remain outstanding. No automatic public output or provider moderation writes; see current backlog and qualification evidence.
+
 ## Current integrated capabilities — 2026-12-12 ET
 KD-11A/B/C: archive capacity rejects rather than truncates, private raw recovery, derived recorded-label Living Dex, individual biography, incomplete historical membership evidence (slots/complete lineup unknown), encounter stats and private recap. No schema change or automatic reconstruction of unrecorded past. KD-09B1/B2/B3a: optional Desktop-only in-memory authorization, explicit private read-only chat transport and operator panel, local-only hide, no automatic public chat. Provider moderation delete/clear synchronization, public opt-in widget and viewer voting remain outstanding; actual account acceptance unverified. Lite shares the Adventure frontend and excludes native Twitch capabilities. See canonical BACKLOG.md and VALIDATION.md for scope and evidence; historical sections below are retained.
 
