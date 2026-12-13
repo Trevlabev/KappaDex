@@ -970,9 +970,6 @@ body:not(.overlay):has(> #workspace-nav) #archive-board h3{font-size:17px}
  body:not(.overlay):has(> #workspace-nav) #kd-desk-navigation{position:sticky;top:0;z-index:5;padding-bottom:6px}
  body:not(.overlay):has(> #workspace-nav) #inspector{scroll-padding-top:155px}
 }
-@media(min-width:1001px) and (max-width:1240px){
- body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
 @media(max-width:1000px){
  body:not(.overlay):has(> #workspace-nav) #workspace-nav button{flex:1;justify-content:center;padding:6px}
  body:not(.overlay):has(> #workspace-nav) #workspace-nav button span{flex-direction:column;align-items:center;gap:2px}
@@ -1018,7 +1015,10 @@ body:not(.overlay):has(> #workspace-nav) #live-controls .counter button{min-widt
 /* UI 07: compact roster, one contextual control row, and monitor-first operator sizing.
    Editor-only. Existing stage geometry and publication semantics remain unchanged. */
 body:not(.overlay)[data-workspace=live] #kd-live-actions [hidden]{display:none!important}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #live-party-panel{container-type:inline-size;container-name:kd-roster}
 body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+@container kd-roster (max-width:840px){body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container kd-roster (max-width:440px){body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party{grid-template-columns:repeat(2,minmax(0,1fr))}}
 body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-mon{padding:4px;gap:0;border-radius:7px;min-width:0}
 body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-mon[data-selected=true]{border-color:var(--ad-action);box-shadow:inset 0 0 0 1px var(--ad-action);background:var(--ad-selected)}
 body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-edit{display:flex;align-items:center;gap:5px;width:100%;min-height:54px;padding:3px}
@@ -1046,9 +1046,9 @@ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #live-party-panel{
  body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #kd-live-state{font-size:11px;padding:2px 0 0}
  body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .stage-toolbar{min-height:28px}
 }
-@media(max-width:1240px){body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 @media(max-width:1000px){body:not(.overlay)[data-workspace=live] .kd-context-actions :is(button,select){min-height:44px}body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-edit{min-height:60px}}
-@media(max-width:440px){body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party{grid-template-columns:repeat(2,minmax(0,1fr))}body:not(.overlay)[data-workspace=live] .kd-context-actions{flex:1 1 100%}}
+@media(max-width:440px){body:not(.overlay)[data-workspace=live] .kd-context-actions{flex:1 1 100%}}
 
 /* UI 07B: private game-only monitor. No layout, event or output mutations. */
 #kd-game-monitor[hidden],#kd-game-monitor [hidden],#kd-monitor-mode[hidden]{display:none!important}
@@ -1067,7 +1067,7 @@ body:not(.overlay) #kd-monitor-mode button[aria-pressed=true]{background:var(--a
 .kd-game-monitor-label strong{font-size:10px;letter-spacing:.05em}
 .kd-game-monitor-label span{font-size:11px}
 .kd-game-monitor-label small{font-size:10px;color:#b9cbc3;margin-left:auto}
-@media(max-width:1000px){body:not(.overlay) #kd-monitor-mode button{min-height:40px}#kd-game-monitor-empty{padding:8px 8px 60px}.kd-game-monitor-label{gap:2px 8px}.kd-game-monitor-label small{margin-left:0}}
+@media(max-width:1000px){body:not(.overlay) #kd-monitor-mode button{min-height:44px}#kd-game-monitor-empty{padding:8px 8px 60px}.kd-game-monitor-label{gap:2px 8px}.kd-game-monitor-label small{margin-left:0}}
 
 /* UI 07C — shared storage in the Play inspector; the archive owns the same node otherwise. */
 #kd-live-pc[hidden]{display:none!important}
@@ -1099,5 +1099,50 @@ body:not(.overlay):has(> #workspace-nav) header .kd-header-group{gap:4px}
 body:not(.overlay):has(> #workspace-nav) header .kd-input-menu-panel button{width:100%;min-height:38px;text-align:left;justify-content:flex-start;white-space:normal}
 .kd-input-menu-panel small{color:var(--operator-muted);line-height:1.35;font-size:11px}
 body:not(.overlay):has(> #workspace-nav) header :is(#game-stop,#media-preview-stop){border-color:var(--ad-dex-deep);font-weight:650}
-@media(max-width:1000px){#kd-input-menu-toggle{min-height:40px}.kd-input-menu-panel{right:auto;left:0}}
+@media(max-width:1000px){#kd-input-menu-toggle{min-height:44px}.kd-input-menu-panel{right:auto;left:0}}
 @media(max-width:760px){body:not(.overlay):has(> #workspace-nav) header .kd-header-inputs{position:relative;flex-wrap:wrap}#kd-input-menu[open]{flex:1 1 100%}.kd-input-menu-panel{position:static;width:100%;margin-top:5px;box-shadow:none}body:not(.overlay):has(> #workspace-nav) header #kd-program-readiness{max-width:none;flex:1 1 100%}}
+
+/* UI 07E: measured operator layout. Grid only where both columns fit; normal
+   document order stays monitor -> commands -> roster -> counters. */
+@media(min-width:1280px) and (min-height:650px){
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] main>.left{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.76fr);
+  grid-template-rows:auto auto minmax(300px,1fr) auto auto auto;
+  grid-template-areas:"heading adventure" "toolbar toolbar" "monitor monitor" "commands commands" "roster roster" "controls controls";
+  align-items:stretch;align-content:start;gap:5px;overflow-y:auto;overflow-x:hidden;
+ }
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] main>.left>.heading{grid-area:heading;min-width:0;align-items:center;gap:5px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] main>.left>.heading>.actions{gap:3px 6px;justify-content:flex-end;min-width:0}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #kd-adventure-context{grid-area:adventure;min-width:0;padding:4px 6px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #kd-active-adventure{flex:1 1 100px;line-height:1.2}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .stage-toolbar{grid-area:toolbar}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .left>.preview{grid-area:monitor;min-width:0;min-height:300px;height:auto}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .kd-command-strip{grid-area:commands}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #live-party-panel{grid-area:roster}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #live-controls{grid-area:controls}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #live-controls{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:4px 8px;padding:5px 7px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #live-controls>.heading{min-height:20px;gap:5px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #live-controls .counter{padding:3px 4px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #live-controls .counter output{font-variant-numeric:tabular-nums}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #note{min-height:36px}
+}
+@media(min-width:1600px) and (min-height:900px){
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] main>.left{grid-template-rows:auto auto minmax(430px,1fr) auto auto auto;gap:8px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .left>.preview{min-height:430px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-edit{min-height:66px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-art{width:42px;max-width:42px;flex-basis:42px}
+}
+@media(max-width:1000px){
+ body:not(.overlay):has(> #workspace-nav) :is(#workspace-nav,#kd-live-actions,#kd-live-tools,#desk-tabs,#preview-mode) button{min-height:44px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .stage-toolbar{gap:4px 8px;padding:5px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .stage-toolbar .stage-indicator{flex:1 1 100%}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .kd-command-strip{padding:7px;gap:6px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #kd-live-actions .kd-live-switch{max-width:none;font-size:12px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #kd-live-state{font-size:12px;line-height:1.4}
+ body:not(.overlay):has(> #workspace-nav) header .kd-input-menu-panel button{min-height:44px}
+}
+@media(max-width:440px){
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #preview-mode button,
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #kd-monitor-mode button{padding-inline:6px;font-size:11px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .ratio-hint{display:none}
+}
