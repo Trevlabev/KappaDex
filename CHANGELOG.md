@@ -1,3 +1,6 @@
+## KD-10B private draft transaction — 2026-12-13 ET
+Add inactive revision-guarded private-draft transaction using existing store/reconciliation contracts; reject conflicting edits, pending effects and oversized writes, verify saved bytes before installing, fail closed on uncertain results. Extend Windows regression coverage without changing shipping or publishing paths.
+
 ## KD-10B trusted desktop Link session — 2026-12-13 ET
 Add source-only trusted selection/preview/commit orchestration with cancellation, one-time approvals, revision conflicts and fail-closed ambiguous-write handling. Extend existing Windows synthetic regression step; shipping application unchanged.
 

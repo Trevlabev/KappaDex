@@ -1,3 +1,6 @@
+## KD-10B private draft transaction — 2026-12-13 ET
+Implemented source-only revision-guarded synchronous private draft transaction boundary with exact store preimage/readback and publication-effect checks. 50/50 local regressions and 1/1 recovered parser + existing draft store integration with independent disk-backed Node Web Storage readback; no cross-window or crash guarantees. Next converge recovered canonical frontend and implement trusted sender-bound Electron dialog/IPC bridge to sole renderer draft owner; validate atomic local transaction in actual Electron, explicit pairing/conflict UI, browser/Lite and native qualification. Do not use published /api/state for private imports. Genuine telemetry remains separate.
+
 ## KD-10B session orchestration — 2026-12-13 ET
 Trusted desktop session foundation implemented: selection lifecycle, sanitized minimal preview, revision-bound single-use approval, explicit acknowledgement after confirmed commit, cancellation and uncertain-write recovery. Local 36/36 combined and 1/1 recovered parser/model integration. Next: bind actual trusted Electron selection and sender-scoped IPC to canonical shared parser/reconciliation, prove atomic durable draft compare-and-save and private detailed diff, run browser/Windows qualification before activation. No automatic polling or live telemetry added.
 

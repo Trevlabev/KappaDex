@@ -1,3 +1,6 @@
+## KD-10B private transaction boundary — 2026-12-13 ET
+Previous 065b429 Windows Studio 49175502056 passed, 36/36 zero skips and installed EXE verification. New source-only transaction 50/50 local regressions, disk-backed Node Web Storage integration 1/1. Existing private draft storage retained; no HTTP publish endpoint, new schema, shipped module or runtime activation. Require exclusive draft owner, sender-scoped Electron IPC/dialog, actual persisted-state recovery and shared frontend/browser qualification before activation. Process-audio isolation still unmeasured; no public installer or live deployment change.
+
 ## KD-10B trusted session source-only boundary — 2026-12-13 ET
 Prior e462a59 Windows Studio run 49173492985 success. New orchestration remains inactive and excluded from shipping list; 36 local regression passes and one recovered synthetic integration pass. Actual trusted sender/dialog, atomic durable revision-guarded persistence, detailed review UI, shared generator/browser and Windows activation gates remain mandatory. No public installer or deployment change.
 

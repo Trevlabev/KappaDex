@@ -22,7 +22,7 @@ jobs:
       - name: Native audio and save-source regression (synthetic)
         shell: pwsh
         run: |
-          node --test desktop/native-process-audio/pcm.test.cjs desktop/native-process-audio/probe.test.cjs desktop/tests/link-save-source.test.cjs desktop/tests/link-session.test.cjs
+          node --test desktop/native-process-audio/pcm.test.cjs desktop/native-process-audio/probe.test.cjs desktop/tests/link-save-source.test.cjs desktop/tests/link-session.test.cjs desktop/tests/link-draft-transaction.test.mjs
           if ($LASTEXITCODE -ne 0) { throw 'Native foundation regression failed' }
       - uses: actions/setup-go@v5
         with:
