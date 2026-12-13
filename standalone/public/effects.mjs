@@ -130,13 +130,36 @@ export function showCatch(container,event,theme,layout,settings){
  setTimeout(()=>popup.remove(),cfg.duration);return true;
 }
 
-// A bounded FIFO on each published output; the operator still queues one event per publish.
-export function createPopupQueue(container){
- let pending=[],timer=0,current=null,context=null;
- function cancel(){clearTimeout(timer);timer=0;pending=[];current=null;container.querySelector(':scope > .kd-catch')?.remove()}
- function drain(){if(current||!context||!context.enabled||context.holding)return;while(pending.length){const event=pending.shift(),cfg=cleanPopupSettings(context.settings)[popupKind(event)];if(!cfg.enabled||Date.now()-event.at>120000)continue;if(showCatch(container,event,context.theme,context.layout,context.settings)){current=event;timer=setTimeout(()=>{current=null;timer=0;drain()},cfg.duration+80);return}}}
- function update(next){if(context&&(context.scene!==next.scene||context.instance!==next.instance&&context.instance!=='lite-v1'))cancel();context=next;if(!next.enabled||next.holding){cancel();return}if(current&&!cleanPopupSettings(next.settings)[popupKind(current)].enabled){cancel();return}positionCatch(container,next.layout);drain()}
- return {update,cancel,get active(){return !!current||pending.length>0},push(event){if(!context?.enabled||context.holding||!cleanPopupSettings(context.settings)[popupKind(event)].enabled)return false;if(pending.length>=5)return false;pending.push(event);drain();return true}};
+// Bounded FIFO per receiver. Inject clock/render adapters only for deterministic tests.
+// A duplicate in-flight ID cannot occupy another slot; completed IDs may be
+// explicitly retried by the operator through a new eligible publication.
+export function createPopupQueue(container,{now=Date.now,schedule=setTimeout,unschedule=clearTimeout,render=showCatch,reposition=positionCatch,remove=()=>container.querySelector(':scope > .kd-catch')?.remove()}={}){
+ let pending=[],timer=null,current=null,context=null,generation=0;
+ const eligible=event=>!!event?.name&&Number.isFinite(event.at)&&now()-event.at>=-5000&&now()-event.at<=120000;
+ function cancel(){generation++;if(timer!==null)unschedule(timer);timer=null;pending=[];current=null;remove()}
+ function drain(){
+  if(current||!context||!context.enabled||context.holding)return;
+  while(pending.length){
+   const event=pending.shift(),cfg=cleanPopupSettings(context.settings)[popupKind(event)];
+   if(!cfg.enabled||!eligible(event))continue;
+   if(render(container,event,context.theme,context.layout,context.settings)){
+    current=event;const token=++generation;
+    timer=schedule(()=>{if(token!==generation)return;remove();current=null;timer=null;drain()},cfg.duration+80);return;
+   }
+  }
+ }
+ function update(next){
+  if(context&&(context.scene!==next.scene||context.instance!==next.instance&&context.instance!=='lite-v1'))cancel();
+  context=next;if(!next.enabled||next.holding){cancel();return}
+  if(current&&!cleanPopupSettings(next.settings)[popupKind(current)].enabled){cancel();return}
+  reposition(container,next.layout);drain();
+ }
+ return {update,cancel,get active(){return !!current||pending.length>0},push(event){
+  if(!context?.enabled||context.holding||!eligible(event)||!cleanPopupSettings(context.settings)[popupKind(event)].enabled)return false;
+  if(event.id&&(current?.id===event.id||pending.some(e=>e.id===event.id)))return false;
+  if(pending.length+Number(!!current)>=6)return false;
+  pending.push(event);drain();return true;
+ }};
 }
 
 // A private, full-screen starting-soon clip can contain its own stereo music.
