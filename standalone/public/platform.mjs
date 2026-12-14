@@ -7,8 +7,9 @@ export function createDesktopDraftStore({storage=()=>globalThis.localStorage}={}
   if(blocked)throw Error(RECOVERY_ERROR);
   try{const raw=storage().getItem(DRAFT_KEY);if(raw===null)return null;const value=JSON.parse(raw);if(!value||typeof value!=='object'||Array.isArray(value)||typeof value.dirty!=='boolean'||!value.draft)throw Error('Invalid draft');cleanState(value.draft);return value}catch{blocked=true;throw Error(RECOVERY_ERROR)}
  }
- function saveDraft(value){if(blocked)throw Error(RECOVERY_ERROR);cleanState(value.draft);storage().setItem(DRAFT_KEY,JSON.stringify(value))}
- return {loadDraft,saveDraft,recoveryBlocked:()=>blocked,rawDraft:()=>storage().getItem(DRAFT_KEY)};
+ function encodeDraft(value){cleanState(value.draft);return JSON.stringify(value)}
+ function saveDraft(value){if(blocked)throw Error(RECOVERY_ERROR);storage().setItem(DRAFT_KEY,encodeDraft(value))}
+ return {loadDraft,saveDraft,encodeDraft,recoveryBlocked:()=>blocked,rawDraft:()=>storage().getItem(DRAFT_KEY)};
 }
 const drafts=createDesktopDraftStore();
 function configure(){
@@ -21,7 +22,7 @@ export default {
  desktop:true, twitch:true, application:'KappaDex Live', initial:defaults, configure,
  request:(url,options)=>fetch(url,options),events:(broadcast=false)=>new EventSource('/api/events'+(broadcast?'?broadcast=1':'')),
  outputUrl:scene=>location.origin+'/overlay'+(scene?'?scene='+encodeURIComponent(scene):''),
- loadDraft:drafts.loadDraft, saveDraft:drafts.saveDraft, recoveryBlocked:drafts.recoveryBlocked,
+ loadDraft:drafts.loadDraft, saveDraft:drafts.saveDraft, encodeDraft:drafts.encodeDraft, rawDraft:drafts.rawDraft, recoveryBlocked:drafts.recoveryBlocked,
  connection:online=>online?'Local server connected':'Disconnected',publishLabel:'Publish output',publishedLabel:'Published output',
  profileLimit:'12 named profiles, 5 checkpoints max'
 };

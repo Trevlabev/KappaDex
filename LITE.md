@@ -1,3 +1,6 @@
+## Link Convergence 05 candidate — 2026-12-13 ET
+Shared frontend/model/parser/transaction source and generated output synchronized: 88 canonical files, zero drift. Existing browser adapter storage version and recovery retained; synthetic import/reconciliation tests preserve published state and reject external draft changes. Actual Windows headless Desktop and Lite browser suites passed on owner PC with exact 63 candidate-file fingerprints. Pending hosted exact candidate checks and main deployment; no claim of native per-process capture, native file picker IPC or real-time game events. Browser file permission/manual refresh remains the supported candidate mechanism.
+
 ## KD-10B checkpoint capacity correction — 2026-12-13 ET
 Recovered 3aea091 shared Rejuvenation candidate remains outside main. Private patch updates canonical rejuv-intelligence and byte-identical generated module; 224/224 standalone runtime and exact replay, full generator/browser checks pending on complete checkout. Browser Link requires explicit local file permission/manual refresh; no claim of live telemetry or native process capture in Lite. Existing published/draft boundary unchanged.
 

@@ -1,3 +1,4 @@
+import {rehearseLink} from './link-browser-rehearsal.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';import http from 'node:http';import {spawn} from 'node:child_process';import {readFile,mkdtemp,rm,mkdir,writeFile} from 'node:fs/promises';import {fileURLToPath} from 'node:url';import path from 'node:path';import os from 'node:os';
 import {createLoopbackReceiver} from '../relay-loopback.mjs';
@@ -14,7 +15,7 @@ const child=spawn(process.execPath,['server.mjs'],{cwd:new URL('..',import.meta.
 let browser;
 try{
  for(let i=0;i<100;i++){if(child.exitCode!==null)throw Error('Desktop server exited');try{if((await fetch(desktopURL+'/api/state')).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
- browser=await chromium.launch({headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});const context=await browser.newContext({viewport:{width:1366,height:768},reducedMotion:'no-preference'});
+ browser=await chromium.launch({headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});await rehearseLink(browser,base+'/lite/',{lite:true});const context=await browser.newContext({viewport:{width:1366,height:768},reducedMotion:'no-preference'});
  const legacy=initial(),published=initial();legacy.title='Synthetic parity adventure';legacy.party[0].name='Draft creature';legacy.journal=[{text:'Private migration note',at:''}];legacy.encounterLog=[{area:'Route 1',species:'Draft creature',outcome:'Caught',at:''}];published.party[0].name='Published creature';
  const oldDraft=JSON.stringify(legacy),oldLive=JSON.stringify(published);
  await context.addInitScript(({base,oldDraft,oldLive,keys})=>{if(location.origin===base&&localStorage.getItem(keys[0])===null){localStorage.setItem(keys[0],oldDraft);localStorage.setItem(keys[1],oldLive)}},{base,oldDraft,oldLive,keys:[LEGACY_DRAFT,LEGACY_LIVE]});

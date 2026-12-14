@@ -82,3 +82,8 @@ console.log('Lite adapter: legacy recovery, revision conflict, quota, private ou
  const s=initial();s.adventureEvents=[{id:'e1',pokemonId:'p1',name:'Fixture',kind:'party-entry',level:'5'},{id:'e2',pokemonId:'p1',name:'Fixture',kind:'deposited'}];s.encounterLog=[{area:'Private route',species:'Fixture',outcome:'Seen',at:''}];
  assert.equal(historicalPartyEvidence(s,'e1').members[0].slot,null);assert.equal(historicalPartyEvidence(s,'e1').complete,false);assert.deepEqual(historicalPartyEvidence(s,'e2').members,[]);assert.equal(encounterStatistics(s).areas[0].total,1);console.log('Lite historical membership evidence and encounter statistics passed');
 }
+
+// Run the actual private Link transaction against both canonical storage adapters.
+const {execFileSync}=await import('node:child_process');
+const {fileURLToPath}=await import('node:url');
+execFileSync(process.execPath,['--test',fileURLToPath(new URL('../standalone/tests/link-private-adapter.mjs',import.meta.url))],{stdio:'inherit'});

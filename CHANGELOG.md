@@ -1,3 +1,6 @@
+## KD-10A/B/C Link Convergence 05 — candidate, 2026-12-13 ET
+Recover shared Link interface, bounded inert parser, identity-aware private reconciliation, 50-box PC, observation history and optional game evidence footer; stabilize file-handle observation with two SHA256 content checks; use a common revision-guarded draft transaction across Desktop/Lite. Preserve current native A/V and manual workflows. Windows browser and local runtime/state evidence passed; pending existing hosted qualification and main publication. No native Link IPC or automatic capture effect activation.
+
 ## KD-10B private draft transaction — 2026-12-13 ET
 Add inactive revision-guarded private-draft transaction using existing store/reconciliation contracts; reject conflicting edits, pending effects and oversized writes, verify saved bytes before installing, fail closed on uncertain results. Extend Windows regression coverage without changing shipping or publishing paths.
 

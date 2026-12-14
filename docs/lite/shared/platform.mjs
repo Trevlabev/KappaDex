@@ -26,10 +26,11 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
    return {draft,dirty:JSON.stringify(draft)!==JSON.stringify(live.state),baseRevision:live.revision,baseFingerprint:fingerprint(live.state)};
   }catch(e){blocked=true;throw Error('Saved project needs recovery. Original storage is retained; export recovery data before resetting anything.')}
  }
+ function encodeDraft(value){return encode({version:2,...value,draft:cleanState(value.draft)})}
  function saveDraft(value){
   if(blocked)throw Error('Recovery required');
   const store=storage();if(store.getItem(DRAFT)!==draftObserved)throw Error('Another tab changed the draft; export your work before reloading.');
-  const raw=encode({version:2,...value,draft:cleanState(value.draft)});store.setItem(DRAFT,raw);draftObserved=raw;
+  const raw=encodeDraft(value);store.setItem(DRAFT,raw);draftObserved=raw;
  }
  function readProfiles(){
   const raw=storage().getItem(PROFILES);if(raw===null)return [];
@@ -92,7 +93,7 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
   const info=document.createElement('p');info.textContent='Same-browser output. Optional Twitch connects directly in this browser. Native OBS scene management and native encoding remain Windows capabilities. ';const link=document.createElement('a');link.href='../download/';link.textContent='Get KappaDex Live';info.append(link);setup.append(info);
   const b=document.createElement('button');b.type='button';b.textContent='Export raw recovery data';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(recovery(),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='kappadex-lite-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};setup.append(b);
  }
- return {desktop:false,twitch:true,application:'KappaDex Lite',initial,configure,request,events,loadDraft,saveDraft,recovery,recoveryBlocked:()=>blocked,
+ return {desktop:false,twitch:true,application:'KappaDex Lite',initial,configure,request,events,loadDraft,saveDraft,encodeDraft,rawDraft:()=>storage().getItem(DRAFT),recovery,recoveryBlocked:()=>blocked,
  outputUrl:scene=>{const u=new URL('../overlay.html',import.meta.url);if(scene)u.searchParams.set('scene',scene);return u.href},
  connection:online=>online?'Browser storage ready':'Storage unavailable',publishLabel:'Publish locally',publishedLabel:'Published to browser output',profileLimit:'12 named profiles max · browser quota applies'};
 }

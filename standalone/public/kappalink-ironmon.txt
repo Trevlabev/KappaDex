@@ -1,0 +1,25 @@
+KappaLink — manual Ironmon observation bridge (KD-LINK-01/02)
+
+Prerequisite: independently installed, running Ironmon Tracker in a supported
+mGBA or BizHawk game. This bridge is a small, read-only Lua module written against
+Ironmon Tracker at 41e671124fbc1e944480adfe62fc62dac26fd5b8. See the upstream
+license: ironmon-LICENSE.txt. It is not a replacement for the tracker.
+
+In a Lua execution context that already has Tracker, TrackerAPI and GameSettings
+loaded, manually load the reviewed bridge with dofile (use your actual path):
+
+  local snapshot = dofile("C:/your/path/kappalink-ironmon.lua")
+  local json = snapshot("your exact game version or ROM hash")
+  print(json)
+
+Save the resulting single JSON object to a new .json file using a local text
+editor. In KappaDex, open Adventure, expand KappaLink, and select the file.
+The importer displays a six-slot comparison; it does not write the game,
+modify adventure state, automatically assign identities or publish effects.
+If the emulator lacks a suitable interactive context, do not modify its
+installation to force this bridge to run. Integration with an actual tracker
+session is not qualified yet. Pokémon Rejuvenation is not supported by this
+bridge. The modern National Dex reference is separate from game-specific types.
+
+Never export another user's game state without permission. No raw save, ROM,
+trainer identifier, enemy data, network access or private library is required.
