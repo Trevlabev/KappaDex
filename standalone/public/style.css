@@ -1352,3 +1352,22 @@ body:not(.overlay):has(> #workspace-nav) .kd-scene-map>[data-region=header],body
 @media(max-width:440px){body:not(.overlay):has(> #workspace-nav) .kd-collection-filters{grid-template-columns:1fr}body:not(.overlay):has(> #workspace-nav) #discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body:not(.overlay):has(> #workspace-nav) #kd-journey-facts>div{padding:5px}body:not(.overlay):has(> #workspace-nav) #kd-journey-facts strong{font-size:18px}}
 body:not(.overlay):has(> #workspace-nav)[data-workspace=live][data-focus-play=true] #kd-live-actions .kd-action-secondary{display:none}
 body:not(.overlay):has(> #workspace-nav)[data-workspace=live][data-focus-play=true][data-live-tool=capture] #quick-start :is(.kd-secondary-label,.quick-start-actions){display:none}
+
+/* Workspace personalization and private readiness/biography. */
+body:not(.overlay):has(> #workspace-nav) .kd-readiness{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid var(--kd-ex-border);border-radius:10px;background:var(--kd-ex-paper)}
+body:not(.overlay):has(> #workspace-nav) .kd-readiness :is(h4,p){margin:0;color:var(--kd-ex-ink);overflow-wrap:anywhere}
+body:not(.overlay):has(> #workspace-nav) #kd-readiness-checklist{display:grid;gap:5px}
+body:not(.overlay):has(> #workspace-nav) #kd-readiness-checklist label{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 3px;font-size:12px;line-height:1.4}
+body:not(.overlay):has(> #workspace-nav) #kd-readiness-checklist input{flex:0 0 auto;min-width:18px;min-height:18px;accent-color:var(--kd-ex-green)}
+body:not(.overlay):has(> #workspace-nav) .kd-readiness :is(button,select){min-height:44px}
+body:not(.overlay):has(> #workspace-nav) .kd-biography-card{display:grid;gap:8px;border:1px solid var(--kd-ex-border);background:var(--kd-ex-paper);border-radius:9px;padding:10px;overflow-wrap:anywhere}
+body:not(.overlay):has(> #workspace-nav) .kd-biography-card :is(h4,h5,p,dl,ol){margin:0;color:var(--kd-ex-ink)}
+body:not(.overlay):has(> #workspace-nav) .kd-biography-card dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+body:not(.overlay):has(> #workspace-nav) .kd-biography-card dl>div{padding:7px;background:#e5ede1;border-radius:5px;min-width:0}
+body:not(.overlay):has(> #workspace-nav) .kd-biography-card dt{font-size:11px;color:var(--kd-ex-muted)}
+body:not(.overlay):has(> #workspace-nav) .kd-biography-card dd{font-size:18px;font-weight:700;margin:2px 0 0;color:var(--kd-ex-ink)}
+body:not(.overlay):has(> #workspace-nav)[data-workspace-density=compact] #discovery-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,125px),1fr));gap:5px}
+body:not(.overlay):has(> #workspace-nav)[data-workspace-density=compact] #discovery-grid .discovery-card{padding:5px;gap:4px}
+body:not(.overlay):has(> #workspace-nav)[data-workspace-density=compact] #discovery-grid .discovery-art{height:58px;min-height:58px}
+body:not(.overlay):has(> #workspace-nav)[data-workspace-density=compact] .kd-experience-group{margin-block:3px}
+@media(max-width:440px){body:not(.overlay):has(> #workspace-nav)[data-workspace-density=compact] #discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

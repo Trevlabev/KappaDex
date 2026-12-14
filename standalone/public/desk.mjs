@@ -1,4 +1,5 @@
 import {mountComponents} from './component-panel.mjs';
+import {workspacePreferences} from './workspace-preferences.mjs';
 import {celebrate,motionClipStatus,readMotionClip,saveMotionClip,removeMotionClip} from './effects.mjs';
 import {inspectMotionPackage,extractMotionClip,sha256} from './motion-package.mjs';
 import platform from './platform.mjs';
@@ -10,7 +11,15 @@ export function mountDesk(api){
  let active='party',aliases={},lastParty='',profileEntries=[],profileBusy=false;try{aliases=JSON.parse(localStorage.getItem('kd-form-labels')||'{}')||{}}catch{}
  function setInspector(open){document.body.dataset.inspector=open?'open':'closed';$('inspector-toggle').setAttribute('aria-expanded',String(open))}
  $('inspector-toggle').onclick=()=>setInspector(document.body.dataset.inspector==='closed');
+ function applyWorkspaceDisplay(){const prefs=workspacePreferences.get();$('inspector-width').value=String(prefs.width);document.body.style.setProperty('--inspector-size',prefs.width+'px');document.body.dataset.workspaceDensity=prefs.density;$('kd-workspace-density').value=prefs.density;$('kd-preference-status').textContent=workspacePreferences.available()?'Display preferences are local to this device/browser.':'Preferences are in memory only; browser storage is unavailable.';api.applyWorkspaceDisplay?.(prefs)}
  $('inspector-width').oninput=e=>document.body.style.setProperty('--inspector-size',e.target.value+'px');
+ $('inspector-width').onchange=e=>{workspacePreferences.set({width:Number(e.target.value)});applyWorkspaceDisplay()};
+ $('kd-workspace-density').onchange=e=>{workspacePreferences.set({density:e.target.value});applyWorkspaceDisplay()};
+ $('kd-reset-workspace').onclick=()=>{workspacePreferences.resetDisplay();applyWorkspaceDisplay()};
+ function renderReadiness(){const {readiness}=workspacePreferences.get();for(const input of $('kd-readiness-checklist').querySelectorAll('[data-readiness]'))input.checked=readiness[input.dataset.readiness];const count=Object.values(readiness).filter(Boolean).length;$('kd-readiness-progress').textContent=count+' of 4 personally checked · '+(workspacePreferences.available()?'saved on this device':'session only')+'. Not an automated hardware check.';}
+ $('kd-readiness-checklist').onchange=e=>{const key=e.target.dataset.readiness;if(!key)return;workspacePreferences.set({readiness:{...workspacePreferences.get().readiness,[key]:e.target.checked}});renderReadiness()};
+ $('kd-readiness-reset').onclick=()=>{workspacePreferences.resetReadiness();renderReadiness()};
+ applyWorkspaceDisplay();renderReadiness();
  function tab(name,reveal=true,focusKey='all'){if(reveal)liveTool=focusKey;if((!platform.desktop&&name==='obs')||(!platform.twitch&&name==='twitch'))name='party';active=name;const settings=['style','components','obs','twitch','project','setup','sprites','popups'].includes(name);document.body.dataset.settings=settings?'open':'closed';const workspace=['style','components','sprites','popups','project'].includes(name)?'design':name==='adventure'?'archive':'live';const workspaceChanged=document.body.dataset.workspace!==workspace;if(reveal)setInspector(true);document.body.dataset.workspace=workspace;const titles={design:'Studio',live:'Play',archive:'Adventure'};$('workspace-title').textContent=titles[workspace];$('workspace-kicker').textContent={design:'COMPOSITION / PREPARE',live:'OPERATOR / BROADCAST',archive:'JOURNAL / PRIVATE'}[workspace];document.querySelectorAll('#workspace-nav [data-workspace]').forEach(b=>{const on=settings?b.dataset.workspace==='design':b.dataset.workspace===workspace;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});document.querySelectorAll('[data-workspaces]').forEach(e=>e.hidden=!e.dataset.workspaces.split(' ').includes(workspace));$('quick-start').hidden=settings||workspace!=='live';document.querySelectorAll('[data-desk]').forEach(e=>e.hidden=e.dataset.desk!==name);document.querySelectorAll('[data-tab]').forEach(e=>{const t=e.dataset.tab,allowed=(t!=='obs'||platform.desktop)&&(t!=='twitch'||platform.twitch);e.hidden=!allowed||!(settings?['style','components','obs','twitch','project','setup','sprites','popups'].includes(t):workspace==='archive'?t==='adventure':['party','artwork','poll'].includes(t));e.classList.toggle('active',e.dataset.tab===name);e.setAttribute('aria-pressed',String(e.dataset.tab===name))});applyToolVisibility(workspace,settings);if(workspaceChanged){document.querySelector('main > .left')?.scrollTo(0,0);$('inspector').scrollTo(0,0)}api.workspaceChanged?.();if(name==='setup')refreshSetup();if(name==='components')components.sync();if(name==='popups')syncPopupSettings()}
  $('workspace-nav').onclick=e=>{const k=e.target.closest('[data-workspace]')?.dataset.workspace;if(k)tab({design:'style',live:'party',archive:'adventure'}[k],true,k==='live'?'capture':'all')};
  // UI Overhaul 01: presentation-only navigation; no adventure commands.
@@ -109,7 +118,7 @@ export function mountDesk(api){
  $('setup-refresh').onclick=refreshSetup;$('setup-artwork').onclick=()=>tab('artwork');$('setup-obs').onclick=()=>tab('obs');$('setup-project').onclick=()=>tab('project');
  try{$('setup-rehearsed').checked=localStorage.getItem('kd-rehearsed-v1')==='yes'}catch{}
  $('setup-rehearsed').onchange=e=>{try{localStorage.setItem('kd-rehearsed-v1',e.target.checked?'yes':'no')}catch{}};
- $('setup-done').onclick=()=>{try{localStorage.setItem('kd-setup-seen-v1','yes')}catch{}$('first-run-setup').hidden=true;tab('party')};
+ $('setup-done').onclick=()=>{try{localStorage.setItem('kd-setup-seen-v1','yes')}catch{}$('first-run-setup').textContent='Setup & preferences';tab('party',true,'capture')};
  $('setup-diagnostics').onclick=async()=>{const v=await refreshSetup();const data={format:'kappadex-diagnostics',version:1,application:v?.application||'KappaDex Live',appVersion:v?.version||null,runtime:v?.runtime||null,connected:!!v,libraryReady:!!v?.libraryReady,libraryLoading:!!v?.libraryLoading,speciesCount:v?.speciesCount||0,variantCount:v?.variantCount||0,viewport:{width:innerWidth,height:innerHeight},rehearsalSelfReported:$('setup-rehearsed').checked};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=element('a');a.href=url;a.download='kappadex-diagnostics.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('setup-result').textContent='Diagnostics exported; no private project content included.'};
  const components=mountComponents(api);
  let adding=false,healthBusy=false;
@@ -164,6 +173,6 @@ export function mountDesk(api){
  function composePopup(send=false){const slot=$('popup-live-slot').value,name=$('popup-live-name').value.trim()||(slot!==''?get().party[Number(slot)]?.name:'');if(api.queueCatch(name,$('popup-live-kind').value,slot!==''&&get().party[Number(slot)]?.name===name?get().party[Number(slot)]:null)){syncPopupComposer();if(send)api.publishNow()}}$('popup-live-queue').onclick=()=>composePopup();$('popup-live-send').onclick=()=>composePopup(true);
  $('popup-live-cancel').onclick=()=>{api.cancelPopup();syncPopupComposer()};
  function sync(){quick();decor();encounter();poll();components.sync();syncPopupSettings();tab(active,false)}
- try{$('first-run-setup').hidden=localStorage.getItem('kd-setup-seen-v1')==='yes'}catch{$('first-run-setup').hidden=false} $('first-run-setup').onclick=()=>tab('setup');
+ try{if(localStorage.getItem('kd-setup-seen-v1')==='yes')$('first-run-setup').textContent='Setup & preferences'}catch{} $('first-run-setup').hidden=false;$('first-run-setup').onclick=()=>{tab('setup');jumpTo(document.querySelector('[data-desk=setup]'))};
  tab(active,true,'capture');profiles();return{tab,focusLiveTool,quick,gallery,alias,saveAlias,sync,profiles}
 }
