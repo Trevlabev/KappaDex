@@ -1513,3 +1513,49 @@ body:not(.overlay):has(> #workspace-nav) #quick-start button#quick-catch-live.pr
 body:not(.overlay):has(> #workspace-nav) #quick-start button#quick-catch-live.primary:hover:not(:disabled):not(#stage *){background:#edf6f1;color:#10543e;border-color:#10543e}
 body:not(.overlay):has(> #workspace-nav) header #twitch-setup .kd-twitch-icon{color:#e0c8ff}
 body:not(.overlay):has(> #workspace-nav) .save-tools{background:#f2f4f9;border-color:var(--operator-line);border-radius:10px}
+
+/* Trainer's Desktop candidate: original storage presentation and private operator dock. */
+#kd-trainer-box[hidden],#kd-twitch-dock[hidden],#kd-pc-grid article[hidden],#kd-pc-grid label[hidden]{display:none!important}
+#kd-trainer-box{min-width:0;display:grid;gap:8px;padding:8px;border:1px solid #759992;border-radius:12px;background:repeating-linear-gradient(135deg,transparent 0 30px,#fff2 30px 32px),linear-gradient(145deg,#e0efe6,#b2d6d0);color:#203d39}
+#kd-trainer-box h4{margin:0;padding:8px;text-align:center;background:#f6faf7;border:1px solid #759992;border-radius:8px;color:#203d39}
+#kd-trainer-box .kd-trainer-hint{font-size:12px;margin:0;color:#203d39}
+#kd-trainer-party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#kd-trainer-party button{min-width:0;min-height:36px;padding:4px;white-space:normal;overflow-wrap:anywhere;background:#f6faf7;color:#203d39;border:1px solid #759992}
+#kd-trainer-party button[aria-pressed=true]{outline:2px solid #504884;outline-offset:-2px;background:#e8e3fa}
+#kd-trainer-cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;min-width:0}
+#kd-trainer-cells .kd-trainer-cell{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-width:0;aspect-ratio:1;min-height:0;overflow:hidden;padding:2px;background:#f6faf7aa;color:#203d39;border:1px solid #759992;border-radius:6px;box-sizing:border-box}
+#kd-trainer-cells button[aria-pressed=true]{background:#f7f4ff;outline:2px solid #504884;outline-offset:-2px}
+#kd-trainer-cells button:focus-visible,#kd-trainer-party button:focus-visible{outline:3px solid #312868;outline-offset:-3px}
+#kd-trainer-cells .kd-trainer-empty{color:#47756c;font-size:20px}
+#kd-trainer-cells .kd-pc-art{width:100%;height:auto;aspect-ratio:1;max-width:58px;max-height:58px;flex:1;min-height:0}
+#kd-trainer-cells .kd-pc-art.strip img{width:200%;max-width:none;max-height:100%}
+#kd-trainer-cells .kd-trainer-name{display:block;max-width:100%;font-size:clamp(8px,1vw,10px);line-height:1.1;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#kd-trainer-cells .kd-trainer-fallback{font-size:clamp(16px,3vw,26px)}
+#kd-pc-grid[data-trainer-compact=true]{grid-template-columns:minmax(0,1fr)!important}
+#kd-pc-grid[data-trainer-compact=true] .kd-pc-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;text-align:left;gap:6px}
+#kd-pc-grid[data-trainer-compact=true] .kd-pc-card :is(button,select){min-width:0;width:100%}
+#kd-twitch-dock{display:grid;gap:6px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);margin-block:4px}
+#kd-twitch-dock-controls,#kd-twitch-dock .kd-twitch-dock-controls{display:flex;gap:4px;flex-wrap:wrap}
+#kd-twitch-dock #kd-private-chat{min-width:0;margin:0;padding:0}
+#kd-twitch-dock #kd-private-chat h4{margin:0;color:inherit}
+#kd-twitch-dock #kd-private-chat>p{font-size:12px;overflow-wrap:anywhere}
+#kd-twitch-dock #kd-chat-messages{max-height:clamp(180px,38vh,440px);overflow:auto;overscroll-behavior:contain;min-width:0}
+#kd-twitch-dock #kd-chat-messages .kd-history-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;padding:6px 2px}
+#kd-twitch-dock #kd-chat-messages .kd-history-row button{font-size:10px;padding:4px;min-height:28px}
+#kd-twitch-dock #kd-chat-messages .kd-timeline-copy{min-width:0;overflow-wrap:anywhere}
+#kd-chat-dock-toggle[aria-pressed=true]{outline:2px solid #7460a5;outline-offset:-2px}
+
+/* Trainer's Desktop compact-board refinement: bound desktop cells and keep bulk actions in list view. */
+#kd-pc{min-width:0;container:kd-trainer-pc / inline-size}
+#kd-trainer-box{width:100%;max-width:620px;box-sizing:border-box;justify-self:center}
+#kd-trainer-cells{width:min(100%,420px);justify-self:center}
+#kd-trainer-party{width:min(100%,420px);justify-self:center}
+#kd-pc-grid[data-trainer-compact=true]{width:100%;max-width:620px;justify-self:center}
+#kd-pc:has(#kd-pc-grid[data-trainer-compact=true])>.kd-pc-controls:has(#kd-pc-bulk-box){display:none}
+@container kd-trainer-pc (min-width:600px){
+ #kd-trainer-box{grid-template-columns:minmax(0,140px) minmax(0,420px);align-items:start;justify-content:center}
+ #kd-trainer-box>:is(h4,.kd-trainer-hint){grid-column:1/-1}
+ #kd-trainer-party{grid-template-columns:minmax(0,1fr);align-content:start;width:100%;gap:6px}
+ #kd-trainer-party button{min-height:44px}
+ #kd-trainer-cells{width:100%}
+}

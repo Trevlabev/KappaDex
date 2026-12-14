@@ -1,3 +1,7 @@
+## 2026-12-14 — Trainer's Desktop (owner direction)
+
+KD-ADV-05 / KD-11F: present the PC as a game-inspired 6×5 box with visible empty cells, accessible party destinations, individual contextual actions and reversible list/bulk management. Keep the full grid compact at desktop widths. Display-order cells do not imply saved positions; persistent cell placement and drag/drop are subsequent backward-compatible work. KD-TWI-02 / KD-09B3: make read-only private Twitch chat reachable within the operator workspace, retaining one reader, explicit authorization and moderation synchronization, independent of public chat projection. No automatic output action. Desktop/Lite shared frontend; actual account and hardware acceptance remain separate.
+
 ## 2026-12-14 — Workspace personalization and private creator readiness (qualified)
 
 - Exact candidate `0ea9bdd4400f7d13dbf857c6c2c1f4d7f25b1d3b`, tree `1f78f9176913445b4471574a73171cb530ce55a1`, PR #32; test merge `fa9164aaf2f827a5ce2e8d7240f4e15b21b2b96e` matches tree. Previous canonical main `b66a8a9da57746b7b36c803be7c306697673bdd7` all five main workflows passed (49218876968, 49218877054, 49218876958, 49218877006, 49218875096).
