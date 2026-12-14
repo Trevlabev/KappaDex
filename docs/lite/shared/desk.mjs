@@ -1,3 +1,4 @@
+import {matchedVisualTypes} from './link-evidence.mjs';
 import {mountComponents} from './component-panel.mjs';
 import {workspacePreferences} from './workspace-preferences.mjs';
 import {celebrate,motionClipStatus,readMotionClip,saveMotionClip,removeMotionClip} from './effects.mjs';
@@ -35,9 +36,9 @@ export function mountDesk(api){
  function button(text,fn){const b=element('button',text);b.type='button';b.onclick=fn;return b}
  function quick(){
   syncPopupComposer();
-  const roster=get().party,selected=Math.max(0,Math.min(5,api.getActiveSlot()));
+  const state=get(),roster=state.party,selected=Math.max(0,Math.min(5,api.getActiveSlot()));
   $('quick-party-count').textContent=roster.filter(p=>p.name||p.nickname||p.image).length+' / 6';
-  const fingerprint=JSON.stringify([roster,selected]);if(fingerprint===lastParty)return;lastParty=fingerprint;
+  const fingerprint=JSON.stringify([roster,selected,roster.map(p=>matchedVisualTypes(state,p))]);if(fingerprint===lastParty)return;lastParty=fingerprint;
   const root=$('quick-party'),context=$('kd-party-context'),focus=document.activeElement?.dataset?.quickKey;
   root.replaceChildren();context.replaceChildren();
   roster.forEach((p,i)=>{
@@ -45,7 +46,7 @@ export function mountDesk(api){
    const edit=button('',()=>api.editSlot(i));edit.className='quick-edit';edit.dataset.quickKey=i+':edit';
    edit.setAttribute('aria-label','Edit slot '+(i+1));edit.setAttribute('aria-pressed',String(i===selected));
    card.dataset.occupied=String(!!(p.name||p.nickname||p.image));card.dataset.selected=String(i===selected);
-   const art=element('span',undefined,'quick-art');
+   const art=element('span',undefined,'quick-art');const visual=matchedVisualTypes(state,p);if(visual.length){card.dataset.amObservedType=visual[0];art.title='Last accepted observed types: '+visual.join(' / ');edit.setAttribute('aria-description','Last accepted observed types: '+visual.join(' / '))}
    if(p.image){const im=element('img');im.src=p.image;im.alt='';if(p.artFrames===2)im.className='strip';art.append(im)}else art.textContent=card.dataset.occupied==='true'?'◉':'+';
    const meta=element('span',undefined,'quick-meta');
    meta.append(element('strong',p.nickname||p.name||'Open slot'),element('small',[p.shiny?'Shiny':'',p.level?'Lv. '+p.level:'Slot '+(i+1),p.name&&p.status!=='Healthy'?p.status:''].filter(Boolean).join(' · ')));

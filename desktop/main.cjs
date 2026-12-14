@@ -164,7 +164,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     await main.loadURL(origin+'/');
     await waitMain("document.querySelector('#connection')?.textContent==='Local server connected'&&document.body.dataset.draft==='dirty'&&document.querySelector('#quick-party')?.textContent.includes('SYNTHETIC')",'Native Link draft did not recover after reload');
     if(await mainEval("JSON.parse(localStorage.getItem('kappadex-draft-v1'))?.draft?.linkEvidence?.history?.length")!==1)throw Error('Native Link history was not retained');
-    result.frontendBuild=await mainEval("import('/diagnostics.mjs').then(m=>m.FRONTEND_BUILD)");if(result.frontendBuild!=='kd-workspace-20261214.1')throw Error('Candidate frontend identity mismatch');result.nativeLinkVerified=true;trace('Native Link private import, acknowledgement, unchanged read, publication isolation and reload verified');
+    result.frontendBuild=await mainEval("import('/diagnostics.mjs').then(m=>m.FRONTEND_BUILD)");if(result.frontendBuild!=='kd-adventure-modern-20261214.1')throw Error('Candidate frontend identity mismatch');result.nativeLinkVerified=true;trace('Native Link private import, acknowledgement, unchanged read, publication isolation and reload verified');
    }finally{nativeLink.dispose();syntheticLinkFile=null}
    result.trace=testTrace;
    console.log('PASS native H.264/AAC Matroska program recording '+bytes.length+' bytes');
