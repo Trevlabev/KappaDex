@@ -18,7 +18,7 @@ function markerControls(controls,ledger,prefix){const input=document.createEleme
 export function mountLocalOutput({desktop,stage}){
  const hash=location.hash.match(/^#local-media=([0-9a-f-]{36})$/i);if(!hash||!window.opener)return{attach(){},native:false};
  const native=!!window.kdStudio;const idle=mountIdleMedia(stage,{nativeProgram:native});const token=hash[1],owner=window.opener,tracks={camera:null,game:null,audio:null,nativeAudio:[],gameAudioLoopback:false};let audioEnabled=false,audioTrack=null,audioAttempt=0;window.kdLocalOutputInstance=crypto.randomUUID();
- const controls=document.createElement('div');controls.className='local-output-controls';const button=document.createElement('button');button.type='button';button.id='kd-headphone-monitor';const monitorOn=native?'Enable headphone monitoring':'Enable output audio',monitorOff=native?'Mute headphone monitoring':'Mute output audio';button.textContent=monitorOn;button.title=native?'Local listening only; does not mute the native broadcast or recording. Leave off when listening to the game directly.':'Enable sound in this shared output tab';const label=document.createElement('span');label.textContent='Local media output · audio off';const clean=document.createElement('button');clean.type='button';clean.id='kd-output-clean';clean.textContent='Clean output';clean.title='Hide operator controls; press H or use the Control Room to restore them';clean.setAttribute('aria-keyshortcuts','H');clean.onclick=()=>window.kdSetOutputView?.('clean');controls.append(label,button,clean);document.body.append(controls);
+ const controls=document.createElement('div');controls.className='local-output-controls';const button=document.createElement('button');button.type='button';button.id='kd-headphone-monitor';const monitorOn=native?'Enable headphone monitoring':'Enable output audio',monitorOff=native?'Mute headphone monitoring':'Mute output audio';button.textContent=monitorOn;button.title=native?'Local listening only; does not mute the native broadcast or recording. Leave off when listening to the game directly.':desktop?'Enable sound in this shared output tab':'Local listening only for local recordings. Relay tests still require audible tab sharing.';const label=document.createElement('span');label.textContent='Local media output · audio off';const clean=document.createElement('button');clean.type='button';clean.id='kd-output-clean';clean.textContent='Clean output';clean.title='Hide operator controls; press H or use the Control Room to restore them';clean.setAttribute('aria-keyshortcuts','H');clean.onclick=()=>window.kdSetOutputView?.('clean');controls.append(label,button,clean);document.body.append(controls);
  const audio=document.createElement('audio');audio.autoplay=false;audio.muted=true;document.body.append(audio);
  function setAudio(){
   const holding=holdingScenes.includes(stage.dataset.scene);
@@ -33,24 +33,82 @@ export function mountLocalOutput({desktop,stage}){
  }
  button.onclick=()=>{if(button.disabled)return;audioEnabled=!audioEnabled;setAudio()};
  function attach(){for(const key of ['camera','game']){const region=stage.querySelector('[data-part='+key+']');if(!region)continue;const prior=region.querySelector('video[data-output-media]');const track=tracks[key];if(prior&&track?.readyState==='live'&&prior.srcObject?.getVideoTracks()[0]===track){region.dataset.localOutputMedia='active';if(native&&prior.paused)void prior.play().catch(()=>{});continue}if(prior){prior.srcObject=null;prior.remove()}if(!track||track.readyState!=='live'){delete region.dataset.localOutputMedia;continue}const el=document.createElement('video');el.dataset.outputMedia=key;el.className='local-output-video';el.autoplay=true;el.muted=true;el.playsInline=true;el.srcObject=new MediaStream([track]);region.dataset.localOutputMedia='active';region.prepend(el);void el.play().catch(()=>{if(el.isConnected&&el.parentElement===region)delete region.dataset.localOutputMedia})}idle.sync()}
- window.kdReceiveLocalMedia=(id,value)=>{if(id!==token||window.opener!==owner)return false;document.documentElement.dataset.cameraFit=value?.cameraFit==='cover'?'cover':'contain';for(const key of ['camera','game','audio']){const track=value?.[key];tracks[key]=track?.kind===(key==='audio'?'audio':'video')&&track.readyState==='live'?track:null}tracks.nativeAudio=native?uniqueNativeAudio(value?.nativeAudio):[];tracks.gameAudioLoopback=native&&value?.gameAudioLoopback===true;attach();setAudio();recording?.sceneChanged();if(!value){audioEnabled=false;audio.muted=true;button.textContent=monitorOn;label.textContent='Media disconnected · audio off'}return true};
+ window.kdReceiveLocalMedia=(id,value)=>{if(id!==token||window.opener!==owner)return false;document.documentElement.dataset.cameraFit=value?.cameraFit==='cover'?'cover':'contain';for(const key of ['camera','game','audio']){const track=value?.[key];tracks[key]=track?.kind===(key==='audio'?'audio':'video')&&track.readyState==='live'?track:null}tracks.nativeAudio=native?uniqueNativeAudio(value?.nativeAudio):[];tracks.gameAudioLoopback=native&&value?.gameAudioLoopback===true;attach();setAudio();recording?.sceneChanged();browserRecording?.sceneChanged();if(!value){audioEnabled=false;audio.muted=true;button.textContent=monitorOn;label.textContent='Media disconnected · audio off'}return true};
  window.kdLocalMediaHealth=()=>{const holding=holdingScenes.includes(stage.dataset.scene);return{receiver:window.kdLocalOutputInstance?.slice(0,8)||'',camera:trackHealth(tracks.camera,stage.querySelector('[data-output-media=camera]'),!!stage.querySelector('[data-part=camera]')),game:trackHealth(tracks.game,stage.querySelector('[data-output-media=game]'),!!stage.querySelector('[data-part=game]')),audio:holding?'suppressed by scene':!audioTrack||audioTrack.readyState!=='live'?'not shared':!audioEnabled?'not authorized':audio.muted||audio.paused?'muted or paused':'playing'}};
- const recording=mountRecording({stage,controls,tracks}),browserRecording=!desktop&&!window.kdStudio?mountBrowserRecording({stage,controls,owner}):null;setAudio();const monitor=setInterval(()=>{if(owner.closed){browserRecording?.dispose();for(const k of Object.keys(tracks))tracks[k]=k==='nativeAudio'?[]:null;attach();setAudio();recording?.sceneChanged();clearInterval(monitor)}else if(native)attach()},500);
- window.addEventListener('pagehide',()=>{idle.dispose();browserRecording?.dispose();clearInterval(monitor);delete window.kdReceiveLocalMedia;delete window.kdLocalOutputInstance;delete window.kdLocalMediaHealth;audio.srcObject=null;for(const v of stage.querySelectorAll('video'))v.srcObject=null});return{native:!!window.kdStudio,attach(){attach();setAudio();recording?.sceneChanged()}};
+ const recording=mountRecording({stage,controls,tracks}),browserRecording=!desktop&&!window.kdStudio?mountBrowserRecording({stage,controls,owner,audioIssue:()=>programAudioIssue({holding:holdingScenes.includes(stage.dataset.scene),track:audioTrack,enabled:audioEnabled,paused:audio.paused,muted:audio.muted,holdingAudio:stage.dataset.startingAudio}),programAudio:()=>resolveDirectProgramAudio(stage,tracks.audio)}):null;setAudio();const monitor=setInterval(()=>{if(owner.closed){browserRecording?.dispose();for(const k of Object.keys(tracks))tracks[k]=k==='nativeAudio'?[]:null;attach();setAudio();recording?.sceneChanged();clearInterval(monitor)}else if(native)attach()},500);
+ window.addEventListener('pagehide',()=>{idle.dispose();browserRecording?.dispose();clearInterval(monitor);delete window.kdReceiveLocalMedia;delete window.kdLocalOutputInstance;delete window.kdLocalMediaHealth;audio.srcObject=null;for(const v of stage.querySelectorAll('video'))v.srcObject=null});return{native:!!window.kdStudio,attach(){attach();setAudio();recording?.sceneChanged();browserRecording?.sceneChanged()}};
 }
 
+// An audio track can exist while its PCM is silent. Observe the selected capture
+// stream without playing it, changing permissions, or retaining samples.
+export function recordingAudioStatus({samples=0,peak=0,unavailable=false,interrupted=false}={}){
+ const signal=samples>0&&peak>=0.001?'signal detected':samples>0?'no signal detected':'not measured';
+ return {signal,samples,interrupted,peakDbfs:samples>0&&peak>0?Math.round(20*Math.log10(peak)*10)/10:null,unavailable:!!unavailable};
+}
+export function createRecordingAudioProbe(stream,{Audio=globalThis.AudioContext||globalThis.webkitAudioContext,context=null,closeContext=true}={}){
+ let ctx=context,inputs=[],samples=0,peak=0,unavailable=false,interrupted=false,closed=false;
+ try{ctx??=new Audio();if(!ctx)throw Error('Audio analysis unavailable');for(const track of stream.getAudioTracks()){
+  const source=ctx.createMediaStreamSource(new MediaStream([track])),analyser=ctx.createAnalyser();analyser.fftSize=2048;source.connect(analyser);inputs.push({track,source,analyser,data:new Float32Array(analyser.fftSize)});
+ }if(!inputs.length)unavailable=true;}catch{unavailable=true}
+ function sample(){if(closed||unavailable||ctx?.state!=='running')return;try{for(const x of inputs){if(x.track.readyState!=='live'||x.track.muted||!x.track.enabled){interrupted=true;continue}x.analyser.getFloatTimeDomainData(x.data);let framePeak=0;for(const v of x.data)if(Number.isFinite(v))framePeak=Math.max(framePeak,Math.abs(v));peak=Math.max(peak,framePeak);samples++;}}catch{unavailable=true}}
+ return {sample,interrupt(){interrupted=true},status(){return recordingAudioStatus({samples,peak,unavailable,interrupted})},close(){if(closed)return;closed=true;for(const x of inputs)try{x.source.disconnect();x.analyser.disconnect()}catch{}inputs=[];if(closeContext)try{void ctx?.close().catch(()=>{})}catch{}}};
+}
+export function programAudioIssue({holding=false,track=null,enabled=false,paused=true,muted=true,holdingAudio='off'}={}){
+ if(holding)return holdingAudio==='on'?'':'Scene music is not playing; game/mic audio is suppressed in holding scenes.';
+ if(!track||track.readyState!=='live')return 'No mixed game/mic audio is shared. In Control Room, connect an audio source and enable Allow mixed audio in local output.';
+ if(!enabled||muted||paused)return 'Program audio is off or blocked. Click Enable output audio and verify the mixer before recording.';
+ if(track.muted||!track.enabled)return 'The shared game/mic track is muted. Check the input and mixer.';
+ return '';
+}
+// The direct local-recorder bus borrows only the explicitly shared mixed input.
+// Holding scenes select their published media, never game/mic; no speaker output.
+export function resolveDirectProgramAudio(stage,track){
+ const scene=stage.dataset.scene;
+ if(holdingScenes.includes(scene)){
+  const video=['starting','intermission'].includes(scene)&&stage.dataset.startingMedia==='true'?stage.querySelector('video[data-starting-media]:not([hidden])'):null;
+  return {kind:video?'scene':'none',holding:true,video:video||null,track:null};
+ }
+ return {kind:track?.kind==='audio'&&track.readyState==='live'?'mixed':'none',holding:false,track:track?.kind==='audio'&&track.readyState==='live'?track:null,video:null};
+}
+export function directProgramIssue(input){
+ if(input?.kind==='mixed'&&input.track?.enabled&&!input.track.muted)return '';
+ if(input?.kind==='scene'&&typeof input.video?.captureStream==='function')return '';
+ return 'No authorized Program audio source is ready. Connect and share game/mic audio, or enable published scene media.';
+}
+// A stable, session-owned destination survives mute, source replacement and scene changes.
+// Captured scene tracks are owned; upstream game/mic tracks are borrowed and never stopped.
+export function createDirectProgramBus(ctx){
+ const destination=ctx.createMediaStreamDestination();let source=null,active=null,video=null,sceneStream=null,closed=false,interrupted=false,hadSource=false;
+ const output=destination.stream.getAudioTracks()[0];if(!output)throw Error('Program audio destination unavailable.');
+ // Keep the audio clock continuous even when every authorized source is absent or muted.
+ const clock=ctx.createConstantSource();clock.offset.value=0;clock.connect(destination);clock.start();
+ function disconnect(){try{source?.disconnect()}catch{}source=null;active=null;}
+ function clearScene(){for(const t of sceneStream?.getTracks()||[])t.stop();sceneStream=null;video=null;}
+ function sync(input){
+  if(closed)return;
+  if(input?.kind==='scene'&&input.video){
+   if(video!==input.video){disconnect();clearScene();video=input.video;try{sceneStream=video.captureStream()}catch{interrupted=true}}
+  }else if(video){disconnect();clearScene()}
+  const track=input?.kind==='mixed'?input.track:input?.kind==='scene'?sceneStream?.getAudioTracks().find(t=>t.readyState==='live'):null;
+  const usable=track?.kind==='audio'&&track.readyState==='live'&&track.enabled&&!track.muted;
+  if(!usable){if(hadSource&&(input?.kind!=='none'||!input?.holding))interrupted=true;disconnect();return;}
+  if(active===track)return;
+  disconnect();try{source=ctx.createMediaStreamSource(new MediaStream([track]));source.connect(destination);active=track;hadSource=true}catch{disconnect();interrupted=true}
+ }
+ return {track:output,sync,hasSource:()=>!!active,interrupted:()=>interrupted,close(){if(closed)return;closed=true;disconnect();clearScene();try{clock.stop();clock.disconnect()}catch{}output.stop();try{destination.disconnect()}catch{}}};
+}
 // Browser program-stream proof: explicitly selected, identity-verified self-tab only.
 // No relay, upload, Twitch credentials or persistent recording data.
-function mountBrowserRecording({stage,controls,owner}){
+function mountBrowserRecording({stage,controls,owner,audioIssue,programAudio}){
  const devices=navigator.mediaDevices,MAX_BYTES=64*1024*1024,MAX_MS=60000;
  const record=document.createElement('button'),status=document.createElement('span'),download=document.createElement('a');
- record.type='button';record.id='kd-browser-record';record.textContent='Record 60s test';record.title='Record this clean program tab and its shared tab audio locally. Select this tab and share tab audio. Stop with Escape or the Control Room.';
+ record.type='button';record.id='kd-browser-record';record.textContent='Record 60s test';record.title='Record this clean program tab with the authorized Program mix. Headphone monitoring is independent. Stop with Escape or the Control Room.';
  const relayButton=document.createElement('button');relayButton.type='button';relayButton.id='kd-browser-relay-test';relayButton.textContent='Local relay test';relayButton.title='Send verified program-tab WebM chunks to this localhost QA receiver only; no Twitch transmission.';relayButton.hidden=true;controls.append(relayButton);
  const relayKey=document.createElement('input');relayKey.type='password';relayKey.id='kd-twitch-test-key';relayKey.placeholder='Twitch stream key';relayKey.setAttribute('aria-label','Twitch bandwidth test stream key');relayKey.autocomplete='off';relayKey.maxLength=205;relayKey.hidden=true;controls.append(relayKey);let relayModeName='digest';
  status.id='kd-browser-record-status';status.setAttribute('role','status');download.id='kd-browser-record-download';download.textContent='Download test WebM';download.hidden=true;controls.append(record,status,download);
  const handle=window.kdLocalOutputInstance;let supported=false;
  try{if(typeof devices?.getDisplayMedia==='function'&&typeof devices.setCaptureHandleConfig==='function'&&typeof MediaRecorder==='function'){devices.setCaptureHandleConfig({handle,exposeOrigin:true,permittedOrigins:[location.origin]});supported=true}}catch{}
- let session=null,url='',saved=false,bytes=0,state='idle',priorView='monitor',disposed=false,lastMetrics=null,lastRelay=null;const markers=createRecordingMarkers(),syncMarkers=markerControls(controls,markers,'kd-browser');
+ let session=null,url='',saved=false,bytes=0,state='idle',priorView='monitor',disposed=false,lastMetrics=null,lastRelay=null,lastAudio=null,lastAudioRoute=null;const markers=createRecordingMarkers(),syncMarkers=markerControls(controls,markers,'kd-browser');
  function report(next,message){state=next;status.textContent=message;record.disabled=relayButton.disabled=!supported||disposed||!!session;document.documentElement.dataset.browserRecording=state}
  const stopTracks=stream=>{for(const track of stream?.getTracks()||[])track.stop()};
  const revoke=()=>{if(url)URL.revokeObjectURL(url);url='';download.hidden=true;download.removeAttribute('href');saved=false;bytes=0};
@@ -67,49 +125,61 @@ function mountBrowserRecording({stage,controls,owner}){
  }
  async function settle(x){
   if(session!==x||x.settling)return;x.settling=true;
-  clearTimeout(x.timer);clearInterval(x.identityTimer);
+  clearTimeout(x.timer);clearInterval(x.identityTimer);clearInterval(x.audioTimer);x.probe?.sample();lastAudio=x.probe?.status()??recordingAudioStatus({unavailable:true});lastAudioRoute=x.bus?'direct-program':x.transport?'tab-audio-relay':null;if(x.bus?.interrupted())lastAudio={...lastAudio,interrupted:true};x.probe?.close();x.bus?.close();try{if(x.audioContext?.state!=='closed')void x.audioContext?.close().catch(()=>{})}catch{}
   if(x.transport){try{if(x.discard)await x.transport.abort();else{const receipt=await x.transport.finish();const blob=new Blob(x.chunks),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');if(receipt.sha256!==hash||receipt.bytes!==blob.size)throw Error('Loopback integrity verification failed.');lastRelay={...receipt,verified:true};if(receipt.encoding||receipt.mode==='hosted-digest'){relayButton.hidden=true;relayKey.hidden=true;relayKey.value=''}}}catch(e){x.discard=true;x.message=String(e?.message||'Loopback failed.').slice(0,200);void x.transport.abort()}}
   if(session!==x)return;stopTracks(x.stream);session=null;restore();
   if(disposed)return;
   if(x.discard||!x.chunks.length){markers.cancel();syncMarkers();report('error',x.message||'No recording saved.');return}
   lastMetrics=recordingMetrics(x.size,performance.now()-x.started,x.settings,x.recorder.mimeType);const blob=new Blob(x.chunks,{type:x.recorder.mimeType||'video/webm'});if(!blob.size||blob.size>MAX_BYTES){markers.cancel();syncMarkers();report('error','Recording exceeded the local test size limit.');return}
   if(markers.active){try{markers.finish()}catch{markers.cancel()}}syncMarkers();revoke();url=URL.createObjectURL(blob);bytes=blob.size;download.href=url;download.download='KappaDex-program-test-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm';download.hidden=false;try{markers.associateMedia(download.download,blob.size)}catch{markers.cancel()}syncMarkers();
-  report('ready',(lastRelay?.mode==='hosted-twitch-test'?'Hosted Twitch test encoder completed · check Inspector for ingest health · ':lastRelay?.encoding?.mode==='twitch-bandwidth-test'?'Twitch test encoder completed · check Inspector for ingest health · ':lastRelay?.mode==='hosted-flv'?'Hosted FLV verified · temporary output deleted · ':lastRelay?.encoding?'Local FLV verified · H.264/AAC · ':lastRelay?.mode==='hosted-digest'?'Hosted transfer verified · '+lastRelay.chunks+' chunks · ':lastRelay?'Local relay verified · '+lastRelay.chunks+' chunks · ':'Test ready · ')+(bytes/1048576).toFixed(2)+' MiB · download in program monitor.');
+  report('ready',(lastRelay?.mode==='hosted-twitch-test'?'Hosted Twitch test encoder completed · check Inspector for ingest health · ':lastRelay?.encoding?.mode==='twitch-bandwidth-test'?'Twitch test encoder completed · check Inspector for ingest health · ':lastRelay?.mode==='hosted-flv'?'Hosted FLV verified · temporary output deleted · ':lastRelay?.encoding?'Local FLV verified · H.264/AAC · ':lastRelay?.mode==='hosted-digest'?'Hosted transfer verified · '+lastRelay.chunks+' chunks · ':lastRelay?'Local relay verified · '+lastRelay.chunks+' chunks · ':'Test ready · ')+(bytes/1048576).toFixed(2)+' MiB · download in program monitor. '+(lastAudio.signal==='signal detected'?'Captured input signal detected (not decoded-file verification).':lastAudio.signal==='no signal detected'?'WARNING: No audio signal detected; recording may be silent.':'WARNING: Audio signal not measured; verify playback.')+(lastAudio.interrupted?' Audio input was interrupted.':'')+(x.message?' '+x.message:''));
  }
  async function start(relayMode=false){
   if(!supported||disposed||session)return;
   if(!document.documentElement.dataset.revision){report('error','Wait for the published program to load.');return}
+  const issue=relayMode?audioIssue?.():directProgramIssue(programAudio?.());if(issue){if(relayMode){report('error',issue+' Enable audio before starting a relay test.');return}if(!confirm(issue+'\n\nRecord an intentionally silent test anyway?')){report('error',issue+' Recording not started.');return}}
   if(url&&!saved&&!confirm('Replace the unsaved local test recording?'))return;
-  let testKey=null;if(relayMode&&relayModeName==='twitch-test'){if(relayKey.value.length<13||!relayKey.value.startsWith('live_')||/[^A-Za-z0-9_]/.test(relayKey.value)){report('error','Enter your Twitch stream key in the password field.');return}if(!confirm('Send up to 60 seconds of this program video and audio to Twitch bandwidth-test ingest? Public viewing is disabled by the mandatory test flag. Check Twitch Inspector.'))return;testKey=relayKey.value;relayKey.value=''}else if(relayMode&&['hosted-digest','hosted-flv','hosted-twitch-test'].includes(relayModeName)){if(!/^[a-f0-9]{64}$/.test(relayKey.value)){report('error','Enter a valid one-time relay invitation.');return}if(!confirm(relayModeName==='hosted-twitch-test'?'Send up to 60 seconds of verified program video and audio through this private relay to its operator-configured Twitch channel in mandatory bandwidth-test mode? The operator controls the destination account. No public-viewing mode. The invitation is consumed on admission.':relayModeName==='hosted-flv'?'Send up to 60 seconds of verified program video and audio to the private hosted encoder? A temporary FLV is created for validation, then deleted. No Twitch forwarding. The invitation is consumed on admission.':'Send up to 60 seconds of this verified program video and audio to the private hosted relay for byte-integrity testing? The relay does not forward to Twitch or retain media. The invitation is consumed on admission.'))return;testKey=relayKey.value;relayKey.value=''}revoke();markers.cancel();syncMarkers();lastMetrics=null;lastRelay=null;priorView=document.documentElement.dataset.outputView||'monitor';
-  const x={stream:null,recorder:null,chunks:[],size:0,timer:0,identityTimer:0,discard:false,message:'',transport:null,settling:false};session=x;
-  document.body.classList.add('kd-browser-recording');window.kdSetOutputView?.('clean');report('requesting','Choose THIS KappaDex program tab and enable tab audio. No other source is accepted.');
+  let testKey=null;if(relayMode&&relayModeName==='twitch-test'){if(relayKey.value.length<13||!relayKey.value.startsWith('live_')||/[^A-Za-z0-9_]/.test(relayKey.value)){report('error','Enter your Twitch stream key in the password field.');return}if(!confirm('Send up to 60 seconds of this program video and audio to Twitch bandwidth-test ingest? Public viewing is disabled by the mandatory test flag. Check Twitch Inspector.'))return;testKey=relayKey.value;relayKey.value=''}else if(relayMode&&['hosted-digest','hosted-flv','hosted-twitch-test'].includes(relayModeName)){if(!/^[a-f0-9]{64}$/.test(relayKey.value)){report('error','Enter a valid one-time relay invitation.');return}if(!confirm(relayModeName==='hosted-twitch-test'?'Send up to 60 seconds of verified program video and audio through this private relay to its operator-configured Twitch channel in mandatory bandwidth-test mode? The operator controls the destination account. No public-viewing mode. The invitation is consumed on admission.':relayModeName==='hosted-flv'?'Send up to 60 seconds of verified program video and audio to the private hosted encoder? A temporary FLV is created for validation, then deleted. No Twitch forwarding. The invitation is consumed on admission.':'Send up to 60 seconds of this verified program video and audio to the private hosted relay for byte-integrity testing? The relay does not forward to Twitch or retain media. The invitation is consumed on admission.'))return;testKey=relayKey.value;relayKey.value=''}revoke();markers.cancel();syncMarkers();lastMetrics=null;lastRelay=null;lastAudio=null;lastAudioRoute=null;priorView=document.documentElement.dataset.outputView||'monitor';
+  const x={stream:null,recorder:null,chunks:[],size:0,timer:0,identityTimer:0,discard:false,message:'',transport:null,settling:false,audioTimer:0,probe:null,audioContext:null,bus:null};session=x;
+  try{const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(Audio){x.audioContext=new Audio();void x.audioContext.resume().catch(()=>{})}}catch{}
+  document.body.classList.add('kd-browser-recording');window.kdSetOutputView?.('clean');report('requesting',relayMode?'Choose THIS KappaDex program tab and enable tab audio. No other source is accepted.':'Choose THIS KappaDex program tab. Audio comes directly from the authorized Program mix.');
   try{
-   const stream=await devices.getDisplayMedia({video:{displaySurface:'browser',frameRate:{ideal:30,max:30}},audio:true,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude',monitorTypeSurfaces:'exclude'});
+   const stream=await devices.getDisplayMedia({video:{displaySurface:'browser',frameRate:{ideal:30,max:30}},audio:relayMode,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude',monitorTypeSurfaces:'exclude'});
    if(disposed||session!==x){stopTracks(stream);return}
    x.stream=stream;const video=stream.getVideoTracks()[0];
    if(!video||!matching(video))throw Error('Selected source is not the verified KappaDex program tab. Nothing recorded.');
-   if(!stream.getAudioTracks().some(t=>t.readyState==='live'))throw Error('Tab audio was not shared. Retry and enable tab audio.');
+   let encodingStream=stream;
+   if(relayMode){if(!stream.getAudioTracks().some(t=>t.readyState==='live'))throw Error('Tab audio was not shared. Retry and enable tab audio.')}
+   else{
+    // Never encode returned tab audio alongside the direct mix, even if a browser supplies it.
+    for(const t of stream.getAudioTracks())t.stop();
+    if(!x.audioContext||x.audioContext.state!=='running')throw Error('Program audio engine did not start. Reopen Program output and retry.');
+    x.bus=createDirectProgramBus(x.audioContext);x.bus.sync(programAudio?.());
+    encodingStream=new MediaStream([video,x.bus.track]);
+   }
    const mimeType=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
    if(!mimeType)throw Error('This browser cannot encode the WebM test format.');
    if(relayMode){const transport=await (['hosted-digest','hosted-flv','hosted-twitch-test'].includes(relayModeName)?openHostedTransport:openLoopbackTransport)({mode:relayModeName,key:testKey,isValid:()=>session===x&&!x.discard&&matching(video),onError:e=>finish(x,{discard:true,message:e.message})});testKey=null;if(session!==x||disposed){void transport.abort();stopTracks(stream);return}x.transport=transport}
-   const rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:3500000,audioBitsPerSecond:128000});x.recorder=rec;x.settings=video.getSettings();x.started=performance.now();
+   x.probe=createRecordingAudioProbe(encodingStream,{context:x.audioContext,closeContext:false});x.audioTimer=setInterval(()=>{x.bus?.sync(programAudio?.());if(x.bus?.interrupted())x.probe.interrupt();x.probe.sample();const a=x.probe.status();if(session===x&&state==='recording')status.textContent=(relayMode?'Recording relay A/V test · ':'Recording local A/V test · ')+(a.signal==='signal detected'?'audio signal detected':a.signal==='no signal detected'?'no audio signal detected — check mixer':'checking audio signal')+' · max 60 seconds · Escape or Control Room stops.'},200);
+   const rec=new MediaRecorder(encodingStream,{mimeType,videoBitsPerSecond:3500000,audioBitsPerSecond:128000});x.recorder=rec;x.settings=video.getSettings();x.started=performance.now();
    rec.ondataavailable=e=>{if(session!==x||x.discard||!e.data?.size)return;x.size+=e.data.size;if(x.size>MAX_BYTES){finish(x,{discard:true,message:'Local recording size limit reached.'});return}if(!matching(video)){finish(x,{discard:true,message:'Capture source changed. Recording discarded for privacy.'});return}x.chunks.push(e.data);if(x.transport){try{x.transport.push(e.data)}catch(e){finish(x,{discard:true,message:e.message})}}};
    rec.onstop=()=>settle(x);rec.onerror=()=>finish(x,{discard:true,message:'Browser encoder failed.'});
    const identityChanged=()=>{if(session===x&&!matching(video))finish(x,{discard:true,message:'Capture source changed. Recording discarded for privacy.'})};
    video.addEventListener('capturehandlechange',identityChanged);video.addEventListener('ended',()=>finish(x),{once:true});
-   for(const track of stream.getAudioTracks())track.addEventListener('ended',()=>finish(x,{message:'Tab audio ended.'}),{once:true});
+   for(const track of encodingStream.getAudioTracks())track.addEventListener('ended',()=>{x.probe?.interrupt();finish(x,{message:'Tab audio ended.'})},{once:true});
    x.identityTimer=setInterval(identityChanged,500);
    rec.start(500);if(!relayMode){try{markers.begin(crypto.randomUUID())}catch{markers.cancel()}syncMarkers()}x.timer=setTimeout(()=>finish(x),MAX_MS);
    report('recording',(relayMode?(relayModeName==='twitch-test'?'Twitch bandwidth test · ':relayModeName==='hosted-twitch-test'?'Hosted Twitch bandwidth test · ':relayModeName==='hosted-flv'?'Hosted encoding test · ':relayModeName==='hosted-digest'?'Hosted transfer test · ':'Local relay A/V test · '):'Recording local A/V test · ')+'max 60 seconds · Escape or Control Room stops.');
   }catch(e){if(session===x)finish(x,{discard:true,message:e?.name==='NotAllowedError'?'Tab sharing canceled or denied. Nothing recorded.':String(e?.message||'Program capture failed.').slice(0,200)})}
  }
  record.onclick=()=>void start();relayButton.onclick=()=>void start(true);void probeLoopback().then(available=>available||probeHostedRelay()).then(available=>{if(!disposed){relayButton.hidden=!available;relayModeName=available?.mode||'digest';if(['hosted-digest','hosted-flv','hosted-twitch-test'].includes(relayModeName)){relayKey.hidden=false;relayKey.placeholder='One-time relay invitation';relayKey.setAttribute('aria-label','One-time relay invitation');relayButton.textContent=relayModeName==='hosted-twitch-test'?'Private hosted Twitch bandwidth test':relayModeName==='hosted-flv'?'Private hosted encoding test':'Private hosted transfer test';relayButton.title=relayModeName==='hosted-twitch-test'?'Forward program media to the operator-configured Twitch channel in bandwidth-test mode only. Check Twitch Inspector.':relayModeName==='hosted-flv'?'Convert program media to temporary FLV and delete after verification; no Twitch forwarding.':'Send program media to the invite-only digest receiver; no Twitch forwarding.'}else if(relayModeName==='twitch-test'){relayKey.hidden=false;relayButton.textContent='Start Twitch bandwidth test';relayButton.title='Send verified program-tab media to Twitch test ingest only; check inspector.twitch.tv.'}else if(available?.mode==='flv'){relayButton.textContent='Local FLV test';relayButton.title='Convert verified program media to a local H.264/AAC FLV file. No Twitch transmission. Find the verified path in the relay terminal.'}}});
- window.kdBrowserRecordingInfo=()=>({active:!!session,state,status:status.textContent,bytes,relay:session?.transport?.stats()||lastRelay,metrics:session?.started?recordingMetrics(session.size,performance.now()-session.started,session.settings,session.recorder.mimeType):lastMetrics});
+ window.kdBrowserRecordingInfo=()=>({active:!!session,state,status:status.textContent,bytes,audio:session?.probe?.status()||lastAudio,audioRoute:session?.bus?'direct-program':session?.transport?'tab-audio-relay':lastAudioRoute,relay:session?.transport?.stats()||lastRelay,metrics:session?.started?recordingMetrics(session.size,performance.now()-session.started,session.settings,session.recorder.mimeType):lastMetrics});
  window.kdStopBrowserRecording=()=>{if(session)finish(session,{discard:state==='requesting',message:state==='requesting'?'Tab selection canceled.':''})};
  const escape=e=>{if(e.key==='Escape'&&session){e.preventDefault();window.kdStopBrowserRecording()}};
  document.addEventListener('keydown',escape);
  report(supported?'idle':'unsupported',supported?'Private local A/V test · no upload':'Verified tab recording needs a compatible Chromium browser.');
- return{dispose(){if(disposed)return;disposed=true;document.removeEventListener('keydown',escape);if(session){const x=session;x.discard=true;void x.transport?.abort();clearTimeout(x.timer);clearInterval(x.identityTimer);try{if(x.recorder?.state!=='inactive')x.recorder?.stop()}catch{}stopTracks(x.stream);session=null}relayKey.value='';revoke();restore();delete window.kdBrowserRecordingInfo;delete window.kdStopBrowserRecording}};
+ const sceneChanged=()=>session?.bus?.sync(programAudio?.());stage.addEventListener('kd-starting-media',sceneChanged);
+ return{sceneChanged,dispose(){if(disposed)return;disposed=true;stage.removeEventListener('kd-starting-media',sceneChanged);document.removeEventListener('keydown',escape);if(session){const x=session;x.discard=true;void x.transport?.abort();clearTimeout(x.timer);clearInterval(x.identityTimer);clearInterval(x.audioTimer);x.probe?.close();x.bus?.close();try{if(x.audioContext?.state!=='closed')void x.audioContext?.close().catch(()=>{})}catch{}try{if(x.recorder?.state!=='inactive')x.recorder?.stop()}catch{}stopTracks(x.stream);session=null}relayKey.value='';revoke();restore();delete window.kdBrowserRecordingInfo;delete window.kdStopBrowserRecording}};
 }
 
 function mountRecording({stage,controls,tracks}){
