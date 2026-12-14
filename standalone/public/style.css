@@ -1544,3 +1544,18 @@ body:not(.overlay):has(> #workspace-nav) .save-tools{background:#f2f4f9;border-c
 #kd-twitch-dock #kd-chat-messages .kd-history-row button{font-size:10px;padding:4px;min-height:28px}
 #kd-twitch-dock #kd-chat-messages .kd-timeline-copy{min-width:0;overflow-wrap:anywhere}
 #kd-chat-dock-toggle[aria-pressed=true]{outline:2px solid #7460a5;outline-offset:-2px}
+
+/* Trainer's Desktop compact-board refinement: bound desktop cells and keep bulk actions in list view. */
+#kd-pc{min-width:0;container:kd-trainer-pc / inline-size}
+#kd-trainer-box{width:100%;max-width:620px;box-sizing:border-box;justify-self:center}
+#kd-trainer-cells{width:min(100%,420px);justify-self:center}
+#kd-trainer-party{width:min(100%,420px);justify-self:center}
+#kd-pc-grid[data-trainer-compact=true]{width:100%;max-width:620px;justify-self:center}
+#kd-pc:has(#kd-pc-grid[data-trainer-compact=true])>.kd-pc-controls:has(#kd-pc-bulk-box){display:none}
+@container kd-trainer-pc (min-width:600px){
+ #kd-trainer-box{grid-template-columns:minmax(0,140px) minmax(0,420px);align-items:start;justify-content:center}
+ #kd-trainer-box>:is(h4,.kd-trainer-hint){grid-column:1/-1}
+ #kd-trainer-party{grid-template-columns:minmax(0,1fr);align-content:start;width:100%;gap:6px}
+ #kd-trainer-party button{min-height:44px}
+ #kd-trainer-cells{width:100%}
+}

@@ -1,3 +1,7 @@
+## 2026-12-14 — Trainer's Desktop candidate
+
+Prior canonical main `ce1f8b5384dc03f5361900b20fd785ce67c28875` all five software workflows passed. Initial Trainer's Desktop PR #34 head `64446526438651cf033453cde96f9453570db7af` passed all four hosted qualification workflows (49331711132, 49331711405, 49331711269, 49331711345); however desktop visual QA exposed oversized PC cells. Compact-board revision requires exact renewed hosted gates and subsequent main/provider verification. Runtime 252/252 locally; synthetic geometry cap and list recovery passed. No promotion of public installer, physical acceptance, real Twitch authorization or direct custom-domain verification.
+
 ## 2026-12-14 — Workspace personalization and private creator readiness (qualified)
 
 - Exact candidate `0ea9bdd4400f7d13dbf857c6c2c1f4d7f25b1d3b`, tree `1f78f9176913445b4471574a73171cb530ce55a1`, PR #32; test merge `fa9164aaf2f827a5ce2e8d7240f4e15b21b2b96e` matches tree. Previous canonical main `b66a8a9da57746b7b36c803be7c306697673bdd7` all five main workflows passed (49218876968, 49218877054, 49218876958, 49218877006, 49218875096).

@@ -1,3 +1,7 @@
+## 2026-12-14 — Trainer's Desktop candidate
+
+- Add original compact 30-cell visual box, six party destinations, contextual storage actions, list/bulk recovery, bounded responsive geometry and private collapsible Twitch chat dock. Reuse existing storage and audience logic; same shared frontend for Desktop and Lite. No schema, project publication, dependency or hosting change. Initial hosted checks passed; visual refinement requires exact revised qualification before integration.
+
 ## 2026-12-14 — Workspace personalization and private creator readiness (qualified)
 
 - Exact candidate `0ea9bdd4400f7d13dbf857c6c2c1f4d7f25b1d3b`, tree `1f78f9176913445b4471574a73171cb530ce55a1`, PR #32; test merge `fa9164aaf2f827a5ce2e8d7240f4e15b21b2b96e` matches tree. Previous canonical main `b66a8a9da57746b7b36c803be7c306697673bdd7` all five main workflows passed (49218876968, 49218877054, 49218876958, 49218877006, 49218875096).

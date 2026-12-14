@@ -1,3 +1,7 @@
+## 2026-12-14 — Trainer's Desktop parity candidate
+
+Canonical `app.mjs`, `style.css` and `twitch-panel.mjs` are mirrored in generated Lite. The same 30-cell storage view and party destination controls preserve list/bulk behavior. Visual cells represent storage order, not persistent game cell positions. The private chat dock reuses the existing browser adapter and reader; navigation does not create another connection or publish chat. Original candidate passed Lite workflow 49331711405; the compact-board visual refinement and revised responsive assertions require fresh qualification. Actual Twitch account acceptance and served custom-domain identity remain unverified; no credentials or broadcast started.
+
 ## 2026-12-14 — Workspace personalization and private creator readiness (qualified)
 
 - Exact candidate `0ea9bdd4400f7d13dbf857c6c2c1f4d7f25b1d3b`, tree `1f78f9176913445b4471574a73171cb530ce55a1`, PR #32; test merge `fa9164aaf2f827a5ce2e8d7240f4e15b21b2b96e` matches tree. Previous canonical main `b66a8a9da57746b7b36c803be7c306697673bdd7` all five main workflows passed (49218876968, 49218877054, 49218876958, 49218877006, 49218875096).
