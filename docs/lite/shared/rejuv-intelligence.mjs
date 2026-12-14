@@ -1,3 +1,4 @@
+import {associateAdventureEvents} from './model.mjs';
 // Adapted from Rejuv Board board.py, gamedata.py and static/{boxes,dex}.html.
 // Copyright (c) 2026 JB Brawley, MIT; see rejuv-link-MIT.txt.
 import {supportedRejuvVersion} from './rejuv-link.mjs';
@@ -41,7 +42,7 @@ export function dexProgress(s,catalog){const seen=new Set(),owned=new Set(),shin
 // Preserve observed party/box geometry where representable. Never treat a save import as a catch.
 // Refuse any existing journey rather than overwrite or merge uncertain identities.
 export function bootstrapObservedRoster(state,observation,catalog={}){
- const s=cleanState(state);if(s.party.some(occupiedPokemon)||s.pc.length||s.pendingCaptures.length||s.adventureEvents.length||s.archivedPokemon?.length||s.linkEvidence||s.hallOfFame?.length||s.journal.length||s.encounterLog.length||s.encounters||s.shiny||s.milestones||s.catchEvent||s.catchBatch.length)throw Error('Use a new empty adventure; existing records will not be replaced.');
+ const s=cleanState(state);if(s.adventureSessions?.length||s.party.some(occupiedPokemon)||s.pc.length||s.pendingCaptures.length||s.adventureEvents.length||s.archivedPokemon?.length||s.linkEvidence||s.hallOfFame?.length||s.journal.length||s.encounterLog.length||s.encounters||s.shiny||s.milestones||s.catchEvent||s.catchBatch.length)throw Error('Use a new empty adventure; existing records will not be replaced.');
  if(observation?.schema!=='kappadex.rejuv-observation.v1'||!supportedRejuvVersion(observation.version)||!Array.isArray(observation.party)||!Array.isArray(observation.storage))throw Error('Unsupported observation');
  if(observation.storage.length>PC_CAPACITY)throw Error('Source PC exceeds KappaDex capacity; no records imported.');
  const slots=new Set(),ids=new Set(),counts=Array(PC_BOX_COUNT).fill(0),placements={},party=Array.from({length:6},emptySlot),pc=[];
@@ -69,7 +70,7 @@ export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),bin
  else if(automatic)throw Error('Manual pairing required.');
  const original=rosterRows(s),archived=new Map((s.archivedPokemon||[]).map(x=>[x.pokemon.instanceId,x])),byId=new Map([...original.map(p=>[p.instanceId,p]),...[...archived].map(([id,row])=>[id,row.pokemon])]),used=new Set(),links=new Map(),events=[];
  // Reuse the strict geometry, size and identity conversion of bootstrap without touching existing state.
- const empty=cleanState({...s,party:[],pc:[],pcBoxes:undefined,pendingCaptures:[],adventureEvents:[],journal:[],encounterLog:[],archivedPokemon:undefined,linkEvidence:undefined,hallOfFame:undefined,encounters:0,shiny:0,milestones:0,catchEvent:null,catchBatch:[]});
+ const empty=cleanState({...s,party:[],pc:[],pcBoxes:undefined,pendingCaptures:[],adventureEvents:[],journal:[],encounterLog:[],archivedPokemon:undefined,linkEvidence:undefined,hallOfFame:undefined,adventureSessions:undefined,encounters:0,shiny:0,milestones:0,catchEvent:null,catchBatch:[]});
  const converted=bootstrapObservedRoster(empty,o,catalog);const placements={};
  const convert=(p,fresh,where)=>{
   const priorId=binding?.links.get(p.identity),choice=priorId??choices.get(p.identity);
@@ -88,7 +89,7 @@ export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),bin
  const pc=o.storage.map((p,i)=>{const m=convert(p,converted.pc[i],'Box '+(p.box+1));placements[m.instanceId]=p.box;return m});
  if(original.some(p=>!used.has(p.instanceId)))throw Error('Existing Pokémon not observed or paired. No records removed; explicitly archive absent records or review pairing before syncing.');
  if(binding&&[...binding.links.keys()].some(id=>!links.has(id)))throw Error('Previously linked Pokémon no longer observed. No records removed.');
- const next=cleanState({...s,party,pc,pcBoxes:{names:s.pcBoxes.names,placements},...(s.archivedPokemon?{archivedPokemon:s.archivedPokemon.filter(x=>!used.has(x.pokemon.instanceId))}:{}),adventureEvents:[...s.adventureEvents,...events]});
+ const next=cleanState({...s,party,pc,pcBoxes:{names:s.pcBoxes.names,placements},...(s.archivedPokemon?{archivedPokemon:s.archivedPokemon.filter(x=>!used.has(x.pokemon.instanceId))}:{}),adventureEvents:[...s.adventureEvents,...associateAdventureEvents(s,events)]});
  if(new TextEncoder().encode(JSON.stringify(next)).length>4000000)throw Error('Project storage limit exceeded; no changes applied.');
  return {next,changes:events.length,binding:{links,source:o.trainerIdentity,saveCount:o.saveCount,expected:rejuvRosterFingerprint(next)}};
 }

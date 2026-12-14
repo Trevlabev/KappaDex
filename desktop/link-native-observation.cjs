@@ -1,0 +1,43 @@
+// KD-10B trusted, read-only native selection and observation. No persistence or automatic reconciliation in main.
+// Only acknowledge a preview following the trusted editor’s confirmed private save.
+const {Worker}=require('node:worker_threads');
+const {createHash,randomUUID}=require('node:crypto');
+const path=require('node:path');
+const {createSaveSource}=require('./link-save-source.cjs');
+const status=value=>({status:value});
+const statuses=new Set(['unchanged','unstable','unavailable','oversized','blocked','stopped','busy']);
+function decode(bytes,key,signal){
+ const input=Uint8Array.from(bytes),secret=Uint8Array.from(Buffer.from(key,'hex'));
+ return new Promise((resolve,reject)=>{
+  if(signal.aborted){input.fill(0);secret.fill(0);reject(Error('Cancelled'));return}
+  let worker,timer,done=false;
+  const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);signal.removeEventListener('abort',cancel);if(worker)void worker.terminate().catch(()=>{});error?reject(error):resolve(value)};
+  const cancel=()=>finish(Error('Cancelled'));
+  try{worker=new Worker(path.join(__dirname,'link-observation-worker.cjs'),{workerData:{bytes:input.buffer,key:secret.buffer},transferList:[input.buffer,secret.buffer],resourceLimits:{maxOldGenerationSizeMb:256,maxYoungGenerationSizeMb:32}});
+  }catch{input.fill(0);secret.fill(0);finish(Error('Decoder unavailable'));return}
+  timer=setTimeout(()=>finish(Error('Decoder timeout')),15000);signal.addEventListener('abort',cancel,{once:true});
+  worker.once('message',value=>value?.ok===true?finish(null,value.observation):finish(Error('Unsupported save')));
+  worker.once('error',()=>finish(Error('Decoder failed')));worker.once('exit',()=>finish(Error('Decoder exited')));
+ });
+}
+function createNativeObservationBridge({origin,getEditor,chooseFile}={}){
+ if(typeof origin!=='string'||typeof getEditor!=='function'||typeof chooseFile!=='function')throw Error('Trusted native Link adapters required');
+ let owner=null,source=null,controller=null,busy=false,generation=0,pending=null;
+ function trusted(frame){try{return !!frame&&!frame.detached&&new URL(frame.url).origin===origin&&new URL(frame.url).pathname==='/'}catch{return false}}
+ function current(o){try{return !!o&&o.wc===getEditor()&&!o.wc.isDestroyed()&&trusted(o.wc.mainFrame)&&o.wc.mainFrame.processId===o.processId&&o.wc.mainFrame.routingId===o.routingId}catch{return false}}
+ function caller(event){try{const wc=event.sender,frame=event.senderFrame,top=wc.mainFrame;if(wc!==getEditor()||wc.isDestroyed()||!trusted(frame)||!trusted(top)||frame.routingId!==top.routingId||frame.processId!==top.processId)return null;return {wc,processId:frame.processId,routingId:frame.routingId}}catch{return null}}
+ function revoke(){generation++;pending=null;controller?.abort();controller=null;source?.stop();source=null;if(owner){for(const name of ['did-start-navigation','render-process-gone','destroyed'])owner.wc.removeListener(name,revoke)}owner=null}
+ function owns(o){return !!owner&&current(owner)&&o.wc===owner.wc&&o.processId===owner.processId&&o.routingId===owner.routingId}
+ async function select(event,...args){const o=caller(event);if(!o||args.length)return status('denied');if(busy)return status('busy');revoke();busy=true;owner=o;controller=new AbortController();const epoch=generation;for(const name of ['did-start-navigation','render-process-gone','destroyed'])o.wc.on(name,revoke);
+  try{const chosen=await chooseFile();if(epoch!==generation||!current(o)){if(epoch===generation)revoke();return status('stopped')}if(chosen===null){revoke();return status('cancelled')}const next=await createSaveSource({consent:true,filePath:chosen});if(epoch!==generation||!current(o)){next.stop();if(epoch===generation)revoke();return status('stopped')}source=next;return status('selected')}
+  catch{if(epoch!==generation)return status('stopped');revoke();return status('unavailable')}finally{busy=false}
+ }
+ async function preview(event,...args){const o=caller(event);if(!o||args.length!==1||typeof args[0]!=='string'||!(/^[a-f0-9]{64}$/).test(args[0]))return status('denied');if(!owns(o)||!source)return status('stopped');if(busy)return status('busy');busy=true;pending=null;const epoch=generation,reader=source,signal=controller.signal;let bytes;
+  try{const sample=await reader.poll();bytes=sample.bytes;if(epoch!==generation||!current(o)){if(epoch===generation)revoke();return status('stopped')}if(sample.status!=='snapshot'){if(sample.status==='blocked'||sample.status==='stopped')revoke();return status(statuses.has(sample.status)?sample.status:'unavailable')}const digest=createHash('sha256').update(bytes).digest('hex');const observation=await decode(bytes,args[0],signal);if(epoch!==generation||!current(o)){if(epoch===generation)revoke();return status('stopped')}const ticket=randomUUID();pending={ticket,token:sample.token};return {status:'preview',digest,observation,ticket}}
+  catch{if(epoch!==generation||!current(o)){if(epoch===generation)revoke();return status('stopped')}return status('rejected')}finally{bytes?.fill(0);busy=false}
+ }
+ function acknowledge(event,...args){const o=caller(event);if(!o||args.length!==1||typeof args[0]!=='string'||!(/^[a-f0-9-]{36}$/).test(args[0]))return status('denied');if(!owns(o)||!source)return status('stopped');if(busy)return status('busy');if(!pending||pending.ticket!==args[0])return status('stale');const receipt=pending;pending=null;if(source.acknowledge(receipt.token)!==true){revoke();return status('stopped')}return status('acknowledged')}
+ function stop(event,...args){const o=caller(event);if(!o||args.length)return status('denied');if(owns(o))revoke();return status('stopped')}
+ return Object.freeze({select,preview,acknowledge,stop,dispose:revoke});
+}
+module.exports={createNativeObservationBridge};

@@ -9,3 +9,10 @@ contextBridge.exposeInMainWorld('kdStudio',Object.freeze({
  showLast:()=>ipcRenderer.invoke('studio:show-last'),
  status:()=>ipcRenderer.invoke('studio:status')
 }));
+
+contextBridge.exposeInMainWorld('kdNativeLink',Object.freeze({
+ select:()=>ipcRenderer.invoke('link:select'),
+ preview:key=>ipcRenderer.invoke('link:preview',key),
+ acknowledge:ticket=>ipcRenderer.invoke('link:acknowledge',ticket),
+ stop:()=>ipcRenderer.invoke('link:stop')
+}));
