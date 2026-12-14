@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createDesktopDraftStore} from '../public/platform.mjs';
-import {defaults,cleanState,onAir,startAdventureSession,endAdventureSession,adventureSessionRecap,exportAdventureRecap,setPokemonManagement,pokemonManagement,movePCPokemonBatch,pcBoxCounts} from '../public/model.mjs';
+import {defaults,cleanState,onAir,startAdventureSession,endAdventureSession,adventureSessionRecap,exportAdventureRecap,setPokemonManagement,pokemonManagement,movePCPokemonBatch,pcBoxCounts,recordAdventureMilestone} from '../public/model.mjs';
 import {createLinkDraftTransaction} from '../public/link-draft-transaction.mjs';
 import {observeRejuvSave} from '../public/rejuv-link.mjs';
 import {bootstrapObservedRoster,bindObservedRoster,attachLinkEvidence,persistRejuvDraft,reconcileObservedRoster} from '../public/rejuv-intelligence.mjs';
@@ -53,4 +53,8 @@ for(const lite of [false,true])test((lite?'Lite':'Desktop')+' private individual
  commit(movePCPokemonBatch(f.getDraft(),[storedId],2));const reloaded=f.store.loadDraft(JSON.stringify).draft;
  assert.equal(reloaded.pcBoxes.placements[storedId],2);assert.equal(pcBoxCounts(reloaded)[2],1);assert.equal(pokemonManagement(reloaded,storedId).favorite,true);assert.equal(pokemonManagement(reloaded,partyId).protected,true);
  assert.equal(JSON.stringify(onAir(f.live)),original);assert.ok(!('pokemonManagement' in onAir(reloaded)));assert.equal(reloaded.catchBatch.length,0);
+});
+
+for(const lite of [false,true])test((lite?'Lite':'Desktop')+' private milestone snapshot persists across accepted Link reconciliation',async()=>{
+ const f=await setup(lite),key=new Uint8Array(32),original=JSON.stringify(onAir(f.live)),first=await observeRejuvSave(fixture('first'),key);let next=bootstrapObservedRoster(f.getDraft(),first),binding=bindObservedRoster(next,first);const commit=state=>assert.equal(f.tx.commitDraft(state,{expectedContext:f.tx.getContext()}),'committed');commit(attachLinkEvidence(next,first,{},binding));commit(startAdventureSession(f.getDraft(),'Synthetic'));commit(recordAdventureMilestone(f.getDraft(),'Synthetic boss','boss'));const before=structuredClone(f.getDraft().adventureMilestones);const advanced=await observeRejuvSave(fixture('advanced'),key),plan=reconcileObservedRoster(f.getDraft(),advanced,{},new Map(),binding,{automatic:true});commit(attachLinkEvidence(plan.next,advanced,{},plan.binding));const reload=f.store.loadDraft(JSON.stringify).draft;assert.deepEqual(reload.adventureMilestones,before);assert.equal(reload.party[0].level,'6');assert.equal(before[0].party[0].level,'5');assert.equal(JSON.stringify(onAir(f.live)),original);assert.ok(!('adventureMilestones' in onAir(reload)));assert.throws(()=>bootstrapObservedRoster(recordAdventureMilestone(defaults(),'Existing','personal'),first),/empty adventure/);
 });

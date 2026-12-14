@@ -3,6 +3,7 @@ contextBridge.exposeInMainWorld('kdStudio',Object.freeze({
  audio:bytes=>ipcRenderer.invoke('studio:audio',bytes),
  clearAudio:()=>ipcRenderer.invoke('studio:audio-clear'),
  recover:()=>ipcRenderer.invoke('studio:recover'),
+ clip:range=>ipcRenderer.invoke('studio:clip',range),
  start:(options)=>ipcRenderer.invoke('studio:start',options),
  finish:()=>ipcRenderer.invoke('studio:finish'),
  readiness:()=>ipcRenderer.invoke('studio:readiness'),

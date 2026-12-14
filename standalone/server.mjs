@@ -92,7 +92,7 @@ const server=http.createServer(async(req,res)=>{
  if(req.method==='GET'&&p==='/api/twitch/program')return json(res,200,audience.program());
  if(req.method==='POST'&&p.startsWith('/api/twitch/audience/')){
   if(req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']?.split(';')[0].trim()!=='application/json')return json(res,403,{error:'Same-origin JSON required'});
-  const action=p.split('/').pop();if(!['status','chat-enable','chat-disable','hide','poll-open','poll-close','poll-show','poll-hide','poll-reset'].includes(action))return json(res,404,{error:'Unknown audience action'});
+  const action=p.split('/').pop();if(!['status','chat-enable','chat-disable','hide','poll-open','poll-close','poll-show','poll-hide','poll-reset','highlights-enable','highlights-disable','highlights-clear'].includes(action))return json(res,404,{error:'Unknown audience action'});
   let bytes=0,chunks=[];for await(const chunk of req){bytes+=chunk.length;if(bytes>2048)return json(res,413,{error:'Request too large'});chunks.push(chunk)}
   let body;try{body=JSON.parse(Buffer.concat(chunks).toString())}catch{return json(res,400,{error:'Invalid JSON'})}
   const keys=action==='poll-open'?['options','question']:action==='hide'?['messageId']:[];

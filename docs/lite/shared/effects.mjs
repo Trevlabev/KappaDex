@@ -44,8 +44,10 @@ const inside=r=>r.x>=0&&r.y>=0&&r.x+r.w<=1920&&r.y+r.h<=1080;
 export function catchPlacement(layout,options={}){
  const blocks=Object.entries(layout||{}).filter(([,r])=>valid(r));
  const protectedRects=blocks.filter(([k])=>k!=='game').map(([,r])=>r);
- const game=layout?.game, size=Math.max(.75,Math.min(1.25,(Number(options.size)||100)/100)),w=Math.round(560*size),h=Math.round(222*size),pad=28;
+ const game=layout?.game, size=Math.max(.75,Math.min(1.25,(Number(options.size)||100)/100)),pad=28;
  const safe=r=>inside(r)&&protectedRects.every(b=>!overlap(r,b));
+ for(const scale of [...new Set([size,...[1,.875,.75].filter(x=>x<size)])]){
+ const w=Math.round(560*scale),h=Math.round(222*scale);
  if(valid(game)&&game.w>=w+2*pad&&game.h>=h+2*pad){
   const positions={'top-right':[game.x+game.w-w-pad,game.y+pad],'center-top':[game.x+(game.w-w)/2,game.y+pad],'top-left':[game.x+pad,game.y+pad],'bottom-right':[game.x+game.w-w-pad,game.y+game.h-h-pad],'bottom-center':[game.x+(game.w-w)/2,game.y+game.h-h-pad],'bottom-left':[game.x+pad,game.y+game.h-h-pad]};const order=[options.anchor,...Object.keys(positions)].filter((k,i,a)=>positions[k]&&a.indexOf(k)===i);for(const k of order){const [x,y]=positions[k];
    const r={x,y,w,h,compact:false};if(safe(r))return r;
@@ -54,6 +56,7 @@ export function catchPlacement(layout,options={}){
  // Prefer empty composition space (not another capture or existing graphics).
  for(const y of [120,360,600,780])for(const x of [1332,680,28]){
   const r={x,y,w,h,compact:false};if(safe(r)&&blocks.every(([,b])=>!overlap(r,b)))return r;
+ }
  }
  // Compact typography-only fallback on a graphic rail. Never overlap capture.
  const captures=blocks.filter(([k])=>['game','camera','chat','party'].includes(k)).map(([,r])=>r);
@@ -94,13 +97,13 @@ export async function saveMotionClip(kind,file){if(!file||file.size<32||file.siz
 export async function removeMotionClip(kind){if(platform.desktop){const r=await platform.request(motionURL(kind),{method:'DELETE'});if(!r.ok)throw Error('Could not remove animation')}else await clipStore('readwrite',s=>s.delete(kind))}
 function playProductionClip(popup,icon,kind,duration,started){
  if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||popup.dataset.compact==='true')return;
- void (async()=>{let url,video;const dispose=()=>{if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}if(url)URL.revokeObjectURL(url);delete icon.dataset.media};
+ void (async()=>{let url,video,observer,timer,disposed=false;const dispose=()=>{if(disposed)return;disposed=true;observer?.disconnect();clearTimeout(timer);if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}if(url)URL.revokeObjectURL(url);delete icon.dataset.media};
  try{const clip=await readMotionClip(kind);if(!clip||!popup.isConnected||performance.now()-started>duration*.5)return;
  url=URL.createObjectURL(clip);video=document.createElement('video');video.className='kd-production-motion';video.muted=true;video.playsInline=true;video.autoplay=false;video.preload='auto';
- video.addEventListener('loadedmetadata',()=>{if(Number.isFinite(video.duration)&&video.duration>0){video.playbackRate=Math.max(.1,Math.min(8,video.duration/(duration/1000)));video.currentTime=Math.min(video.duration-.01,Math.max(0,(performance.now()-started)/duration*video.duration))}void video.play().catch(dispose)},{once:true});
+ video.addEventListener('loadedmetadata',()=>{if(disposed||!popup.isConnected||popup.dataset.compact==='true'){dispose();return}if(Number.isFinite(video.duration)&&video.duration>0){video.playbackRate=Math.max(.1,Math.min(8,video.duration/(duration/1000)));video.currentTime=Math.min(video.duration-.01,Math.max(0,(performance.now()-started)/duration*video.duration))}void video.play().catch(dispose)},{once:true});
  video.addEventListener('playing',()=>{if(popup.isConnected)icon.dataset.media='playing';else dispose()},{once:true});
- video.addEventListener('error',dispose,{once:true});icon.append(video);video.src=url;
- setTimeout(dispose,Math.max(0,duration-(performance.now()-started))+80);
+ video.addEventListener('error',dispose,{once:true});icon.append(video);observer=new MutationObserver(()=>{if(!popup.isConnected||popup.dataset.compact==='true')dispose()});observer.observe(popup.parentElement,{childList:true});observer.observe(popup,{attributes:true,attributeFilter:['data-compact']});video.src=url;
+ timer=setTimeout(dispose,Math.max(0,duration-(performance.now()-started))+80);
  }catch{dispose()}})();
 }
 
@@ -152,7 +155,8 @@ export function createPopupQueue(container,{now=Date.now,schedule=setTimeout,uns
   if(context&&(context.scene!==next.scene||context.instance!==next.instance&&context.instance!=='lite-v1'))cancel();
   context=next;if(!next.enabled||next.holding){cancel();return}
   if(current&&!cleanPopupSettings(next.settings)[popupKind(current)].enabled){cancel();return}
-  reposition(container,next.layout);drain();
+  if(current&&reposition(container,next.layout)===false){generation++;if(timer!==null)unschedule(timer);timer=null;current=null;remove()}
+  drain();
  }
  return {update,cancel,get active(){return !!current||pending.length>0},push(event){
   if(!context?.enabled||context.holding||!eligible(event)||!cleanPopupSettings(context.settings)[popupKind(event)].enabled)return false;

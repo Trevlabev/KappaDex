@@ -6,21 +6,25 @@ const ready=s=>s?.moderationReady===true&&s.subscriptionCount===4&&['connected',
 const validLabel=(v,max)=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=max&&!/[\u0000-\u001f\u007f-\u009f]/u.test(v);
 export function createAudienceEngagement({now=Date.now,maxVoters=10000}={}){
  if(!Number.isInteger(maxVoters)||maxVoters<1||maxVoters>10000)throw new RangeError('Invalid poll capacity');
- let chatEnabled=false,pollShown=false,poll=null,gaps=null,eligible=new Set(),votes=new Map(),seen=new Set();
+ let chatEnabled=false,pollShown=false,poll=null,gaps=null,eligible=new Set(),votes=new Map(),seen=new Set(),highlightsEnabled=false,highlightStart=0,highlightSeen=new Set(),highlights=new Map();
  const summary=()=>poll?{question:poll.question,options:poll.options.map((label,i)=>({label,votes:poll.counts[i]})),state:poll.state,reason:poll.reason,total:poll.counts.reduce((a,b)=>a+b,0)}:null;
- const status=()=>({chatEnabled,pollShown,poll:summary()});
+ const status=()=>({chatEnabled,pollShown,poll:summary(),highlights:{enabled:highlightsEnabled,count:highlights.size}});
+ function clearHighlights(){highlights.clear();highlightSeen.clear();}
  function finish(state,reason=null){if(poll?.state==='open'){poll.state=state;poll.reason=reason;votes.clear();seen.clear()}if(state==='interrupted')pollShown=false}
- function loss(){chatEnabled=false;eligible.clear();pollShown=false;finish('interrupted','Connection or moderation continuity lost. Results are partial.')}
+ function loss(){highlightsEnabled=false;clearHighlights();chatEnabled=false;eligible.clear();pollShown=false;finish('interrupted','Connection or moderation continuity lost. Results are partial.')}
  function reset(){loss();poll=null;gaps=null;return status()}
  function sync(s){if(!ready(s)||gaps!==null&&gaps!==s.gaps)loss();gaps=s?.gaps??null;return status()}
  function action(name,body,s){sync(s);
   if(name==='status')return status();
+  if(name==='highlights-disable'){highlightsEnabled=false;clearHighlights();return status()}
+  if(name==='highlights-clear'){clearHighlights();highlightStart=now();return status()}
   if(name==='chat-disable'){chatEnabled=false;eligible.clear();return status()}
   if(name==='poll-hide'){pollShown=false;return status()}
   if(name==='poll-close'){finish('closed');return status()}
   if(name==='poll-reset'){if(poll?.state==='open')throw Error('Close voting before resetting.');poll=null;pollShown=false;return status()}
   if(name==='hide'){eligible.delete(body.messageId);return status()}
   if(!ready(s))throw Error('Start moderated Twitch chat first.');
+  if(name==='highlights-enable'){if(!highlightsEnabled){highlightStart=now();if(!Number.isFinite(highlightStart))throw Error('Local clock unavailable.');clearHighlights();highlightsEnabled=true}return status()}
   if(name==='chat-enable'){if(!chatEnabled){eligible.clear();chatEnabled=true}return status()}
   if(name==='poll-show'){if(!poll||!['open','closed'].includes(poll.state))throw Error('Open a poll first.');pollShown=true;return status()}
   if(name==='poll-open'){
@@ -34,11 +38,13 @@ export function createAudienceEngagement({now=Date.now,maxVoters=10000}={}){
   if(e.kind==='loss'){loss();return}
   if(e.kind==='message'){
    const m=e.entry,choice=/^!vote[ \t]+([1-4])$/i.exec(m.text.trim());
+   if(/^!highlight$/i.test(m.text.trim())){if(highlightsEnabled&&Date.parse(m.timestamp)>highlightStart&&!highlightSeen.has(m.viewerId)&&highlightSeen.size<maxVoters){highlightSeen.add(m.viewerId);highlights.set(m.viewerId,m.messageId)}return}
    if(chatEnabled&&!choice){eligible.add(m.messageId);while(eligible.size>100)eligible.delete(eligible.values().next().value)}
    if(!choice||poll?.state!=='open'||Number(choice[1])>poll.options.length||Date.parse(m.timestamp)<=poll.openedAt||seen.has(m.viewerId))return;
    if(seen.size>=maxVoters){finish('interrupted','Vote capacity reached. Results are partial.');return}
    const i=Number(choice[1])-1;seen.add(m.viewerId);votes.set(m.viewerId,{messageId:m.messageId,i});poll.counts[i]++;return
   }
+  if(e.kind==='moderation')for(const [viewer,id] of highlights){if(e.type==='channel.chat.clear'||e.type==='channel.chat.clear_user_messages'&&viewer===e.viewerId||e.type==='channel.chat.message_delete'&&id===e.messageId)highlights.delete(viewer)}
   if(e.kind==='moderation'&&poll?.state==='open')for(const [viewer,v] of votes){if(e.type==='channel.chat.clear'||e.type==='channel.chat.clear_user_messages'&&viewer===e.viewerId||e.type==='channel.chat.message_delete'&&v.messageId===e.messageId){poll.counts[v.i]--;votes.delete(viewer)}}
  }
  function program(s,messages){sync(s);const chat=chatEnabled&&ready(s)?messages.filter(m=>eligible.has(m.messageId)).slice(-8).map(m=>({name:m.displayName.slice(0,40),text:m.text.slice(0,240)})):[];return {chatEnabled:chatEnabled&&ready(s),chat,poll:pollShown&&ready(s)?summary():null}}

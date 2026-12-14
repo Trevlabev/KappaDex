@@ -48,7 +48,7 @@ export function createBrowserTwitchApi({clientId=PUBLIC_TWITCH_CLIENT_ID,redirec
    }
    if(path.startsWith('/api/twitch/audience/')){
     const action=path.split('/').pop(),expected=action==='poll-open'?'options,question':action==='hide'?'messageId':'';
-    if(!['status','chat-enable','chat-disable','hide','poll-open','poll-close','poll-show','poll-hide','poll-reset'].includes(action)||keys!==expected||action==='hide'&&(typeof v.messageId!=='string'||!(/^[A-Za-z0-9_-]{1,128}$/).test(v.messageId)))return json({error:'Invalid audience request'},400);
+    if(!['status','chat-enable','chat-disable','hide','poll-open','poll-close','poll-show','poll-hide','poll-reset','highlights-enable','highlights-disable','highlights-clear'].includes(action)||keys!==expected||action==='hide'&&(typeof v.messageId!=='string'||!(/^[A-Za-z0-9_-]{1,128}$/).test(v.messageId)))return json({error:'Invalid audience request'},400);
     try{return json(audience.action(action,v))}catch(e){return json({error:typeof e?.message==='string'&&e.message.length<=160?e.message:'Audience action rejected'},409)}
    }
    return json({error:'Unknown Twitch action'},404)
