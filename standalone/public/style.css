@@ -1508,3 +1508,8 @@ body:not(.overlay):has(> #workspace-nav) #workspace-nav button[data-workspace].a
 body:not(.overlay):has(> #workspace-nav) #workspace-nav button[data-workspace].active:focus-visible{outline:2px solid #6877b9;outline-offset:2px}
 body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #quick-party .quick-mon[data-selected=true]{background:#e4e7f7;border-color:#6877b9;box-shadow:inset 0 0 0 1px #6877b9}
 body:not(.overlay):has(> #workspace-nav) :is(.section-icon,.kd-icon):not(#stage *):not(#workspace-nav *){color:#626e9c}
+/* Distinct private vs publishing actions and provider icon contrast. */
+body:not(.overlay):has(> #workspace-nav) #quick-start button#quick-catch-live.primary:not(#stage *){background:#fff;color:#17694e;border-color:#17694e}
+body:not(.overlay):has(> #workspace-nav) #quick-start button#quick-catch-live.primary:hover:not(:disabled):not(#stage *){background:#edf6f1;color:#10543e;border-color:#10543e}
+body:not(.overlay):has(> #workspace-nav) header #twitch-setup .kd-twitch-icon{color:#e0c8ff}
+body:not(.overlay):has(> #workspace-nav) .save-tools{background:#f2f4f9;border-color:var(--operator-line);border-radius:10px}
