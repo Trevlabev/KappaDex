@@ -1179,3 +1179,113 @@ body:not(.overlay):has(> #workspace-nav) header #twitch-setup:focus-visible{outl
 
 /* Pass 1: shared milestone and motion profile controls. */
 .kd-motion-preset,.kd-milestone-form{display:grid;gap:8px;margin-block:10px;min-width:0}.kd-motion-preset label,.kd-milestone-form label{display:grid;gap:4px}.kd-milestone-form article{border:1px solid var(--line);border-radius:8px;padding:10px;margin-block:6px;overflow-wrap:anywhere}.kd-milestone-form article p{margin:4px 0}.kd-milestone-form input,.kd-milestone-form select,.kd-motion-preset select{width:100%;min-width:0}
+
+/* RC2 UI refinement — operator surfaces only; never style the stage or receiver. */
+body:not(.overlay):has(> #workspace-nav){--operator-paper:#faf8f1;--operator-line:#b8bbaa;--operator-muted:#46584d;background:#e7e2d5}
+body:not(.overlay):has(> #workspace-nav) header{background:#f4f1e8;border-bottom:1px solid var(--operator-line);box-shadow:inset 0 -2px var(--ad-action);padding:7px 12px;gap:9px}
+body:not(.overlay):has(> #workspace-nav) header .app-brand h1{font-size:22px}
+body:not(.overlay):has(> #workspace-nav) header .header-tools{gap:6px}
+body:not(.overlay):has(> #workspace-nav) header #kd-header-secondary{display:contents}
+body:not(.overlay):has(> #workspace-nav) header .kd-header-status{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+body:not(.overlay):has(> #workspace-nav) header #connection{background:transparent;padding:0;font-size:11px;color:var(--operator-muted)}
+body:not(.overlay):has(> #workspace-nav) header #kd-program-readiness{font-size:11px;line-height:1.2;max-width:180px;color:var(--operator-muted)}
+body:not(.overlay):has(> #workspace-nav) header .kd-header-stops{display:none;gap:4px;flex-wrap:wrap}
+body:not(.overlay):has(> #workspace-nav) header .kd-header-stops:has(>button:not([hidden])){display:flex}
+/* More-specific than the generic operator-button rules, including hover. */
+body:not(.overlay):has(> #workspace-nav) header button#twitch-setup.kd-twitch-setup:not([hidden]){background:#351b59;color:#fff;border:1px solid #7043b3;box-shadow:none}
+body:not(.overlay):has(> #workspace-nav) header button#twitch-setup.kd-twitch-setup:not([hidden]):hover:not(:disabled){background:#503080;color:#fff;border-color:#7043b3}
+body:not(.overlay):has(> #workspace-nav) header button#twitch-setup.kd-twitch-setup:focus-visible{outline:3px solid #533d78;outline-offset:2px}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav{background:#ded9cc;border-color:var(--operator-line);padding:4px 10px}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav button:not(.active){background:transparent;border-color:transparent}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav button.active{border-color:var(--ad-action);outline:0;box-shadow:inset 0 -2px var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav [data-workspace=archive].active{border-color:var(--ad-warn);box-shadow:inset 0 -2px var(--ad-warn)}
+body:not(.overlay):has(> #workspace-nav) #workspace-nav [data-workspace=design].active{border-color:var(--ad-violet-ink);box-shadow:inset 0 -2px var(--ad-violet-ink)}
+body:not(.overlay):has(> #workspace-nav) :is(#live-party-panel,#live-controls,#archive-board,#quick-start,#inspector,#design-rail){background:var(--operator-paper);border:1px solid var(--operator-line);border-radius:10px;box-shadow:none}
+body:not(.overlay):has(> #workspace-nav) #inspector>section.panel{border:0;box-shadow:none;background:transparent;padding-inline:2px}
+body:not(.overlay):has(> #workspace-nav) #inspector>section.panel+section.panel{border-top:1px solid var(--operator-line)}
+body:not(.overlay):has(> #workspace-nav) #preview{border:1px solid #4e5e54;outline:0;border-radius:9px;box-shadow:none;background:#151b18}
+body:not(.overlay):has(> #workspace-nav) .stage-toolbar{background:#f4f1e8;box-shadow:none;border:1px solid var(--operator-line)}
+body:not(.overlay):has(> #workspace-nav) .kd-draft-status-group{display:flex;gap:4px 10px;align-items:center;flex-wrap:wrap;min-width:0;padding:3px 6px;border-radius:5px;background:var(--operator-paper);border:1px solid var(--operator-line)}
+body:not(.overlay):has(> #workspace-nav) .kd-draft-status-group #draft-status{font-size:12px;line-height:1.3}
+body:not(.overlay):has(> #workspace-nav) .kd-draft-status-group #kd-save-readiness{font-size:11px;color:var(--operator-muted)}
+body:not(.overlay):has(> #workspace-nav)[data-draft=dirty] .kd-draft-status-group #draft-status{color:var(--ad-warn)}
+body:not(.overlay):has(> #workspace-nav)[data-draft=conflict] .kd-draft-status-group #draft-status{color:var(--ad-danger)}
+body:not(.overlay):has(> #workspace-nav) #kd-live-tools button:not([aria-pressed=true]){background:transparent;border-color:transparent;font-weight:550}
+body:not(.overlay):has(> #workspace-nav) #kd-live-tools button:not([aria-pressed=true]):hover{background:var(--ad-selected);border-color:var(--operator-line)}
+body:not(.overlay):has(> #workspace-nav) #kd-live-actions .kd-action-secondary button{background:transparent;border-color:transparent;color:var(--ad-ink)}
+body:not(.overlay):has(> #workspace-nav) #kd-live-actions .kd-action-secondary button:hover{background:var(--ad-selected);border-color:var(--operator-line)}
+body:not(.overlay):has(> #workspace-nav) #quick-start :is(#quick-add,#quick-catch-live){min-height:42px}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=false]{background:#f4f1e8;border:1px dashed #9ca68f}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-occupied=true]{border-color:#8ea38a;background:#e3ebd9}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon:has(.quick-edit[aria-pressed=true]){border-color:var(--ad-action);box-shadow:inset 0 0 0 1px var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) #archive-board .archive-hero{border:0;background:linear-gradient(110deg,#d9c28c,#f4f1e8 78%);padding:14px 18px}
+body:not(.overlay):has(> #workspace-nav) #archive-board .archive-hero h3{font-size:23px;letter-spacing:-.03em}
+body:not(.overlay):has(> #workspace-nav) .kd-collection-overview{display:grid;gap:10px;min-width:0;padding:4px 0 12px;border-bottom:1px solid var(--operator-line)}
+body:not(.overlay):has(> #workspace-nav) #archive-board .archive-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:5px}
+body:not(.overlay):has(> #workspace-nav) #archive-board .archive-metrics>div{background:#f0ede3;border:0;padding:8px 10px;border-radius:6px}
+body:not(.overlay):has(> #workspace-nav) #archive-board .archive-metrics strong{font-size:20px;line-height:1.15}
+body:not(.overlay):has(> #workspace-nav) #archive-board .archive-metrics small{font-size:11px;text-transform:none;color:var(--operator-muted)}
+body:not(.overlay):has(> #workspace-nav) #archive-board .archive-metrics [data-metric=owned],body:not(.overlay):has(> #workspace-nav) #archive-board .archive-metrics [data-metric=discovered]{background:#e2ead6}
+body:not(.overlay):has(> #workspace-nav) #archive-board .discovery-card{background:#fffdf7;border-color:var(--operator-line);box-shadow:none}
+body:not(.overlay):has(> #workspace-nav) #design-rail .rail-label{margin-top:8px;border-top:1px solid var(--operator-line);padding-top:9px;color:var(--operator-muted)}
+body:not(.overlay):has(> #workspace-nav) #design-rail #parts label{background:#f0ede3;border-color:transparent;border-radius:6px}
+body:not(.overlay):has(> #workspace-nav) #design-rail #parts label:has([aria-pressed=true]){background:var(--ad-selected);border-color:var(--ad-action)}
+body:not(.overlay):has(> #workspace-nav) #desk-tabs button:not(.active){background:transparent;border-color:transparent}
+body:not(.overlay):has(> #workspace-nav) #desk-tabs button:not(.active):hover{background:var(--ad-selected);border-color:var(--operator-line)}
+body:not(.overlay):has(> #workspace-nav) #setup-steps article{background:#f4f1e8;border:1px solid var(--operator-line);border-radius:8px;padding:10px}
+body:not(.overlay):has(> #workspace-nav) #setup-steps article>strong{color:var(--ad-action)}
+@media(min-width:1001px){
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=design] main{grid-template-columns:190px minmax(0,1fr) var(--inspector-size)}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=design][data-inspector=closed] main{grid-template-columns:190px minmax(0,1fr)}
+}
+@media(max-width:1000px){
+ body:not(.overlay):has(> #workspace-nav) header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:1px 5px;padding:3px 8px;position:relative;z-index:25}
+ body:not(.overlay):has(> #workspace-nav) header .app-brand{grid-column:1;grid-row:1;min-width:0;gap:5px}
+ body:not(.overlay):has(> #workspace-nav) header .app-brand img{width:30px;height:30px}
+ body:not(.overlay):has(> #workspace-nav) header .app-brand h1{font-size:18px;line-height:1.05;white-space:normal}
+ body:not(.overlay):has(> #workspace-nav) header .app-brand small,body:not(.overlay):has(> #workspace-nav) header .build-label{display:none}
+ body:not(.overlay):has(> #workspace-nav) header .header-tools,body:not(.overlay):has(> #workspace-nav) header .kd-header-output{display:contents}
+ body:not(.overlay):has(> #workspace-nav) header #twitch-setup{grid-column:2;grid-row:1;min-height:44px;justify-self:stretch;padding:4px 6px}
+ body:not(.overlay):has(> #workspace-nav) header #twitch-setup .kd-twitch-icon{width:17px;height:17px}
+ body:not(.overlay):has(> #workspace-nav) header #twitch-setup strong{font-size:11px}
+ body:not(.overlay):has(> #workspace-nav) header #twitch-setup small{font-size:10px;white-space:normal;max-width:90px}
+ body:not(.overlay):has(> #workspace-nav) header #kd-header-more{grid-column:3;grid-row:1;justify-self:end;min-height:44px;min-width:58px;max-width:100%;font-weight:700;white-space:normal;line-height:1.1}
+ body:not(.overlay):has(> #workspace-nav) header .kd-header-inputs{grid-column:1;grid-row:2;min-width:0;position:static}
+ body:not(.overlay):has(> #workspace-nav) header #kd-input-menu{position:static;width:100%}
+ body:not(.overlay):has(> #workspace-nav) header #kd-input-menu-toggle{min-height:44px;width:100%;max-width:100%;justify-content:space-between;white-space:normal;gap:4px}
+ body:not(.overlay):has(> #workspace-nav) header #kd-input-summary{overflow-wrap:anywhere;font-size:10px;line-height:1.1}
+ body:not(.overlay):has(> #workspace-nav) header .kd-input-menu-panel{position:absolute;top:100%;left:8px;right:8px;width:auto;max-width:420px;margin:0;padding:10px;z-index:31;border:1px solid var(--operator-line);box-shadow:0 8px 20px #24352a26}
+ body:not(.overlay):has(> #workspace-nav) header #local-output-open{grid-column:2;grid-row:2;min-height:44px;white-space:normal;justify-content:center;line-height:1.1}
+ body:not(.overlay):has(> #workspace-nav) header #publish{grid-column:3;grid-row:2;min-width:0;min-height:44px;max-width:135px;white-space:normal;line-height:1.1;justify-content:center;padding:4px 7px}
+ body:not(.overlay):has(> #workspace-nav) header #kd-header-secondary:not([hidden]){display:flex;position:absolute;top:100%;right:8px;left:8px;flex-direction:column;align-items:stretch;gap:10px;max-width:420px;margin-left:auto;max-height:65vh;overflow:auto;padding:12px;background:var(--operator-paper);border:1px solid var(--operator-line);border-radius:8px;box-shadow:0 8px 24px #24352a33;z-index:32}
+ body:not(.overlay):has(> #workspace-nav) header #kd-header-secondary .kd-header-group{border:0;padding:0;gap:6px;flex-wrap:wrap}
+ body:not(.overlay):has(> #workspace-nav) header #kd-header-secondary .kd-header-status{gap:4px;border-bottom:1px solid var(--operator-line);padding-bottom:8px}
+ body:not(.overlay):has(> #workspace-nav) header #kd-header-secondary #connection,body:not(.overlay):has(> #workspace-nav) header #kd-header-secondary #kd-program-readiness{font-size:12px;max-width:none;text-align:left}
+ body:not(.overlay):has(> #workspace-nav) header #kd-header-secondary :is(button,a){min-height:44px;font-size:12px;white-space:normal}
+ body:not(.overlay):has(> #workspace-nav) header #kd-header-secondary a span{display:inline}
+ body:not(.overlay):has(> #workspace-nav) #workspace-nav{padding:1px 8px;gap:4px}
+ body:not(.overlay):has(> #workspace-nav) #workspace-nav button{min-height:44px;padding:4px 5px;gap:4px}
+ body:not(.overlay):has(> #workspace-nav) #workspace-nav button small{display:none}
+ body:not(.overlay):has(> #workspace-nav) #workspace-nav button strong{font-size:12px}
+ body:not(.overlay):has(> #workspace-nav) .kd-draft-status-group{flex:1 1 auto;gap:2px 6px}
+ body:not(.overlay):has(> #workspace-nav) #kd-adventure-context{gap:5px;padding:5px 7px;align-items:center}
+ body:not(.overlay):has(> #workspace-nav) #kd-adventure-context>.actions{gap:4px}
+ body:not(.overlay):has(> #workspace-nav) #kd-adventure-context>.actions button{min-height:44px;padding:5px 8px}
+ body:not(.overlay):has(> #workspace-nav) #kd-adventure-context #kd-active-adventure{font-size:12px;flex:1 1 120px;min-width:0}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .stage-toolbar{padding:4px;gap:4px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] .stage-toolbar .stage-indicator{flex:0 1 auto;font-size:10px}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #kd-live-actions .kd-action-group{width:auto;flex:1 1 100%}
+ body:not(.overlay):has(> #workspace-nav)[data-workspace=live] #kd-live-actions .kd-action-group button{flex:1 1 auto;min-height:44px}
+}
+@media(max-width:440px){
+ body:not(.overlay):has(> #workspace-nav) header{grid-template-columns:minmax(0,1fr) minmax(85px,auto) minmax(94px,auto)}
+ body:not(.overlay):has(> #workspace-nav) header .app-brand h1{font-size:16px;letter-spacing:-.045em}
+ body:not(.overlay):has(> #workspace-nav) header .app-brand h1>span{display:block;font-size:11px;letter-spacing:0}
+ body:not(.overlay):has(> #workspace-nav) header #publish{max-width:108px;font-size:11px}
+ body:not(.overlay):has(> #workspace-nav) header #local-output-open{font-size:11px;padding-inline:4px}
+ body:not(.overlay):has(> #workspace-nav) header #kd-input-menu-toggle{font-size:11px;padding-inline:5px}
+ body:not(.overlay):has(> #workspace-nav) #workspace-nav .kd-icon{width:15px;height:15px}
+ body:not(.overlay):has(> #workspace-nav) #archive-board .archive-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+body:not(.overlay):has(> #workspace-nav) #workspace-nav button:focus-visible{outline:2px solid var(--ad-action);outline-offset:2px}

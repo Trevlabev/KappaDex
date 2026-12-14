@@ -40,6 +40,24 @@ let capture;const media=mountMedia({desktop:platform.desktop,onChange:()=>captur
 const $=id=>document.getElementById(id),clone=s=>JSON.parse(JSON.stringify(s)),stage=$('stage'),wrap=$('preview');
 // Native disclosure keeps input setup out of the persistent command row.
 const inputMenu=$('kd-input-menu');
+// Compact header disclosure changes presentation only. Keep original source,
+// receiver and publication handlers and their individual status elements.
+const headerMore=$('kd-header-more'),headerSecondary=$('kd-header-secondary'),compactHeader=matchMedia('(max-width:1000px)');
+function setHeaderMore(open,{restoreFocus=false}={}){
+ const compact=compactHeader.matches,expanded=!compact||Boolean(open);
+ if(!expanded&&headerSecondary.contains(document.activeElement))restoreFocus=true;
+ const moreFocused=document.activeElement===headerMore;
+ headerMore.hidden=!compact;headerSecondary.hidden=!expanded;
+ headerMore.setAttribute('aria-expanded',String(compact&&expanded));
+ if(compact&&restoreFocus)headerMore.focus();
+ else if(!compact&&moreFocused)$('kd-input-menu-toggle').focus();
+}
+headerMore.addEventListener('click',()=>{const opening=headerSecondary.hidden;setHeaderMore(opening);if(opening)headerSecondary.querySelector('a')?.focus()});
+compactHeader.addEventListener('change',()=>setHeaderMore(false));
+setHeaderMore(false);
+document.addEventListener('pointerdown',e=>{if(compactHeader.matches&&!headerSecondary.hidden&&!headerSecondary.contains(e.target)&&!headerMore.contains(e.target)&&!document.querySelector('dialog[open]'))setHeaderMore(false)});
+document.querySelector('header').addEventListener('keydown',e=>{if(e.key==='Escape'&&compactHeader.matches&&!headerSecondary.hidden&&!inputMenu.open){e.preventDefault();setHeaderMore(false,{restoreFocus:true})}});
+
 document.addEventListener('pointerdown',e=>{if(inputMenu.open&&!inputMenu.contains(e.target)&&!document.querySelector('dialog[open]'))inputMenu.open=false});
 inputMenu.addEventListener('keydown',e=>{if(e.key==='Escape'&&inputMenu.open){e.preventDefault();e.stopPropagation();inputMenu.open=false;$('kd-input-menu-toggle').focus()}});
 const labels={starting:'Starting soon',intermission:'Be right back',ending:'Stream ended',balanced:'KappaDex default',gameplay:'Gameplay focus',reaction:'Reaction focus',chatting:'Just chatting',game:'Gameplay',camera:'Facecam',chat:'Chat',party:'Party',header:'Header',footer:'Ticker'};
@@ -136,7 +154,7 @@ function renderLinkContext(){
 }
 function openLinkSetup(){desk.tab('adventure');const panel=$('kd-rejuv-link');if(panel){panel.open=true;panel.scrollIntoView({block:'start'});panel.querySelector('summary')?.focus({preventScroll:true})}}
 function renderLegacy(){const root=$('kd-link-legacy');if(!root)return;root.replaceChildren();for(const h of draft.hallOfFame||[]){const section=document.createElement('section'),title=document.createElement('strong'),detail=document.createElement('p');title.textContent=h.title+' · '+new Date(h.at).toLocaleString();detail.textContent=h.game+' · '+h.party.filter(occupiedPokemon).map(p=>(p.nickname||p.name)+(p.level?' Lv. '+p.level:'')).join(' · ');section.append(title,detail);root.append(section)}if(!draft.hallOfFame?.length){const p=document.createElement('p');p.textContent='No completion team recorded. A game ending is never inferred from save statistics.';root.append(p)}const archived=document.createElement('p');archived.textContent=(draft.archivedPokemon?.length||0)+' archived individuals retained in the Pokémon inspector.';root.append(archived);}
-function archive(){renderLinkContext();renderLegacy();const root=$('archive-metrics'),fingerprint=JSON.stringify([draft.journal,draft.title,draft.game,draft.episode,draft.party,draft.pc,draft.pendingCaptures,draft.encounterLog,draft.adventureEvents,draft.linkEvidence,draft.archivedPokemon,draft.hallOfFame,draft.adventureSessions,draft.adventureMilestones]);if(fingerprint===archiveFingerprint){filterArchive();return}archiveFingerprint=fingerprint;renderSessions();renderMilestones();discoveryView=livingDex(draft);const summary=archiveSummary(draft,discoveryView);$('archive-title').textContent=draft.title||'Your adventure';$('archive-subtitle').textContent=(draft.game||'Adventure')+' · Episode '+draft.episode+' · Private';renderDiscoveries();root.replaceChildren();for(const [key,value] of Object.entries(summary)){const cell=document.createElement('div'),n=document.createElement('strong'),label=document.createElement('small');n.textContent=value;label.textContent=key;cell.append(n,label);root.append(cell)}renderEncounterStatistics();filterArchive()}
+function archive(){renderLinkContext();renderLegacy();const root=$('archive-metrics'),fingerprint=JSON.stringify([draft.journal,draft.title,draft.game,draft.episode,draft.party,draft.pc,draft.pendingCaptures,draft.encounterLog,draft.adventureEvents,draft.linkEvidence,draft.archivedPokemon,draft.hallOfFame,draft.adventureSessions,draft.adventureMilestones]);if(fingerprint===archiveFingerprint){filterArchive();return}archiveFingerprint=fingerprint;renderSessions();renderMilestones();discoveryView=livingDex(draft);const summary=archiveSummary(draft,discoveryView);$('archive-title').textContent=draft.title||'Your adventure';$('archive-subtitle').textContent=(draft.game||'Adventure')+' · Episode '+draft.episode+' · Private';renderDiscoveries();root.replaceChildren();for(const [key,value] of Object.entries(summary)){const cell=document.createElement('div'),n=document.createElement('strong'),label=document.createElement('small');n.textContent=value;label.textContent=({discovered:'Discovered species',caught:'Caught encounters',missed:'Missed encounters',deaths:'Recorded deaths',notes:'Journal notes',captures:'Recorded captures',stored:'In PC',owned:'Owned individuals'})[key]||key;cell.dataset.metric=key;cell.append(n,label);root.append(cell)}renderEncounterStatistics();filterArchive()}
 function filterArchive(){const q=$('archive-search').value.trim().toLowerCase();for(const row of document.querySelectorAll(' #journal .journal-item,#encounter-log .log-row'))row.hidden=!!q&&!row.textContent.toLowerCase().includes(q)}
 $('archive-search').oninput=()=>{discoveryLimit=100;renderDiscoveries();filterArchive()};
 $('challenge-rules').oninput=e=>{draft.challengeRules=e.target.value;changed()};
