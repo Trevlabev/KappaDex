@@ -453,3 +453,16 @@ export function exportAdventureRecap(state,{at=new Date().toISOString()}={}){
  const s=cleanState(state);if(!validSessionTime(at))throw Error('Invalid recap export time.');
  return {schema:1,title:s.title,game:s.game,episode:s.episode,exportedAt:at,summary:archiveSummary(s),encounterStatistics:encounterStatistics(s),rules:s.challengeRules,encounters:s.encounterLog,notes:s.journal,party:s.party,pc:s.pc,pcBoxes:s.pcBoxes,pokemonManagement:s.pokemonManagement||{},pendingCaptures:s.pendingCaptures,adventureEvents:s.adventureEvents,archivedPokemon:s.archivedPokemon||[],hallOfFame:s.hallOfFame||[],milestoneRecords:s.adventureMilestones||[],...(s.linkEvidence?{linkEvidence:s.linkEvidence}:{}),sessions:(s.adventureSessions||[]).map(r=>adventureSessionRecap(s,r.id))};
 }
+
+// Creator-experience projections: derived only from private recorded evidence.
+export function creatorExperience(s){
+ const recent=[],seen=new Set(),timeline=adventureTimeline(s);
+ for(const row of timeline.filter(e=>e.category==='acquisition')){const e=row.event;if(!e||!acquisitionKind(e)||!e.name)continue;const key=e.name.trim().toLowerCase();if(seen.has(key))continue;seen.add(key);recent.push({name:e.name,ball:balls.includes(e.ball)&&e.ball!=='Not set'&&e.ball!=='Custom'?e.ball:null});if(recent.length===5)break;}
+ const memories=timeline.filter(e=>e.source==='milestone'||e.source==='hall'||e.category==='acquisition'||e.event?.kind==='evolved').slice(0,5).map(({title,detail,at,category})=>({title,detail,at,category}));
+ const milestones=s.adventureMilestones||[],sessions=s.adventureSessions||[];
+ return {recent,memories,badges:milestones.filter(m=>m.kind==='badge').length,milestones:milestones.length,sessions:sessions.length,activeSession:activeAdventureSession(s)?.label||null};
+}
+export function filterCollection(entries,query='',filter='all'){
+ const q=String(query).trim().toLowerCase();
+ return entries.filter(r=>(!q||[r.name,...r.forms.map(f=>f.label),r.shinyRecorded?'shiny':''].join(' ').toLowerCase().includes(q))&&(filter==='all'||filter==='owned'&&(r.party+r.pc+r.pending)>0||filter==='shiny'&&r.shinyRecorded||filter==='archived'&&r.archived>0||filter==='encounter'&&r.encounters>0&&!r.acquisitions&&!r.party&&!r.pc&&!r.pending&&!r.archived&&!r.evolutionsInto&&!r.evolutionsFrom));
+}

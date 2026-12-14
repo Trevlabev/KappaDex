@@ -1289,3 +1289,66 @@ body:not(.overlay):has(> #workspace-nav) #setup-steps article>strong{color:var(-
 }
 
 body:not(.overlay):has(> #workspace-nav) #workspace-nav button:focus-visible{outline:2px solid var(--ad-action);outline-offset:2px}
+
+/* Experience modernization: operator shell only, no receiver or stage styling. */
+body:not(.overlay):has(> #workspace-nav){--kd-ex-ink:#153d2e;--kd-ex-green:#286647;--kd-ex-paper:#faf8ef;--kd-ex-gold:#99732e;--kd-ex-border:#b7c2b3;--kd-ex-muted:#4a6254}
+body:not(.overlay):has(> #workspace-nav) #kd-focus-play[aria-pressed=true]{background:var(--kd-ex-green);color:white;border-color:var(--kd-ex-green)}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=live][data-focus-play=true] #live-controls{display:none}
+body:not(.overlay):has(> #workspace-nav) :is(#kd-focus-play,#kd-journey-timeline,#kd-recent-captures button,.kd-pc-box-nav button):focus-visible{outline:3px solid #286647;outline-offset:2px}
+body:not(.overlay):has(> #workspace-nav) #quick-start .quick-start-heading h3{font-size:18px;color:var(--kd-ex-ink);letter-spacing:-.025em}
+body:not(.overlay):has(> #workspace-nav) #quick-start #quick-add{background:var(--kd-ex-green);color:white;border-color:var(--kd-ex-green)}
+body:not(.overlay):has(> #workspace-nav) #quick-start #quick-add:hover:not(:disabled){background:#153d2e;color:white}
+body:not(.overlay):has(> #workspace-nav) #quick-start #quick-catch-live{background:#eef1e7;color:var(--kd-ex-ink);border-color:#699376}
+body:not(.overlay):has(> #workspace-nav) .kd-experience-group{min-width:0;border:1px solid var(--kd-ex-border);border-radius:8px;background:var(--kd-ex-paper);padding:0 10px 8px;margin:6px 0;overflow-wrap:anywhere}
+body:not(.overlay):has(> #workspace-nav) .kd-experience-group>summary{cursor:pointer;min-height:36px;padding:9px 2px;color:var(--kd-ex-ink);font-size:13px;font-weight:700;line-height:1.3}
+body:not(.overlay):has(> #workspace-nav) .kd-experience-group:not([open]){padding-bottom:0}
+body:not(.overlay):has(> #workspace-nav) .kd-experience-group>summary:focus-visible{outline:2px solid var(--kd-ex-green);outline-offset:2px}
+body:not(.overlay):has(> #workspace-nav) .kd-experience-group>label{margin-block:6px}
+body:not(.overlay):has(> #workspace-nav) #kd-recent-captures{gap:6px}
+body:not(.overlay):has(> #workspace-nav) #kd-recent-captures button{min-height:36px;white-space:normal;text-align:left;overflow-wrap:anywhere}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-mon[data-selected=true]{border-color:#286647;box-shadow:inset 0 0 0 1px #286647;background:#e4eddf}
+body:not(.overlay):has(> #workspace-nav) #quick-party .quick-edit strong{font-weight:750;color:var(--kd-ex-ink)}
+body:not(.overlay):has(> #workspace-nav) .kd-collection-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin-block:8px}
+body:not(.overlay):has(> #workspace-nav) .kd-collection-filters label{min-width:0;gap:4px;font-size:12px;font-weight:650;color:var(--kd-ex-ink)}
+body:not(.overlay):has(> #workspace-nav) .kd-collection-filters :is(input,select){width:100%;min-width:0;min-height:44px}
+body:not(.overlay):has(> #workspace-nav) #discovery-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:9px;align-items:start}
+body:not(.overlay):has(> #workspace-nav) #discovery-grid .discovery-card{background:#fffdf7;border:1px solid var(--kd-ex-border);border-radius:10px;padding:9px;gap:6px;box-shadow:none}
+body:not(.overlay):has(> #workspace-nav) #discovery-grid .discovery-card .discovery-art{background:linear-gradient(145deg,#e0eadb,#f1eee1);border:1px solid #d3d9cb;border-radius:7px;height:76px;min-height:76px}
+body:not(.overlay):has(> #workspace-nav) #discovery-grid .discovery-card strong{white-space:normal;overflow-wrap:anywhere;font-size:14px;color:var(--kd-ex-ink)}
+body:not(.overlay):has(> #workspace-nav) #discovery-grid .discovery-card small{white-space:normal;overflow-wrap:anywhere;font-size:11px;color:var(--kd-ex-muted);line-height:1.4}
+body:not(.overlay):has(> #workspace-nav) .kd-collection-chips{display:flex;gap:4px;flex-wrap:wrap}
+body:not(.overlay):has(> #workspace-nav) .kd-collection-chips span{font-size:10px;font-weight:700;padding:3px 6px;border-radius:4px;background:#e1eadf;color:#214d34;overflow-wrap:anywhere}
+body:not(.overlay):has(> #workspace-nav) .kd-collection-chips [data-tone=shiny]{background:#f4e6b8;color:#634612}
+body:not(.overlay):has(> #workspace-nav) .kd-collection-chips [data-tone=archived]{background:#e7e3e5;color:#51434b}
+body:not(.overlay):has(> #workspace-nav) .kd-collection-chips [data-tone=pending]{background:#f1e6d6;color:#70440e}
+body:not(.overlay):has(> #workspace-nav) .discovery-card details summary{font-size:11px;cursor:pointer;color:var(--kd-ex-green);min-height:26px;padding-block:5px}
+body:not(.overlay):has(> #workspace-nav) .kd-journey{background:#eef2e7;border:1px solid var(--kd-ex-border);border-radius:12px;padding:12px;display:grid;gap:8px;min-width:0}
+body:not(.overlay):has(> #workspace-nav) .kd-journey-heading{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+body:not(.overlay):has(> #workspace-nav) .kd-journey-heading h3{margin:0;color:var(--kd-ex-ink)}
+body:not(.overlay):has(> #workspace-nav) .kd-journey-heading small{color:var(--kd-ex-muted)}
+body:not(.overlay):has(> #workspace-nav) #kd-journey-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+body:not(.overlay):has(> #workspace-nav) #kd-journey-facts>div{display:grid;gap:2px;border-left:3px solid var(--kd-ex-green);padding:6px 8px;background:#fffdf7;border-radius:5px;min-width:0}
+body:not(.overlay):has(> #workspace-nav) #kd-journey-facts>div:first-child{border-color:var(--kd-ex-gold)}
+body:not(.overlay):has(> #workspace-nav) #kd-journey-facts strong{font-size:22px;color:var(--kd-ex-ink);font-variant-numeric:tabular-nums}
+body:not(.overlay):has(> #workspace-nav) #kd-journey-facts small{font-size:11px;color:var(--kd-ex-muted);overflow-wrap:anywhere}
+body:not(.overlay):has(> #workspace-nav) #kd-journey-facts>p{grid-column:1/-1;margin:0;font-size:12px;overflow-wrap:anywhere}
+body:not(.overlay):has(> #workspace-nav) #kd-journey-recent{display:grid;gap:4px;min-width:0}
+body:not(.overlay):has(> #workspace-nav) #kd-journey-recent article{border-left:2px solid #8caa8f;padding:5px 10px;display:grid;gap:2px;background:#faf8ef;border-radius:4px;overflow-wrap:anywhere}
+body:not(.overlay):has(> #workspace-nav) #kd-journey-recent strong{font-size:12px;color:var(--kd-ex-ink)}
+body:not(.overlay):has(> #workspace-nav) #kd-journey-recent small{font-size:11px;color:var(--kd-ex-muted)}
+body:not(.overlay):has(> #workspace-nav) #kd-journey-timeline{justify-self:start;min-height:36px}
+body:not(.overlay):has(> #workspace-nav) .kd-pc-box-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-self:end;gap:4px;min-width:0}
+body:not(.overlay):has(> #workspace-nav) .kd-pc-box-nav button{min-height:36px;font-size:11px;padding-inline:3px;white-space:normal}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=design] #scenes{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;min-width:0;padding:4px;scrollbar-width:thin}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=design] #scenes button{flex:1 0 76px;min-width:76px;max-width:140px;display:grid;grid-template-columns:minmax(0,1fr);gap:3px;font-size:10px;line-height:1.2;white-space:normal;padding:4px;align-content:start}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=design] #scenes button.active{border-color:var(--kd-ex-green);box-shadow:inset 0 -2px var(--kd-ex-green)}
+body:not(.overlay):has(> #workspace-nav) .kd-scene-map{position:relative;display:block;aspect-ratio:16/9;background:#263c32;border-radius:3px;overflow:hidden;pointer-events:none;width:100%;max-height:39px}
+body:not(.overlay):has(> #workspace-nav) .kd-scene-map>[data-region]{position:absolute;box-sizing:border-box;border:1px solid #a4c3a6;background:#436853}
+body:not(.overlay):has(> #workspace-nav) .kd-scene-map>[data-region=camera]{background:#9bb99c}
+body:not(.overlay):has(> #workspace-nav) .kd-scene-map>[data-region=party]{background:#b6a06a}
+body:not(.overlay):has(> #workspace-nav) .kd-scene-map>[data-region=chat]{background:#557c75}
+body:not(.overlay):has(> #workspace-nav) .kd-scene-map>[data-region=header],body:not(.overlay):has(> #workspace-nav) .kd-scene-map>[data-region=footer]{background:#d2d8c3}
+@media(max-width:1000px){body:not(.overlay):has(> #workspace-nav) :is(#kd-focus-play,#kd-journey-timeline,#kd-recent-captures button,.kd-pc-box-nav button){min-height:44px}body:not(.overlay):has(> #workspace-nav) .kd-experience-group>summary{min-height:44px;padding-block:12px}body:not(.overlay):has(> #workspace-nav) .discovery-card details summary{min-height:44px;padding-block:12px}}
+@media(max-width:440px){body:not(.overlay):has(> #workspace-nav) .kd-collection-filters{grid-template-columns:1fr}body:not(.overlay):has(> #workspace-nav) #discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body:not(.overlay):has(> #workspace-nav) #kd-journey-facts>div{padding:5px}body:not(.overlay):has(> #workspace-nav) #kd-journey-facts strong{font-size:18px}}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=live][data-focus-play=true] #kd-live-actions .kd-action-secondary{display:none}
+body:not(.overlay):has(> #workspace-nav)[data-workspace=live][data-focus-play=true][data-live-tool=capture] #quick-start :is(.kd-secondary-label,.quick-start-actions){display:none}
