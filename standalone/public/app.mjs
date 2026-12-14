@@ -1,3 +1,4 @@
+import {projectFingerprint as fingerprint,reconcilePCBaseFingerprint} from './model.mjs';
 import {createLinkDraftTransaction} from './link-draft-transaction.mjs';
 import {mountLinkTools} from './link-tools.mjs';
 import {activeAdventureSession,activeSessionReference,startAdventureSession,endAdventureSession,adventureSessionRecap,exportAdventureRecap,archivePokemonRecord,recordHallOfFame,recordAdventureMilestone,canConfirmLinkAcquisition,confirmLinkAcquisition} from './model.mjs';
@@ -5,7 +6,7 @@ import {lastLinkObservation,linkMember,projectLinkWidget,observedVisualTypes,mat
 import {mountRejuvPanel} from './rejuv-panel.mjs';
 import {persistRejuvDraft} from './rejuv-intelligence.mjs';
 import {defaults,cleanState,preset,clampRect,emptySlot,scenes,parts,themes,statuses,updatePartyField,adjustLevel,createPartyHistory,editRect,moveLayer,archiveSummary,livingDex,pokemonBiography,layoutOverlaps,exportDesign,importDesign,editStartingCountdown,startingRemainingMs} from './model.mjs';
-import {occupiedPokemon,transferPokemon,acquirePokemon,stageCapture,placePendingCapture,discardPendingCapture,progressPokemon,PC_CAPACITY,cleanCatchBatch,cleanCatchEvent,CATCH_BATCH_LIMIT,restorePendingCatches,JOURNAL_LIMIT,captureDestinations,validateCaptureDestination,PC_BOX_SIZE,pcBoxCounts,renamePCBox,movePCPokemon,movePCPokemonBatch,pokemonManagement,setPokemonManagement,selectPCPokemon,adventureTimeline,historicalPartyEvidence,encounterStatistics} from './model.mjs';
+import {occupiedPokemon,transferPokemon,acquirePokemon,stageCapture,placePendingCapture,discardPendingCapture,progressPokemon,PC_CAPACITY,cleanCatchBatch,cleanCatchEvent,CATCH_BATCH_LIMIT,restorePendingCatches,JOURNAL_LIMIT,captureDestinations,validateCaptureDestination,PC_BOX_SIZE,pcBoxCounts,pcBoxCells,transferTrainerPokemon,renamePCBox,movePCPokemon,movePCPokemonBatch,pokemonManagement,setPokemonManagement,selectPCPokemon,adventureTimeline,historicalPartyEvidence,encounterStatistics} from './model.mjs';
 import {renderStage,fit,captureIcon} from './render.mjs';
 import {mountIdleMedia} from './idle-media.mjs';
 import {warmHoldingPresets} from './holding-presets.mjs';
@@ -90,7 +91,6 @@ function travelHistory(direction){const next=history[direction](partySnapshot())
 $('undo-party').onclick=()=>travelHistory('undo');$('redo-party').onclick=()=>travelHistory('redo');
 $('party').addEventListener('focusout',()=>editGroup=null);
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4200)}
-function fingerprint(s){const str=JSON.stringify(s);let a=2166136261,b=5381;for(let i=0;i<str.length;i++){const n=str.charCodeAt(i);a=Math.imul(a^n,16777619);b=Math.imul(b,33)^n}return str.length+':'+(a>>>0).toString(16)+':'+(b>>>0).toString(16)}
 function persist(){if(linkWriteUncertain){storageFailed=true;status();return false}try{platform.saveDraft({draft,baseRevision:base,dirty,baseFingerprint,pendingCatchIds:pendingCatchEvents.map(e=>e.id)});storageFailed=false;draftSavePending=false;lastDraftSave=Date.now()}catch{storageFailed=true}status();return !storageFailed}
 function conflictNow(){return dirty&&(base!==rev||!baseFingerprint||baseFingerprint!==liveFingerprint)}
 function status(){if(online)document.documentElement.dataset.publishedRevision=String(rev);else delete document.documentElement.dataset.publishedRevision;const conflict=conflictNow();document.body.dataset.draft=conflict?'conflict':dirty?'dirty':'clean';$('connection').textContent=platform.connection(online);$('kd-save-readiness').textContent=storageFailed?'Local save failed · back up':draftSavePending?'Saving draft…':lastDraftSave?'Draft saved locally':'Local save not verified';$('kd-active-adventure').textContent=draft.title||'Your adventure';updateEffectReceipts();$('live-scene-status').textContent=labels[live.scene]===labels[draft.scene]?'Published graphics: '+labels[live.scene]:'Draft: '+labels[draft.scene]+' · Published graphics: '+labels[live.scene];$('draft-status').textContent=(conflict?'Published revision changed · resolve conflict':dirty?'Draft differs from published graphics':online?'Published graphics · revision '+rev:'Offline · published graphics unverified')+(storageFailed?' · BACKUP REQUIRED':'');$('publish').disabled=!online||busy||platform.recoveryBlocked?.()===true;$('starting-countdown-send').disabled=!online||busy||platform.recoveryBlocked?.()===true;$('publish').textContent=busy?'Publishing…':conflict?'Resolve & publish':dirty?'Publish graphics':'Republish graphics';$('publish').title=platform.recoveryBlocked?.()?'Recover the original saved draft before publishing':!online?'Connect to your local storage/server first':conflict?'Review the conflict and confirm publishing your current draft':dirty?'Publish the graphics revision locally. This does not start recording or a stream.':'Refresh published graphics without replaying old effects. This does not start a stream.';$('save-draft-status').textContent=storageFailed?'Backup required · draft could not be saved':dirty?'Draft edits stay local; Save draft writes them immediately.':'Draft and published graphics match. Program connection is separate.';$('save-draft').disabled=busy;$('publish-settings').disabled=$('publish').disabled;$('publish-settings').textContent=$('publish').textContent;if($('kd-publish-now')){$('kd-publish-now').disabled=$('publish').disabled;$('kd-publish-now').textContent=busy?'Publishing…':conflict?'Resolve & publish':dirty?'Publish graphics':'Republish graphics';$('kd-live-state').textContent=platform.recoveryBlocked?.()?'Live actions paused: recover saved draft':$('kd-live-mode').checked?(conflict?'Live actions paused: resolve conflict':dirty?'Live actions paused: publish draft first':online?'Auto: acquisitions, party quick actions, PC transfers, counters. Form edits and scene changes stay draft.':'Quick actions paused: offline'):'Manual mode · changes stay draft unless you choose Record & publish or Publish graphics'}}
@@ -181,7 +181,7 @@ function syncVitals(row,p,source){for(const el of row.querySelectorAll('[data-fi
 function party(open=[]){if(open.length)activeSlot=open[0];$('edit-slot').value=String(activeSlot);$('party').innerHTML=draft.party.map((p,i)=>'<details class="party-card" data-slot="'+i+'" '+(i===activeSlot?'open':'hidden')+'><summary>'+(p.image?'<img src="'+p.image+'" alt="">':'')+'<span data-summary="'+i+'">'+(i+1)+' · '+safe(p.nickname||p.name||'Empty')+'</span></summary><div class="fields">'+['name','nickname','level'].map(k=>'<label>'+k+'<input data-field="'+k+'" value="'+safe(p[k])+'" maxlength="'+({name:48,nickname:40,level:12}[k])+'"></label>').join('')+'<label>Status<select data-field="status">'+statuses.map(s=>'<option '+(s===p.status?'selected':'')+'>'+s+'</option>').join('')+'</select></label></div>'+vitalFields(p)+'<p>'+safe(p.artSource||'No artwork selected')+'</p><label><input type="checkbox" data-shiny '+(p.shiny?'checked':'')+'> Shiny Pokémon (manual label)</label><label>Form label<input data-form-label maxlength="60" value="'+safe(p.formLabel)+'"></label><label>Import local image / two-frame strip<input type="file" data-image accept="image/png,image/jpeg,image/webp,image/gif"></label><label><input type="checkbox" data-frames '+(p.artFrames===2?'checked':'')+'> Two equal horizontal animation frames</label><div class="actions"><button data-action="pick">Search Pokémon</button><button data-action="level-up" aria-label="Increase level">Lv +</button><button data-action="level-down" aria-label="Decrease level">Lv −</button><button data-action="faint">'+(p.status==='Fainted'?'Revive':'Faint')+'</button><button data-action="up" '+(i===0?'disabled':'')+'>↑</button><button data-action="down" '+(i===5?'disabled':'')+'>↓</button><button data-action="remove">Remove art</button><button data-action="clear">Clear</button></div></details>').join('');desk?.quick()}
 $('edit-slot').onchange=e=>{activeSlot=Number(e.target.value);$('slot').value=e.target.value;assignmentToken++;party([activeSlot])};
 function all(preserveHistory=false){if(!preserveHistory){positionLocks.clear();resetUndo();layoutHistory.clear();layoutButtons()}assignmentToken++;controls();identity();counters();journal();party();preview();status();desk?.sync();renderPC();$("challenge-rules").value=draft.challengeRules;archive()}
-function apply(data,force=false){live=cleanState(data.state);pendingCatchEvents=restorePendingCatches(draft,pendingCatchEvents.map(e=>e.id),live);serverInstance=data.instance||'';liveFingerprint=fingerprint(live);rev=data.revision;online=true;if(force||!dirty){pendingCatchEvents=[];draft=clone(live);base=rev;baseFingerprint=liveFingerprint;dirty=false;all();persist()}else{if(JSON.stringify(draft)===JSON.stringify(live)){base=rev;baseFingerprint=liveFingerprint;dirty=false}status();preview();persist()}mirrorPublished()}
+function apply(data,force=false){live=cleanState(data.state);pendingCatchEvents=restorePendingCatches(draft,pendingCatchEvents.map(e=>e.id),live);serverInstance=data.instance||'';liveFingerprint=fingerprint(live);rev=data.revision;if(dirty)baseFingerprint=reconcilePCBaseFingerprint(live,{base,revision:rev,baseFingerprint});online=true;if(force||!dirty){pendingCatchEvents=[];draft=clone(live);base=rev;baseFingerprint=liveFingerprint;dirty=false;all();persist()}else{if(JSON.stringify(draft)===JSON.stringify(live)){base=rev;baseFingerprint=liveFingerprint;dirty=false}status();preview();persist()}mirrorPublished()}
 async function fetchState(){const r=await platform.request('/api/state',{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('Local server unavailable');return r.json()}
 async function init(){
  try{const saved=platform.loadDraft(fingerprint);if(saved?.dirty){draft=cleanState(saved.draft);pendingCatchEvents=restorePendingCatches(draft,saved.pendingCatchIds);base=Number.isSafeInteger(saved.baseRevision)?saved.baseRevision:-1;baseFingerprint=typeof saved.baseFingerprint==='string'?saved.baseFingerprint:'';dirty=true}}catch(e){storageFailed=true;toast(e.message)}
@@ -392,8 +392,9 @@ function retryAcquisitionEffect(id){
  changed();const saved=persist();toast(saved?'Effect queued from recorded acquisition. No new Pokémon added. Publish graphics to play.':'Effect queued in memory; backup required.');
 }
 // One PC instance; move the real DOM node, preserving storage filters and listeners.
+let trainerRenderToken=0,cancelTrainerMove=()=>{};
 function syncPCHost(){
- const section=$('kd-pc');if(!section)return;
+ const section=$('kd-pc');if(!section)return;cancelTrainerMove();
  const inPlay=document.body.dataset.workspace==='live'&&document.body.dataset.liveTool==='pc';
  const host=inPlay?$('kd-live-pc-host'):$('archive-board');
  if(section.parentElement!==host){if(inPlay)host.append(section);else $('archive-metrics').after(section)}
@@ -404,10 +405,12 @@ function initPC(){
  $('archive-metrics').after(section);
  const trainer=document.createElement('section');trainer.id='kd-trainer-box';trainer.hidden=true;trainer.setAttribute('aria-label','Visual storage box');
  const trainerTitle=document.createElement('h4');trainerTitle.id='kd-trainer-box-title';
- const trainerHint=document.createElement('p');trainerHint.className='kd-trainer-hint';trainerHint.textContent='Storage order, not saved game cell positions. Select a Pokémon for its actions.';
+ const trainerHint=document.createElement('p');trainerHint.className='kd-trainer-hint';trainerHint.textContent='Saved KappaDex positions. Drag a Pokémon or pick it up with the controls below. Party transfers follow your auto-publish setting.';
  const trainerParty=document.createElement('div');trainerParty.id='kd-trainer-party';trainerParty.setAttribute('role','group');trainerParty.setAttribute('aria-label','Party destination');
  const trainerCells=document.createElement('div');trainerCells.id='kd-trainer-cells';trainerCells.setAttribute('role','group');trainerCells.setAttribute('aria-label','30 storage cells');
- trainer.append(trainerTitle,trainerHint,trainerParty,trainerCells);$('kd-pc-grid').before(trainer);
+ const trainerMoves=document.createElement('div');trainerMoves.id='kd-trainer-moves';
+ trainerMoves.innerHTML='<button type="button" id="kd-trainer-pick-pc">Pick up selected</button><button type="button" id="kd-trainer-pick-party">Pick up party member</button><button type="button" id="kd-trainer-cancel" hidden>Cancel move</button><small id="kd-trainer-move-status" role="status"></small>';
+ trainer.append(trainerTitle,trainerHint,trainerMoves,trainerParty,trainerCells);$('kd-pc-grid').before(trainer);
  const viewMode=document.createElement('button');viewMode.type='button';viewMode.id='kd-trainer-view';viewMode.textContent='Open visual box';$('kd-pc-results').before(viewMode);
  viewMode.onclick=()=>{const grid=$('kd-pc-grid');if(grid.querySelector('[data-pc-select]:checked')){toast('Complete or clear the bulk selection before changing views.');return}if($('kd-pc-search').value.trim()||$('kd-pc-filter').value!=='all'||$('kd-pc-sort').value!=='storage'){toast('Clear search, filters and sorting to view storage order.');return}if(selectedPCBox()===null){$('kd-pc-box').value='0';section.dataset.trainerList='false';pcFingerprint='';renderPC();return}section.dataset.trainerList=String(!trainer.hidden);renderTrainerPC(draft,selectedPCBox(),selectPCPokemon(draft,{box:selectedPCBox(),query:'',filter:'all',sort:'storage'}));};
  const form=$('quick-add-form'),opts=document.createElement('div');$('quick-add').textContent='Record acquisition';$('quick-species').placeholder='Exact Pokémon name…';opts.className='kd-capture-options';
@@ -434,36 +437,57 @@ function selectedBulkPC(){return [...$('kd-pc-grid').querySelectorAll('[data-pc-
 function refreshBulkPC(){const ids=selectedBulkPC(),box=Number($('kd-pc-bulk-box').value),count=ids.filter(id=>draft.pcBoxes.placements[id]!==box).length,free=PC_BOX_SIZE-pcBoxCounts(draft)[box];$('kd-pc-bulk-move').disabled=!count||count>free;$('kd-pc-bulk-move').textContent='Move selected ('+count+')';$('kd-pc-bulk-status').textContent=!ids.length?'Select stored Pokémon using their checkboxes.':count>free?'Destination has only '+free+' free slots; no move permitted.':count+' of '+ids.length+' selected will move · '+free+' destination slots free.';}
 function selectedPCBox(){const v=$('kd-pc-box').value;return v===''||v==='all'?null:Number(v)}
 function runBoxEdit(fn,message){try{const next=fn();if(JSON.stringify(next)===JSON.stringify(draft))return;snapshotParty();adventureHistoryDirty=true;draft=next;changed();toast(persist()?message:'Box changed in memory; export a backup.')}catch(e){toast(e.message)}}
+function applyPartyPCTransaction(next,cleanBefore){
+ if(JSON.stringify(next)===JSON.stringify(draft))return;
+ snapshotParty();adventureHistoryDirty=true;draft=next;assignmentToken++;party();changed();const event=next.adventureEvents.at(-1),member=event&&[...next.party,...next.pc].find(p=>p.instanceId===event.pokemonId);if(event&&member&&popupKinds.includes(event.kind))queueCatch(member.nickname||member.name,event.kind,member,event.id);const saved=persist();toast(saved?'PC transaction saved to draft; publish when ready.':'PC changed in memory; export backup before closing.');if(saved)publishQuick(cleanBefore);
+}
 function runPC(pcId){
- try{
-  const cleanBefore=!dirty;const next=transferPokemon(draft,{slot:Number($('kd-pc-slot').value),pcId,box:pcId===undefined?selectedPCBox()??undefined:undefined});snapshotParty();adventureHistoryDirty=true;draft=next;assignmentToken++;party();changed();const event=next.adventureEvents.at(-1),member=[...next.party,...next.pc].find(p=>p.instanceId===event.pokemonId);if(event&&member&&popupKinds.includes(event.kind))queueCatch(member.nickname||member.name,event.kind,member,event.id);const saved=persist();toast(saved?'PC transaction saved to draft; publish when ready.':'PC changed in memory; export backup before closing.');if(saved)publishQuick(cleanBefore);
- }catch(e){toast(e.message)}
+ try{const cleanBefore=!dirty;const next=transferPokemon(draft,{slot:Number($('kd-pc-slot').value),pcId,box:pcId===undefined?selectedPCBox()??undefined:undefined});applyPartyPCTransaction(next,cleanBefore)}catch(e){toast(e.message)}
+}
+function runTrainerTransfer(source,target){
+ try{const cleanBefore=!dirty,next=transferTrainerPokemon(draft,{source,target});if(source.kind==='pc'&&target.kind==='pc')runBoxEdit(()=>next,'Cell positions saved privately. Nothing published.');else applyPartyPCTransaction(next,cleanBefore)}catch(e){toast(e.message)}
 }
 function renderTrainerPC(state,box,visible){
  const $=id=>document.getElementById(id),root=$('kd-pc'),trainer=$('kd-trainer-box'),grid=$('kd-pc-grid'),toggle=$('kd-trainer-view');if(!trainer||!grid||!toggle)return;
  const compatible=box!==null&&!$('kd-pc-search').value.trim()&&$('kd-pc-filter').value==='all'&&$('kd-pc-sort').value==='storage';
  const compact=compatible&&root.dataset.trainerList!=='true'&&!grid.querySelector('[data-pc-select]:checked');
- trainer.hidden=!compact;grid.dataset.trainerCompact=String(compact);toggle.textContent=box===null?'Open visual box':!compatible?'Visual box requires storage order':compact?'List view / bulk moves':'Visual box';toggle.disabled=box!==null&&!compatible;toggle.setAttribute('aria-pressed',String(compact));
+ const token=++trainerRenderToken;cancelTrainerMove=()=>{};trainer.hidden=!compact;trainer.dataset.moving='false';trainer.onkeydown=null;grid.dataset.trainerCompact=String(compact);toggle.textContent=box===null?'Open visual box':!compatible?'Visual box requires storage order':compact?'List view / bulk moves':'Visual box';toggle.disabled=box!==null&&!compatible;toggle.setAttribute('aria-pressed',String(compact));
  const cards=[...grid.querySelectorAll('article.kd-pc-card')];for(const card of cards){card.hidden=false;for(const check of card.querySelectorAll('[data-pc-select]'))check.closest('label').hidden=false}
  if(!compact)return;
  $('kd-trainer-box-title').textContent=state.pcBoxes.names[box]+' · '+visible.length+' / '+PC_BOX_SIZE;
- const cells=$('kd-trainer-cells'),party=$('kd-trainer-party');const prior=document.activeElement?.dataset?.trainerCell,priorParty=document.activeElement?.dataset?.trainerParty;
+ const cells=$('kd-trainer-cells'),party=$('kd-trainer-party'),pickPC=$('kd-trainer-pick-pc'),pickParty=$('kd-trainer-pick-party'),cancel=$('kd-trainer-cancel'),moveStatus=$('kd-trainer-move-status');
+ const prior=document.activeElement?.dataset?.trainerCell,priorCell=document.activeElement?.dataset?.trainerPosition,priorParty=document.activeElement?.dataset?.trainerParty;
+ const ids=new Map(cards.map(card=>[card.querySelector('[data-pc-id]')?.dataset.pcId,card])),byId=new Map(visible.map(p=>[p.instanceId,p])),positions=pcBoxCells(state,box);
+ let selected=byId.has(root.dataset.trainerSelected)?root.dataset.trainerSelected:visible[0]?.instanceId||'',picked=null,dragged=null;
+ function partyEndpoint(i){const p=state.party[i];return {kind:'party',slot:i,id:occupiedPokemon(p)?p.instanceId:''}}
+ function pcEndpoint(i){return {kind:'pc',box,cell:i,id:positions[i]||''}}
+ function updateMove(){if(token!==trainerRenderToken)return;const active=picked||dragged;trainer.dataset.moving=String(!!active);trainer.dataset.moveKind=active?.kind||'';pickPC.disabled=!!active||!selected;pickParty.disabled=!!active||!partyEndpoint(Number($('kd-pc-slot').value)).id;cancel.hidden=!active;moveStatus.textContent=active?'Choose a destination. Occupied destinations exchange Pokémon. Escape cancels.':'';}
+ function clearMove(){picked=null;dragged=null;updateMove();}cancelTrainerMove=clearMove;
+ function complete(source,target){if(token!==trainerRenderToken)return;clearMove();if(source.kind==='party'&&target.kind==='party'){toast('Choose a PC cell for a party member.');return}if(source.kind==='pc')root.dataset.trainerSelected=source.id;runTrainerTransfer(source,target);}
+ function attachTarget(button,target){
+  if(target.id){button.draggable=true;button.ondragstart=e=>{if(token!==trainerRenderToken||picked||!e.dataTransfer){e.preventDefault();return}dragged=target;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','KappaDex private move');updateMove();};button.ondragend=clearMove;}
+  button.ondragover=e=>{if(!dragged||dragged.kind==='party'&&target.kind==='party')return;e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='move';};
+  button.ondrop=e=>{if(!dragged||dragged.kind==='party'&&target.kind==='party')return;e.preventDefault();complete(dragged,target);};
+ }
+ function choose(id){selected=id;root.dataset.trainerSelected=id;for(const card of cards){const current=card.querySelector('[data-pc-id]')?.dataset.pcId;card.hidden=current!==id;for(const check of card.querySelectorAll('[data-pc-select]'))check.closest('label').hidden=true}for(const button of cells.querySelectorAll('button[data-trainer-cell]'))button.setAttribute('aria-pressed',String(button.dataset.trainerCell===id));updateMove();}
+ pickPC.onclick=()=>{const index=positions.indexOf(selected);if(index>=0){picked=pcEndpoint(index);updateMove();cells.querySelector('[data-trainer-position="'+index+'"]')?.focus()}};
+ pickParty.onclick=()=>{const source=partyEndpoint(Number($('kd-pc-slot').value));if(source.id){picked=source;updateMove();cells.querySelector('button')?.focus()}};
+ cancel.onclick=()=>{clearMove();(selected?pickPC:pickParty).focus()};trainer.onkeydown=e=>{if(e.key==='Escape'&&(picked||dragged)){e.preventDefault();e.stopPropagation();cancel.click()}};
  cells.replaceChildren();party.replaceChildren();
  for(const [i,p] of state.party.entries()){
-  const b=document.createElement('button');b.type='button';b.dataset.trainerParty=String(i);b.setAttribute('aria-pressed',String($('kd-pc-slot').value===String(i)));b.textContent=(i+1)+' · '+(p.nickname||p.name||'Empty');b.onclick=()=>{const sel=$('kd-pc-slot');sel.value=String(i);sel.dispatchEvent(new Event('change',{bubbles:true}));};party.append(b);
+  const b=document.createElement('button'),target=partyEndpoint(i);b.type='button';b.dataset.trainerParty=String(i);b.setAttribute('aria-pressed',String($('kd-pc-slot').value===String(i)));b.textContent=(i+1)+' · '+(p.nickname||p.name||'Empty');b.onclick=()=>{if(picked){complete(picked,target);return}const sel=$('kd-pc-slot');sel.value=String(i);sel.dispatchEvent(new Event('change',{bubbles:true}));};attachTarget(b,target);party.append(b);
  }
- const ids=new Map(cards.map(card=>[card.querySelector('[data-pc-id]')?.dataset.pcId,card]));
- let selected=visible.some(p=>p.instanceId===root.dataset.trainerSelected)?root.dataset.trainerSelected:visible[0]?.instanceId||'';
- function choose(id){selected=id;root.dataset.trainerSelected=id;for(const card of cards){const current=card.querySelector('[data-pc-id]')?.dataset.pcId;card.hidden=current!==id;for(const check of card.querySelectorAll('[data-pc-select]'))check.closest('label').hidden=true}for(const button of cells.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.trainerCell===id));}
  for(let i=0;i<PC_BOX_SIZE;i++){
-  const p=visible[i],cell=document.createElement(p?'button':'div');cell.className='kd-trainer-cell';
-  if(p){cell.type='button';cell.dataset.trainerCell=p.instanceId;const label=(p.nickname||p.name||'Unnamed')+(p.shiny?' · Shiny':'');cell.setAttribute('aria-label','Cell '+(i+1)+' · '+label);cell.title=label;
-   const art=ids.get(p.instanceId)?.querySelector('.kd-pc-art');if(art)cell.append(art.cloneNode(true));else{const fallback=document.createElement('span');fallback.className='kd-trainer-fallback';fallback.textContent='◉';fallback.setAttribute('aria-hidden','true');cell.append(fallback)}
-   const name=document.createElement('span');name.className='kd-trainer-name';name.textContent=label;cell.append(name);cell.onclick=()=>choose(p.instanceId);
-  }else{cell.classList.add('kd-trainer-empty');cell.setAttribute('aria-label','Empty cell '+(i+1));cell.textContent='·'}cells.append(cell);
+  const target=pcEndpoint(i),p=byId.get(target.id),cell=document.createElement('button');cell.type='button';cell.className='kd-trainer-cell';cell.dataset.trainerPosition=String(i);
+  if(p){cell.dataset.trainerCell=p.instanceId;const label=(p.nickname||p.name||'Unnamed')+(p.shiny?' · Shiny':'');cell.setAttribute('aria-label','Cell '+(i+1)+' · '+label);cell.title=label;
+   const art=ids.get(p.instanceId)?.querySelector('.kd-pc-art');if(art){const sprite=art.cloneNode(true);for(const img of sprite.querySelectorAll('img'))img.draggable=false;cell.append(sprite)}else{const fallback=document.createElement('span');fallback.className='kd-trainer-fallback';fallback.textContent='◉';fallback.setAttribute('aria-hidden','true');cell.append(fallback)}
+   const name=document.createElement('span');name.className='kd-trainer-name';name.textContent=label;cell.append(name);
+  }else{cell.classList.add('kd-trainer-empty');cell.setAttribute('aria-label','Empty cell '+(i+1));cell.textContent='·'}
+  cell.onclick=()=>{if(picked)complete(picked,target);else if(p)choose(p.instanceId);else toast('Pick up a Pokémon before choosing an empty cell.')};attachTarget(cell,target);cells.append(cell);
  }
  choose(selected);
- if(prior) [...cells.querySelectorAll('button')].find(b=>b.dataset.trainerCell===prior)?.focus({preventScroll:true});
+ if(prior){const same=[...cells.querySelectorAll('button')].find(b=>b.dataset.trainerCell===prior);(same||cells.querySelector('[data-trainer-position="'+priorCell+'"]'))?.focus({preventScroll:true});}
+ else if(priorCell!==undefined)cells.querySelector('[data-trainer-position="'+priorCell+'"]')?.focus({preventScroll:true});
  if(priorParty!==undefined) [...party.querySelectorAll('button')].find(b=>b.dataset.trainerParty===priorParty)?.focus({preventScroll:true});
 }
 function renderPC(){

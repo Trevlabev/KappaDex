@@ -1,3 +1,7 @@
+## 2026-12-14 — KD-ADV-05 persistent PC cells
+
+KD-11F / KD-ADV-05 spatial PC candidate: additive private schema-1 `pcBoxes.cells`, deterministic legacy positions, exact verified Link cells, identity-checked atomic moves and exchanges, native drag and explicit pickup/cancel with keyboard/touch alternatives. Box-to-box rearrangement stays private; party transfers retain existing policy. No new acquisition on rearrangement, no game write, no new runtime dependency. Existing list/bulk tools preserved; cross-box exact drag UI remains pending. Older writers may drop new coordinates when saving; back up before downgrade. Metadata counts toward existing byte limits.
+
 ## 2026-12-14 — Trainer's Desktop (owner direction)
 
 KD-ADV-05 / KD-11F: present the PC as a game-inspired 6×5 box with visible empty cells, accessible party destinations, individual contextual actions and reversible list/bulk management. Keep the full grid compact at desktop widths. Display-order cells do not imply saved positions; persistent cell placement and drag/drop are subsequent backward-compatible work. KD-TWI-02 / KD-09B3: make read-only private Twitch chat reachable within the operator workspace, retaining one reader, explicit authorization and moderation synchronization, independent of public chat projection. No automatic output action. Desktop/Lite shared frontend; actual account and hardware acceptance remain separate.

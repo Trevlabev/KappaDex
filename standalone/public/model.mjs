@@ -166,7 +166,7 @@ export function importDesign(value){
 export function cleanPokemon(p={}){return{instanceId:typeof p.instanceId==="string"&&/^[a-zA-Z0-9_-]{1,80}$/.test(p.instanceId)?p.instanceId:"",name:str(p.name,"",48),nickname:str(p.nickname,"",40),level:str(p.level,"",12),...cleanVitals(p),image:typeof p.image==="string"&&p.image.length<=450000&&/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p.image)?p.image:"",artSource:str(p.artSource,"",160),artFrames:p.artFrames===2?2:1,formLabel:str(p.formLabel,"",60),shiny:p.shiny===true}}
 
 export const PC_CAPACITY=1500,PC_BOX_COUNT=50,PC_BOX_SIZE=30;
-function defaultPCBoxes(){return {names:Array.from({length:PC_BOX_COUNT},(_,i)=>'Box '+(i+1)),placements:{}}}
+function defaultPCBoxes(){return {names:Array.from({length:PC_BOX_COUNT},(_,i)=>'Box '+(i+1)),placements:{},cells:{}}}
 function cleanPCBoxes(value,pc){
  const result=defaultPCBoxes(),counts=Array(PC_BOX_COUNT).fill(0),pairs=[];
  if(Array.isArray(value?.names))result.names=result.names.map((name,i)=>str(value.names[i],name,32).trim()||name);
@@ -177,11 +177,37 @@ function cleanPCBoxes(value,pc){
  const legacyLayout=value==null&&pc.length<=500;
  for(const p of pc){if(known.has(p.instanceId))continue;const i=counts.findIndex((n,i)=>legacyLayout?i<20&&n<25:n<PC_BOX_SIZE);if(i<0)throw Error('PC boxes are full.');counts[i]++;pairs.push([p.instanceId,i])}
  // Preserve canonical roster order so save/reload fingerprints are stable.
- const placement=new Map(pairs);result.placements=Object.fromEntries(pc.map(p=>[p.instanceId,placement.get(p.instanceId)]));return result;
+ const placement=new Map(pairs);result.placements=Object.fromEntries(pc.map(p=>[p.instanceId,placement.get(p.instanceId)]));
+ // Older schema-1 saves retain membership and receive deterministic first-free cells.
+ // Explicit coordinates are reserved first; corrupt active positions fail closed.
+ const priorCells=value?.cells;
+ if(priorCells!==undefined&&(!priorCells||typeof priorCells!=='object'||Array.isArray(priorCells)||Object.keys(priorCells).length>PC_CAPACITY))throw Error('Invalid PC cell map; export the original project before repairing.');
+ const used=Array.from({length:PC_BOX_COUNT},()=>new Set()),cells=new Map();
+ for(const p of pc){const id=p.instanceId,box=placement.get(id);if(!Object.hasOwn(priorCells||{},id))continue;const cell=priorCells[id];if(!known.has(id)||!validCell(cell)||used[box].has(cell))throw Error('Invalid or duplicate PC cell; export the original project before repairing.');used[box].add(cell);cells.set(id,cell);}
+ for(const p of pc){const id=p.instanceId,box=placement.get(id);if(cells.has(id))continue;const cell=Array.from({length:PC_BOX_SIZE},(_,i)=>i).find(i=>!used[box].has(i));if(cell===undefined)throw Error('PC box is full.');used[box].add(cell);cells.set(id,cell);}
+ result.cells=Object.fromEntries(pc.map(p=>[p.instanceId,cells.get(p.instanceId)]));return result;
 }
+// A pre-cell fingerprint may be rebased only when the published revision and every
+// old field still match, and the current cells equal the deterministic migration.
+export function legacyPCLayoutState(s){if(!s?.pcBoxes||!s.pcBoxes.cells)return null;const {cells,...pcBoxes}=s.pcBoxes;if(JSON.stringify(cleanPCBoxes(pcBoxes,s.pc).cells)!==JSON.stringify(cells))return null;return {...s,pcBoxes};}
+export function projectFingerprint(s){const str=JSON.stringify(s);let a=2166136261,b=5381;for(let i=0;i<str.length;i++){const n=str.charCodeAt(i);a=Math.imul(a^n,16777619);b=Math.imul(b,33)^n}return str.length+':'+(a>>>0).toString(16)+':'+(b>>>0).toString(16)}
+export function reconcilePCBaseFingerprint(s,{base,revision,baseFingerprint}={}){if(base!==revision||!baseFingerprint)return baseFingerprint;const current=projectFingerprint(s);if(baseFingerprint===current)return current;const legacy=legacyPCLayoutState(s);return legacy&&projectFingerprint(legacy)===baseFingerprint?current:baseFingerprint;}
 export function pcBoxCounts(s){const counts=Array(PC_BOX_COUNT).fill(0);for(const p of s.pc){const i=s.pcBoxes.placements[p.instanceId];if(Number.isInteger(i)&&i>=0&&i<PC_BOX_COUNT)counts[i]++}return counts}
 function validBox(i){return Number.isInteger(i)&&i>=0&&i<PC_BOX_COUNT}
-function putInBox(s,id,box){if(!validBox(box))throw Error('Choose a valid PC box.');const counts=pcBoxCounts(s);if(s.pcBoxes.placements[id]===box&&Object.hasOwn(s.pcBoxes.placements,id))return;if(counts[box]>=PC_BOX_SIZE)throw Error('This PC box is full. Choose another box.');s.pcBoxes.placements=Object.fromEntries([...Object.entries(s.pcBoxes.placements),[id,box]])}
+function validCell(i){return Number.isInteger(i)&&i>=0&&i<PC_BOX_SIZE}
+export function pcBoxCells(s,box){if(!validBox(box))throw Error('Choose a valid PC box.');const cells=Array(PC_BOX_SIZE).fill(null);for(const p of s.pc){const id=p.instanceId;if(s.pcBoxes.placements[id]===box){const cell=s.pcBoxes.cells[id];if(!validCell(cell)||cells[cell]!==null)throw Error('Invalid or duplicate PC cell.');cells[cell]=id;}}return cells;}
+function setPCPlacement(s,id,box,cell){s.pcBoxes.placements=Object.fromEntries([...Object.entries(s.pcBoxes.placements),[id,box]]);s.pcBoxes.cells=Object.fromEntries([...Object.entries(s.pcBoxes.cells),[id,cell]]);}
+function clearPCPlacement(s,id){delete s.pcBoxes.placements[id];delete s.pcBoxes.cells[id];}
+function putInBox(s,id,box,cell){if(!validBox(box))throw Error('Choose a valid PC box.');if(cell!==undefined&&!validCell(cell))throw Error('Choose a valid PC cell.');if(s.pcBoxes.placements[id]===box&&Object.hasOwn(s.pcBoxes.placements,id)&&cell===undefined)return;const used=new Set(Object.entries(s.pcBoxes.placements).filter(([other,b])=>other!==id&&b===box).map(([other])=>s.pcBoxes.cells[other]));if(used.size>=PC_BOX_SIZE)throw Error('This PC box is full. Choose another box.');const dest=cell??Array.from({length:PC_BOX_SIZE},(_,i)=>i).find(i=>!used.has(i));if(used.has(dest))throw Error('PC cell is occupied. Choose another cell.');setPCPlacement(s,id,box,dest);}
+// Endpoints carry the observed identity; a stale or external gesture cannot target another individual.
+export function transferTrainerPokemon(s,{source,target}={}){
+ const next=cleanState(s);function endpoint(e){if(!e||typeof e.id!=='string')throw Error('Invalid storage move.');let id;if(e.kind==='party'){if(!Number.isInteger(e.slot)||e.slot<0||e.slot>=6)throw Error('Choose a valid party slot.');id=occupiedPokemon(next.party[e.slot])?next.party[e.slot].instanceId:'';}else if(e.kind==='pc'){if(!validBox(e.box)||!validCell(e.cell))throw Error('Choose a valid PC cell.');id=pcBoxCells(next,e.box)[e.cell]||'';}else throw Error('Invalid storage endpoint.');if(id!==e.id)throw Error('Storage changed. Select the Pokémon and destination again.');return id;}
+ const id=endpoint(source),other=endpoint(target);if(!id)throw Error('Source slot is empty.');if(source.kind==='party'&&target.kind==='party')throw Error('Use the PC or party controls to move party members.');if(id===other)return next;
+ if(source.kind==='party')return transferPokemon(next,other?{slot:source.slot,pcId:other}:{slot:source.slot,box:target.box,cell:target.cell});
+ if(target.kind==='party')return transferPokemon(next,{slot:target.slot,pcId:id});
+ const events=[];if(source.box!==target.box){for(const [member,from,to] of [[id,source.box,target.box],[other,target.box,source.box]])if(member){const p=next.pc.find(p=>p.instanceId===member);events.push({...adventureEvent(p,'box-move'),fromBox:next.pcBoxes.names[from],toBox:next.pcBoxes.names[to]});}}
+ setPCPlacement(next,id,target.box,target.cell);if(other)setPCPlacement(next,other,source.box,source.cell);return commitAdventure(next,next.party,next.pc,events);
+}
 export function renamePCBox(s,box,name){const next=cleanState(s);if(!validBox(box))throw Error('Choose a valid PC box.');const label=String(name||'').trim();if(!label||label.length>32)throw Error('Enter a box name of 1–32 characters.');next.pcBoxes.names[box]=label;return commitAdventure(next,next.party,next.pc,[])}
 export function movePCPokemon(s,id,box){const next=cleanState(s),p=next.pc.find(x=>x.instanceId===id);if(!p)throw Error('Stored Pokémon no longer exists.');const from=next.pcBoxes.placements[id];if(from===box)return next;putInBox(next,id,box);return commitAdventure(next,next.party,next.pc,[{...adventureEvent(p,'box-move'),fromBox:next.pcBoxes.names[from],toBox:next.pcBoxes.names[box]}])}
 // Private flags keyed by stable instance identity, never by species, slot or box.
@@ -208,7 +234,7 @@ export function movePCPokemonBatch(s,ids,box){
  const roster=new Map(next.pc.map(p=>[p.instanceId,p]));if(ids.some(id=>!roster.has(id)))throw Error('A selected stored Pokémon no longer exists.');
  const moves=ids.filter(id=>next.pcBoxes.placements[id]!==box);if(pcBoxCounts(next)[box]+moves.length>PC_BOX_SIZE)throw Error('Destination PC box capacity exceeded. No Pokémon moved.');
  const events=moves.map(id=>{const from=next.pcBoxes.placements[id];return {...adventureEvent(roster.get(id),'box-move'),fromBox:next.pcBoxes.names[from],toBox:next.pcBoxes.names[box]};});
- for(const id of moves)next.pcBoxes.placements[id]=box;
+ for(const id of moves)putInBox(next,id,box);
  return moves.length?commitAdventure(next,next.party,next.pc,events):next;
 }
 export function selectPCPokemon(s,{box=null,query='',filter='all',sort='storage'}={}){
@@ -296,15 +322,16 @@ function commitAdventure(s,party,pc,events){
  return next;
 }
 // Pure transaction boundary: inputs are not mutated; both roster and PC commit together.
-export function transferPokemon(s,{slot,pcId,box}={}){
+export function transferPokemon(s,{slot,pcId,box,cell}={}){
  const next=cleanState(s),party=next.party,pc=next.pc;
+ if(cell!==undefined&&(pcId!==undefined||!validBox(box)||!validCell(cell)))throw Error('Choose a valid empty PC cell.');
  if(!Number.isInteger(slot)||slot<0||slot>=6)throw Error('Choose a valid party slot.');
  const outgoing=party[slot],i=pcId===undefined?-1:pc.findIndex(p=>p.instanceId===pcId);
  if(pcId!==undefined&&i<0)throw Error('Stored Pokémon no longer exists.');
- if(i<0){if(!occupiedPokemon(outgoing))throw Error('Party slot is empty.');if(pc.length>=PC_CAPACITY)throw Error('PC is full.');if(box!==undefined)putInBox(next,outgoing.instanceId,box);pc.push(outgoing);party[slot]=emptySlot();return commitAdventure(next,party,pc,[adventureEvent(outgoing,'deposited')]);}
+ if(i<0){if(!occupiedPokemon(outgoing))throw Error('Party slot is empty.');if(pc.length>=PC_CAPACITY)throw Error('PC is full.');if(box!==undefined)putInBox(next,outgoing.instanceId,box,cell);pc.push(outgoing);party[slot]=emptySlot();return commitAdventure(next,party,pc,[adventureEvent(outgoing,'deposited')]);}
  const incoming=pc[i];party[slot]=incoming;
- if(occupiedPokemon(outgoing)){const incomingBox=next.pcBoxes.placements[incoming.instanceId];delete next.pcBoxes.placements[incoming.instanceId];pc[i]=outgoing;next.pcBoxes.placements=Object.fromEntries([...Object.entries(next.pcBoxes.placements),[outgoing.instanceId,incomingBox]]);return commitAdventure(next,party,pc,[adventureEvent(incoming,'swapped',outgoing)]);}
- pc.splice(i,1);return commitAdventure(next,party,pc,[adventureEvent(incoming,'withdrawn')]);
+ if(occupiedPokemon(outgoing)){const incomingBox=next.pcBoxes.placements[incoming.instanceId],incomingCell=next.pcBoxes.cells[incoming.instanceId];clearPCPlacement(next,incoming.instanceId);pc[i]=outgoing;setPCPlacement(next,outgoing.instanceId,incomingBox,incomingCell);return commitAdventure(next,party,pc,[adventureEvent(incoming,'swapped',outgoing)]);}
+ pc.splice(i,1);clearPCPlacement(next,incoming.instanceId);return commitAdventure(next,party,pc,[adventureEvent(incoming,'withdrawn')]);
 }
 export function stageCapture(s,pokemon,method='caught'){
  const next=cleanState(s);if(next.pendingCaptures.length>=PENDING_CAPTURE_LIMIT)throw Error('Pending placement queue is full.');
@@ -381,7 +408,7 @@ function cleanArchivedPokemon(value,owned,pending){
 export function archivePokemonRecord(state,id,reason,{at=new Date().toISOString()}={}){
  const s=cleanState(state);if(pokemonManagement(s,id).protected)throw Error('This Pokémon is protected from archiving. Remove protection explicitly first.');if(s.pendingCaptures.length)throw Error('Resolve pending captures first.');if(!['not-observed','retired','confirmed-memorial'].includes(reason))throw Error('Choose an explicit archive reason.');const slot=s.party.findIndex(p=>p.instanceId===id),index=s.pc.findIndex(p=>p.instanceId===id),p=slot>=0?s.party[slot]:s.pc[index];if(!p||!occupiedPokemon(p))throw Error('Pokémon is not in the active roster.');
  if((s.archivedPokemon||[]).length>=ARCHIVED_POKEMON_LIMIT)throw Error('Archived Pokémon capacity reached. No records removed.');
- s.archivedPokemon=[...(s.archivedPokemon||[]),{pokemon:p,reason,at}];if(slot>=0)s.party[slot]=emptySlot();else{s.pc.splice(index,1);delete s.pcBoxes.placements[id];}
+ s.archivedPokemon=[...(s.archivedPokemon||[]),{pokemon:p,reason,at}];if(slot>=0)s.party[slot]=emptySlot();else{s.pc.splice(index,1);clearPCPlacement(s,id);}
  const event={...adventureEvent(p,'archived-record'),at,archiveReason:reason};return commitAdventure(s,s.party,s.pc,[event]);
 }
 export function canConfirmLinkAcquisition(state,eventId){const e=recordedEvents(state).events.find(e=>e.id===eventId&&e.kind==='link-observed');if(!e||e.name==='Egg'||e.previousName||e.previousPlacement||recordedEvents(state).events.some(x=>x.pokemonId===e.pokemonId&&acquisitionKind(x)))return false;return [...state.party,...state.pc].some(p=>p.instanceId===e.pokemonId&&occupiedPokemon(p)&&p.name!=='Egg');}
