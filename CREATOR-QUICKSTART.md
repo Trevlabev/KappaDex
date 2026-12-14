@@ -1,3 +1,7 @@
+## Experience controls (2026-12-14)
+
+Use Play focus to reduce supplemental panels; turn it off or switch workspace to restore them. Alt+Shift+C opens capture and Alt+Shift+P opens PC outside text inputs/dialogs. Recent capture suggestions fill fields only: review and commit explicitly. Adventure filters and journey evidence are private; use adjacent PC navigation to change the viewed box without moving Pokémon. Studio scene maps depict layout geometry, not live video; expand inspector groups as needed. Existing publish and recovery procedures still apply.
+
 # KappaDex Creator Quickstart (release-candidate software)
 ## Before starting
 Use a new disposable adventure for first rehearsal. Preserve a verified backup of existing projects and local imported media. Use the verified Windows Studio setup artifact only after checking its build manifest and SHA-256; the existing public download designation is unchanged. Lite is available at https://kappadex.site/lite/; browser capabilities differ. Check the build identity in diagnostics and confirm the expected receiver revision.
