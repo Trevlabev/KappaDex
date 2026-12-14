@@ -1,3 +1,6 @@
+## Convergence 05 evidence closure / KD-09C QA tooling — 2026-12-13 ET
+Record completed exact main and Pages qualification and verified Studio package checksums. Add offline flash/click calibration analyzer and synthetic regression tests, outside shipping scope. Reorder existing backlog under Roadmap 2.0; no app, generated frontend, installer designation, or runtime dependency change.
+
 ## KD-10A/B/C Link Convergence 05 — candidate, 2026-12-13 ET
 Recover shared Link interface, bounded inert parser, identity-aware private reconciliation, 50-box PC, observation history and optional game evidence footer; stabilize file-handle observation with two SHA256 content checks; use a common revision-guarded draft transaction across Desktop/Lite. Preserve current native A/V and manual workflows. Windows browser and local runtime/state evidence passed; pending existing hosted qualification and main publication. No native Link IPC or automatic capture effect activation.
 

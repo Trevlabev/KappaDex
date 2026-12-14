@@ -1,3 +1,6 @@
+## Convergence 05 downstream qualification closure — 2026-12-13 ET
+[CONFIRMED] Main 6f91b9c downstream 49184220904 passed generator, browser regression and conflict-protected generated-module step; static and Pages build/deploy/report passed. Exact Pages archive 16705222021 SHA256 verified; baseline canonical generator and adapter Git blobs verified; 88 files zero drift. Private A/V recovery candidate generates 89 files zero drift, not shipped or browser-qualified. Served custom domain and actual creator acceptance remain unverified. No native process capture or real-time game telemetry claim; browser adapter unchanged by QA tooling.
+
 ## Link Convergence 05 candidate — 2026-12-13 ET
 Shared frontend/model/parser/transaction source and generated output synchronized: 88 canonical files, zero drift. Existing browser adapter storage version and recovery retained; synthetic import/reconciliation tests preserve published state and reject external draft changes. Actual Windows headless Desktop and Lite browser suites passed on owner PC with exact 63 candidate-file fingerprints. Pending hosted exact candidate checks and main deployment; no claim of native per-process capture, native file picker IPC or real-time game events. Browser file permission/manual refresh remains the supported candidate mechanism.
 
