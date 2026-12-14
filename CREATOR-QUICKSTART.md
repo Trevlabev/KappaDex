@@ -1,3 +1,7 @@
+## Workspace personalization (2026-12-14)
+
+Open Setup & preferences from the workspace heading at any time. Set collection density, or reset display defaults without touching the adventure. Inspector width, preview zoom, guides, snap and aspect lock persist on this device/browser; local storage failure retains only session settings. The four rehearsal checkboxes record your own observations, not measured hardware acceptance. Clear them independently when preparing another rehearsal. Select an individual in Adventure/PC to review recorded biography and evolution evidence; unknown information remains unknown. None of these controls starts a stream, connects an account or publishes graphics.
+
 ## Experience controls (2026-12-14)
 
 Use Play focus to reduce supplemental panels; turn it off or switch workspace to restore them. Alt+Shift+C opens capture and Alt+Shift+P opens PC outside text inputs/dialogs. Recent capture suggestions fill fields only: review and commit explicitly. Adventure filters and journey evidence are private; use adjacent PC navigation to change the viewed box without moving Pokémon. Studio scene maps depict layout geometry, not live video; expand inspector groups as needed. Existing publish and recovery procedures still apply.
