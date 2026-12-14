@@ -34,6 +34,17 @@ async function rehearseExperience(page,lite){
  assert.deepEqual(await page.evaluate(()=>({draft:document.body.dataset.draft,revision:document.documentElement.dataset.publishedRevision})),before);
  console.log('PASS '+(lite?'Lite':'Desktop')+' experience focus, private shortcuts, PC navigation, scene maps, inspector disclosure, collection filters and timeline navigation');
 }
+async function rehearseAdventureModern(page,lite){
+ const before=await page.evaluate(()=>({draft:document.body.dataset.draft,revision:document.documentElement.dataset.publishedRevision}));
+ const tone=await page.evaluate(()=>{const style=e=>getComputedStyle(e);const header=document.querySelector('header'),stage=document.querySelector('#stage');return {body:style(document.body).backgroundColor,header:style(header).backgroundColor,stageAccent:style(stage).getPropertyValue('--ad-action').trim(),stageText:style(stage).getPropertyValue('--text').trim()}});
+ assert.equal(tone.body,'rgb(240, 241, 245)');assert.equal(tone.header,'rgb(255, 255, 255)');assert.equal(tone.stageAccent.toLowerCase(),'#17613b');assert.equal(tone.stageText.toLowerCase(),'#263b32');
+ await page.locator('#workspace-nav [data-workspace=live]').click();await page.evaluate(()=>window.scrollTo(0,0));assert.equal(await page.locator('#preview').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(37, 40, 55)');
+ const selected=page.locator('#workspace-nav button.active');assert.equal(await selected.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(37, 40, 55)');assert.equal(await selected.locator('strong').evaluate(e=>getComputedStyle(e).color),'rgb(255, 255, 255)');
+ assert.equal(await page.locator('#quick-party [data-am-observed-type]').count(),0,'unknown synthetic roster must not infer a type');await page.screenshot({path:'kappadex-adventure-modern-play-'+(lite?'lite':'desktop')+'.png'});
+ await page.locator('#workspace-nav [data-workspace=archive]').click();await page.evaluate(()=>window.scrollTo(0,0));assert.match(await page.locator('.archive-hero').evaluate(e=>getComputedStyle(e).backgroundImage),/225, 229, 248/);assert.equal(await page.locator('#discovery-grid [data-am-observed-type]').count(),0,'aggregate entries must not infer types');await page.screenshot({path:'kappadex-adventure-modern-collection-'+(lite?'lite':'desktop')+'.png'});
+ await page.locator('#workspace-nav [data-workspace=design]').click();await page.evaluate(()=>window.scrollTo(0,0));assert.equal(await page.locator('#design-rail').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(248, 249, 252)');await page.screenshot({path:'kappadex-adventure-modern-studio-'+(lite?'lite':'desktop')+'.png'});
+ assert.deepEqual(await page.evaluate(()=>({draft:document.body.dataset.draft,revision:document.documentElement.dataset.publishedRevision})),before);console.log('PASS '+(lite?'Lite':'Desktop')+' Adventure Modern neutral chrome, graphite canvas, stage token isolation and no inferred type');
+}
 async function rehearseWorkspacePreferences(page,lite){
  const before=await page.evaluate(()=>({draft:document.body.dataset.draft,revision:document.documentElement.dataset.publishedRevision}));
  await page.locator('#workspace-nav [data-workspace=live]').click();await page.locator('#first-run-setup').click();await page.locator('#kd-workspace-density').selectOption('compact');await page.locator('#kd-readiness-checklist [data-readiness=backup]').check();assert.match(await page.locator('#kd-readiness-progress').innerText(),/1 of 4/);
@@ -50,7 +61,7 @@ export async function rehearseLink(browser,url,{lite=false}={}){
  const select=bytes=>page.locator('#kd-link-save').setInputFiles({name:'synthetic.rxdata',mimeType:'application/octet-stream',buffer:bytes});
  const open=async()=>{await page.locator('#workspace-nav [data-workspace=archive]').click();await page.locator('#kd-link-archive-open').click();await page.locator('#kd-rejuv-link').waitFor({state:'visible'});};
  try{
-  await page.goto(url);await page.waitForFunction(l=>document.querySelector('#connection')?.textContent===(l?'Browser storage ready':'Local server connected'),lite);await rehearseUiPolish(page,lite);await rehearseExperience(page,lite);await rehearseWorkspacePreferences(page,lite);await open();
+  await page.goto(url);await page.waitForFunction(l=>document.querySelector('#connection')?.textContent===(l?'Browser storage ready':'Local server connected'),lite);await rehearseUiPolish(page,lite);await rehearseExperience(page,lite);await rehearseWorkspacePreferences(page,lite);await rehearseAdventureModern(page,lite);await open();
   const published=await publicState();const before=await saved();
   await select(Buffer.from([4,8,255]));await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.includes('Read failed'));assert.equal(await page.locator('#kd-link-apply').isDisabled(),true);assert.deepEqual(await saved(),before);
   await select(version(first,'14.0.25'));await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.includes('Unverified save version'));assert.deepEqual(await saved(),before);

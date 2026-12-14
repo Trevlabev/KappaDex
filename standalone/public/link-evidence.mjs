@@ -32,3 +32,17 @@ export function linkTimeline(state){
 // Only the explicitly selected, small public projection is emitted; never the evidence itself.
 export function cleanLinkWidget(v){if(v===undefined)return undefined;if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Invalid Link widget settings.');return {enabled:v.enabled===true,badges:v.badges===true,dex:v.dex===true,location:v.location===true};}
 export function projectLinkWidget(state){const config=state.linkWidget,o=lastLinkObservation(state);if(!config?.enabled||!o)return '';const fields=[];if(config.badges&&o.badges!==null)fields.push(o.badges+' badges observed');if(config.dex&&o.owned!==null)fields.push(o.owned+' species owned in save');if(config.location&&state.spoiler===false&&(o.location||o.mapId!==null))fields.push('Last observed: '+(o.location||'Map '+o.mapId));const result=fields.join(' · ');return result.length<=180?result:'';}
+
+// Private visual accents only. No guessed type for missing, unknown, custom or egg data.
+const visualTypes=new Set('normal fighting flying poison ground rock bug ghost steel fire water grass electric psychic ice dragon dark fairy'.split(' '));
+export function observedVisualTypes(member){
+ if(!member||member.egg!==false||!Array.isArray(member.types)||member.types.length<1||member.types.length>2)return [];
+ const values=member.types.map(t=>typeof t==='string'?t.trim().toLowerCase():'');
+ return values.every(t=>visualTypes.has(t))?[...new Set(values)]:[];
+}
+export function matchedVisualTypes(state,pokemon){
+ if(!pokemon?.instanceId||!pokemon.name||!pokemon.formLabel)return [];
+ const member=linkMember(state,pokemon.instanceId);
+ if(!member||member.name!==pokemon.name||!member.form||member.form!==pokemon.formLabel)return [];
+ return observedVisualTypes(member);
+}
