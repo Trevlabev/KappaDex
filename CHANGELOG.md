@@ -1,3 +1,6 @@
+## Roadmap 3.0 cumulative qualification — 2026-12-13 ET
+Recover synthetic-qualified native audio/recording/failure recovery and trusted native Link observation; preserve Convergence 05. Add persistent private sessions and recap, private favorite/protection flags and atomic multi-individual box moves; synchronize canonical Lite. Both browser suites and installed Windows Studio pass exact candidate prepromotion. Add a restricted internal qualification-ref pull_request trigger to the existing Studio validation workflow, retaining push/main and manual triggers; no second pipeline. No final distribution change. See VALIDATION.md and RELEASE-QUALIFICATION.md.
+
 ## Convergence 05 evidence closure / KD-09C QA tooling — 2026-12-13 ET
 Record completed exact main and Pages qualification and verified Studio package checksums. Add offline flash/click calibration analyzer and synthetic regression tests, outside shipping scope. Reorder existing backlog under Roadmap 2.0; no app, generated frontend, installer designation, or runtime dependency change.
 
