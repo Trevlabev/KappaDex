@@ -1,3 +1,9 @@
+## 2026-12-14 — Trainer's Desktop closure / Spatial PC candidate
+
+Trainer's Desktop integrated `74d47fbd9a3f79d384fe1d7c2dbcdd6250bdc3a4`; exact qualified tree `1a55f757ebc520fab818b53f16a83976bf1b56dd`. Post-merge main runtime 49334401938, Lite 49334402054, Studio 49334402402, static 49334406062 and Pages 49334396254 all passed. Provider Pages artifact 16782420678 SHA-256 `a18d161d874eaec75089be4e8a406cb0a8d231683262a7a5dfb62cef20bc37fc`; served custom-domain identity and physical/real Twitch acceptance remain unverified.
+
+Linux Node 22.16.0 261/261 runtime tests (9 new); zero failures/skips. Exact canonical `sync-lite.mjs` (blob 52de2883a62d719550742e1f66890baa8b5c886e) generated 4 changed modules; 90 canonical files, zero drift. Isolated Chromium fixture: 11 endpoint/interaction/geometry checks passed across 390, 820, 1366, 1920px. Integrated local Chromium navigation blocked by administrator, shared browser assertions syntax-checked only; hosted browser/Windows qualification pending. No public installer designation change, physical acceptance or actual Twitch account action.
+
 ## 2026-12-14 — Trainer's Desktop candidate
 
 Prior canonical main `ce1f8b5384dc03f5361900b20fd785ce67c28875` all five software workflows passed. Initial Trainer's Desktop PR #34 head `64446526438651cf033453cde96f9453570db7af` passed all four hosted qualification workflows (49331711132, 49331711405, 49331711269, 49331711345); however desktop visual QA exposed oversized PC cells. Compact-board revision requires exact renewed hosted gates and subsequent main/provider verification. Runtime 252/252 locally; synthetic geometry cap and list recovery passed. No promotion of public installer, physical acceptance, real Twitch authorization or direct custom-domain verification.

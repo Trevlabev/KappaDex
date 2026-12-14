@@ -1,4 +1,4 @@
-import {associateAdventureEvents} from './model.mjs';
+import {associateAdventureEvents,legacyPCLayoutState} from './model.mjs';
 // Adapted from Rejuv Board board.py, gamedata.py and static/{boxes,dex}.html.
 // Copyright (c) 2026 JB Brawley, MIT; see rejuv-link-MIT.txt.
 import {supportedRejuvVersion} from './rejuv-link.mjs';
@@ -45,13 +45,13 @@ export function bootstrapObservedRoster(state,observation,catalog={}){
  const s=cleanState(state);if(s.adventureMilestones?.length||s.adventureSessions?.length||s.party.some(occupiedPokemon)||s.pc.length||s.pendingCaptures.length||s.adventureEvents.length||s.archivedPokemon?.length||s.linkEvidence||s.hallOfFame?.length||s.journal.length||s.encounterLog.length||s.encounters||s.shiny||s.milestones||s.catchEvent||s.catchBatch.length)throw Error('Use a new empty adventure; existing records will not be replaced.');
  if(observation?.schema!=='kappadex.rejuv-observation.v1'||!supportedRejuvVersion(observation.version)||!Array.isArray(observation.party)||!Array.isArray(observation.storage))throw Error('Unsupported observation');
  if(observation.storage.length>PC_CAPACITY)throw Error('Source PC exceeds KappaDex capacity; no records imported.');
- const slots=new Set(),ids=new Set(),counts=Array(PC_BOX_COUNT).fill(0),placements={},party=Array.from({length:6},emptySlot),pc=[];
+ const slots=new Set(),ids=new Set(),counts=Array(PC_BOX_COUNT).fill(0),placements=Object.create(null),cells=Object.create(null),party=Array.from({length:6},emptySlot),pc=[];
  const mapBall=new Map(balls.filter(b=>b!=='Custom'&&b!=='Not set').map(b=>[b.normalize('NFD').replace(/[^a-zA-Z]/g,'').toUpperCase(),b]));
  const convert=p=>{if(typeof p.identity!=='string'||! /^[0-9a-f]{64}$/.test(p.identity))throw Error('Unresolved source identity; no records imported.');if(ids.has(p.identity))throw Error('Duplicate source identity; no records imported.');ids.add(p.identity);const d=exactSpecies(catalog.species,p);const name=p.egg?'Egg':d?.name||p.species;if(typeof name!=='string'||!name.trim()||name.length>48||(p.nickname?.length??0)>40)throw Error('Source name cannot be represented without loss.');if(!p.egg&&p.shiny===null)throw Error('Unknown shiny state; review source before importing.');const hp=Number.isInteger(p.hp)&&p.hp>=0&&Number.isInteger(p.totalHp)&&p.totalHp>0&&p.hp<=p.totalHp?(p.hp===0?0:Math.max(1,Math.round(p.hp/p.totalHp*100))):null;const rawBall=typeof p.ball==='string'?p.ball:Number.isSafeInteger(p.ball)?`Source ball ${p.ball}`:'';const ball=mapBall.get(rawBall)|| (rawBall?'Custom':'Not set');if(rawBall.length>32)throw Error('Source ball label exceeds capacity.');return cleanPokemon({instanceId:crypto.randomUUID(),name,nickname:p.egg?'':p.nickname||'',level:p.egg||p.level===null?'':String(p.level),formLabel:p.egg?'':d?.form|| (p.form!==null?`Source form ${p.form}`:'Unresolved form'),shiny:p.shiny===true,hp,status:hp===0?'Fainted':'Unknown',ball,ballLabel:ball==='Custom'?rawBall:''})};
  for(const p of observation.party){if(p.box!==null||!Number.isInteger(p.slot)||p.slot<0||p.slot>=6||slots.has(p.slot))throw Error('Invalid or duplicate party placement');slots.add(p.slot);party[p.slot]=convert(p)}
- const sourceSlots=new Set();for(const p of observation.storage){if(!Number.isInteger(p.box)||p.box<0||p.box>=PC_BOX_COUNT||!Number.isInteger(p.slot)||p.slot<0||p.slot>=PC_BOX_SIZE||sourceSlots.has(`${p.box}:${p.slot}`)||++counts[p.box]>PC_BOX_SIZE)throw Error('Source box layout exceeds supported capacity; no records imported.');sourceSlots.add(`${p.box}:${p.slot}`);const m=convert(p);pc.push(m);placements[m.instanceId]=p.box}
+ const sourceSlots=new Set();for(const p of observation.storage){if(!Number.isInteger(p.box)||p.box<0||p.box>=PC_BOX_COUNT||!Number.isInteger(p.slot)||p.slot<0||p.slot>=PC_BOX_SIZE||sourceSlots.has(`${p.box}:${p.slot}`)||++counts[p.box]>PC_BOX_SIZE)throw Error('Source box layout exceeds supported capacity; no records imported.');sourceSlots.add(`${p.box}:${p.slot}`);const m=convert(p);pc.push(m);placements[m.instanceId]=p.box;cells[m.instanceId]=p.slot}
  const names=s.pcBoxes.names.map((n,i)=>{const label=observation.progress?.boxNames?.[i];return typeof label==='string'&&label.trim()&&label.length<=32?label:n});
- const next=cleanState({...s,party,pc,pcBoxes:{names,placements}});if(new TextEncoder().encode(JSON.stringify(next)).length>4000000)throw Error('Project storage limit exceeded');return next;
+ const next=cleanState({...s,party,pc,pcBoxes:{names,placements,cells}});if(new TextEncoder().encode(JSON.stringify(next)).length>4000000)throw Error('Project storage limit exceeded');return next;
 }
 // Conservative battle log metadata: no author-specific name guesses or executed text.
 export function summarizeBattleLog(text){if(typeof text!=='string'||text.length>2_000_000)throw Error('Battle log too large');const rounds=[...text.matchAll(/^\s*\*+\s*Round\s+(\d+)/gmi)].map(m=>Number(m[1]));const loss=/blacked out|out of usable|whited out/i.test(text);return {rounds:rounds.length,maxRound:rounds.length?rounds.reduce((a,b)=>Math.max(a,b),0):null,outcome:loss?'loss-indicated':'unknown',defeatLines:(text.match(/^.*\bdefeated\b.*$/gmi)||[]).slice(0,20).map(x=>x.slice(0,256))}}
@@ -71,7 +71,7 @@ export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),bin
  const original=rosterRows(s),archived=new Map((s.archivedPokemon||[]).map(x=>[x.pokemon.instanceId,x])),byId=new Map([...original.map(p=>[p.instanceId,p]),...[...archived].map(([id,row])=>[id,row.pokemon])]),used=new Set(),links=new Map(),events=[];
  // Reuse the strict geometry, size and identity conversion of bootstrap without touching existing state.
  const empty=cleanState({...s,party:[],pc:[],pcBoxes:undefined,pendingCaptures:[],adventureEvents:[],journal:[],encounterLog:[],archivedPokemon:undefined,linkEvidence:undefined,hallOfFame:undefined,adventureSessions:undefined,adventureMilestones:undefined,encounters:0,shiny:0,milestones:0,catchEvent:null,catchBatch:[]});
- const converted=bootstrapObservedRoster(empty,o,catalog);const placements={};
+ const converted=bootstrapObservedRoster(empty,o,catalog);const placements=Object.create(null),cells=Object.create(null);
  const convert=(p,fresh,where)=>{
   const priorId=binding?.links.get(p.identity),choice=priorId??choices.get(p.identity);
   if(automatic&&(!priorId||choice==='@new'))throw Error('New observation requires manual review.');if(!choice)throw Error('Choose a pairing or explicitly mark every unlinked observation as new.');
@@ -86,10 +86,10 @@ export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),bin
   return member;
  };
  const party=Array.from({length:6},emptySlot);for(const p of o.party)party[p.slot]=convert(p,converted.party[p.slot],'Party '+(p.slot+1));
- const pc=o.storage.map((p,i)=>{const m=convert(p,converted.pc[i],'Box '+(p.box+1));placements[m.instanceId]=p.box;return m});
+ const pc=o.storage.map((p,i)=>{const m=convert(p,converted.pc[i],'Box '+(p.box+1));placements[m.instanceId]=p.box;cells[m.instanceId]=p.slot;return m});
  if(original.some(p=>!used.has(p.instanceId)))throw Error('Existing Pokémon not observed or paired. No records removed; explicitly archive absent records or review pairing before syncing.');
  if(binding&&[...binding.links.keys()].some(id=>!links.has(id)))throw Error('Previously linked Pokémon no longer observed. No records removed.');
- const next=cleanState({...s,party,pc,pcBoxes:{names:s.pcBoxes.names,placements},...(s.archivedPokemon?{archivedPokemon:s.archivedPokemon.filter(x=>!used.has(x.pokemon.instanceId))}:{}),adventureEvents:[...s.adventureEvents,...associateAdventureEvents(s,events)]});
+ const next=cleanState({...s,party,pc,pcBoxes:{names:s.pcBoxes.names,placements,cells},...(s.archivedPokemon?{archivedPokemon:s.archivedPokemon.filter(x=>!used.has(x.pokemon.instanceId))}:{}),adventureEvents:[...s.adventureEvents,...associateAdventureEvents(s,events)]});
  if(new TextEncoder().encode(JSON.stringify(next)).length>4000000)throw Error('Project storage limit exceeded; no changes applied.');
  return {next,changes:events.length,binding:{links,source:o.trainerIdentity,saveCount:o.saveCount,expected:rejuvRosterFingerprint(next)}};
 }
@@ -103,12 +103,13 @@ export function applyRejuvIcons(state,assets,expected){const s=cleanState(state)
 const hex64=/^[a-f0-9]{64}$/;
 const keyHex=bytes=>Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
 const rosterDigest=async state=>keyHex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rejuvRosterFingerprint(state)))));
+async function legacyRosterDigest(state){const legacy=legacyPCLayoutState(state);return legacy?rosterDigest(legacy):null;}
 function validateCheckpointLinks(state,entries){const owned=new Set(rosterRows(state).map(p=>p.instanceId)),used=new Set(),links=new Map();if(!Array.isArray(entries)||entries.length>PC_CAPACITY+6||entries.length!==owned.size)throw Error('Saved pairing does not cover the current roster.');for(const row of entries){if(!Array.isArray(row)||row.length!==2||!hex64.test(row[0])||!owned.has(row[1])||used.has(row[1])||links.has(row[0]))throw Error('Invalid or duplicate saved pairing.');used.add(row[1]);links.set(row[0],row[1]);}return links;}
 export async function createRejuvCheckpoint(state,binding,key){if(!(key instanceof Uint8Array)||key.length!==32||!binding||!hex64.test(binding.source||'')||!Number.isSafeInteger(binding.saveCount)||binding.saveCount<0||binding.expected!==rejuvRosterFingerprint(state))throw Error('Current pairing is stale or incomplete.');const links=[...binding.links];validateCheckpointLinks(state,links);return {version:1,source:binding.source,saveCount:binding.saveCount,rosterDigest:await rosterDigest(state),key:keyHex(key),links};}
 // 64 hex characters + up to 80 ASCII instance-ID characters, JSON punctuation, and a bounded header.
 // Keep all schema-1 pairing rows recoverable after the 50-box expansion.
 const MAX_CHECKPOINT_CHARS=1024+(PC_CAPACITY+6)*160;
-export async function restoreRejuvCheckpoint(state,raw){if(typeof raw!=='string'||raw.length>MAX_CHECKPOINT_CHARS)throw Error('Invalid saved pairing.');let c;try{c=JSON.parse(raw)}catch{throw Error('Invalid saved pairing.');}if(c?.version!==1||!hex64.test(c.key||'')||!hex64.test(c.source||'')||!hex64.test(c.rosterDigest||'')||!Number.isSafeInteger(c.saveCount)||c.saveCount<0||state.pendingCaptures.length)throw Error('Invalid saved pairing.');if(c.rosterDigest!==await rosterDigest(state))throw Error('Saved pairing belongs to a different or edited roster. Clear and pair manually.');const links=validateCheckpointLinks(state,c.links);return {key:Uint8Array.from(c.key.match(/../g),x=>parseInt(x,16)),binding:{links,source:c.source,saveCount:c.saveCount,expected:rejuvRosterFingerprint(state)}};}
+export async function restoreRejuvCheckpoint(state,raw){if(typeof raw!=='string'||raw.length>MAX_CHECKPOINT_CHARS)throw Error('Invalid saved pairing.');let c;try{c=JSON.parse(raw)}catch{throw Error('Invalid saved pairing.');}if(c?.version!==1||!hex64.test(c.key||'')||!hex64.test(c.source||'')||!hex64.test(c.rosterDigest||'')||!Number.isSafeInteger(c.saveCount)||c.saveCount<0||state.pendingCaptures.length)throw Error('Invalid saved pairing.');if(c.rosterDigest!==await rosterDigest(state)&&c.rosterDigest!==await legacyRosterDigest(state))throw Error('Saved pairing belongs to a different or edited roster. Clear and pair manually.');const links=validateCheckpointLinks(state,c.links);return {key:Uint8Array.from(c.key.match(/../g),x=>parseInt(x,16)),binding:{links,source:c.source,saveCount:c.saveCount,expected:rejuvRosterFingerprint(state)}};}
 
 // Persist before the operator installs the new in-memory draft. A failed storage
 // write must not advance the linked identity checkpoint or the visible roster.

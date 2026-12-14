@@ -1,3 +1,7 @@
+## 2026-12-14 — Spatial PC candidate
+
+KD-11F / KD-ADV-05 spatial PC candidate: additive private schema-1 `pcBoxes.cells`, deterministic legacy positions, exact verified Link cells, identity-checked atomic moves and exchanges, native drag and explicit pickup/cancel with keyboard/touch alternatives. Box-to-box rearrangement stays private; party transfers retain existing policy. No new acquisition on rearrangement, no game write, no new runtime dependency. Existing list/bulk tools preserved; cross-box exact drag UI remains pending. Older writers may drop new coordinates when saving; back up before downgrade. Metadata counts toward existing byte limits.
+
 ## 2026-12-14 — Trainer's Desktop candidate
 
 - Add original compact 30-cell visual box, six party destinations, contextual storage actions, list/bulk recovery, bounded responsive geometry and private collapsible Twitch chat dock. Reuse existing storage and audience logic; same shared frontend for Desktop and Lite. No schema, project publication, dependency or hosting change. Initial hosted checks passed; visual refinement requires exact revised qualification before integration.
