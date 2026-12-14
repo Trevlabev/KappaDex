@@ -1,3 +1,7 @@
+## 2026-12-14 — Adventure Modern website refresh (candidate)
+
+Marketing-only update after Spatial PC integration. Base `e7c48f222d536c9adca1b7d0314f92b9db33f097` passed all five main workflows (49341659637, 49341659423, 49341659445, 49341659525, 49341656969). Home, showcase and quick start now emphasize Play, Adventure, Studio and private Twitch chat; the interactive broadcast demo and existing public Windows installer designation are unchanged. Original synthetic PC QA screenshot from Spatial PC PR #35 runtime 49340589004, crop [190,122,830,628], lossless WebP SHA-256 `2c0274665e488cff60c13c6eb5097dd06d0151823fd3cb24c85258233147fa2f`; no game artwork or real user records. Local lexical validation of 89 references across three pages, four isolated Chromium viewports and seven contrast samples (minimum 6.38:1) passed. Real HTTP navigation blocked in the local environment; require canonical hosted static audit and Pages verification. No new runtime features, infrastructure, installer promotion or live broadcast. Direct served-domain and creator-PC acceptance remain separate.
+
 ## 2026-12-14 — Workspace personalization and private creator readiness (qualified)
 
 - Exact candidate `0ea9bdd4400f7d13dbf857c6c2c1f4d7f25b1d3b`, tree `1f78f9176913445b4471574a73171cb530ce55a1`, PR #32; test merge `fa9164aaf2f827a5ce2e8d7240f4e15b21b2b96e` matches tree. Previous canonical main `b66a8a9da57746b7b36c803be7c306697673bdd7` all five main workflows passed (49218876968, 49218877054, 49218876958, 49218877006, 49218875096).
