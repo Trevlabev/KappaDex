@@ -1,9 +1,9 @@
 {
-  "version": 8,
+  "version": 9,
   "domain": "kappadex.site",
-  "sourceCommit": "e7c48f222d536c9adca1b7d0314f92b9db33f097",
-  "homepageBlob": "9290d931e01b4a323ecf81b787678c326fd1c152",
-  "sections": 4,
+  "sourceCommit": "aa772c9c9cd5a9e07d03c653ba3210223bfdaa1a",
+  "homepageBlob": "5d43adafd105420153f8f0699bff023a22ef20ed",
+  "sections": 7,
   "scripts": 1,
   "inventory": {
     "studioMarkupUrls": [
@@ -28,6 +28,12 @@
     ],
     "localRefs": [
       "./",
+      "./assets/atrium-concept.webp",
+      "./assets/field-unit-02.webp",
+      "./assets/hatching-concept.webm",
+      "./assets/hatching-concept.webp",
+      "./assets/holding-preview.webm",
+      "./assets/holding-preview.webp",
       "./assets/pc-storage-preview.webp",
       "./brand/",
       "./brand/icons/archive.svg",
@@ -35,6 +41,7 @@
       "./brand/icons/play.svg",
       "./download/",
       "./download/#comparison",
+      "./landing-v1.css?v=2",
       "./lite/",
       "./lite/shared/brand-tokens.css",
       "./lite/shared/studio-mark.svg",
