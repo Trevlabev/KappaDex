@@ -126,6 +126,9 @@ const report=expandedAudit(pages,styles,files,baseline,required,s=>{if(/applicat
 if(blob!==baseline.homepageBlob)report.errors.push("Homepage changed: expected "+baseline.homepageBlob+"; actual "+blob+". Review the change and explicitly update the baseline only if authorized.");
 const actual=scan(pages["index.html"]);
 for(const field of ["studioMarkupUrls","studioLiteralCandidates","externalStyles","scriptSources","localRefs"]){if(JSON.stringify(actual[field])!==JSON.stringify(baseline.inventory[field]))report.errors.push("Inventory drift: "+field);}
+// Marketing pages retain separate product-home and studio-home navigation; generated Lite uses its own header link.
+for(const p of ["index.html","start/index.html","download/index.html","setup/index.html","showcase/index.html","support/index.html","brand/index.html","404.html"]){const h=pages[p]||'';if(!h.includes('class="gkl-studio-home" href="https://greenkappalabs.art/"')||!h.includes('rel="icon" href="/lite/shared/brand-mark.svg"'))report.errors.push(p+": missing studio endorsement or product favicon");}
+if(!pages["lite/index.html"].includes('class="gkl-lite-studio-home" href="https://greenkappalabs.art/"')||!pages["lite/index.html"].includes('href="./shared/brand-mark.svg"'))report.errors.push("Lite: missing studio link or product favicon");
 const fixtures=fixtureAudit(expandedAudit,s=>new Script(s.body));
 console.log(JSON.stringify({homepageBlob:blob,fixtures,...report},null,2));
 if(report.errors.length)process.exitCode=1;

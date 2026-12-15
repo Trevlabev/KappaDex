@@ -1,8 +1,8 @@
 {
-  "version": 9,
+  "version": 10,
   "domain": "kappadex.site",
-  "sourceCommit": "aa772c9c9cd5a9e07d03c653ba3210223bfdaa1a",
-  "homepageBlob": "5d43adafd105420153f8f0699bff023a22ef20ed",
+  "sourceCommit": "319f15a682b5ec798ea1439dca3e45e6bbc467d8",
+  "homepageBlob": "15d474c2a70101e763bc9541cd780631d14a3f45",
   "sections": 7,
   "scripts": 1,
   "inventory": {
@@ -55,7 +55,10 @@
       "./showcase/#studio",
       "./start/",
       "./support/",
-      "./support/#faq"
+      "./support/#faq",
+      "/lite/shared/brand-mark.svg",
+      "/lite/shared/studio-mark.svg",
+      "/studio-endorsement.css"
     ],
     "externalHosts": [
       "greenkappalabs.art",

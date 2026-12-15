@@ -41,3 +41,7 @@ Follow-up user review of official product: creator-first hero copy, less develop
 
 ## Adventure Studio 1.2 — Dex casing (2026-12-10)
 User requested deep Pokédex-inspired rounded red border accents to reduce the light/ephemeral feel. Four distinct casing tokens, structural red around major operator enclosures and public demo/feature/edition cards; restrained secondary seams; green action/brand and color-coded workspace identities preserved. Shared tokens and CSS synchronized byte-for-byte to Lite. No stage/render/model, existing broadcast theme, project, or media logic changes. Brand kit and manifest updated; four selected red contrast pairs meet 4.5:1. Visual QA and current Cloudflare delivery pending; no installer release.
+
+
+## 2026-12-15 — Studio endorsement and browser identity
+Eight public marketing/guide/error pages now use a distinct studio-home emblem and KappaDex's existing retained mascot as favicon; the sample preview has the product favicon without modifying the embedded controls. Lite receives the same product favicon and a studio-emblem link opening a separate tab, generated deterministically by sync-lite. Original desktop frontend and application logic are unchanged; output and authorization callback pages remain unchanged. Homepage baseline and lexical tests refreshed. Verified existing generated Lite equality and exact new generator output in authoring session. Graphical and provider acceptance remain separate.
