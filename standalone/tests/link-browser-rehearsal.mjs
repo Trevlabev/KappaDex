@@ -107,4 +107,25 @@ export async function rehearseLink(browser,url,{lite=false}={}){
   console.log('PASS '+(lite?'Lite':'Desktop')+' private session start, Link association, reload, end and export');
   console.log('PASS '+(lite?'Lite':'Desktop')+' private Link 14.0.24 import, corruption/version rejection, reconciliation and reload without publication');
  }finally{await context.close();}
+ await rehearseAutoSync(browser,url,lite);
+}
+// Real shared-shell and Worker regression; substitute only the permissioned file picker.
+async function rehearseAutoSync(browser,url,lite){
+ const context=await browser.newContext({viewport:{width:1366,height:768}});
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());page.setDefaultTimeout(15000);
+ const key=lite?'kappadex-lite:v2:draft':'kappadex-draft-v1';
+ const saved=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'null'),key);
+ const publicState=()=>lite?page.evaluate(()=>localStorage.getItem('kappadex-lite:v2:state')):fetch(new URL('/api/state?broadcast=1',url)).then(r=>r.json());
+ try{
+  await page.addInitScript(bytes=>{let current=new File([Uint8Array.from(bytes)],'synthetic.rxdata',{lastModified:1});window.__kdTestAdvanceSave=(next,stamp)=>{current=new File([Uint8Array.from(next)],'synthetic.rxdata',{lastModified:stamp})};window.showOpenFilePicker=async()=>[{getFile:async()=>current}]},Array.from(version(first)));
+  await page.goto(url);await page.waitForFunction(l=>document.querySelector('#connection')?.textContent===(l?'Browser storage ready':'Local server connected'),lite);
+  await page.locator('#workspace-nav [data-workspace=archive]').click();await page.locator('#kd-link-archive-open').click();await page.locator('#kd-rejuv-link').waitFor({state:'visible'});
+  const published=await publicState();await page.locator('#kd-link-watch').click();await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.includes('Observed save'));
+  assert.equal(await page.locator('#kd-link-stop').isDisabled(),false);await page.locator('#kd-link-apply').click();await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.startsWith('Roster imported'));
+  const initial=(await saved()).draft;await page.locator('#kd-link-pairing > summary').click();await page.locator('#kd-link-auto').check();assert.ok(await page.locator('#kd-link-auto').isChecked());
+  await page.evaluate(bytes=>window.__kdTestAdvanceSave(bytes,2),Array.from(version(advanced)));await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.startsWith('Known linked roster saved locally'));
+  const updated=(await saved()).draft;assert.equal(updated.party[0].instanceId,initial.party[0].instanceId);assert.equal(updated.party[0].level,'6');assert.equal(updated.linkEvidence.history.length,2);assert.deepEqual(updated.catchBatch,initial.catchBatch);assert.deepEqual(updated.catchEvent,initial.catchEvent);assert.deepEqual(await publicState(),published);
+  await page.locator('#kd-link-stop').click();assert.equal(await page.locator('#kd-link-auto').isChecked(),false);assert.equal(await page.locator('#kd-link-auto').isDisabled(),true);assert.deepEqual((await saved()).draft,updated);assert.deepEqual(await publicState(),published);assert.deepEqual(errors,[]);
+  console.log('PASS '+(lite?'Lite':'Desktop')+' auto-sync: opt-in watched save, preserved identities, private guarded persistence and Stop');
+ }finally{await context.close()}
 }
