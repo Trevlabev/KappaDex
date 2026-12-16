@@ -1,3 +1,7 @@
+## Recording preflight and visible stop
+
+Windows Program now offers a one-attempt Record without detected audio option after a quiet local preflight. Main shows the recording result and Stop beside Record even if capture settings are closed. Live output audio consent is unchanged.
+
 ## Detailed private debugging
 
 Added an opt-in session trace to the existing debug ZIP: control actions, correlated local requests and outcomes, save/link transitions and native Program output milestones. Records fixed action labels and bounded facts, not user input values or payloads.

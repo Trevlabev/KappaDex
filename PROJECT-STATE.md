@@ -1,3 +1,7 @@
+## Recording preflight and visible stop
+
+The Windows recording repair is a qualification candidate. The original QA build timed out at installed self-test; do not promote until the new exact candidate passes Windows recording and the rest of the release gates.
+
 ## Detailed private debugging
 
 Extended diagnostics are candidate-only until the exact hosted static, runtime, Desktop/Lite and installed Windows checks pass. Output milestones are instrumentation, not hardware or Twitch acceptance.

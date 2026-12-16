@@ -1,3 +1,7 @@
+## Recording preflight and visible stop
+
+Recording UI reproduced quiet-input preflight failure and an invisible Stop control in Chromium against the real shared frontend. Synthetic bridge regression verifies a visible reason, no premature native call, one explicit quiet local recording, visible Stop, a completion receipt and non-persistent consent. It does not certify Windows hardware. Windows QA preserves last completed stages on timeout and checks the packaged versus served build before independent workflow identity verification.
+
 ## Detailed private debugging
 
 Detailed trace unit coverage includes correlation, native bridge outcomes, ring rollover, archive bounds, restart isolation and redaction. The browser rehearsal reads the downloaded ZIP after a failed and successful backup, and checks both responses and preservation of private state. No automated upload or persistent tracing.

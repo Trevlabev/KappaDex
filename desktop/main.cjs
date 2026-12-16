@@ -1,7 +1,7 @@
 // Standalone Windows shell; all content remains the canonical local server.
 const {app,BrowserWindow,session,desktopCapturer,dialog,shell,ipcMain,Menu}=require('electron');
 const {spawn}=require('node:child_process');const http=require('node:http');
-const fs=require('node:fs');const fsp=require('node:fs/promises');const path=require('node:path');const os=require('node:os');const {randomUUID}=require('node:crypto');
+const fs=require('node:fs');const fsp=require('node:fs/promises');const path=require('node:path');const {pathToFileURL}=require('node:url');const os=require('node:os');const {randomUUID}=require('node:crypto');
 const {getEncoder}=require('./encoder.cjs');
 const {createNativeObservationBridge}=require('./link-native-observation.cjs');
 const {createNativeOutput,recoverRecording,verifyRecording,verifyAudibleRecording,preflightCodec,exportRecordingClip}=require('./native-output.cjs');
@@ -11,7 +11,7 @@ let server,main,quitting=false,sessionDir,active=null,starting=false,exitCode=0,
 let syntheticLinkFile=null; // Only assigned inside the existing isolated self-test.
 const nativeLink=createNativeObservationBridge({origin,getEditor:()=>main?.webContents,chooseFile:async()=>{if(test&&syntheticLinkFile)return syntheticLinkFile;const selected=await dialog.showOpenDialog(main,{title:'Choose an active Rejuvenation save (read only)',defaultPath:fs.existsSync(path.join(os.homedir(),'Saved Games','Rejuv'))?path.join(os.homedir(),'Saved Games','Rejuv'):undefined,properties:['openFile'],filters:[{name:'Supported game save',extensions:['rxdata','dat','bin']}]});return selected.canceled||selected.filePaths.length!==1?null:selected.filePaths[0]}});
 for(const method of ['select','preview','acknowledge','stop'])ipcMain.handle('link:'+method,(event,...args)=>nativeLink[method](event,...args));
-const testTrace=[];const trace=message=>{if(test)testTrace.push(message)};
+const testTrace=[];const trace=message=>{if(!test)return;testTrace.push(message);try{const marker=process.env.KAPPADEX_STUDIO_TEST_MARKER;if(marker)fs.appendFileSync(marker+'.trace',message+'\n')}catch{}};
 let testFailure='';
 function noteTestFailure(error){if(test&&!testFailure){testFailure=String(error?.message||error).slice(-2500);trace('output failure: '+testFailure)}}
 function checkTestFailure(){if(testFailure)throw Error(testFailure)}
@@ -106,11 +106,11 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('second-instance',()=>{if(main&&!main.isDestroyed()){main.show();main.focus()}});
  app.on('web-contents-created',(_e,wc)=>protect(wc));
  app.whenReady().then(async()=>{
-  installSecurity();Menu.setApplicationMenu(null);
+  trace('Electron ready');installSecurity();Menu.setApplicationMenu(null);
   main=new BrowserWindow({title:'KappaDex Studio',width:1440,height:960,minWidth:760,minHeight:540,autoHideMenuBar:true,webPreferences:prefs()});
   if(!test||startupTest){const html='<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>KappaDex Studio</title></head><body style="margin:0;background:#162c24;color:#e5efdf;font:16px system-ui;display:grid;place-items:center;height:100vh"><main style="text-align:center"><div style="font-size:12px;letter-spacing:3px;color:#9cc6a8">GREENKAPPA LABS</div><h1 style="font-size:36px;margin:12px">KappaDex Studio</h1><p id="startup-status">Opening your adventure and preparing local devices…</p><progress aria-label="Starting KappaDex"></progress><p style="color:#9cc6a8">Your existing saves stay on this computer.</p></main></body></html>';await main.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(html));}
   for(;;){try{await startServer();break}catch(e){if(test||quitting)throw e;try{await stopOwnedServer()}catch{}const logPath=path.join(app.getPath('userData'),'startup-error.log');const details=serverLog.trim().replace(/https?:\/\/[^\s/@]+:[^\s/@]+@/gi,'https://[redacted]@');try{await fsp.mkdir(path.dirname(logPath),{recursive:true});await fsp.writeFile(logPath,new Date().toISOString()+'\n'+e.message+'\n'+details+'\n',{mode:0o600})}catch{}const reason=/locked|already running|existing KappaDex server|EADDRINUSE|occupied/i.test(e.message+' '+details)?'Another KappaDex session or local service is using the workspace. Close the other session and select Retry. Your adventure files have not been changed.':/Saved project cannot be loaded/i.test(details)?'Your saved adventure needs attention. Studio has preserved it unchanged. Open diagnostics to inspect the saved-file error.':'Studio could not open its local workspace. Retry or open diagnostics for the underlying error.';const answer=await dialog.showMessageBox(main,{type:'warning',title:'KappaDex Studio',message:'Could not open your adventure',detail:reason+'\n\n'+(details||e.message).slice(-1200),buttons:['Retry','Open diagnostics','Close'],defaultId:0,cancelId:2,noLink:true});if(answer.response===1){shell.showItemInFolder(logPath);continue}if(answer.response!==0){app.quit();return}}}
-  if(test&&prepareEncoder&&!startupTest)await prepareMediaEncoder(main);
+  trace('local server ready');if(test&&prepareEncoder&&!startupTest){trace('preparing verified encoder');await prepareMediaEncoder(main);}
   if(quitting||main.isDestroyed())return;
   await main.loadURL(origin+'/');if(!test){if(prepareEncoder)void prepareMediaEncoder(main);else void acquireEncoder(main,async()=>false).catch(()=>{})}main.on('close',e=>{if(active&&!quitting){e.preventDefault();const win=BrowserWindow.getAllWindows().find(w=>w.webContents.id===active.owner);if(win){win.show();win.focus();void win.webContents.executeJavaScript('window.kdStopStudioOutput?.()').catch(()=>{})}}});main.on('closed',()=>{main=null;app.quit()});
   if(startupTest){const result=await main.webContents.executeJavaScript("({ready:!!document.querySelector('#quick-species'),studio:!!window.kdStudio,recordControl:!!document.querySelector('#studio-record-main'),deviceControl:!!document.querySelector('#studio-connect-main')})");if(!result.ready||!result.studio||!result.recordControl||!result.deviceControl)throw Error('Checkout UI did not load');if(process.env.KAPPADEX_STUDIO_TEST_MARKER)await fsp.writeFile(process.env.KAPPADEX_STUDIO_TEST_MARKER,JSON.stringify({...result,dev}));app.quit();return}
@@ -164,7 +164,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     await main.loadURL(origin+'/');
     await waitMain("document.querySelector('#connection')?.textContent==='Local server connected'&&document.body.dataset.draft==='dirty'&&document.querySelector('#quick-party')?.textContent.includes('SYNTHETIC')",'Native Link draft did not recover after reload');
     if(await mainEval("JSON.parse(localStorage.getItem('kappadex-draft-v1'))?.draft?.linkEvidence?.history?.length")!==1)throw Error('Native Link history was not retained');
-    result.frontendBuild=await mainEval("import('/diagnostics.mjs').then(m=>m.FRONTEND_BUILD)");if(result.frontendBuild!=='kd-gameplay-convergence-20261216')throw Error('Candidate frontend identity mismatch');result.nativeLinkVerified=true;trace('Native Link private import, acknowledgement, unchanged read, publication isolation and reload verified');
+    result.frontendBuild=await mainEval("import('/diagnostics.mjs').then(m=>m.FRONTEND_BUILD)");const packagedBuild=(await import(pathToFileURL(path.join(root,'standalone','public','diagnostics.mjs')).href)).FRONTEND_BUILD;if(!packagedBuild||result.frontendBuild!==packagedBuild)throw Error('Served frontend does not match packaged frontend');result.nativeLinkVerified=true;trace('Native Link private import, acknowledgement, unchanged read, publication isolation and reload verified');
    }finally{nativeLink.dispose();syntheticLinkFile=null}
    result.trace=testTrace;
    console.log('PASS native H.264/AAC Matroska program recording '+bytes.length+' bytes');
