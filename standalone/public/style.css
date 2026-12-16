@@ -1577,7 +1577,7 @@ body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]){
  --am-depth-card:inset 0 1px 0 #ffffff,0 1px 2px #2528370d,0 3px 7px #25283709;
  --am-depth-well:inset 0 1px 3px #25283715,inset 0 -1px 0 #ffffffbf;
  --am-depth-control:inset 0 1px 0 #ffffff,0 1px 2px #25283712;
- background:radial-gradient(ellipse at 20% 0%,#f8f9fc 0%,transparent 65%),linear-gradient(155deg,#f0f1f5 30%,#e6e9f0 100%);
+ background:var(--am-cloud);
 }
 body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) > header{box-shadow:0 1px 0 #ffffff,0 3px 10px #2528370d}
 body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #workspace-nav{background:linear-gradient(180deg,#f8f9fc,#eef0f6);box-shadow:inset 0 1px 0 #fff,0 2px 4px #2528370a}
@@ -1623,18 +1623,18 @@ body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]){
  --am-depth-card:inset 0 1px 0 #fff,inset 0 -3px 0 #d5dbe6,0 4px 7px #34456324;
  --am-depth-well:inset 0 3px 7px #3b4c6b35,inset 0 -1px 0 #fff;
  --am-depth-control:inset 0 1px 0 #fff,inset 0 -2px 0 #d5dbe6,0 2px 3px #26334e1a;
- background:radial-gradient(ellipse at 17% 0%,#eef2fa 0%,transparent 40%),linear-gradient(145deg,#d3dceb 0%,#aab9d0 100%);
+ background:var(--am-cloud);
 }
-body:not(.overlay):has(> #workspace-nav):not([data-workspace=design])>header{background:linear-gradient(180deg,#fff 12%,#eef2f9);border-bottom-color:#9da9be;box-shadow:0 3px 10px #293b5b30}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design])>header{background:#fff;border-bottom-color:#9da9be;box-shadow:0 3px 10px #293b5b30}
 body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #workspace-nav{background:linear-gradient(180deg,#c7d0e0,#e1e6f0 55%,#d4ddea);border-color:#aab5c7;box-shadow:inset 0 2px 4px #34456b25,inset 0 -1px 0 #fff}
 body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #workspace-nav button:not(.active):not(:disabled){background:linear-gradient(#fff,#e8ecf4);border-color:#aeb8ca;box-shadow:var(--am-depth-control)}
-body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #workspace-nav button[data-workspace].active:not(#stage *){background:linear-gradient(165deg,#454d64,#252837 76%);border-color:#252837;box-shadow:inset 0 1px 0 #77819a,inset 0 -2px 0 #161b28,0 3px 5px #26334e40}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #workspace-nav button[data-workspace].active:not(#stage *){background:#252837;border-color:#252837;box-shadow:inset 0 1px 0 #77819a,inset 0 -2px 0 #161b28,0 3px 5px #26334e40}
 body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(#live-party-panel,#live-controls,#archive-board,#quick-start,#inspector,#design-rail):not(#stage *){background:linear-gradient(160deg,#fff 0%,#f7f9fc 65%,#e8edf6 100%);border-color:#a5b2c7;box-shadow:var(--am-depth-raised)}
 body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board{background:linear-gradient(180deg,#fff 0%,#e8edf6 100%)}
 body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(#quick-start,#inspector,#design-rail){background:linear-gradient(180deg,#fff 0%,#e0e7f2 100%)}
 body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) .stage-toolbar:not(#stage *){background:linear-gradient(#fff,#dce3ef);border-color:#aab6c9;box-shadow:var(--am-depth-control)}
 body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #preview{box-shadow:inset 0 0 0 3px #505b7130,0 0 0 1px #c9d1df,0 4px 0 #a2aec2,0 8px 14px -5px #26334e70}
-body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board .archive-hero{background:radial-gradient(ellipse at 86% 36%,#fffaf0 0%,transparent 38%),radial-gradient(ellipse at 10% 5%,#f3f4ff 0%,transparent 50%),linear-gradient(125deg,#aebee3,#dfd4eb 65%,#f6e6cf);border-color:#aeb9d3;box-shadow:inset 0 2px 0 #fff9,inset 0 -4px 0 #b0b9d355,0 6px 11px -5px #31436860}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board .archive-hero{background:linear-gradient(125deg,#e1e5f8,#f1e7f3 65%,#faf0df);border-color:#aeb9d3;box-shadow:inset 0 2px 0 #fff9,inset 0 -4px 0 #b0b9d355,0 6px 11px -5px #31436860}
 body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board #discovery-grid .discovery-card{background:linear-gradient(#fff 64%,#e2e8f3);border-color:#a9b6cc;box-shadow:var(--am-depth-card)}
 body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board #discovery-grid .discovery-card .discovery-art{background:radial-gradient(ellipse at 50% 40%,#ffffffc9 0%,transparent 72%),linear-gradient(155deg,#aebddd,var(--am-mon-tint,#e8ebf3) 62%,#e9edf6);box-shadow:var(--am-depth-well)}
 body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) .kd-journey{background:linear-gradient(160deg,#d0dcf4,#f2f4fc);border-color:#aebad2;box-shadow:var(--am-depth-well)}
@@ -1655,7 +1655,7 @@ body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(#publi
 
 /* Dimensional 03: independent Studio editing surfaces; no preview or stage ancestor paint. */
 body:not(.overlay)[data-workspace=design] :is(#design-rail,#inspector){
- background:linear-gradient(160deg,#fff 0%,#f7f9fc 65%,#e8edf6 100%);
+ background:#f8f9fc;
  border-color:#a5b2c7;box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 #d5dbe6,0 4px 12px #263a5b25;
 }
 body:not(.overlay)[data-workspace=design] #design-rail #parts label{background:linear-gradient(#fff,#e0e6f0);border-color:#aab7cc;box-shadow:inset 0 1px 0 #fff,0 2px 3px #26334e1a}
@@ -1691,4 +1691,4 @@ body:not(.overlay):has(> #workspace-nav) #kd-trainer-box[data-moving=true] #kd-t
 #kd-link-receipt .kd-link-motion-preview{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);align-items:start;justify-content:stretch}#kd-link-receipt .kd-link-motion-preview video{display:block;width:min(100%,320px);max-height:240px;object-fit:contain;background:#101715;border-radius:8px}#kd-link-receipt .kd-link-motion-preview button{min-height:44px;text-align:left;white-space:normal}#kd-link-receipt .kd-link-motion-preview p{margin:0;overflow-wrap:anywhere}
 
 /* Preserve the PR #40 Lite studio identity without loading a marketing stylesheet outside /lite/. */
-.gkl-lite-studio-home:focus-visible{outline:3px solid #218f53;outline-offset:3px}.gkl-lite-studio-home{display:inline-flex;align-items:center;justify-content:center;flex:0 0 52px;width:52px;height:52px}.gkl-lite-studio-home img{display:block;width:52px;height:52px;object-fit:contain}
+body:not(.overlay):has(> #workspace-nav) header .app-brand .gkl-lite-studio-home{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent}body:not(.overlay):has(> #workspace-nav) header .app-brand .gkl-lite-studio-home:focus-visible{outline:3px solid #218f53;outline-offset:2px}.gkl-lite-studio-home img{display:block;object-fit:contain}
