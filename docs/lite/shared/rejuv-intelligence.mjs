@@ -42,12 +42,16 @@ export function dexProgress(s,catalog){const seen=new Set(),owned=new Set(),shin
 // Preserve observed party/box geometry where representable. Never treat a save import as a catch.
 // Refuse any existing journey rather than overwrite or merge uncertain identities.
 export function bootstrapObservedRoster(state,observation,catalog={}){
+ return bootstrapPartitioned(state,observation,catalog);
+}
+function bootstrapPartitioned(state,observation,catalog,alreadyPartitioned=false){
  const s=cleanState(state);if(s.adventureMilestones?.length||s.adventureSessions?.length||s.party.some(occupiedPokemon)||s.pc.length||s.pendingCaptures.length||s.adventureEvents.length||s.archivedPokemon?.length||s.linkEvidence||s.hallOfFame?.length||s.journal.length||s.encounterLog.length||s.encounters||s.shiny||s.milestones||s.catchEvent||s.catchBatch.length)throw Error('Use a new empty adventure; existing records will not be replaced.');
  if(observation?.schema!=='kappadex.rejuv-observation.v1'||!supportedRejuvVersion(observation.version)||!Array.isArray(observation.party)||!Array.isArray(observation.storage))throw Error('Unsupported observation');
  if(observation.storage.length>PC_CAPACITY)throw Error('Source PC exceeds KappaDex capacity; no records imported.');
+ if(!alreadyPartitioned)observation=partitionObservation(observation).observation;
  const slots=new Set(),ids=new Set(),counts=Array(PC_BOX_COUNT).fill(0),placements=Object.create(null),cells=Object.create(null),party=Array.from({length:6},emptySlot),pc=[];
  const mapBall=new Map(balls.filter(b=>b!=='Custom'&&b!=='Not set').map(b=>[b.normalize('NFD').replace(/[^a-zA-Z]/g,'').toUpperCase(),b]));
- const convert=p=>{if(typeof p.identity!=='string'||! /^[0-9a-f]{64}$/.test(p.identity))throw Error('Unresolved source identity; no records imported.');if(ids.has(p.identity))throw Error('Duplicate source identity; no records imported.');ids.add(p.identity);const d=exactSpecies(catalog.species,p);const name=p.egg?'Egg':d?.name||p.species;if(typeof name!=='string'||!name.trim()||name.length>48||(p.nickname?.length??0)>40)throw Error('Source name cannot be represented without loss.');if(!p.egg&&p.shiny===null)throw Error('Unknown shiny state; review source before importing.');const hp=Number.isInteger(p.hp)&&p.hp>=0&&Number.isInteger(p.totalHp)&&p.totalHp>0&&p.hp<=p.totalHp?(p.hp===0?0:Math.max(1,Math.round(p.hp/p.totalHp*100))):null;const rawBall=typeof p.ball==='string'?p.ball:Number.isSafeInteger(p.ball)?`Source ball ${p.ball}`:'';const ball=mapBall.get(rawBall)|| (rawBall?'Custom':'Not set');if(rawBall.length>32)throw Error('Source ball label exceeds capacity.');return cleanPokemon({instanceId:crypto.randomUUID(),name,nickname:p.egg?'':p.nickname||'',level:p.egg||p.level===null?'':String(p.level),formLabel:p.egg?'':d?.form|| (p.form!==null?`Source form ${p.form}`:'Unresolved form'),shiny:p.shiny===true,hp,status:hp===0?'Fainted':'Unknown',ball,ballLabel:ball==='Custom'?rawBall:''})};
+ const convert=p=>{if(typeof p.identity!=='string'||!(hex64.test(p.identity)||heldKey.test(p.identity)))throw Error('Unresolved source identity; no records imported.');if(ids.has(p.identity))throw Error('Duplicate source identity; no records imported.');ids.add(p.identity);const d=exactSpecies(catalog.species,p);const name=p.egg?'Egg':d?.name||p.species;if(typeof name!=='string'||!name.trim()||name.length>48||(p.nickname?.length??0)>40)throw Error('Source name cannot be represented without loss.');if(!p.egg&&p.shiny===null)throw Error('Unknown shiny state; review source before importing.');const hp=Number.isInteger(p.hp)&&p.hp>=0&&Number.isInteger(p.totalHp)&&p.totalHp>0&&p.hp<=p.totalHp?(p.hp===0?0:Math.max(1,Math.round(p.hp/p.totalHp*100))):null;const rawBall=typeof p.ball==='string'?p.ball:Number.isSafeInteger(p.ball)?`Source ball ${p.ball}`:'';const ball=mapBall.get(rawBall)|| (rawBall?'Custom':'Not set');if(rawBall.length>32)throw Error('Source ball label exceeds capacity.');return cleanPokemon({instanceId:crypto.randomUUID(),name,nickname:p.egg?'':p.nickname||'',level:p.egg||p.level===null?'':String(p.level),formLabel:p.egg?'':d?.form|| (p.form!==null?`Source form ${p.form}`:'Unresolved form'),shiny:p.shiny===true,hp,status:hp===0?'Fainted':'Unknown',ball,ballLabel:ball==='Custom'?rawBall:''})};
  for(const p of observation.party){if(p.box!==null||!Number.isInteger(p.slot)||p.slot<0||p.slot>=6||slots.has(p.slot))throw Error('Invalid or duplicate party placement');slots.add(p.slot);party[p.slot]=convert(p)}
  const sourceSlots=new Set();for(const p of observation.storage){if(!Number.isInteger(p.box)||p.box<0||p.box>=PC_BOX_COUNT||!Number.isInteger(p.slot)||p.slot<0||p.slot>=PC_BOX_SIZE||sourceSlots.has(`${p.box}:${p.slot}`)||++counts[p.box]>PC_BOX_SIZE)throw Error('Source box layout exceeds supported capacity; no records imported.');sourceSlots.add(`${p.box}:${p.slot}`);const m=convert(p);pc.push(m);placements[m.instanceId]=p.box;cells[m.instanceId]=p.slot}
  const names=s.pcBoxes.names.map((n,i)=>{const label=observation.progress?.boxNames?.[i];return typeof label==='string'&&label.trim()&&label.length<=32?label:n});
@@ -60,11 +64,34 @@ export function summarizeBattleLog(text){if(typeof text!=='string'||text.length>
 // All existing owned instances must be accounted for; absent members require manual resolution.
 export const rejuvRosterFingerprint=s=>JSON.stringify([s.title,s.game,s.party,s.pc,s.pcBoxes,s.pendingCaptures,s.adventureEvents,s.archivedPokemon]);
 function observedRows(s){return [...s.party,...s.storage]}
+const heldKey=/^@(p:[0-5]|b:(?:[0-9]|[1-4][0-9]):(?:[0-9]|[12][0-9]))$/;
+// Placements are snapshot keys, never identity evidence. Ambiguous entries stay distinct
+// and are held unchanged across sync. Any change in the held footprint stops the transaction.
+function partitionObservation(o){
+ const counts=new Map(),held=new Map();
+ for(const p of observedRows(o)){
+  if(!p||!(p.identity==null||typeof p.identity==='string'&&hex64.test(p.identity)))throw Error('Invalid source identity; no changes applied.');
+  if(p.identity!=null)counts.set(p.identity,(counts.get(p.identity)||0)+1);
+ }
+ const project=p=>{
+  if(p.identity!=null&&counts.get(p.identity)===1)return p;
+  const key=p.box===null?'@p:'+p.slot:'@b:'+p.box+':'+p.slot;
+  if(!heldKey.test(key)||held.has(key))throw Error('Invalid or duplicate source layout; no changes applied.');
+  held.set(key,p.identity??null);
+  return {...p,identity:key};
+ };
+ return {observation:{...o,party:o.party.map(project),storage:o.storage.map(project)},held};
+}
+export function rejuvCollisionReview(o){
+ const {observation,held}=partitionObservation(o);
+ return {count:held.size,rows:observedRows(observation)};
+}
+
 function rosterRows(s){return [...s.party,...s.pc].filter(occupiedPokemon)}
 function verifyLinkObservation(o){if(!o||o.schema!=='kappadex.rejuv-observation.v1'||!supportedRejuvVersion(o.version)||!/^[a-f0-9]{64}$/.test(o.trainerIdentity||'')||!Number.isSafeInteger(o.saveCount)||o.saveCount<0)throw Error('Source identity or save count unresolved; cannot link.');}
 // Save snapshots and an operator-matched local catalog can support an evolution
 // candidate, not prove its cause or exact time. Retain only session-local source labels.
-function observationBaseline(o){return {observationVersion:o.version,observedLabels:new Map(observedRows(o).map(p=>[p.identity,Object.freeze({species:p.species,form:p.form,egg:p.egg,shiny:p.shiny})]))}}
+function observationBaseline(o){return {observationVersion:o.version,observedLabels:new Map(observedRows(o).filter(p=>!heldKey.test(p.identity)).map(p=>[p.identity,Object.freeze({species:p.species,form:p.form,egg:p.egg,shiny:p.shiny})]))}}
 export function catalogEvolutionCandidate(binding,o,p,catalog,attestedVersion){
  if(!binding||!supportedRejuvVersion(o?.version)||attestedVersion!==o.version||binding.observationVersion!==o.version||binding.source!==o.trainerIdentity||!Number.isSafeInteger(binding.saveCount)||o.saveCount!==binding.saveCount+1||!binding.links?.has(p?.identity)||!(binding.observedLabels instanceof Map))return null;
  const prior=binding.observedLabels.get(p.identity);
@@ -76,18 +103,24 @@ export function catalogEvolutionCandidate(binding,o,p,catalog,attestedVersion){
  if(!Array.isArray(from.evolutions)||!from.evolutions.some(e=>e?.to===p.species&&typeof e.method==='string'&&e.method.trim())||!Array.isArray(to.evolutions)||to.evolutions.some(e=>e?.to===prior.species))return null;
  return {basis:'catalog-consistent',version:o.version,fromSpecies:prior.species,toSpecies:p.species,fromForm:from.formIndex,toForm:to.formIndex,fromSave:binding.saveCount,toSave:o.saveCount};
 }
-export function bindObservedRoster(state,o){verifyLinkObservation(o);const links=new Map();for(const p of observedRows(o)){const member=p.box===null?state.party[p.slot]:null;if(p.box===null){if(!occupiedPokemon(member))throw Error('Missing imported party slot');links.set(p.identity,member.instanceId)}}
- const boxRows=o.storage; if(boxRows.length!==state.pc.length)throw Error('Imported PC no longer matches');boxRows.forEach((p,i)=>links.set(p.identity,state.pc[i].instanceId));if(links.size!==observedRows(o).length)throw Error('Duplicate source identity');return {links,source:o.trainerIdentity,saveCount:o.saveCount,expected:rejuvRosterFingerprint(state),...observationBaseline(o)};}
+export function bindObservedRoster(state,o){verifyLinkObservation(o);const {observation,held}=partitionObservation(o);o=observation;const links=new Map();for(const p of observedRows(o)){const member=p.box===null?state.party[p.slot]:null;if(p.box===null){if(!occupiedPokemon(member))throw Error('Missing imported party slot');links.set(p.identity,member.instanceId)}}
+ const boxRows=o.storage; if(boxRows.length!==state.pc.length)throw Error('Imported PC no longer matches');boxRows.forEach((p,i)=>links.set(p.identity,state.pc[i].instanceId));if(links.size!==observedRows(o).length)throw Error('Duplicate source identity');return {links,source:o.trainerIdentity,saveCount:o.saveCount,expected:rejuvRosterFingerprint(state),held,...observationBaseline(o)};}
 export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),binding=null,{automatic=false,at=new Date().toISOString(),evolutionCatalogVersion=null}={}){
- verifyLinkObservation(o);const s=cleanState(state);if(s.pendingCaptures.length)throw Error('Resolve pending captures before linking.');
- if(binding){if(binding.source!==o.trainerIdentity)throw Error('Different source; clear the link and pair manually.');if(o.saveCount<=binding.saveCount)throw Error('Save count has not advanced.');if(binding.expected!==rejuvRosterFingerprint(s))throw Error('Draft roster or history changed since last link; clear link and review pairing.');}
+ verifyLinkObservation(o);const {observation,held}=partitionObservation(o);o=observation;const s=cleanState(state);if(s.pendingCaptures.length)throw Error('Resolve pending captures before linking.');
+ if(binding){const prior=binding.held??new Map();if(prior.size!==held.size||[...held].some(([k,id])=>!prior.has(k)||prior.get(k)!==id))throw Error('Unresolved identities changed position, appeared, or disappeared. Existing records were preserved; review the source before continuing.');if(binding.observationVersion&&binding.observationVersion!==o.version)throw Error('Source version changed; review before continuing.');if(binding.source!==o.trainerIdentity)throw Error('Different source; clear the link and pair manually.');if(o.saveCount<=binding.saveCount)throw Error('Save count has not advanced.');if(binding.expected!==rejuvRosterFingerprint(s))throw Error('Draft roster or history changed since last link; clear link and review pairing.');}
  else if(automatic)throw Error('Manual pairing required.');
  const original=rosterRows(s),archived=new Map((s.archivedPokemon||[]).map(x=>[x.pokemon.instanceId,x])),byId=new Map([...original.map(p=>[p.instanceId,p]),...[...archived].map(([id,row])=>[id,row.pokemon])]),used=new Set(),links=new Map(),events=[];
  // Reuse the strict geometry, size and identity conversion of bootstrap without touching existing state.
  const empty=cleanState({...s,party:[],pc:[],pcBoxes:undefined,pendingCaptures:[],adventureEvents:[],journal:[],encounterLog:[],archivedPokemon:undefined,linkEvidence:undefined,hallOfFame:undefined,adventureSessions:undefined,adventureMilestones:undefined,encounters:0,shiny:0,milestones:0,catchEvent:null,catchBatch:[]});
- const converted=bootstrapObservedRoster(empty,o,catalog);const placements=Object.create(null),cells=Object.create(null);
+ const converted=bootstrapPartitioned(empty,o,catalog,true);const placements=Object.create(null),cells=Object.create(null);
  const convert=(p,fresh,where)=>{
-  const priorId=binding?.links.get(p.identity),choice=priorId??choices.get(p.identity);
+  const priorId=binding?.links.get(p.identity),isHeld=held.has(p.identity);
+  const choice=priorId??choices.get(p.identity)??(!binding&&!original.length&&!archived.size?'@new':undefined);
+  if(isHeld&&priorId){
+   const old=byId.get(priorId);if(!old||used.has(priorId)||choices.has(p.identity))throw Error('Unresolved snapshot record changed; no changes applied.');
+   used.add(priorId);links.set(p.identity,priorId);return old;
+  }
+  if(isHeld&&choice!=='@new')throw Error('A colliding or missing identity cannot be assigned to an existing individual.');
   if(automatic&&(!priorId||choice==='@new'))throw Error('New observation requires manual review.');if(!choice)throw Error('Choose a pairing or explicitly mark every unlinked observation as new.');
   if(priorId&&choices.has(p.identity)&&choices.get(p.identity)!==priorId)throw Error('Existing session identity cannot be reassigned.');
   const old=choice==='@new'?null:byId.get(choice);if(choice!=='@new'&&!old)throw Error('Selected Pokémon is no longer present.');if(old&&used.has(old.instanceId))throw Error('A KappaDex Pokémon cannot be paired twice.');
@@ -99,7 +132,7 @@ export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),bin
   const member=cleanPokemon({...fresh,instanceId:old?.instanceId??fresh.instanceId,...(sameArt?{image:old.image,artSource:old.artSource,artFrames:old.artFrames}:{}),...(old&&!p.egg&&p.nickname==null?{nickname:old.nickname}:{}),...(old&&p.level==null&&!p.egg?{level:old.level}:{}),...(old&&!p.egg&&p.ball==null?{ball:old.ball,ballLabel:old.ballLabel}:{})});
   const previousPlace=old?(archived.has(old.instanceId)?'Archived record':s.party.some(x=>x.instanceId===old.instanceId)?'Party '+(s.party.findIndex(x=>x.instanceId===old.instanceId)+1):'Box '+(s.pcBoxes.placements[old.instanceId]+1)+' · slot '+(s.pcBoxes.cells[old.instanceId]+1)):null;
   links.set(p.identity,member.instanceId);
-  if(!old||sourceLabelChanged||candidate||JSON.stringify(old)!==JSON.stringify(member)||where!==previousPlace)events.push({id:crypto.randomUUID(),kind:'link-observed',pokemonId:member.instanceId,name:member.name,shiny:member.shiny,ball:member.ball,at,level:member.level,hp:member.hp,status:member.status,previousName:old?.name||'',previousLevel:old?.level||'',observedPlacement:where,previousPlacement:previousPlace||'',...(candidate?{evolutionCandidate:candidate}:{})});
+  if(!isHeld&&(!old||sourceLabelChanged||candidate||JSON.stringify(old)!==JSON.stringify(member)||where!==previousPlace))events.push({id:crypto.randomUUID(),kind:'link-observed',pokemonId:member.instanceId,name:member.name,shiny:member.shiny,ball:member.ball,at,level:member.level,hp:member.hp,status:member.status,previousName:old?.name||'',previousLevel:old?.level||'',observedPlacement:where,previousPlacement:previousPlace||'',...(candidate?{evolutionCandidate:candidate}:{})});
   return member;
  };
  const party=Array.from({length:6},emptySlot);for(const p of o.party)party[p.slot]=convert(p,converted.party[p.slot],'Party '+(p.slot+1));
@@ -108,7 +141,7 @@ export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),bin
  if(binding&&[...binding.links.keys()].some(id=>!links.has(id)))throw Error('Previously linked Pokémon no longer observed. No records removed.');
  const next=cleanState({...s,party,pc,pcBoxes:{names:s.pcBoxes.names,placements,cells},...(s.archivedPokemon?{archivedPokemon:s.archivedPokemon.filter(x=>!used.has(x.pokemon.instanceId))}:{}),adventureEvents:[...s.adventureEvents,...associateAdventureEvents(s,events)]});
  if(new TextEncoder().encode(JSON.stringify(next)).length>4000000)throw Error('Project storage limit exceeded; no changes applied.');
- return {next,changes:events.length,binding:{links,source:o.trainerIdentity,saveCount:o.saveCount,expected:rejuvRosterFingerprint(next),...observationBaseline(o)}};
+ return {next,changes:events.length,binding:{links,source:o.trainerIdentity,saveCount:o.saveCount,expected:rejuvRosterFingerprint(next),held,...observationBaseline(o)}};
 }
 // KD-A03: private review suggestions only. No mutation, persistence or effects.
 // This function is inserted into rejuv-intelligence.mjs; it receives the exact
@@ -118,7 +151,7 @@ export function planNewObservationReview({observation:o,binding:b,fingerprint,ow
  const hex=/^[a-f0-9]{64}$/;
  if(!b||!(b.links instanceof Map)||!(b.observedLabels instanceof Map))return reject('A current accepted pairing is required.');
  if(typeof fingerprint!=='string'||b.expected!==fingerprint)return reject('Draft roster or history changed; review pairing manually.');
- if(!o||o.schema!=='kappadex.rejuv-observation.v1'||!['14.0.20','14.0.24'].includes(o.version)||o.version!==b.observationVersion||!hex.test(b.source||'')||o.trainerIdentity!==b.source)return reject('Source identity or version changed or is unresolved.');
+ if(!o||o.schema!=='kappadex.rejuv-observation.v1'||!supportedRejuvVersion(o.version)||o.version!==b.observationVersion||!hex.test(b.source||'')||o.trainerIdentity!==b.source)return reject('Source identity or version changed or is unresolved.');
  if(!Number.isSafeInteger(b.saveCount)||b.saveCount<0||!Number.isSafeInteger(o.saveCount)||o.saveCount!==b.saveCount+1)return reject('An adjacent, advancing save is required.');
  if(pendingCount!==0||archivedCount!==0)return reject('Pending placements or archived records need manual review.');
  if(choiceCount!==0)return reject('Existing manual choices must not be overwritten.');
@@ -146,8 +179,14 @@ export function planNewObservationReview({observation:o,binding:b,fingerprint,ow
 
 // Adapter uses the canonical state and pairing, never a second roster model.
 export function reviewNewObservations(state,o,binding,choices=new Map()){
- const s=cleanState(state);
- return planNewObservationReview({observation:o,binding,fingerprint:rejuvRosterFingerprint(s),ownedIds:rosterRows(s).map(p=>p.instanceId),archivedCount:(s.archivedPokemon||[]).length,pendingCount:s.pendingCaptures.length,choiceCount:choices.size});
+ const s=cleanState(state),{observation,held}=partitionObservation(o);
+ const prior=binding?.held??new Map();
+ if(prior.size!==held.size||[...held].some(([k,id])=>!prior.has(k)||prior.get(k)!==id))
+  return {status:'review-required',reason:'Unresolved identities changed; existing records preserved.',rows:[]};
+ const heldMembers=new Set([...prior.keys()].map(key=>binding?.links.get(key)));
+ const eligible=binding?{...binding,links:new Map([...binding.links].filter(([key])=>!prior.has(key)))}:binding;
+ const trusted={...observation,party:observation.party.filter(p=>!held.has(p.identity)),storage:observation.storage.filter(p=>!held.has(p.identity))};
+ return planNewObservationReview({observation:trusted,binding:eligible,fingerprint:rejuvRosterFingerprint(s),ownedIds:rosterRows(s).filter(p=>!heldMembers.has(p.instanceId)).map(p=>p.instanceId),archivedCount:(s.archivedPokemon||[]).length,pendingCount:s.pendingCaptures.length,choiceCount:choices.size});
 }
 
 // Match only the upstream documented icon path with an exact, locally supplied numeric form map.
@@ -193,12 +232,12 @@ const hex64=/^[a-f0-9]{64}$/;
 const keyHex=bytes=>Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
 const rosterDigest=async state=>keyHex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rejuvRosterFingerprint(state)))));
 async function legacyRosterDigest(state){const legacy=legacyPCLayoutState(state);return legacy?rosterDigest(legacy):null;}
-function validateCheckpointLinks(state,entries){const owned=new Set(rosterRows(state).map(p=>p.instanceId)),used=new Set(),links=new Map();if(!Array.isArray(entries)||entries.length>PC_CAPACITY+6||entries.length!==owned.size)throw Error('Saved pairing does not cover the current roster.');for(const row of entries){if(!Array.isArray(row)||row.length!==2||!hex64.test(row[0])||!owned.has(row[1])||used.has(row[1])||links.has(row[0]))throw Error('Invalid or duplicate saved pairing.');used.add(row[1]);links.set(row[0],row[1]);}return links;}
-export async function createRejuvCheckpoint(state,binding,key){if(!(key instanceof Uint8Array)||key.length!==32||!binding||!hex64.test(binding.source||'')||!Number.isSafeInteger(binding.saveCount)||binding.saveCount<0||binding.expected!==rejuvRosterFingerprint(state))throw Error('Current pairing is stale or incomplete.');const links=[...binding.links];validateCheckpointLinks(state,links);return {version:1,source:binding.source,saveCount:binding.saveCount,rosterDigest:await rosterDigest(state),key:keyHex(key),links};}
+function validateCheckpointLinks(state,entries,held=new Map()){const owned=new Set(rosterRows(state).map(p=>p.instanceId)),used=new Set(),links=new Map();if(!Array.isArray(entries)||entries.length>PC_CAPACITY+6||entries.length!==owned.size)throw Error('Saved pairing does not cover the current roster.');for(const row of entries){if(!Array.isArray(row)||row.length!==2||typeof row[0]!=='string'||!(hex64.test(row[0])||held.has(row[0]))||!owned.has(row[1])||used.has(row[1])||links.has(row[0]))throw Error('Invalid or duplicate saved pairing.');used.add(row[1]);links.set(row[0],row[1]);}if([...held.keys()].some(k=>!links.has(k)))throw Error('Incomplete unresolved pairing.');return links;}
+export async function createRejuvCheckpoint(state,binding,key){if(!(key instanceof Uint8Array)||key.length!==32||!binding||!hex64.test(binding.source||'')||!Number.isSafeInteger(binding.saveCount)||binding.saveCount<0||binding.expected!==rejuvRosterFingerprint(state))throw Error('Current pairing is stale or incomplete.');const links=[...binding.links],held=binding.held??new Map();validateCheckpointLinks(state,links,held);return {version:held.size?2:1,...(held.size?{held:[...held],observationVersion:binding.observationVersion??null}:{}),source:binding.source,saveCount:binding.saveCount,rosterDigest:await rosterDigest(state),key:keyHex(key),links};}
 // 64 hex characters + up to 80 ASCII instance-ID characters, JSON punctuation, and a bounded header.
 // Keep all schema-1 pairing rows recoverable after the 50-box expansion.
-const MAX_CHECKPOINT_CHARS=1024+(PC_CAPACITY+6)*160;
-export async function restoreRejuvCheckpoint(state,raw){if(typeof raw!=='string'||raw.length>MAX_CHECKPOINT_CHARS)throw Error('Invalid saved pairing.');let c;try{c=JSON.parse(raw)}catch{throw Error('Invalid saved pairing.');}if(c?.version!==1||!hex64.test(c.key||'')||!hex64.test(c.source||'')||!hex64.test(c.rosterDigest||'')||!Number.isSafeInteger(c.saveCount)||c.saveCount<0||state.pendingCaptures.length)throw Error('Invalid saved pairing.');if(c.rosterDigest!==await rosterDigest(state)&&c.rosterDigest!==await legacyRosterDigest(state))throw Error('Saved pairing belongs to a different or edited roster. Clear and pair manually.');const links=validateCheckpointLinks(state,c.links);return {key:Uint8Array.from(c.key.match(/../g),x=>parseInt(x,16)),binding:{links,source:c.source,saveCount:c.saveCount,expected:rejuvRosterFingerprint(state)}};}
+const MAX_CHECKPOINT_CHARS=1024+(PC_CAPACITY+6)*185;
+export async function restoreRejuvCheckpoint(state,raw){if(typeof raw!=='string'||raw.length>MAX_CHECKPOINT_CHARS)throw Error('Invalid saved pairing.');let c;try{c=JSON.parse(raw)}catch{throw Error('Invalid saved pairing.');}if(![1,2].includes(c?.version)||!hex64.test(c.key||'')||!hex64.test(c.source||'')||!hex64.test(c.rosterDigest||'')||!Number.isSafeInteger(c.saveCount)||c.saveCount<0||state.pendingCaptures.length)throw Error('Invalid saved pairing.');if(c.rosterDigest!==await rosterDigest(state)&&c.rosterDigest!==await legacyRosterDigest(state))throw Error('Saved pairing belongs to a different or edited roster. Clear and pair manually.');const held=new Map();if(c.version===2){if(!Array.isArray(c.held)||!c.held.length||c.held.length>PC_CAPACITY+6)throw Error('Invalid unresolved pairing.');for(const e of c.held){if(!Array.isArray(e)||e.length!==2||typeof e[0]!=='string'||!heldKey.test(e[0])||held.has(e[0])||!(e[1]===null||typeof e[1]==='string'&&hex64.test(e[1])))throw Error('Invalid unresolved pairing.');held.set(...e);}}const links=validateCheckpointLinks(state,c.links,held);return {key:Uint8Array.from(c.key.match(/../g),x=>parseInt(x,16)),binding:{links,held,...(supportedRejuvVersion(c.observationVersion)?{observationVersion:c.observationVersion}:{}),source:c.source,saveCount:c.saveCount,expected:rejuvRosterFingerprint(state)}};}
 
 // Persist before the operator installs the new in-memory draft. A failed storage
 // write must not advance the linked identity checkpoint or the visible roster.
@@ -215,8 +254,43 @@ export function persistRejuvDraft(next,{live,base,revision,baseFingerprint,liveF
 export function attachLinkEvidence(state,o,catalog,binding,{changes=0,at=new Date().toISOString()}={}){
  verifyLinkObservation(o);if(!binding||binding.source!==o.trainerIdentity||binding.saveCount!==o.saveCount||binding.expected!==rejuvRosterFingerprint(state))throw Error('Link evidence does not match the accepted roster.');
  const dex=dexProgress(o,catalog),locations=(catalog.maps||[]).filter(x=>x.id===o.mapId&&typeof x.name==='string'&&x.name.length<=128),label=locations.length===1?locations[0].name:'';
- const sourceLabel=v=>v==null?'':typeof v==='string'?v:typeof v==='number'&&Number.isFinite(v)?'Source '+String(v):'';const rows=observedRows(o).map(p=>{const id=binding.links.get(p.identity);if(!id)throw Error('Unpaired Link evidence.');if(p.egg)return {id,egg:true};const v=summarizePokemon(p,catalog);return {id,egg:false,name:state.party.find(x=>x.instanceId===id)?.name??state.pc.find(x=>x.instanceId===id)?.name,form:String(v.form??''),level:p.level,hp:p.hp,totalHp:p.totalHp,ability:sourceLabel(v.ability),item:sourceLabel(v.item),nature:sourceLabel(p.nature),status:sourceLabel(p.status),types:v.types.map(sourceLabel),iv:p.iv?.length===6?p.iv:null,ev:p.ev?.length===6?p.ev:null,moves:v.moves.map(m=>({name:sourceLabel(m.name),pp:m.pp,maxpp:m.maxpp}))}});
+ const sourceLabel=v=>v==null?'':typeof v==='string'?v:typeof v==='number'&&Number.isFinite(v)?'Source '+String(v):'';const partition=partitionObservation(o),priorMembers=new Map((state.linkEvidence?.members||[]).map(m=>[m.id,m]));const rows=observedRows(partition.observation).map(p=>{const id=binding.links.get(p.identity);if(!id)throw Error('Unpaired Link evidence.');const unresolved=partition.held.has(p.identity),prior=unresolved&&priorMembers.get(id);if(prior)return {...prior,unresolvedIdentity:true};const mark=unresolved?{unresolvedIdentity:true}:{};if(p.egg)return {id,egg:true,...mark};const v=summarizePokemon(p,catalog);return {id,egg:false,...mark,name:state.party.find(x=>x.instanceId===id)?.name??state.pc.find(x=>x.instanceId===id)?.name,form:String(v.form??''),level:p.level,hp:p.hp,totalHp:p.totalHp,ability:sourceLabel(v.ability),item:sourceLabel(v.item),nature:sourceLabel(p.nature),status:sourceLabel(p.status),types:v.types.map(sourceLabel),iv:p.iv?.length===6?p.iv:null,ev:p.ev?.length===6?p.ev:null,moves:v.moves.map(m=>({name:sourceLabel(m.name),pp:m.pp,maxpp:m.maxpp}))}}).filter(Boolean);
  const history=[...(state.linkEvidence?.history||[])];if(history.length>=LINK_EVIDENCE_LIMIT)throw Error('Link observation history full; export a backup before further synchronization. No records discarded.');
  history.push({at,version:o.version,saveCount:o.saveCount,mapId:o.mapId,location:label,badges:o.badges,party:o.party.length,pc:o.storage.length,seen:o.dexAvailable===true?dex.seen:null,owned:o.dexAvailable===true?dex.owned:null,shiny:o.dexAvailable===true?dex.shiny:null,questsActive:o.progress?.questsActiveAvailable?o.progress.questsActive.length:null,questsCompleted:o.progress?.questsCompletedAvailable?o.progress.questsCompleted.length:null,changes});
  const next=cleanState({...state,linkEvidence:cleanLinkEvidence({version:1,history,members:rows})});if(new TextEncoder().encode(JSON.stringify(next)).length>4000000)throw Error('Project storage limit exceeded; observation not applied.');return next;
+}
+
+// .7 compatibility: keep the installer/UI API and distinguish held entries from extra occurrences.
+export function prepareInitialRoster(state,o,catalog={}){
+ verifyLinkObservation(o);
+ const held=rejuvCollisionReview(o).count, rows=observedRows(o);
+ const next=bootstrapObservedRoster(state,o,catalog);
+ return {next,paired:bindObservedRoster(next,o),held,collisions:rows.length-new Set(rows.map(p=>p.identity)).size};
+}
+
+// Pair a pristine previously imported snapshot using its original save and existing private evidence.
+// This never alters a historical record, roster entry, ID, or slot. Refuse plausible-looking substitutes.
+export function pairImportedSnapshot(state,o,catalog={}){
+ verifyLinkObservation(o);
+ const s=cleanState(state), snapshot=s.linkEvidence?.history?.at(-1), rows=observedRows(o);
+ if(!snapshot||snapshot.saveCount!==o.saveCount||snapshot.version!==o.version||snapshot.mapId!==o.mapId||
+    snapshot.party!==o.party.length||snapshot.pc!==o.storage.length||s.pendingCaptures.length||
+    rosterRows(s).length!==rows.length||s.linkEvidence.members.length!==rows.length)
+   throw Error('Select the original save used to import this adventure. No records changed.');
+ const project=bootstrapObservedRoster(cleanState({schema:1}),o,catalog);
+ const bySlot=new Map(s.pc.map(p=>[s.pcBoxes.placements[p.instanceId]+':'+s.pcBoxes.cells[p.instanceId],p]));
+ const ordered=o.storage.map(p=>bySlot.get(p.box+':'+p.slot));
+ const keys=['name','nickname','level','formLabel','shiny','hp','status','ball','ballLabel'];
+ const equivalent=(a,b)=>a&&b&&keys.every(k=>a[k]===b[k]);
+ if(!o.party.every(p=>equivalent(s.party[p.slot],project.party[p.slot]))||
+    !ordered.every((p,i)=>equivalent(p,project.pc[i])))
+   throw Error('Existing records or slots differ from the original import. No automatic matching was done.');
+ const pairing=bindObservedRoster({...s,pc:ordered},o);
+ pairing.expected=rejuvRosterFingerprint(s);
+ const expected=attachLinkEvidence({...s,linkEvidence:undefined},o,catalog,pairing);
+ const evidence=new Map(s.linkEvidence.members.map(p=>[p.id,p]));
+ const comparable=p=>{if(!p)return '';const {unresolvedIdentity,...data}=p;return JSON.stringify(data);};
+ if(!expected.linkEvidence.members.every(p=>comparable(p)===comparable(evidence.get(p.id))))
+   throw Error('Private observation details differ from the original import. No automatic matching was done.');
+ return pairing;
 }

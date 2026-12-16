@@ -1,3 +1,7 @@
+## Gameplay and Windows UI convergence (private qualification)
+
+Use synthetic fixtures in GitHub CI. The project verified local compatibility with read-only save copies; do not commit those bytes, diagnostic exports, private art, links, paths or credentials. Native Windows installer and physical input/output are separate from browser tests.
+
 ## 2026-12-16 ET — History consolidation and gameplay preflight
 
 Preserve all four divergent branch histories as explicit merge parents while retaining the exact dc8b3aa runtime and generated frontend. See the detailed disposition in PROJECT-STATE.md; historical unpromoted visual candidates remain tracked under KD-12A/D and KD-UX-04, native/physical gaps under KD-09C, and adventure/motion regression checks under KD-11A/F and KD-12B/C. KD-10A/B/C: exact canonical actual-save testing revealed a 14.0.24 Marshal bignum-limit defect; older 14.0.6/14.0.9 decoded but remain version-gated. Repair using bounded synthetic regression and private actual-save qualification, not arbitrary limit/allowlist expansion. Actual 14.0.27 and physical A/V remain open. Local exact-base 311 runtime, 75 native, 8 private adapters passed; 91 shared files zero drift. No functional runtime, public web, workflow, dependency, asset or release change.

@@ -1,3 +1,7 @@
+## Gameplay and Windows UI convergence (private qualification)
+
+The shared dialogs, game connection flow, diagnostics and read-only ambiguity handling are generated from canonical Desktop modules. Lite remains browser-local and does not claim native process capture or installer behavior.
+
 ## 2026-12-15 ET — KD-CONV-02 cumulative qualification candidate
 
 Integrates guarded newly observed individual review, committed mixed acquisition/transfer receipts, and opt-in recording-relative Program effect markers. Save differences do not establish capture cause; timestamps are presentation-clock estimates, not exact gameplay or calibrated encoded-media time. Local candidate evidence: 311/311 runtime, 8/8 private adapters, 91 generated Lite files zero drift; added browser rehearsal syntax checked only. No new runtime dependency, private art, actual save data, automatic game writes or output starts. Frontend identity kd-production-convergence-20261215.6. Exact candidate hosted static, runtime, Desktop/Lite browser and installed Windows checks required before promotion; actual creator saves, physical A/V and served identity remain outstanding. Rollback baseline 321194a52d2613d99bfa046d5bbc674df85587be. Defer discretionary dimensional and creator expansion until qualification.

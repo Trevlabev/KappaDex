@@ -2,11 +2,11 @@
 // Copyright (c) 2026 JB Brawley. MIT; see rejuv-link-MIT.txt and docs/third-party/rejuv-board/LICENSE.
 // Private read-only candidate; no network, filesystem, storage or publication calls.
 const decoder = new TextDecoder('utf-8', {fatal:true});
-export const supportedRejuvVersion=v=>v==='14.0.20'||v==='14.0.24';
+export const supportedRejuvVersion=v=>v==='14.0.20'||v==='14.0.24'||v==='14.0.27';
 const LIMIT = Object.freeze({bytes:32*1024*1024, depth:128, nodes:500000, collection:100000, string:4*1024*1024});
 export function decodeRejuvMarshal(bytes) {
   if (!(bytes instanceof Uint8Array) || bytes.length > LIMIT.bytes) throw Error('Invalid or oversized Marshal input');
-  let i=0, nodes=0, symbols=[], objects=[];
+  let i=0, nodes=0, wideWords=0, symbols=[], objects=[];
   const fail=(m)=>{throw Error(`Marshal ${m} at ${i}`)};
   const byte=()=>{if(i>=bytes.length)fail('truncated');return bytes[i++]};
   const take=n=>{if(!Number.isSafeInteger(n)||n<0||n>LIMIT.string||n>bytes.length-i)fail('invalid byte length');const v=bytes.subarray(i,i+n);i+=n;return v};
@@ -32,7 +32,20 @@ export function decodeRejuvMarshal(bytes) {
       case 'o':case 'S':{const o=obj(instance(sym()));for(let n=count();n--;){const k=sym();o.iv.set(k,next())}return o}
       case 'u':{const cls=sym();return obj({rubyClass:cls,raw:take(long()).slice()})}
       case 'U':{const o=obj(instance(sym()));o.iv.set('_data',next());return o}
-      case 'l':{const sign=byte();if(sign!==43&&sign!==45)fail('invalid bignum sign');const n=long();if(n<0||n>32)fail('bignum limit');const b=take(n*2);let v=0n;for(let j=b.length-1;j>=0;j--)v=(v<<8n)|BigInt(b[j]);return obj(sign===45?-v:v)}
+      case 'l':{
+        const sign=byte();if(sign!==43&&sign!==45)fail('invalid bignum sign');
+        const n=long();
+        // Marshal counts 16-bit limbs. Cap individual and cumulative wide values.
+        if(n<0||n>1248||(n>32&&(wideWords+=n)>32768))fail('bignum limit');
+        const bytes=take(n*2);
+        let v=0n;
+        if(n>32){
+          let hex='';
+          for(let j=bytes.length-1;j>=0;j--)hex+=bytes[j].toString(16).padStart(2,'0');
+          v=BigInt('0x'+hex);
+        }else for(let j=bytes.length-1;j>=0;j--)v=(v<<8n)|BigInt(bytes[j]);
+        return obj(sign===45?-v:v);
+      }
       case '/':{const pattern=str();return obj({pattern,flags:byte()})}
       case 'e':case 'C':sym();return next();
       case 'c':case 'm':return obj(str());
@@ -45,10 +58,16 @@ export function decodeRejuvMarshal(bytes) {
 const fields=v=>v?.iv instanceof Map?v.iv:v instanceof Map?v:new Map();
 const get=(v,k)=>fields(v).get(k);
 const array=v=>Array.isArray(v)?v:[];
-const scalar=v=>typeof v==='string'?v.slice(0,256):typeof v==='boolean'?v:typeof v==='number'&&Number.isFinite(v)?v:typeof v==='bigint'?v.toString():null;
+// Keep the original 32-word bound on numeric fields and identity text.
+const ceiling=1n<<512n;
+function bounded(v){
+ if(typeof v==='bigint'&&(v>=ceiling||v<=-ceiling))throw Error('Oversized numeric field');
+ return v;
+}
+const scalar=v=>typeof v==='string'?v.slice(0,256):typeof v==='boolean'?v:typeof v==='number'&&Number.isFinite(v)?v:typeof v==='bigint'?bounded(v).toString():null;
 const integer=v=>Number.isSafeInteger(v)?v:null;
 const numericArray=v=>Array.isArray(v)?v.slice(0,6).map(integer):null;
-function shiny(p){const flag=get(p,'@shinyflag');if(typeof flag==='boolean')return flag;const a=get(p,'@personalID'),b=get(p,'@trainerID');if(![a,b].every(v=>typeof v==='bigint'||Number.isSafeInteger(v)))return null;const x=BigInt.asUintN(32,BigInt(a)^BigInt(b));return Number((x&65535n)^(x>>16n))<656;}
+function shiny(p){const flag=get(p,'@shinyflag');if(typeof flag==='boolean')return flag;const a=get(p,'@personalID'),b=get(p,'@trainerID');if(![a,b].every(v=>typeof v==='bigint'||Number.isSafeInteger(v)))return null;const x=BigInt.asUintN(32,BigInt(bounded(a))^BigInt(bounded(b)));return Number((x&65535n)^(x>>16n))<656;}
 function pokemon(p,slot,box=null,identify=null){
   if(!(p?.iv instanceof Map))throw Error('Unsupported Pokémon record');
   const g=k=>get(p,'@'+k);const egg=integer(g('eggsteps'));const placement={slot,box};const identity=identify?.(g('personalID'),g('trainerID'))??null;if(identify)placement.identity=identity;
@@ -60,12 +79,12 @@ function extractSnapshot(bytes,identify=null){
   const d=decodeRejuvMarshal(bytes)[0];if(!(d instanceof Map))throw Error('Unsupported save root');
   const trainer=d.get('Trainer'),storage=d.get('PokemonStorage');
   const version=scalar(get(d.get('system'),'@game_version'));
-  if(!supportedRejuvVersion(version))throw Error('Unverified save version; supported: 14.0.20 and 14.0.24');
+  if(!supportedRejuvVersion(version))throw Error('Unverified save version; supported: 14.0.20, 14.0.24 and 14.0.27');
   const party=get(trainer,'@party'),boxes=get(storage,'@boxes');
   if(!Array.isArray(party)||party.length>6||!Array.isArray(boxes)||boxes.length>100)throw Error('Unsupported party/storage shape');
   const stored=[];boxes.forEach((b,bi)=>{const mons=get(b,'@pokemon');if(!Array.isArray(mons)||mons.length>100)throw Error('Unsupported box shape');mons.forEach((p,si)=>{if(p!==null)stored.push(pokemon(p,si,bi,identify))})});
   const dexData=get(get(trainer,'@pokedex'),'@dexList'),badgeData=get(trainer,'@badges');const dex=[];for(const [species,e] of fields(dexData)){const forms=[];for(const [name,v] of fields(get(e,'@forms'))){const seen=get(v,'seen')===true,owned=integer(get(v,'owned'))??0;if(seen||owned>0)forms.push({name:scalar(name),seen,owned:Math.max(0,owned),shiny:get(v,'shiny')===true})}if(forms.length)dex.push({species:scalar(species),forms});}
-  const result={schema:'kappadex.rejuv-observation.v1',version,confidence:version==='14.0.24'?'sample-validated':'unverified-fixture-only',saveCount:integer(get(d.get('system'),'@save_count')),mapId:integer(d.get('map_id')),badges:Array.isArray(badgeData)&&badgeData.every(x=>typeof x==='boolean')?badgeData.filter(x=>x===true).length:null,dexAvailable:dexData instanceof Map||dexData?.iv instanceof Map,party:party.flatMap((p,i)=>p===null?[]:[pokemon(p,i,null,identify)]),storage:stored,dex};
+  const result={schema:'kappadex.rejuv-observation.v1',version,confidence:['14.0.24','14.0.27'].includes(version)?'sample-validated':'unverified-fixture-only',saveCount:integer(get(d.get('system'),'@save_count')),mapId:integer(d.get('map_id')),badges:Array.isArray(badgeData)&&badgeData.every(x=>typeof x==='boolean')?badgeData.filter(x=>x===true).length:null,dexAvailable:dexData instanceof Map||dexData?.iv instanceof Map,party:party.flatMap((p,i)=>p===null?[]:[pokemon(p,i,null,identify)]),storage:stored,dex};
   if(identify)result.trainerIdentity=identify(get(trainer,'@id'),get(trainer,'@secretID')??0);
   return result;
 }
@@ -73,7 +92,7 @@ export function extractRejuvSnapshot(bytes){return extractSnapshot(bytes)}
 // Per-session HMAC identifiers; raw IDs never leave the decoder, and tokens are never persisted.
 export async function observeRejuvSave(bytes,key){
   if(!(key instanceof Uint8Array)||key.length!==32)throw Error('Invalid session key');
-  const identities=[];const identify=(a,b)=>{if(![a,b].every(v=>typeof v==='bigint'||Number.isSafeInteger(v)))return null;const i=identities.length;identities.push(`${a}:${b}`);return i};
+  const identities=[];const identify=(a,b)=>{if(![a,b].every(v=>typeof v==='bigint'||Number.isSafeInteger(v)))return null;const i=identities.length;identities.push(`${bounded(a)}:${bounded(b)}`);return i};
   const observation=extractSnapshot(bytes,identify);
   const hmac=await crypto.subtle.importKey('raw',key,{name:'HMAC',hash:'SHA-256'},false,['sign']);
   const tokens=new Map();

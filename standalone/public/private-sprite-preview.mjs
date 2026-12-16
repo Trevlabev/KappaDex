@@ -1,0 +1,3 @@
+export function privateSpeciesLabel(p){const name=p?.name||'';return name&&p.nickname&&p.nickname.toLowerCase()!==name.toLowerCase()?p.nickname+' ('+name+')':name||p?.nickname||'Empty';}
+export const privateSpritePreview=p=>p?.image||'';
+export function privateSpriteElement(p){const url=privateSpritePreview(p);if(!url)return null;const img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';img.loading='lazy';img.decoding='async';img.draggable=false;img.src=url;img.addEventListener('error',()=>{img.alt='Artwork unavailable';img.removeAttribute('src')},{once:true});return img;}

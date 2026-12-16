@@ -10,8 +10,8 @@ function rows(v,max,fn){if(!Array.isArray(v)||v.length>max)throw Error('Link evi
 function ivs(v,max){return v==null?null:rows(v,6,x=>num(x,max));}
 function cleanRow(v){
  if(!v||!idOK(v.id)||typeof v.egg!=='boolean')throw Error('Invalid Link member identity.');
- const base={id:v.id,egg:v.egg};if(v.egg)return base; // Never retain hidden species, stats, or egg contents.
- return {...base,name:txt(v.name,48),form:txt(v.form,60),level:num(v.level,10000),hp:num(v.hp,10000000),totalHp:num(v.totalHp,10000000),ability:txt(v.ability,96),item:txt(v.item,96),nature:txt(v.nature,96),status:txt(v.status,64),types:rows(v.types,2,x=>txt(x,48)),iv:ivs(v.iv,31),ev:ivs(v.ev,252),moves:rows(v.moves,4,m=>({name:txt(m?.name,96),pp:num(m?.pp,10000),maxpp:num(m?.maxpp,10000)}))};
+ const base={id:v.id,egg:v.egg,...(v.unresolvedIdentity===true?{unresolvedIdentity:true}:{})};if(v.egg)return base; // Never retain hidden species, stats, or egg contents.
+ return {...base,name:txt(v.name,48),form:txt(v.form,60),level:num(v.level,10000),hp:num(v.hp,10000000),totalHp:num(v.totalHp,10000000),ability:txt(v.ability,96),item:txt(v.item,96),nature:txt(v.nature,96),status:txt(v.status,64),types:rows(v.types,2,x=>txt(x,48)),iv:ivs(v.iv,31),ev:ivs(v.ev,255),moves:rows(v.moves,4,m=>({name:txt(m?.name,96),pp:num(m?.pp,10000),maxpp:num(m?.maxpp,10000)}))};
 }
 function cleanSummary(v){
  if(!v)throw Error('Invalid Link observation.');return {at:at(v.at),version:txt(v.version,24),saveCount:num(v.saveCount),mapId:num(v.mapId),location:txt(v.location,128),badges:num(v.badges,9999),party:num(v.party,6),pc:num(v.pc,1500),seen:num(v.seen,100000),owned:num(v.owned,100000),shiny:num(v.shiny,100000),questsActive:num(v.questsActive,100000),questsCompleted:num(v.questsCompleted,100000),changes:num(v.changes,MAX_MEMBERS)};
@@ -36,7 +36,7 @@ export function projectLinkWidget(state){const config=state.linkWidget,o=lastLin
 // Private visual accents only. No guessed type for missing, unknown, custom or egg data.
 const visualTypes=new Set('normal fighting flying poison ground rock bug ghost steel fire water grass electric psychic ice dragon dark fairy'.split(' '));
 export function observedVisualTypes(member){
- if(!member||member.egg!==false||!Array.isArray(member.types)||member.types.length<1||member.types.length>2)return [];
+ if(!member||member.unresolvedIdentity===true||member.egg!==false||!Array.isArray(member.types)||member.types.length<1||member.types.length>2)return [];
  const values=member.types.map(t=>typeof t==='string'?t.trim().toLowerCase():'');
  return values.every(t=>visualTypes.has(t))?[...new Set(values)]:[];
 }

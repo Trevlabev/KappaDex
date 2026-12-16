@@ -2,7 +2,7 @@
 // Only trusted adapters may supply paths, decoded observations and atomic draft commits.
 const {randomUUID} = require('node:crypto');
 const {createSaveSource} = require('./link-save-source.cjs');
-const versions = new Set(['14.0.20', '14.0.24']);
+const versions = new Set(['14.0.20', '14.0.24', '14.0.27']);
 const statuses = new Set(['unchanged', 'unstable', 'unavailable', 'oversized', 'blocked', 'stopped', 'busy']);
 const result = status => ({status});
 function createLinkSession({chooseFile, decode, getContext, commitDraft, openSource = createSaveSource} = {}) {

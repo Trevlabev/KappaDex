@@ -311,7 +311,7 @@ const eventKinds=[...popupKinds,'leveled-down','box-move','link-observed','archi
 // Never silently truncate valid adventure history during normalization or publication.
 export const ADVENTURE_EVENT_LIMIT=10000;
 function cleanEvolutionCandidate(v){
- if(!v||v.basis!=='catalog-consistent'||!['14.0.20','14.0.24'].includes(v.version)||![v.fromSpecies,v.toSpecies].every(x=>typeof x==='string'&&x.length>0&&x.length<=96)||v.fromSpecies===v.toSpecies||![v.fromForm,v.toForm].every(x=>Number.isSafeInteger(x)&&x>=0&&x<=255)||!Number.isSafeInteger(v.fromSave)||v.fromSave<0||!Number.isSafeInteger(v.toSave)||v.toSave!==v.fromSave+1)return {};
+ if(!v||v.basis!=='catalog-consistent'||!['14.0.20','14.0.24','14.0.27'].includes(v.version)||![v.fromSpecies,v.toSpecies].every(x=>typeof x==='string'&&x.length>0&&x.length<=96)||v.fromSpecies===v.toSpecies||![v.fromForm,v.toForm].every(x=>Number.isSafeInteger(x)&&x>=0&&x<=255)||!Number.isSafeInteger(v.fromSave)||v.fromSave<0||!Number.isSafeInteger(v.toSave)||v.toSave!==v.fromSave+1)return {};
  return {evolutionCandidate:{basis:v.basis,version:v.version,fromSpecies:v.fromSpecies,toSpecies:v.toSpecies,fromForm:v.fromForm,toForm:v.toForm,fromSave:v.fromSave,toSave:v.toSave}};
 }
 function cleanAdventureEvents(v){

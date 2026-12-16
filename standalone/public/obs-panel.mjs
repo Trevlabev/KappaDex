@@ -1,3 +1,4 @@
+import {askLocalInput} from './input-dialog.mjs';
 import {mountStreamControls} from './obs-stream.mjs';
 import {ObsClient,inspectObs,alignObs,listObsScenes,restoreObs,switchIdleScene,createRehearsalScene,createMediaRehearsalScene,validateSnapshot} from './obs.mjs';
 export function mountObsPanel(getLayout,{releaseMedia=()=>{}}={}){
@@ -30,7 +31,7 @@ export function mountObsPanel(getLayout,{releaseMedia=()=>{}}={}){
   try{
    if(!client.ready){await client.connect(password);const socket=client.socket;socket?.addEventListener('close',()=>{if(client.socket&&client.socket!==socket)return;clear();announce('OBS connection closed')},{once:true})}
    const name='KappaDex Media '+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,17);
-   const choose=async (items,label)=>{if(items.length===1)return items[0];if(!items.length)return null;const raw=prompt(label+' (enter number):\n'+items.map((x,i)=>(i+1)+'. '+x.name).join('\n'),'1');if(raw===null||!/^\d+$/.test(raw))return null;return items[Number(raw)-1]||null};
+   const choose=async (items,label)=>{if(items.length===1)return items[0];if(!items.length)return null;const raw=await askLocalInput(label,{value:'1',options:items.map((x,i)=>({value:String(i+1),label:x.name}))});if(raw===null||!/^\d+$/.test(raw))return null;return items[Number(raw)-1]||null};
    const done=await createMediaRehearsalScene(client,name,state.overlayUrl,state.layout.camera,choose);
    result.textContent='Created '+done.scene+' · '+done.media.cameraName+' · '+done.media.micName+(done.media.globalMic?' (existing global mic)':'')+'. Open the scene in OBS, confirm camera and audio signal, and add game capture. No output started.';
    const scenes=await listObsScenes(client);$('obs-scene-select').replaceChildren(new Option('Current program scene',''));for(const s of scenes)$('obs-scene-select').add(new Option(s,s));$('obs-scene-select').value=done.scene;await inspect(done.scene);

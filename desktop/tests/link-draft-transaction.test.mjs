@@ -58,3 +58,16 @@ test('oversized draft cannot overwrite previous bytes',()=>{
 test('wrapped async storage failure cannot conceal an uncertain write',()=>{
   const f=fixture({persist:(next,opts)=>{const r={draft:next,baseRevision:3,dirty:true,baseFingerprint:'published:3',pendingCatchIds:[]};try{opts.saveDraft(r);}catch{throw Error('wrapped storage failure');}return r;}});f.store.saveDraft=async()=>{};assert.equal(f.tx.commitDraft(obs,{expectedContext:f.tx.getContext()}),'commit-unknown');assert.throws(()=>f.tx.getContext());
 });
+
+test('explicit backed-up reset clears stale draft notifications without loosening the normal Link guard',async()=>{
+ const {emptyAdventureReset}=await import('../../standalone/public/link-draft-transaction.mjs');
+ const next={schema:1,title:'New synthetic adventure',party:[],pc:[],pendingCaptures:[],adventureEvents:[],catchEvent:null,catchBatch:[],shiny:0,encounters:0,milestones:0};
+ for(const reset of [false,true]) {
+  const f=fixture({plan:()=>({next}),...(reset?{allowDraftChange:emptyAdventureReset}:{})});
+  f.getDraft().shiny=3;f.getDraft().catchEvent={id:'previous'};f.flush();
+  assert.equal(f.tx.commitDraft(null,{expectedContext:f.tx.getContext()}),reset?'committed':'rejected');
+  assert.equal(f.getWrites(),reset?1:0);
+ }
+ const f=fixture({plan:()=>({next:{...next,catchEvent:{id:'unreviewed'}}}),allowDraftChange:emptyAdventureReset});
+ assert.equal(f.tx.commitDraft(null,{expectedContext:f.tx.getContext()}),'rejected');assert.equal(f.getWrites(),0);
+});

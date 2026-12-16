@@ -18,8 +18,15 @@ function synchronous(value) {
   }
   return value;
 }
-export function createLinkDraftTransaction({store, readContext, canWrite, plan, persist, install, encodeDraft = serialize, newTicket = () => globalThis.crypto.randomUUID()} = {}) {
-  if (![store?.rawDraft, store?.saveDraft, store?.recoveryBlocked, readContext, canWrite, plan, persist, install, encodeDraft, newTicket].every(f => typeof f === 'function')) throw Error('Trusted draft adapters required');
+const unchangedEffectFields=(before,after)=>['catchEvent','catchBatch','shiny'].every(k=>JSON.stringify(before[k])===JSON.stringify(after[k]));
+export function emptyAdventureReset(before,next) {
+  return !!before&&next?.catchEvent===null&&Array.isArray(next.catchBatch)&&next.catchBatch.length===0&&next.shiny===0&&
+    next.encounters===0&&next.milestones===0&&Array.isArray(next.party)&&next.party.every(x=>!x.instanceId&&!x.name&&!x.image)&&
+    Array.isArray(next.pc)&&next.pc.length===0&&Array.isArray(next.pendingCaptures)&&next.pendingCaptures.length===0&&
+    Array.isArray(next.adventureEvents)&&next.adventureEvents.length===0&&!next.linkEvidence;
+}
+export function createLinkDraftTransaction({store, readContext, canWrite, plan, persist, install, encodeDraft = serialize, allowDraftChange = unchangedEffectFields, newTicket = () => globalThis.crypto.randomUUID()} = {}) {
+  if (![store?.rawDraft, store?.saveDraft, store?.recoveryBlocked, readContext, canWrite, plan, persist, install, encodeDraft, allowDraftChange, newTicket].every(f => typeof f === 'function')) throw Error('Trusted draft adapters required');
   let last = null, busy = false, stopped = false;
   function encodeRecord(value) {
     const raw=synchronous(encodeDraft(value));
@@ -64,9 +71,7 @@ export function createLinkDraftTransaction({store, readContext, canWrite, plan, 
       if (!proposal?.next || signal?.aborted) return 'rejected';
       // A Link import must not create a new capture effect, alter its queue,
       // or touch an already-published capture event. Existing events stay.
-      for (const key of ['catchEvent','catchBatch','shiny']) {
-        if (JSON.stringify(proposal.next[key])!==JSON.stringify(before.c.draft[key])) return 'rejected';
-      }
+      if(synchronous(allowDraftChange(before.c.draft,proposal.next))!==true)return 'rejected';
       if (!matches(before,snapshot())) return 'conflict';
       writeOpen=true;
       let record;
@@ -74,7 +79,7 @@ export function createLinkDraftTransaction({store, readContext, canWrite, plan, 
         if (!writeOpen || !busy || attempted || signal?.aborted || !matches(before,snapshot())) throw Error('Draft changed before write');
         // Validate the exact outgoing canonical envelope, not just the plan.
         if (!value?.draft || value.baseRevision!==before.c.revision || value.baseFingerprint!==before.c.liveFingerprint || value.dirty!==(serialize(value.draft)!==serialize(before.c.live)) || !Array.isArray(value.pendingCatchIds) || value.pendingCatchIds.length) throw Error('Invalid private draft envelope');
-        for (const key of ['catchEvent','catchBatch','shiny']) if (JSON.stringify(value.draft[key])!==JSON.stringify(before.c.draft[key])) throw Error('Unexpected public effect change');
+        if(synchronous(allowDraftChange(before.c.draft,value.draft))!==true)throw Error('Unexpected private draft change');
         expectedSaved=encodeRecord(value);attempted=true;
         try { synchronous(store.saveDraft(value)); }
         catch (error) { if (error?.asyncAdapter) uncertainWrite=true; throw error; }

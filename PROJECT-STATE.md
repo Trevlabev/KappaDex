@@ -1,3 +1,7 @@
+## Gameplay and Windows UI convergence (private qualification)
+
+Local convergence candidate: shared gameplay UI, private debug export, ambiguity-preserving 14.0.27 linkage and in-app actions instead of unsupported Electron prompts. No Main update or public deployment until exact candidate passes required static, runtime, Desktop/Lite and native Windows qualification.
+
 ## 2026-12-16 ET — Repository history consolidation and actual-save preflight
 
 [CONFIRMED] Owner-directed consolidation; original application baseline dc8b3aa2ba410e127630554a16e6fb2d6e30dc9c (tree f560fd4205719a26f042e5d33c03b1134ce141b3). Twelve ancestor/identical branches were removed after the operator's verified full Git bundle and restoration; all four divergent heads were retained. The four histories are now explicit merge parents of the consolidation candidate; the canonical runtime, generated Lite, website and workflow trees remain unchanged. This is an ancestry-preserving reconciliation, NOT a wholesale feature merge or evidence that every historical experiment is implemented. No unique historical commits are discarded. Exact sources remain retrievable from the parent commits after branch retirement. Do not reactivate obsolete APIs or copy older frontend trees.

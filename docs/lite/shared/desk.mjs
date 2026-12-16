@@ -1,3 +1,5 @@
+import {askLocalInput} from './input-dialog.mjs';
+import {privateSpritePreview,privateSpriteElement,privateSpeciesLabel} from './private-sprite-preview.mjs';
 import {matchedVisualTypes} from './link-evidence.mjs';
 import {createCueAuditioner,cueForKind} from './kenney-cues.mjs';
 import {mountComponents} from './component-panel.mjs';
@@ -53,14 +55,14 @@ export function mountDesk(api){
    edit.setAttribute('aria-label','Edit slot '+(i+1));edit.setAttribute('aria-pressed',String(i===selected));
    card.dataset.occupied=String(!!(p.name||p.nickname||p.image));card.dataset.selected=String(i===selected);
    const art=element('span',undefined,'quick-art');const visual=matchedVisualTypes(state,p);if(visual.length){card.dataset.amObservedType=visual[0];art.title='Last accepted observed types: '+visual.join(' / ');edit.setAttribute('aria-description','Last accepted observed types: '+visual.join(' / '))}
-   if(p.image){const im=element('img');im.src=p.image;im.alt='';if(p.artFrames===2)im.className='strip';art.append(im)}else art.textContent=card.dataset.occupied==='true'?'◉':'+';
+   if(privateSpritePreview(p)){const im=privateSpriteElement(p);if(p.artFrames===2)im.className='strip';art.append(im)}else art.textContent=card.dataset.occupied==='true'?'◉':'+';
    const meta=element('span',undefined,'quick-meta');
-   meta.append(element('strong',p.nickname||p.name||'Open slot'),element('small',[p.shiny?'Shiny':'',p.level?'Lv. '+p.level:'Slot '+(i+1),p.name&&p.status!=='Healthy'?p.status:''].filter(Boolean).join(' · ')));
+   meta.append(element('strong',privateSpeciesLabel(p)),element('small',[p.shiny?'Shiny':'',p.level?'Lv. '+p.level:'Slot '+(i+1),p.name&&p.status!=='Healthy'?p.status:''].filter(Boolean).join(' · ')));
    if(p.name||p.nickname){const line=element('small',undefined,'quick-vitals'),bar=element('span',undefined,'quick-hp-track'),fill=element('span');fill.dataset.tone=hpTone(p.hp);fill.style.width=(p.hp??0)+'%';bar.append(fill);line.append(bar,element('span',p.hp===null?'HP —':p.hp+'%'));line.title=(ballName(p)||'Capture ball not set')+' · '+p.status;meta.append(line)}
    edit.append(art,meta);card.append(edit);root.append(card);
   });
   const p=roster[selected],occupied=!!(p.name||p.nickname),identity=element('div',undefined,'kd-context-identity');
-  identity.append(element('strong',p.nickname||p.name||'Empty slot '+(selected+1)),element('small',['Slot '+(selected+1),ballName(p)].filter(Boolean).join(' · ')));
+  identity.append(element('strong',privateSpeciesLabel(p)),element('small',['Slot '+(selected+1),ballName(p)].filter(Boolean).join(' · ')));
   context.append(identity);
   const actions=element('div',undefined,'kd-context-actions');
   if(occupied){
@@ -102,22 +104,43 @@ export function mountDesk(api){
  $('profile-list').onchange=profileButtons;
  async function profiles(){try{const d=await json('/api/profiles'),select=$('profile-list');const previous=select.value;profileEntries=d.entries;select.replaceChildren();for(const p of d.entries)select.add(new Option((p.kind==='auto'?'Checkpoint · ':'Profile · ')+p.name+' · '+new Date(p.at).toLocaleString(),p.id));if(d.entries.some(p=>p.id===previous))select.value=previous;profileButtons();$('profile-status').textContent=d.entries.length+' snapshots · '+platform.profileLimit}catch(e){$('profile-status').textContent=e.message;profileEntries=[];profileButtons()}}
  $('profile-refresh').onclick=()=>profileAction(profiles);
- $('new-adventure').onclick=()=>profileAction(async()=>{
-  const title=prompt('Title for your new adventure:','A new adventure')?.trim().slice(0,80);if(!title)return;
-  if(!confirm('Save the current draft as a named backup and start a new adventure? Published output will not change.'))return;
-  const before=JSON.stringify(get()),state=JSON.parse(before);
-  const stamp=new Date().toISOString().replace(/[:.]/g,'-'),name=('Before new adventure '+stamp).slice(0,64);
-  const existing=await json('/api/profiles');if(existing.entries.some(p=>p.kind==='named'&&p.name===name))throw Error('Backup name collision. Try again.');
-  await json('/api/profiles',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,state})});
-  if(JSON.stringify(get())!==before){await profiles();throw Error('Draft changed during backup. Saved backup; current draft preserved.')}
-  api.replace(api.newAdventure(title));await profiles();tab('party',true,'capture');notify('New adventure ready. Previous draft saved; publish when ready.');
- });
+ // Electron does not implement window.prompt. All entry points use this in-app dialog.
+ const newDialog=element('dialog',undefined,'media-dialog');newDialog.id='kd-new-adventure-dialog';
+ newDialog.setAttribute('aria-labelledby','kd-new-adventure-title');
+ const newForm=element('form'),newHeading=element('h2','Start a new adventure');newHeading.id='kd-new-adventure-title';
+ const titleLabel=element('label','Adventure name'),newTitle=element('input');newTitle.id='kd-new-adventure-name';newTitle.maxLength=80;newTitle.required=true;titleLabel.append(newTitle);
+ const newError=element('p');newError.id='kd-new-adventure-message';newError.setAttribute('role','status');newError.setAttribute('aria-live','polite');
+ const newActions=element('div',undefined,'actions'),cancelNew=button('Cancel',()=>newDialog.close()),submitNew=element('button','Back up and start','primary');
+ cancelNew.id='kd-new-adventure-cancel';submitNew.id='kd-new-adventure-submit';submitNew.type='submit';
+ newActions.append(cancelNew,submitNew);newForm.append(newHeading,element('p','Your current draft will be backed up first. The new adventure keeps your broadcast design. Nothing is published.'),titleLabel,newError,newActions);
+ newDialog.append(newForm);document.body.append(newDialog);
+ newDialog.addEventListener('cancel',e=>{if(profileBusy)e.preventDefault()});
+ $('new-adventure').onclick=()=>{
+  if(profileBusy||newDialog.open)return;
+  newTitle.value='A new adventure';newError.textContent='';newDialog.showModal();newTitle.focus();newTitle.select();
+ };
+ newForm.onsubmit=e=>{
+  e.preventDefault();const title=newTitle.value.trim();if(!title){newError.textContent='Enter an adventure name.';newTitle.focus();return}
+  void profileAction(async()=>{
+   submitNew.disabled=cancelNew.disabled=newTitle.disabled=true;newError.textContent='Saving a backup of the current adventure…';
+   try{
+    const before=JSON.stringify(get()),state=JSON.parse(before);
+    const stamp=new Date().toISOString().replace(/[:.]/g,'-'),name=('Before new adventure '+stamp+' '+crypto.randomUUID().slice(0,8)).slice(0,60);
+    const receipt=await json('/api/profiles',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,state})});
+    if(typeof receipt.id!=='string'||!receipt.id)throw Error('Backup could not be confirmed. Current adventure was not replaced.');
+    if(JSON.stringify(get())!==before)throw Error('Draft changed while the backup was saving. The backup is saved; current adventure was preserved.');
+    await api.commitNewAdventure(api.newAdventure(title));
+    newDialog.close();await profiles();tab('party',true,'capture');notify('New adventure ready. Previous draft backed up. Nothing published.');
+   }catch(err){newError.textContent=err.message||'Could not start a new adventure.'}
+   finally{submitNew.disabled=cancelNew.disabled=newTitle.disabled=false}
+  });
+ };
  $('profile-save').onclick=()=>profileAction(async()=>{const name=$('profile-name').value.trim();if(!name)return notify('Enter a profile name');if(!confirm('Save named profile? The same name will be replaced.'))return;try{await json('/api/profiles',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,state:get()})});await profiles();notify('Profile saved without publishing')}catch(e){notify(e.message)}});
  $('profile-load').onclick=()=>profileAction(async()=>{const id=$('profile-list').value;if(!id||!confirm('Replace draft with snapshot? Live output stays unchanged.'))return;try{const p=await json('/api/profiles?id='+encodeURIComponent(id));api.replace(p.state);notify('Snapshot restored as draft')}catch(e){notify(e.message)}});
  $('profile-style').onclick=()=>profileAction(async()=>{const id=$('profile-list').value;if(!id||!confirm('Apply saved design to the current adventure? Team, journal, counters and identity stay unchanged.'))return;try{const p=await json('/api/profiles?id='+encodeURIComponent(id));api.applyDesign(p.state);notify('Design applied to draft')}catch(e){notify(e.message)}});
  async function profileAction(fn){if(profileBusy)return;profileBusy=true;profileButtons();try{await fn()}catch(e){notify(e.message)}finally{profileBusy=false;profileButtons()}}
  $('profile-export').onclick=()=>profileAction(async()=>{const id=$('profile-list').value,p=await json('/api/profiles?id='+encodeURIComponent(id));const url=URL.createObjectURL(new Blob([JSON.stringify(p.state,null,2)],{type:'application/json'})),a=element('a');a.href=url;a.download='kappadex-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Private profile exported')});
- $('profile-rename').onclick=()=>profileAction(async()=>{const id=$('profile-list').value,p=profileEntries.find(x=>x.id===id);if(p?.kind!=='named')return;const name=prompt('Rename saved profile:',p.name);if(name===null||!name.trim())return;await json('/api/profiles',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action:'rename',name})});await profiles();notify('Profile renamed')});
+ $('profile-rename').onclick=()=>profileAction(async()=>{const id=$('profile-list').value,p=profileEntries.find(x=>x.id===id);if(p?.kind!=='named')return;const name=await askLocalInput('Rename saved profile',{value:p.name,maxLength:60});if(name===null||!name.trim())return;await json('/api/profiles',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action:'rename',name})});await profiles();notify('Profile renamed')});
  $('profile-delete').onclick=()=>profileAction(async()=>{const id=$('profile-list').value,p=profileEntries.find(x=>x.id===id);if(p?.kind!=='named'||!confirm('Delete saved profile “'+p.name+'”? Export a backup first if needed. Draft and live output are unchanged.'))return;await json('/api/profiles',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action:'delete'})});await profiles();notify('Profile deleted')});
  let setupToken=0;
  async function refreshSetup(){const token=++setupToken;$('setup-server').textContent='Checking…';$('setup-library').textContent='Checking…';try{const r=await platform.request('/api/health',{cache:'no-store',signal:AbortSignal.timeout(3000)}),v=await r.json();if(!r.ok||v.application!==platform.application)throw Error('Local application unavailable');if(token!==setupToken)return;$('setup-server').textContent=platform.desktop?'Ready · v'+v.version+' · Node '+(v.runtime||'unknown'):'Ready · browser-local storage';$('setup-library').textContent=!platform.desktop?$('quick-library').dataset.state==='ready'?$('quick-library-status').textContent:'Connect your local sprite folder or import individual artwork':v.libraryReady?(v.librarySource==='rejuvenation'?'Rejuvenation · ':'Local pack · ')+v.speciesCount+' species / '+v.variantCount+' sprites':v.libraryLoading?'Indexing local artwork…':'Rejuvenation pack not installed; manual party entry available';return v}catch(e){if(token===setupToken){$('setup-server').textContent='Unavailable · check the launcher window';$('setup-library').textContent='Status unavailable'}return null}}
