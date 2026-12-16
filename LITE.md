@@ -1,3 +1,7 @@
+## Detailed private debugging
+
+Start detailed trace is present in the shared control room; browser-local actions, adapter results and available media state are recorded. Windows-only process information is not available in Lite. Stop retains the most recent 5,000 events for export, and closing the app clears the session.
+
 ## Gameplay and Windows UI convergence (private qualification)
 
 The shared dialogs, game connection flow, diagnostics and read-only ambiguity handling are generated from canonical Desktop modules. Lite remains browser-local and does not claim native process capture or installer behavior.

@@ -1,3 +1,7 @@
+## Detailed private debugging
+
+Detailed trace unit coverage includes correlation, native bridge outcomes, ring rollover, archive bounds, restart isolation and redaction. The browser rehearsal reads the downloaded ZIP after a failed and successful backup, and checks both responses and preservation of private state. No automated upload or persistent tracing.
+
 ## Gameplay and Windows UI convergence (private qualification)
 
 Use synthetic fixtures in GitHub CI. The project verified local compatibility with read-only save copies; do not commit those bytes, diagnostic exports, private art, links, paths or credentials. Native Windows installer and physical input/output are separate from browser tests.

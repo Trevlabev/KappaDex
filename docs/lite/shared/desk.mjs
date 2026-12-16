@@ -1,3 +1,4 @@
+import {traceStep,traceNote} from './debug-trace.mjs';
 import {askLocalInput} from './input-dialog.mjs';
 import {privateSpritePreview,privateSpriteElement,privateSpeciesLabel} from './private-sprite-preview.mjs';
 import {matchedVisualTypes} from './link-evidence.mjs';
@@ -114,14 +115,14 @@ export function mountDesk(api){
  cancelNew.id='kd-new-adventure-cancel';submitNew.id='kd-new-adventure-submit';submitNew.type='submit';
  newActions.append(cancelNew,submitNew);newForm.append(newHeading,element('p','Your current draft will be backed up first. The new adventure keeps your broadcast design. Nothing is published.'),titleLabel,newError,newActions);
  newDialog.append(newForm);document.body.append(newDialog);
- newDialog.addEventListener('cancel',e=>{if(profileBusy)e.preventDefault()});
+ newDialog.addEventListener('cancel',e=>{if(profileBusy)e.preventDefault();else traceNote('draft.reset',{result:'cancelled'});});
  $('new-adventure').onclick=()=>{
-  if(profileBusy||newDialog.open)return;
+  if(profileBusy||newDialog.open){traceNote('draft.reset-blocked',{result:'blocked',busy:profileBusy});return;}
   newTitle.value='A new adventure';newError.textContent='';newDialog.showModal();newTitle.focus();newTitle.select();
  };
  newForm.onsubmit=e=>{
   e.preventDefault();const title=newTitle.value.trim();if(!title){newError.textContent='Enter an adventure name.';newTitle.focus();return}
-  void profileAction(async()=>{
+  void traceStep('draft.reset',{call:()=>profileAction(async()=>{
    submitNew.disabled=cancelNew.disabled=newTitle.disabled=true;newError.textContent='Saving a backup of the current adventure…';
    try{
     const before=JSON.stringify(get()),state=JSON.parse(before);
@@ -130,15 +131,15 @@ export function mountDesk(api){
     if(typeof receipt.id!=='string'||!receipt.id)throw Error('Backup could not be confirmed. Current adventure was not replaced.');
     if(JSON.stringify(get())!==before)throw Error('Draft changed while the backup was saving. The backup is saved; current adventure was preserved.');
     await api.commitNewAdventure(api.newAdventure(title));
-    newDialog.close();await profiles();tab('party',true,'capture');notify('New adventure ready. Previous draft backed up. Nothing published.');
-   }catch(err){newError.textContent=err.message||'Could not start a new adventure.'}
+    newDialog.close();await profiles();tab('party',true,'capture');notify('New adventure ready. Previous draft backed up. Nothing published.');return true;
+   }catch(err){traceNote('draft.reset-blocked',{result:'failed'});newError.textContent=err.message||'Could not start a new adventure.';return false}
    finally{submitNew.disabled=cancelNew.disabled=newTitle.disabled=false}
-  });
+  }),classify:v=>({result:v===true?'ok':v===false?'failed':'blocked'})});
  };
  $('profile-save').onclick=()=>profileAction(async()=>{const name=$('profile-name').value.trim();if(!name)return notify('Enter a profile name');if(!confirm('Save named profile? The same name will be replaced.'))return;try{await json('/api/profiles',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,state:get()})});await profiles();notify('Profile saved without publishing')}catch(e){notify(e.message)}});
  $('profile-load').onclick=()=>profileAction(async()=>{const id=$('profile-list').value;if(!id||!confirm('Replace draft with snapshot? Live output stays unchanged.'))return;try{const p=await json('/api/profiles?id='+encodeURIComponent(id));api.replace(p.state);notify('Snapshot restored as draft')}catch(e){notify(e.message)}});
  $('profile-style').onclick=()=>profileAction(async()=>{const id=$('profile-list').value;if(!id||!confirm('Apply saved design to the current adventure? Team, journal, counters and identity stay unchanged.'))return;try{const p=await json('/api/profiles?id='+encodeURIComponent(id));api.applyDesign(p.state);notify('Design applied to draft')}catch(e){notify(e.message)}});
- async function profileAction(fn){if(profileBusy)return;profileBusy=true;profileButtons();try{await fn()}catch(e){notify(e.message)}finally{profileBusy=false;profileButtons()}}
+ async function profileAction(fn){if(profileBusy)return;profileBusy=true;profileButtons();try{return await fn()}catch(e){notify(e.message)}finally{profileBusy=false;profileButtons()}}
  $('profile-export').onclick=()=>profileAction(async()=>{const id=$('profile-list').value,p=await json('/api/profiles?id='+encodeURIComponent(id));const url=URL.createObjectURL(new Blob([JSON.stringify(p.state,null,2)],{type:'application/json'})),a=element('a');a.href=url;a.download='kappadex-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Private profile exported')});
  $('profile-rename').onclick=()=>profileAction(async()=>{const id=$('profile-list').value,p=profileEntries.find(x=>x.id===id);if(p?.kind!=='named')return;const name=await askLocalInput('Rename saved profile',{value:p.name,maxLength:60});if(name===null||!name.trim())return;await json('/api/profiles',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action:'rename',name})});await profiles();notify('Profile renamed')});
  $('profile-delete').onclick=()=>profileAction(async()=>{const id=$('profile-list').value,p=profileEntries.find(x=>x.id===id);if(p?.kind!=='named'||!confirm('Delete saved profile “'+p.name+'”? Export a backup first if needed. Draft and live output are unchanged.'))return;await json('/api/profiles',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action:'delete'})});await profiles();notify('Profile deleted')});

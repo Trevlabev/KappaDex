@@ -1,3 +1,7 @@
+## Detailed private debugging
+
+Extended diagnostics are candidate-only until the exact hosted static, runtime, Desktop/Lite and installed Windows checks pass. Output milestones are instrumentation, not hardware or Twitch acceptance.
+
 ## Gameplay and Windows UI convergence (private qualification)
 
 Local convergence candidate: shared gameplay UI, private debug export, ambiguity-preserving 14.0.27 linkage and in-app actions instead of unsupported Electron prompts. No Main update or public deployment until exact candidate passes required static, runtime, Desktop/Lite and native Windows qualification.

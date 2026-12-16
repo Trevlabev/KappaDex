@@ -1,3 +1,7 @@
+## Detailed private debugging
+
+Qualification: verify the exact integrated Windows candidate. Follow-on scope is missing workflow-specific diagnostics found in real reproductions, not blanket capture of text, saves, credentials or every internal instruction.
+
 ## Gameplay and Windows UI convergence (private qualification)
 
 Next: run exact-candidate Windows Studio install/launch/uninstall for UI/Link convergence without skipping the current qualification gates. Hardware and live account actions remain separate.

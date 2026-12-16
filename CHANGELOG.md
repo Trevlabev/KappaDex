@@ -1,3 +1,7 @@
+## Detailed private debugging
+
+Added an opt-in session trace to the existing debug ZIP: control actions, correlated local requests and outcomes, save/link transitions and native Program output milestones. Records fixed action labels and bounded facts, not user input values or payloads.
+
 ## Gameplay and Windows UI convergence (private qualification)
 
 Candidate: in-app new adventure and input dialogs; backups before reset, bounded local diagnostics, private collision-aware Link and safe migration from an unchanged observed snapshot. No automatic remote artwork lookups on opening collection screens.
