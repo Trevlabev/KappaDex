@@ -24,15 +24,15 @@ test('clamps component dimensions and drops untrusted assets',()=>{
 });
 
 test('bundled graphics are licensed, unique, usable and separate from personal quota',()=>{
- const builtin=bundledAssets();assert.equal(builtin.length,30);assert.equal(new Set(builtin.map(a=>a.id)).size,30);
- for(const a of builtin){assert.match(a.license,/Paweł Kuna/);assert.match(a.source,/39628b9e7bed71aa7a75afb565faeadc6ce9c272/);assert.ok(componentMarkup([{asset:a}],'#ffffff').includes('<path'))}
+ const builtin=bundledAssets();assert.equal(builtin.length,41);assert.equal(new Set(builtin.map(a=>a.id)).size,41);assert.equal(builtin.filter(a=>a.id.startsWith("tabler-")).length,30);assert.equal(builtin.filter(a=>a.id.startsWith("kenney-")).length,11);
+ for(const a of builtin){if(a.id.startsWith("tabler-")){assert.match(a.license,/Paweł Kuna/);assert.match(a.source,/39628b9e7bed71aa7a75afb565faeadc6ce9c272/)}else{assert.match(a.license,/CC0-1.0/);assert.match(a.source,/kenney.nl\/assets\/ui-pack/);assert.match(a.source,/ZIP SHA256 [a-f0-9]{64}/)}assert.ok(componentMarkup([{asset:a}],'#ffffff').includes('<path'))}
  assert.deepEqual(libraryAssets([]),builtin);assert.deepEqual(mergePersonalAssets([],builtin),[]);
- assert.equal(libraryAssets([asset]).length,31);assert.deepEqual(mergePersonalAssets([],[asset]),[asset]);
+ assert.equal(libraryAssets([asset]).length,42);assert.deepEqual(mergePersonalAssets([],[asset]),[asset]);
  const collision={...builtin[0],name:'Personal variation'};
  assert.equal(libraryAssets([collision]).find(a=>a.id===collision.id).name,collision.name);
  assert.throws(()=>mergePersonalAssets([],[collision]),/Conflicting asset ID/);
  const full=Array.from({length:64},(_,i)=>({...asset,id:'personal-'+i}));
- assert.equal(libraryAssets(mergePersonalAssets([],full)).length,94);
+ assert.equal(libraryAssets(mergePersonalAssets([],full)).length,105);
  assert.throws(()=>mergePersonalAssets(full,[asset]),/Personal library limit/);
  assert.deepEqual(libraryAssets([]),builtin);
 });

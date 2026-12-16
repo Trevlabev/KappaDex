@@ -1,0 +1,18 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {cueForKind,cueBytes,createCueAuditioner} from '../public/kenney-cues.mjs';
+import {popupKinds,defaults,projectFingerprint} from '../public/model.mjs';
+const expected=JSON.parse(`{"confirmation":"063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a","select":"aec0c31ea934a35936ae0d2ab8fac8123c93aa5647f935853a58dbaf90278b7a","drop":"692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af","open":"a27c6bb0df7da1e6af5dd5937593c98bc58b6e513f42fe6a3254cd6a6949c648","switch":"3b74efad87f1e69dbd1d05c5ad952ab90859b5a3d11da6ec5bd79b4f03b42afa","error":"46e67425d16339772e8d328fb36a49426c9467418686e11beeb71ff84b0f6433"}`);
+test('licensed cue bytes match acquired source, cover supported events, and never infer unknown or memorial sound',()=>{
+ for(const [cue,sha] of Object.entries(expected)){const data=cueBytes(cue);assert.equal(Buffer.from(data.slice(0,4)).toString(),'OggS');assert.equal(createHash('sha256').update(data).digest('hex'),sha)}
+ assert.equal(cueBytes('constructor'),null);assert.equal(cueForKind('constructor'),null);assert.equal(cueForKind('memorial'),null);assert.equal(cueForKind('unsupported'),null);
+ assert.deepEqual(new Set(popupKinds.filter(k=>k!=='memorial').map(cueForKind)),new Set(Object.keys(expected)));
+});
+function harness(){const audio=[],urls=[],revoked=[],messages=[];let seq=0;const a=createCueAuditioner({makeAudio:()=>{const p={pauseCount:0,loadCount:0,paused:true,pause(){this.pauseCount++;this.paused=true},removeAttribute(k){assert.equal(k,'src');delete this.src},load(){this.loadCount++},play(){this.paused=false;return new Promise((resolve,reject)=>{this.resolve=resolve;this.reject=reject})}};audio.push(p);return p},makeUrl:blob=>{assert.equal(blob.type,'audio/ogg');const url='blob:'+ ++seq;urls.push(url);return url},revokeUrl:url=>revoked.push(url),onStatus:m=>messages.push(m)});return {a,audio,urls,revoked,messages}}
+test('audition is explicit, bounded to one voice, local-only, and releases media on switch and stop',async()=>{
+ const h=harness(),state=defaults(),before=projectFingerprint(state);assert.equal(h.audio.length,0);assert.equal(h.a.active(),false);assert.equal(h.a.audition('caught'),true);assert.equal(h.audio[0].volume,.25);assert.equal(h.a.active(),true);const stale=h.audio[0].onended;
+ assert.equal(h.a.audition('deposited'),true);assert.deepEqual(h.revoked,['blob:1']);assert.equal(h.audio[0].pauseCount,1);assert.equal(h.audio[0].loadCount,1);assert.equal(h.audio[0].src,undefined);stale();h.audio[0].reject(Error('old promise'));await Promise.resolve();assert.equal(h.a.active(),true);assert.deepEqual(h.revoked,['blob:1']);
+ h.a.stop();assert.equal(h.a.active(),false);assert.deepEqual(h.revoked,['blob:1','blob:2']);h.a.stop();assert.deepEqual(h.revoked,['blob:1','blob:2']);assert.equal(h.a.audition('memorial'),false);assert.equal(h.audio.length,2);assert.equal(projectFingerprint(state),before);
+});
+test('end, decoding error and rejected playback release resources and report status',async()=>{const h=harness();h.a.audition('hatched');h.audio[0].onended();assert.equal(h.a.active(),false);assert.match(h.messages.at(-1),/complete/);h.a.audition('status');h.audio[1].onerror();assert.equal(h.a.active(),false);assert.match(h.messages.at(-1),/unavailable/);h.a.audition('badge');h.audio[2].reject(Error('gesture denied'));await Promise.resolve();await Promise.resolve();assert.equal(h.a.active(),false);assert.match(h.messages.at(-1),/blocked/);assert.deepEqual(h.revoked,['blob:1','blob:2','blob:3'])});
