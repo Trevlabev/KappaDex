@@ -1692,3 +1692,14 @@ body:not(.overlay):has(> #workspace-nav) #kd-trainer-box[data-moving=true] #kd-t
 
 /* Preserve the PR #40 Lite studio identity without loading a marketing stylesheet outside /lite/. */
 body:not(.overlay):has(> #workspace-nav) header .app-brand .gkl-lite-studio-home{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent}body:not(.overlay):has(> #workspace-nav) header .app-brand .gkl-lite-studio-home:focus-visible{outline:3px solid #218f53;outline-offset:2px}.gkl-lite-studio-home img{display:block;object-fit:contain}
+
+/* Observed evolution: two exact local identities occupy the existing portrait box. */
+.kd-catch[data-kind=evolved] .kd-catch-pokemon.kd-evolution-pair{position:relative;animation:none;transform:none;opacity:1}
+.kd-evolution-pair>img{animation:kd-evolve-after var(--event-duration) linear both}
+.kd-evolution-before{position:absolute;inset:0;overflow:hidden;animation:kd-evolve-before var(--event-duration) linear both}
+.kd-evolution-before img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.kd-evolution-before.strip img{width:136px;max-width:none;object-fit:fill}
+@keyframes kd-evolve-before{0%,24%{opacity:1;filter:none}45%{opacity:1;filter:brightness(4)}55%,100%{opacity:0}}
+@keyframes kd-evolve-after{0%,44%{opacity:0}55%{opacity:.8;filter:brightness(3)}72%,100%{opacity:1;filter:none}}
+@media(prefers-reduced-motion:reduce){.kd-evolution-before{display:none!important}.kd-evolution-pair>img{animation:none!important;opacity:1;filter:none}}
+
+.kd-link-evolution-art{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.kd-link-evolution-art strong{flex-basis:100%}.kd-link-evolution-art span{display:grid;justify-items:center;max-width:100%}.kd-link-evolution-art img{max-width:100%;object-fit:contain;image-rendering:pixelated}

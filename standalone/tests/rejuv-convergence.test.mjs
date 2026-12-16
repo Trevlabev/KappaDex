@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {decodeRejuvMarshal,observeRejuvSave,rejuvSpriteRect} from '../public/rejuv-link.mjs';
-import {defaults,cleanState,onAir,archivePokemonRecord,recordHallOfFame} from '../public/model.mjs';
-import {bootstrapObservedRoster,bindObservedRoster,attachLinkEvidence,reconcileObservedRoster,compareObservations} from '../public/rejuv-intelligence.mjs';
+import {defaults,cleanState,onAir,archivePokemonRecord,recordHallOfFame,cleanCatchEvent,restorePendingCatches} from '../public/model.mjs';
+import {bootstrapObservedRoster,bindObservedRoster,attachLinkEvidence,reconcileObservedRoster,compareObservations,prepareObservedEvolution,observedEvolutionDelivery,rejuvRosterFingerprint} from '../public/rejuv-intelligence.mjs';
+import {publishedCatchEvents} from '../public/effects.mjs';
 import {referenceTypes} from '../public/species-reference.mjs';
 // Three synthetic Ruby Marshal 4.8 fixtures, generated using Ruby Marshal.dump on
 // plain test-only classes. No actual game saves, assets, or trainer information.
@@ -90,4 +91,69 @@ test('14.0.24 synthetic species transition retains identity, clears stale art an
  const events=result.adventureEvents.filter(e=>e.pokemonId===id);assert.equal(events.length,1);assert.equal(events[0].kind,'link-observed');assert.equal(events[0].previousName,'SYNTHETIC');assert.equal(events[0].name,'EVOLVEDXX');
  assert.equal(result.linkEvidence.history.length,2);assert.deepEqual(result.catchBatch,state.catchBatch);assert.deepEqual(result.catchEvent,state.catchEvent);assert.equal(JSON.stringify(state),before);
  for(const old of [a,b])assert.throws(()=>reconcileObservedRoster(result,old,{},new Map(),plan.binding,{automatic:true}),/not advanced/);
+});
+
+// Catalog rows below are synthetic relationship fixtures, not Rejuvenation content.
+async function evolutionSetup(){
+ const before=Buffer.from(first),after=Buffer.from(advanced);
+ for(const bytes of [before,after])bytes.write('14.0.24',bytes.indexOf('14.0.20'));
+ const n=after.indexOf('SYNTHETIC');after.write('EVOLVEDXX',n);after.write('EVOLVEDXX',after.indexOf('SYNTHETIC',n+9));
+ const a=await observeRejuvSave(before,key),o=await observeRejuvSave(after,key);
+ const species=[{species:'SYNTHETIC',formIndex:0,form:'Base',name:'Synthetic',moves:[],evolutions:[{to:'EVOLVEDXX',method:'Level',parameter:6}]},{species:'EVOLVEDXX',formIndex:0,form:'Base',name:'Evolved',moves:[],evolutions:[]}];
+ const catalog={species};let s=bootstrapObservedRoster(defaults(),a,catalog);const b=bindObservedRoster(s,a);s=attachLinkEvidence(s,a,catalog,b);
+ return {a,o,catalog,s,b};
+}
+test('Catalog-consistent evolution candidate is durable private evidence, never an inferred gameplay event',async()=>{
+ const {o,catalog,s,b}=await evolutionSetup();const id=s.party[0].instanceId;
+ const plan=reconcileObservedRoster(s,o,catalog,new Map(),b,{automatic:true,evolutionCatalogVersion:'14.0.24'});
+ const result=attachLinkEvidence(plan.next,o,catalog,plan.binding,{changes:plan.changes});
+ const e=result.adventureEvents.find(e=>e.pokemonId===id);assert.equal(e.kind,'link-observed');assert.equal(result.party[0].instanceId,id);assert.equal(e.previousName,'Synthetic');assert.equal(e.name,'Evolved');
+ assert.deepEqual(e.evolutionCandidate,{basis:'catalog-consistent',version:'14.0.24',fromSpecies:'SYNTHETIC',toSpecies:'EVOLVEDXX',fromForm:0,toForm:0,fromSave:1,toSave:2});
+ assert.deepEqual(cleanState(JSON.parse(JSON.stringify(result))).adventureEvents,result.adventureEvents);
+ assert.ok(!JSON.stringify(onAir(result)).includes('evolutionCandidate'));assert.deepEqual(result.catchBatch,s.catchBatch);assert.deepEqual(result.catchEvent,s.catchEvent);
+ assert.throws(()=>reconcileObservedRoster(result,o,catalog,new Map(),plan.binding,{automatic:true,evolutionCatalogVersion:'14.0.24'}),/not advanced/);
+ const bad=structuredClone(result);bad.adventureEvents.find(e=>e.pokemonId===id).evolutionCandidate.toSave=99;assert.equal(cleanState(bad).adventureEvents.find(e=>e.pokemonId===id).evolutionCandidate,undefined);
+});
+test('Evolution evidence fails closed for absent catalog attestation, skipped saves, changed version, restored baseline, ambiguous forms or missing edge',async()=>{
+ const {o,catalog,s,b}=await evolutionSetup();const classify=(options={})=>reconcileObservedRoster(s,options.o||o,options.catalog||catalog,new Map(),options.binding||b,{automatic:true,evolutionCatalogVersion:'14.0.24',...options.opts}).next.adventureEvents.find(e=>e.pokemonId===s.party[0].instanceId);
+ for(const options of [
+  {opts:{evolutionCatalogVersion:null}},{opts:{evolutionCatalogVersion:'14.0.20'}},{o:{...o,saveCount:3}},{binding:{...b,observationVersion:undefined,observedLabels:undefined}},
+  {catalog:{species:catalog.species.map((r,i)=>i===0?{...r,evolutions:[]}:r)}},
+  {catalog:{species:[...catalog.species,{...catalog.species[1],form:'Other',formIndex:1}]}},
+  {catalog:{species:[...catalog.species,{...catalog.species[0]}]}},
+  {catalog:{species:catalog.species.map((r,i)=>i===1?{...r,evolutions:[{to:'SYNTHETIC',method:'Level'}]}:r)}}
+ ])assert.equal(classify(options).evolutionCandidate,undefined);
+});
+
+// Generated synthetic 128×64 icon pairs; no game art or real save bytes.
+const transitionArt=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABACAYAAADS1n9/AAABXklEQVR4nO3cwW0CQQyF4Q1KL6EZ0kxSRtIMNAPVkNNG0Qqk7IzHY/v93wkuxm95DMuFZQEAAAAAAABQ34vVoNPX9W41678un0ez/Xtlzd89YEbwrZlFyJ7/0PPCEcIvy7w9KuRvLkCU8CvvfarkbypAtPArr70q5e/6CkB+uwsQtf2r0ftVy88JII4CiKMA4l5HDT5/vP0+fv++TZ/jLUv+ISfA36UfPfee4y1TfvMCPFty7/JWc7xly889gDgKIM68AM9uVPbewFjN8ZYt/5ATYLtk69JWc7xlyj/sZ6DVslne9K0s+bkHEEcBxFEAcRRAHAUQRwHEUQBxFEAcBRBHAcRRAHEUQBwFEEcBxFEAcRRAHAUQRwHEUQBxFEAcBRC3uwCR/prtkdH7VcvPCSCuqQBRPwVee1XK33wCRLsI3vtUyd/1FRDlIszao0J+/ivYiHp+AAAAAAAABPcDjUObLJtzDbcAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABACAYAAADS1n9/AAABXklEQVR4nO3cwW0CQQyF4Q1KR6EOUkBSXlIA1AE1kdNG0Qqk7IzHY/v93wkuxm95DMuFZQEAAAAAAABQ34vVoK/T9W41678+L0ez/Xtlzd89YEbwrZlFyJ7/0PPCEcIvy7w9KuRvLkCU8CvvfarkbypAtPArr70q5e/6CkB+uwsQtf2r0ftVy88JII4CiKMA4l5HDf44v/0+/n6/TZ/jLUv+ISfA36UfPfee4y1TfvMCPFty7/JWc7xly889gDgKIM68AM9uVPbewFjN8ZYt/5ATYLtk69JWc7xlyj/sZ6DVslne9K0s+bkHEEcBxFEAcRRAHAUQRwHEUQBxFEAcBRBHAcRRAHEUQBwFEEcBxFEAcRRAHAUQRwHEUQBxFEAcBRC3uwCR/prtkdH7VcvPCSCuqQBRPwVee1XK33wCRLsI3vtUyd/1FRDlIszao0J+/ivYiHp+AAAAAAAABPcDHJWbYOLtq7IAAAAASUVORK5CYII="];
+async function transitionSetup(){
+ const {o,catalog,s,b}=await evolutionSetup();catalog.species.forEach((r,i)=>r.dex=i+1);
+ const plan=reconcileObservedRoster(s,o,catalog,new Map(),b,{automatic:true,evolutionCatalogVersion:'14.0.24'});
+ assert.equal(plan.changes,1);const paths=['Pokemon/icon001.png','Pokemon/icon002.png'],reads=[];
+ const decode=async r=>{reads.push(r);return transitionArt[r.path===paths[0]?0:1]};
+ return {o,catalog,s,b,plan,paths,reads,decode};
+}
+test('Observed evolution resolves exact old/new private icon pairs before commit, retains identity and projects only a bounded labeled presentation',async()=>{
+ const {o,catalog,s,b,plan,paths,reads,decode}=await transitionSetup();const before=JSON.stringify(s),unprepared=JSON.stringify(plan.next);
+ const ready=await prepareObservedEvolution(s,plan,o,catalog,paths,decode,{stillAuthorized:()=>true,priorBinding:b});assert.ok(ready);
+ assert.deepEqual(reads.map(r=>[r.path,r.formIndex,r.shiny]),[[paths[0],0,false],[paths[1],0,false]]);
+ assert.equal(ready.plan.next.party[0].instanceId,s.party[0].instanceId);assert.equal(ready.plan.next.party[0].image,transitionArt[1]);assert.equal(ready.presentation.previousImage,transitionArt[0]);assert.equal(ready.plan.binding.expected,rejuvRosterFingerprint(ready.plan.next));assert.equal(JSON.stringify(s),before);assert.equal(JSON.stringify(plan.next),unprepared);
+ const committed=attachLinkEvidence(ready.plan.next,o,catalog,ready.plan.binding,{changes:ready.plan.changes});assert.deepEqual(committed.catchBatch,s.catchBatch);assert.equal(committed.adventureEvents.at(-1).kind,'link-observed');assert.ok(committed.adventureEvents.at(-1).evolutionCandidate);
+ const presentation=cleanCatchEvent(ready.presentation);assert.equal(presentation.observedEvolution,true);assert.equal(presentation.previousName,'Synthetic');assert.equal(presentation.name,'Evolved');assert.equal(presentation.previousImage,transitionArt[0]);assert.equal(presentation.image,transitionArt[1]);
+ assert.equal(observedEvolutionDelivery(committed,presentation,{authorized:true,now:presentation.at}).instanceId,s.party[0].instanceId);
+ for(const options of [{authorized:false,now:presentation.at},{authorized:true,now:presentation.at+120001},{authorized:true,now:presentation.at-1},{authorized:true,now:presentation.at,alreadyDelivered:[presentation.id]}])assert.equal(observedEvolutionDelivery(committed,presentation,options),null);
+ for(const bad of [{...presentation,previousImage:''},{...presentation,image:transitionArt[0]},{...presentation,previousName:'Wrong'},{...presentation,observedEvolution:false}])assert.equal(observedEvolutionDelivery(committed,bad,{authorized:true,now:presentation.at}),null);
+ const outgoing=onAir(cleanState({...committed,catchEvent:presentation,catchBatch:[presentation]}));assert.equal(outgoing.catchEvent.previousImage,transitionArt[0]);assert.equal(outgoing.catchEvent.image,transitionArt[1]);assert.ok(!('adventureEvents' in outgoing));assert.ok(!('linkEvidence' in outgoing));assert.ok(!('pc' in outgoing));assert.ok(!JSON.stringify(outgoing.catchEvent).includes('pokemonId'));
+ const baseline={instance:'synthetic-output',revision:1,catchEnabled:true,holding:false,catchBatch:[]},published={...baseline,revision:2,catchEvent:presentation,catchBatch:[presentation]};assert.deepEqual(publishedCatchEvents(baseline,published,presentation.at).map(e=>e.id),[presentation.id]);assert.deepEqual(publishedCatchEvents(null,published,presentation.at),[]);assert.deepEqual(publishedCatchEvents(published,{...published,revision:3},presentation.at),[]);assert.deepEqual(restorePendingCatches(committed,[presentation.id],published),[]);
+});
+test('Evolution art preparation is opt-in and fails closed for canceled reads, ambiguous paths, missing art, missing prior source palette, and zero new events',async()=>{
+ const {o,catalog,s,b,plan,paths,decode}=await transitionSetup();const options={stillAuthorized:()=>true,priorBinding:b};
+ assert.equal(await prepareObservedEvolution(s,plan,o,catalog,paths,decode),null);
+ assert.equal(await prepareObservedEvolution(s,plan,o,catalog,paths.slice(0,1),decode,options),null);
+ assert.equal(await prepareObservedEvolution(s,plan,o,catalog,[...paths,'Other/Pokemon/icon001.png'],decode,options),null);
+ assert.equal(await prepareObservedEvolution(s,{...plan,changes:0},o,catalog,paths,decode,options),null);
+ assert.equal(await prepareObservedEvolution(s,plan,o,catalog,paths,async()=>{throw Error('decode failed')},options),null);
+ const old=new Map(b.observedLabels);old.set(o.party[0].identity,{...old.get(o.party[0].identity),shiny:null});assert.equal(await prepareObservedEvolution(s,plan,o,catalog,paths,decode,{...options,priorBinding:{...b,observedLabels:old}}),null);
+ let armed=true,count=0;const canceled=await prepareObservedEvolution(s,plan,o,catalog,paths,async()=>{count++;armed=false;return transitionArt[0]},{...options,stillAuthorized:()=>armed});assert.equal(canceled,null);assert.equal(count,1);
 });
