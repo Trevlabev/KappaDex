@@ -29,21 +29,39 @@ export function observedTransferPreviewKind(e){
  if(box(e.previousPlacement)&&party(e.observedPlacement))return 'withdrawn';
  return null;
 }
-export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewContext,onStatus=()=>{},nativeLink=null,readPrivateMotion=null}){
+// Only an exact, recent, committed observation can stage its own transfer effect.
+// The normal explicit Publish action is still a distinct operator decision.
+export function reviewedTransferEffect(state,event,now=Date.now()){
+ if(!Array.isArray(state?.party)||!Array.isArray(state?.pc)||!Array.isArray(state?.adventureEvents))return null;
+ const kind=observedTransferPreviewKind(event);
+ if(!kind||!(/^[a-f0-9-]{36}$/i).test(event.id)||!Number.isFinite(now))return null;
+ const at=Date.parse(event.at);if(!Number.isFinite(at)||now-at<0||now-at>120000)return null;
+ const latest=state?.adventureEvents?.findLast(e=>e.pokemonId===event.pokemonId);
+ if(!latest||JSON.stringify(latest)!==JSON.stringify(event))return null;
+ const members=[...(state.party||[]),...(state.pc||[])].filter(p=>p.instanceId===event.pokemonId);
+ if(members.length!==1)return null;
+ const member=members[0];if(member.name!==event.name||member.shiny!==event.shiny)return null;
+ const slot=state.party.findIndex(p=>p.instanceId===event.pokemonId);
+ const box=state.pcBoxes?.placements?.[event.pokemonId],cell=state.pcBoxes?.cells?.[event.pokemonId];
+ const location=slot>=0?'Party '+(slot+1):Number.isInteger(box)&&Number.isInteger(cell)?'Box '+(box+1)+' · slot '+(cell+1):'';
+ if(location!==event.observedPlacement)return null;
+ return {kind,id:event.id,member};
+}
+export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewContext,onStatus=()=>{},nativeLink=null,readPrivateMotion=null,queueReviewedTransfer=null}){
  const panel=el('details',null,{id:'kd-rejuv-link',class:'kd-rejuv-link'});panel.append(el('summary','KappaDex Link · Rejuvenation (experimental)'));
  const body=el('div',null,{class:'kd-link-body'});panel.append(body);root.append(panel);
- body.append(el('p','Private, local save observations. Supported source versions: 14.0.20 (synthetic fixtures) and 14.0.24 (synthetic regression tested; actual installation unverified). Other versions require review. Opt-in automatic updates affect only previously paired Pokémon in the private draft. No game changes, automatic captures or broadcast effects. Select a disposable copy first.'));
+ body.append(el('p','Private, local save observations. Supported source versions: 14.0.20 (synthetic fixtures) and 14.0.24 (synthetic regression tested; actual installation unverified). Other versions require review. Opt-in automatic updates affect only previously paired Pokémon in the private draft. No game changes, automatic captures or automatic broadcast effects. Reviewed transfers may be queued separately; publication still requires your explicit action. Select a disposable copy first.'));
  const status=el('p','Choose a local save to begin.',{id:'kd-link-status',role:'status','aria-live':'polite'});body.append(status);
  const summary=el('div',null,{id:'kd-link-receipt'});
  body.append(summary);
- let transition,motionGeneration=0,motionUrl=null,motionVideo=null;
+ let transition,motionGeneration=0,motionUrl=null,motionVideo=null,receiptGeneration=0;
  function stopPrivateMotion(){
   motionGeneration++;
   if(motionVideo){try{motionVideo.pause();motionVideo.removeAttribute('src');motionVideo.load()}catch{}motionVideo=null;}
   if(motionUrl){URL.revokeObjectURL(motionUrl);motionUrl=null;}
  }
  function resetSummary(){
-  stopPrivateMotion();
+  receiptGeneration++;stopPrivateMotion();
   summary.replaceChildren();
   try{transition?.cancel()}catch{}
   transition=null;
@@ -51,7 +69,7 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
  function showSavedChanges(plan){
   resetSummary();
   if(!plan.changes)return;
-  const rows=plan.next.adventureEvents.slice(-plan.changes);
+  const receipt=receiptGeneration,rows=plan.next.adventureEvents.slice(-plan.changes);
   summary.append(el('strong','Private save '+plan.binding.saveCount+' · '+rows.length+' updated'));
   const roster=new Map([...plan.next.party,...plan.next.pc].map(p=>[p.instanceId,p]));
   for(const e of rows.slice(0,6)){
@@ -88,6 +106,14 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
       player.append(video);feedback.textContent='Local clip ready. Press Play to preview privately; nothing is published.';
      }catch{if(generation===motionGeneration)feedback.textContent='Local motion clip unavailable; the observation is unchanged.';}
     };mediaBox.append(action);
+    if(queueReviewedTransfer){
+     const queue=el('button','Queue observed transfer effect · '+e.name,{type:'button'});
+     queue.onclick=()=>{
+      if(queue.disabled||receipt!==receiptGeneration||busy||!canWrite()||!reviewedTransferEffect(getDraft(),e)){feedback.textContent='Transfer no longer current, or draft not ready. Nothing queued.';return}
+      if(!confirm('Queue a presentation of this observed transfer? Its name and available artwork may appear when you explicitly publish graphics. Save observations do not establish exact gameplay time. This does not publish anything.'))return;
+      try{if(queueReviewedTransfer(e)===true){queue.disabled=true;feedback.textContent='Transfer effect queued. Use Publish graphics separately; synchronization pauses if another save arrives before the queue is resolved.'}else feedback.textContent='Transfer effect not queued. Check the draft and effect settings.'}catch{feedback.textContent='Transfer effect unavailable. Check the draft and effect queue before retrying.'}
+     };mediaBox.append(queue);
+    }
    }
    const stop=el('button','Stop private motion',{type:'button'});stop.onclick=()=>{stopPrivateMotion();player.replaceChildren();feedback.textContent='Private preview stopped. Nothing published.';};mediaBox.append(stop);summary.append(mediaBox);
   }

@@ -3,7 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {mountRejuvPanel,observedTransferPreviewKind} from '../public/rejuv-panel.mjs';
+import {mountRejuvPanel,observedTransferPreviewKind,reviewedTransferEffect} from '../public/rejuv-panel.mjs';
 import {observeRejuvSave} from '../public/rejuv-link.mjs';
 import {defaults,cleanState,projectFingerprint} from '../public/model.mjs';
 import {persistRejuvDraft} from '../public/rejuv-intelligence.mjs';
@@ -21,7 +21,7 @@ class Element {
  pause(){this.paused=true}
  load(){}
 }
-async function harness(t,{native=true,ack='acknowledged',readPrivateMotion=null}={}){
+async function harness(t,{native=true,ack='acknowledged',readPrivateMotion=null,queueReviewedTransfer=null}={}){
  const ids=new Map(),timers=new Map(),events=[];let i=0,chosen=first,mod=1,transform=o=>o,failWrite=false,failReady=false,readStatus=null,ackStatus=ack,ackWait=null,acceptedDigest=null,seq=0,stopCount=0,previewWait=null,workerCount=0,previewTicket=null;
  const globals={document:globalThis.document,window:globalThis.window,confirm:globalThis.confirm,showOpenFilePicker:globalThis.showOpenFilePicker,Worker:globalThis.Worker,setInterval:globalThis.setInterval,clearInterval:globalThis.clearInterval,localStorage:globalThis.localStorage};
  t.after(()=>{for(const [k,v] of Object.entries(globals)){if(v===undefined)delete globalThis[k];else globalThis[k]=v}});
@@ -33,7 +33,7 @@ async function harness(t,{native=true,ack='acknowledged',readPrivateMotion=null}
  const store={rawDraft:()=>raw,saveDraft:r=>{events.push('persist');if(failWrite)throw Error('synthetic storage failure');raw=JSON.stringify(r)},recoveryBlocked:()=>false};
  const tx=createLinkDraftTransaction({store,readContext:()=>({draft,live,base:revision,revision,baseFingerprint:fingerprint,liveFingerprint:fingerprint,pendingCatchIds:[]}),canWrite:()=>!failReady,plan:(_s,next)=>({next}),persist:persistRejuvDraft,install:r=>{events.push('install');draft=r.draft}});
  const adapter={select:async()=>({status:'selected'}),preview:async hex=>{events.push('preview');if(previewWait)await previewWait;if(readStatus)return {status:readStatus};const digest=String(mod);if(digest===acceptedDigest)return {status:'unchanged'};previewTicket=crypto.randomUUID();const o=await observeRejuvSave(chosen,Uint8Array.from(hex.match(/../g),x=>parseInt(x,16)));return {status:'preview',digest,ticket:previewTicket,observation:transform(o)}},acknowledge:async ticket=>{assert.equal(ticket,previewTicket);events.push('ack');if(ackWait)await ackWait;if(ackStatus==='acknowledged')acceptedDigest=String(mod);return {status:ackStatus}},stop:async()=>{events.push('stop');stopCount++;return {status:'stopped'}}};
- const panel=mountRejuvPanel({root:new Element('root',ids),nativeLink:native?adapter:null,readPrivateMotion,getDraft:()=>draft,canWrite:()=>!failReady,getReviewContext:()=>tx.getContext(),onBootstrap:(next,{expectedContext}={})=>tx.commitDraft(next,{expectedContext})});
+ const panel=mountRejuvPanel({root:new Element('root',ids),nativeLink:native?adapter:null,readPrivateMotion,queueReviewedTransfer,getDraft:()=>draft,canWrite:()=>!failReady,getReviewContext:()=>tx.getContext(),onBootstrap:(next,{expectedContext}={})=>tx.commitDraft(next,{expectedContext})});
  const el=id=>ids.get('kd-link-'+id);const wait=async pred=>{for(let n=0;n<200;n++){if(pred())return;await new Promise(r=>setTimeout(r,10))}throw Error('timeout: '+el('status').textContent)};
  const start=async()=>{if(native){el('native-watch').onclick();await wait(()=>timers.size>0)}else await el('watch').onclick();await wait(()=>el('status').textContent.includes('Observed save'))};
  const tick=async()=>{const before=events.length;for(const f of [...timers.values()])f();if(native)await wait(()=>events.length>before);await new Promise(r=>setTimeout(r,native?40:430));};
@@ -84,4 +84,16 @@ test('private linked transfer clip URL is revoked on Stop and stale reads cannot
  const panel=h.el('receipt').children.find(x=>x.class==='kd-link-motion-preview'),action=panel.children.find(x=>x.tag==='button'&&x.textContent.includes('Preview PC deposit')),player=panel.children[1];const before=h.state();
  await action.onclick();const v=player.children[0],url=v.src;assert.equal(v.tag,'video');assert.equal(v.muted,true);assert.equal(v.controls,'');assert.equal(v.preload,'metadata');assert.equal(v.autoplay,undefined);assert.deepEqual(new Uint8Array(await (await fetch(url)).arrayBuffer()),new Uint8Array(await clip.arrayBuffer()));
  wait=true;const pending=action.onclick();assert.equal(player.children.length,0);await assert.rejects(fetch(url));assert.equal(v.paused,true);h.el('stop').onclick();release(clip);await pending;assert.equal(player.children.length,0);assert.equal(h.el('receipt').children.length,0);assert.deepEqual(h.state(),before);h.privateOnly();
+});
+
+
+test('reviewed transfer stages only on explicit click after commit; stopped receipt and repeat click cannot replay',async t=>{
+ const calls=[];const h=await harness(t,{readPrivateMotion:async()=>null,queueReviewedTransfer:e=>{calls.push(e);return true}});await h.start();await h.apply();h.arm();
+ h.change(advanced,o=>{const member=o.party.shift();member.box=0;member.slot=(o.storage[0].slot+1)%30;o.storage.push(member);return o});await h.tick();
+ const panel=h.el('receipt').children.find(x=>x.class==='kd-link-motion-preview'),button=panel.children.find(x=>x.tag==='button'&&x.textContent.includes('Queue observed transfer'));assert.ok(button,h.el('status').textContent);const before=h.state();assert.equal(calls.length,0);
+ globalThis.confirm=()=>false;button.onclick();assert.equal(calls.length,0);globalThis.confirm=()=>true;button.onclick();assert.equal(calls.length,1);assert.equal(button.disabled,true);assert.equal(reviewedTransferEffect(before,calls[0]).kind,'deposited');button.onclick();assert.equal(calls.length,1);h.el('stop').onclick();button.disabled=false;button.onclick();assert.equal(calls.length,1);assert.deepEqual(h.state(),before);h.privateOnly();
+});
+test('reviewed transfer rejects expired, mismatched, duplicate or superseded records and unrelated observations',()=>{
+ const now=Date.now(),id=crypto.randomUUID(),e={id:crypto.randomUUID(),kind:'link-observed',pokemonId:id,name:'Fixture',shiny:false,previousName:'Fixture',previousPlacement:'Party 1',observedPlacement:'Box 1 · slot 2',at:new Date(now).toISOString()};
+ const state={party:[],pc:[{instanceId:id,name:'Fixture',shiny:false}],pcBoxes:{placements:{[id]:0},cells:{[id]:1}},adventureEvents:[e]};assert.equal(reviewedTransferEffect(state,e,now).id,e.id);assert.equal(reviewedTransferEffect(state,e,now+120001),null);assert.equal(reviewedTransferEffect(state,e,now-1),null);assert.equal(reviewedTransferEffect(state,{...e,name:'Changed'},now),null);assert.equal(reviewedTransferEffect({...state,pc:[...state.pc,...state.pc]},e,now),null);assert.equal(reviewedTransferEffect({...state,adventureEvents:[e,{...e,id:crypto.randomUUID()}]},e,now),null);assert.equal(reviewedTransferEffect({...state,pcBoxes:{placements:{[id]:0},cells:{[id]:2}}},e,now),null);assert.equal(reviewedTransferEffect(null,e,now),null);
 });
