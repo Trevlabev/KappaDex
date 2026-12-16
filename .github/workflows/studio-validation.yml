@@ -136,7 +136,7 @@ jobs:
           if (Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER) { Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER }
           if ($p.ExitCode -ne 0 -or !(Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER)) { throw "Native desktop self-test failed (exit $($p.ExitCode))" }
           $result=Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER -Raw | ConvertFrom-Json
-          if (!$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or !$result.encoderPreparedAtStartup -or !$result.mainWorkflowVerified -or !$result.nativeLinkVerified -or !$result.recordingMarkersVerified -or !$result.creatorClipVerified -or $result.frontendBuild -ne 'kd-recording-repair-20261216') { throw 'Native recording, recovery, transport or Link not verified' }
+          if (!$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or !$result.encoderPreparedAtStartup -or !$result.mainWorkflowVerified -or !$result.nativeLinkVerified -or !$result.recordingMarkersVerified -or !$result.creatorClipVerified -or $result.frontendBuild -ne 'kd-save-watch-recording-20261216') { throw 'Native recording, recovery, transport or Link not verified' }
           Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER
           Run-Setup -Arguments @('--uninstall','--silent')
           if (Test-Path $target) { throw 'Uninstall failed' }

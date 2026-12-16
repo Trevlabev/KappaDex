@@ -135,13 +135,14 @@ async function rehearseAutoSync(browser,url,lite){
   await page.goto(url);await page.waitForFunction(l=>document.querySelector('#connection')?.textContent===(l?'Browser storage ready':'Local server connected'),lite);
   await page.locator('#workspace-nav [data-workspace=archive]').click();await page.locator('#kd-link-archive-open').click();await page.locator('#kd-rejuv-link').waitFor({state:'visible'});
   const published=await publicState();await page.locator('#kd-link-watch').click();await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.includes('Observed save'));
-  assert.equal(await page.locator('#kd-link-stop').isDisabled(),false);await page.locator('#kd-link-apply').click();await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.startsWith('Roster imported'));
-  const initial=(await saved()).draft;await page.locator('#kd-link-pairing > summary').click();await page.locator('#kd-link-auto').check();assert.ok(await page.locator('#kd-link-auto').isChecked());
+  assert.equal(await page.locator('#kd-link-stop').isDisabled(),false);await page.locator('#kd-link-apply-watch').click();await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.startsWith('Roster imported'));
+  const initial=(await saved()).draft;await page.locator('#kd-link-pairing > summary').click();assert.ok(await page.locator('#kd-link-auto').isChecked());
   await page.evaluate(bytes=>window.__kdTestAdvanceSave(bytes,2),Array.from(version(advanced)));await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.startsWith('Known linked roster saved locally'));
   assert.match(await page.locator('#kd-link-receipt').textContent(),/Lv. 5 → 6/);
   const updated=(await saved()).draft;assert.equal(updated.party[0].instanceId,initial.party[0].instanceId);assert.equal(updated.party[0].level,'6');assert.equal(updated.linkEvidence.history.length,2);assert.deepEqual(updated.catchBatch,initial.catchBatch);assert.deepEqual(updated.catchEvent,initial.catchEvent);assert.deepEqual(await publicState(),published);
   // Fresh known transfer: queue only after explicit review, preserve exact history and published state.
   await page.evaluate(bytes=>window.__kdTestAdvanceSave(bytes,3),Array.from(version(transfer)));
+  await page.locator('#kd-link-check-now').click();
   await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.includes('save 3'));
   const queue=page.locator('#kd-link-receipt').getByRole('button',{name:/Queue observed transfer effect · SYNTHETIC/});await queue.waitFor({state:'visible'});
   const transferred=(await saved()).draft;const event=transferred.adventureEvents.findLast(e=>e.pokemonId===initial.party[0].instanceId);assert.equal(event.previousPlacement,'Party 1');assert.equal(event.observedPlacement,'Box 1 · slot 2');assert.deepEqual(await publicState(),published);

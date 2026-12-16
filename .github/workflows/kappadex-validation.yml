@@ -85,6 +85,7 @@ jobs:
           node tests/browser-smoke.mjs
           node tests/new-adventure-browser.mjs
           node tests/native-recording-browser.mjs
+          node tests/private-sprites-browser.mjs
       - name: Save rendered screenshots
         if: always()
         uses: actions/upload-artifact@v4

@@ -27,19 +27,17 @@ try{
  await editor.goto(url);await editor.waitForFunction(()=>document.querySelector('#connection')?.textContent==='Local server connected');
  const opening=editor.waitForEvent('popup');await editor.locator('#studio-record-main').click();
  const program=await opening;program.setDefaultTimeout(12000);
- const silent=program.getByRole('button',{name:'Record without detected audio'});
- await silent.waitFor();
- assert.deepEqual(await program.evaluate(()=>recordingProbe),{start:[],finish:0});
- await editor.waitForFunction(()=>document.querySelector('#studio-record-status')?.textContent.includes('No audible mic/game signal'));
- assert.equal(await program.locator('#studio-allow-silent').isChecked(),false);
- await silent.click();
  await program.waitForFunction(()=>recordingProbe.start.length===1);
  assert.deepEqual(await program.evaluate(()=>recordingProbe.start),['record']);
+ assert.equal(await program.locator('#studio-allow-silent').isChecked(),false);
  await editor.locator('#studio-stop-main').click();
  await editor.waitForFunction(()=>document.querySelector('#studio-record-status')?.textContent.startsWith('Saved '));
  assert.deepEqual(await program.evaluate(()=>recordingProbe),{start:['record'],finish:1});
- assert.equal(await program.locator('#studio-allow-silent').isChecked(),false);
- await program.getByRole('button',{name:'Record',exact:true}).click();await silent.waitFor();
+ await program.getByRole('button',{name:'Twitch',exact:true}).click();
+ await program.locator('#studio-key').fill('synthetic-test-not-a-real-key');
+ await program.getByRole('button',{name:'Start Twitch output',exact:true}).click();
+ await program.waitForFunction(()=>document.querySelector('#studio-output-status')?.textContent.includes('No audible mic/game signal'));
  assert.deepEqual(await program.evaluate(()=>recordingProbe),{start:['record'],finish:1});
- console.log('PASS silent preflight is visible, no native start/stop before consent, one local recording can save, and silence consent is not retained.');
+ console.log('PASS a silent local recording starts and saves from visible controls without consent prompts; silent Twitch remains gated.');
+
 }finally{await browser?.close();server.kill();await rm(dir,{recursive:true,force:true})}

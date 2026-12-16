@@ -1,3 +1,7 @@
+## Recording, sprite previews, and save watching
+
+Capture, sprite previews and game observation are separate. Windows window sharing can be video-only; display audio requires explicit whole-computer loopback consent, and HDMI uses the selected audio source. Rejuvenation observation follows saves, not unsaved gameplay. Main promotion remains gated on the exact installed Windows candidate.
+
 ## Recording preflight and visible stop
 
 The Windows recording repair is a qualification candidate. The original QA build timed out at installed self-test; do not promote until the new exact candidate passes Windows recording and the rest of the release gates.

@@ -1,3 +1,7 @@
+## Recording, sprite previews, and save watching
+
+Browser regressions exercise silent local recording with no extra consent, preserved quiet-Twitch gate, visible Stop, private base art with actual CSP and decode, and private watched auto-updates. The two read-only primary saves retain 138 identities through the next save; the collision fixture retains all 944 records including 12 held unresolved. No actual HDMI input, live Twitch or unsaved-game telemetry validated.
+
 ## Recording preflight and visible stop
 
 Recording UI reproduced quiet-input preflight failure and an invisible Stop control in Chromium against the real shared frontend. Synthetic bridge regression verifies a visible reason, no premature native call, one explicit quiet local recording, visible Stop, a completion receipt and non-persistent consent. It does not certify Windows hardware. Windows QA preserves last completed stages on timeout and checks the packaged versus served build before independent workflow identity verification.

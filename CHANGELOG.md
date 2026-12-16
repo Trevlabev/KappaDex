@@ -1,3 +1,7 @@
+## Recording, sprite previews, and save watching
+
+Local recordings proceed with video if audio is quiet or unavailable. Watch-and-import can opt into subsequent private draft updates in one step. Private, optional base-species sprite previews use the existing CORS sprite fetch path without relaxing Content Security Policy.
+
 ## Recording preflight and visible stop
 
 Windows Program now offers a one-attempt Record without detected audio option after a quiet local preflight. Main shows the recording result and Stop beside Record even if capture settings are closed. Live output audio consent is unchanged.

@@ -114,3 +114,21 @@ for(const native of [true,false])test((native?'Native':'Browser')+' stages mixed
 test('Manual review acknowledgement failure does not render a stale motion receipt',async t=>{
  const h=await harness(t,{readPrivateMotion:async()=>null});await h.start();await h.apply();h.change(advanced,o=>{const member=o.party.shift();member.box=0;member.slot=1;o.storage.push(member);return o});await h.tick();h.ackStatus='rejected';await h.el('reconcile').onclick();assert.equal(h.state().linkEvidence.history.length,2);assert.match(h.el('status').textContent,/acknowledgement unavailable/);assert.equal(h.el('receipt').children.length,0);h.privateOnly();
 });
+
+test('watched import can opt in directly; a temporarily busy draft retries the same save without guessing',async t=>{
+ const h=await harness(t);await h.start();
+ await h.el('apply-watch').onclick();assert.equal(h.el('auto').checked,true);
+ assert.equal(h.state().party[0].level,'5');
+ h.change();h.failReady=true;await h.tick();
+ assert.equal(h.el('auto').checked,true);assert.match(h.el('status').textContent,/waiting for the draft/i);
+ assert.equal(h.state().party[0].level,'5');
+ h.failReady=false;await h.tick();
+ assert.equal(h.state().party[0].level,'6');h.privateOnly();
+});
+test('native transient unavailable save does not disarm an already authorized watch',async t=>{
+ const h=await harness(t);await h.start();await h.el('apply-watch').onclick();
+ h.readStatus='unavailable';await h.tick();
+ assert.equal(h.el('auto').checked,true);assert.equal(h.state().party[0].level,'5');
+ h.readStatus=null;h.change();await h.tick();
+ assert.equal(h.state().party[0].level,'6');h.privateOnly();
+});

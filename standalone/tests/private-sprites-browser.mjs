@@ -1,0 +1,27 @@
+// Real server CSP and real image decode; only the external sprite is synthetic.
+import {chromium} from 'playwright';import {spawn} from 'node:child_process';import {mkdtemp,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import assert from 'node:assert/strict';
+const dir=await mkdtemp(join(tmpdir(),'kd-art-ui-')),url='http://127.0.0.1:4389';
+const server=spawn(process.execPath,['server.mjs'],{cwd:new URL('..',import.meta.url),env:{...process.env,PORT:'4389',KAPPADEX_DATA_DIR:dir},stdio:'ignore'});
+let browser;
+try{
+ for(let i=0;i<100;i++){try{if((await fetch(url+'/api/state')).ok)break}catch{}await new Promise(r=>setTimeout(r,60))}
+ browser=await chromium.launch({headless:true});
+ const page=await browser.newPage();page.setDefaultTimeout(10000);let attempts=0;
+ await page.route('**/*',r=>{const u=r.request().url();if(u.startsWith(url+'/'))return r.continue();if(u.startsWith('https://raw.githubusercontent.com/PokeAPI/sprites/')){
+  attempts++;if(attempts===1)return r.fulfill({status:404,headers:{'access-control-allow-origin':'*'}});
+  return r.fulfill({contentType:'image/png',headers:{'access-control-allow-origin':'*'},body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3SAAAAAASUVORK5CYII=','base64')});
+ }return r.abort()});
+ const result=await page.goto(url);assert.match(result.headers()['content-security-policy'],/img-src 'self' data:;/);
+ await page.evaluate(async()=>{
+  window.fixture=await import('/private-sprite-preview.mjs');const p={name:'PIKACHU',nickname:'Should not leave device',formLabel:'Source form 0',shiny:false};
+  window.baseFixture=p;const target=document.createElement('div');target.id='test-preview';target.style.cssText='position:fixed;top:10px;left:10px;z-index:1000;width:80px;height:80px';document.body.append(target);
+  if(window.fixture.privateSpriteElement(p))throw Error('Preview was not opt-in');
+  if(window.fixture.privateBaseVariant({...p,formLabel:'Source form 3'}))throw Error('Incorrect unknown form');
+  window.fixture.setPrivateBasePreviews(true);
+  const img=window.fixture.privateSpriteElement(p);img.style.cssText='width:64px;height:64px';target.append(img);
+ });
+ await page.waitForFunction(()=>{const i=document.querySelector('#test-preview img');return i.alt==='Base species preview, not exact game artwork'&&i.src.startsWith('data:image/png')&&i.complete&&i.naturalWidth>0;});
+ assert.equal(attempts,2);
+ assert.equal(await page.evaluate(()=>!!window.baseFixture.image),false);
+ console.log('PASS opt-in sprite preview retries allowed CORS fetch, decodes under existing CSP, and never assigns artwork or infers custom forms.');
+}finally{await browser?.close();server.kill();await rm(dir,{recursive:true,force:true})}
