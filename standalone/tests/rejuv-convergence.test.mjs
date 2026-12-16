@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {decodeRejuvMarshal,observeRejuvSave,rejuvSpriteRect} from '../public/rejuv-link.mjs';
 import {defaults,cleanState,onAir,archivePokemonRecord,recordHallOfFame} from '../public/model.mjs';
-import {bootstrapObservedRoster,bindObservedRoster,attachLinkEvidence,reconcileObservedRoster} from '../public/rejuv-intelligence.mjs';
+import {bootstrapObservedRoster,bindObservedRoster,attachLinkEvidence,reconcileObservedRoster,compareObservations} from '../public/rejuv-intelligence.mjs';
 import {referenceTypes} from '../public/species-reference.mjs';
 // Three synthetic Ruby Marshal 4.8 fixtures, generated using Ruby Marshal.dump on
 // plain test-only classes. No actual game saves, assets, or trainer information.
@@ -68,4 +68,26 @@ test('14.0.24 read, fifty-box import, checkpoint and silent sync preserve identi
  assert.throws(()=>bootstrapObservedRoster(defaults(),{...o,storage:[{...prototype,box:50,slot:0}]}),/layout/);
  assert.throws(()=>bootstrapObservedRoster(defaults(),{...o,storage:[{...prototype,box:49,slot:30}]}),/layout/);
  const unknown=Buffer.from(fixture);unknown.write('14.0.25',offset);await assert.rejects(()=>observeRejuvSave(unknown,key),/Unverified save version/);
+});
+
+// Source bytes are synthetic. A changed species label is not proof of an in-game evolution.
+// Preserve the actual save-to-save evidence and never reuse old species artwork.
+test('14.0.24 synthetic species transition retains identity, clears stale art and rejects repeat or rollback',async()=>{
+ const baseline=Buffer.from(first),after=Buffer.from(advanced);
+ for(const bytes of [baseline,after]){const offset=bytes.indexOf('14.0.20');assert.ok(offset>=0);bytes.write('14.0.24',offset);}
+ const firstName=after.indexOf('SYNTHETIC');const secondName=after.indexOf('SYNTHETIC',firstName+9);
+ assert.ok(firstName>=0&&secondName>firstName);after.write('EVOLVEDXX',firstName);after.write('EVOLVEDXX',secondName);
+ const a=await observeRejuvSave(baseline,key),b=await observeRejuvSave(after,key);
+ assert.equal(a.version,'14.0.24');assert.equal(b.version,'14.0.24');assert.equal(a.party[0].identity,b.party[0].identity);assert.equal(b.party[0].species,'EVOLVEDXX');
+ let state=bootstrapObservedRoster(defaults(),a);const id=state.party[0].instanceId;
+ state=cleanState({...state,party:state.party.map((p,i)=>i===0?{...p,image:'data:image/png;base64,AAAA',artSource:'synthetic-only'}:p)});
+ const binding=bindObservedRoster(state,a);state=attachLinkEvidence(state,a,{},binding);
+ const before=JSON.stringify(state),comparison=compareObservations(a,b);
+ assert.equal(comparison.status,'compared');assert.ok(comparison.changes.some(e=>e.kind==='identity-label-changed'&&e.from==='SYNTHETIC'&&e.name==='EVOLVEDXX'));
+ const plan=reconcileObservedRoster(state,b,{},new Map(),binding,{automatic:true});
+ const result=attachLinkEvidence(plan.next,b,{},plan.binding,{changes:plan.changes});
+ assert.equal(result.party[0].instanceId,id);assert.equal(result.party[0].name,'EVOLVEDXX');assert.equal(result.party[0].image,'');assert.equal(result.party[0].artSource,'');
+ const events=result.adventureEvents.filter(e=>e.pokemonId===id);assert.equal(events.length,1);assert.equal(events[0].kind,'link-observed');assert.equal(events[0].previousName,'SYNTHETIC');assert.equal(events[0].name,'EVOLVEDXX');
+ assert.equal(result.linkEvidence.history.length,2);assert.deepEqual(result.catchBatch,state.catchBatch);assert.deepEqual(result.catchEvent,state.catchEvent);assert.equal(JSON.stringify(state),before);
+ for(const old of [a,b])assert.throws(()=>reconcileObservedRoster(result,old,{},new Map(),plan.binding,{automatic:true}),/not advanced/);
 });
