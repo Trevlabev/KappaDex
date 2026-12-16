@@ -1,3 +1,6 @@
+## Installed Windows qualification harness correction
+
+On aff1577, the installed Windows application launched and verified audible MKV/MP4, interrupted-recording recovery and local FLV. It then timed out in the native save test: the harness restored its private-import confirmation stub before the async import reached the dialog. Keep the stub scoped to the single expected synthetic confirmation until the actual handler resolves. Add a second atomic write of a generated save to prove the installed watcher changes the same individual, acknowledges the save, keeps published output unchanged and retains both observations across reload. No user-facing logic, consent, or real game files changed.
 ## Recording, sprite previews, and save watching
 
 Browser regressions exercise silent local recording with no extra consent, preserved quiet-Twitch gate, visible Stop, private base art with actual CSP and decode, and private watched auto-updates. The two read-only primary saves retain 138 identities through the next save; the collision fixture retains all 944 records including 12 held unresolved. No actual HDMI input, live Twitch or unsaved-game telemetry validated.

@@ -30,7 +30,7 @@ jobs:
       - name: Native audio and save-source regression (synthetic)
         shell: pwsh
         run: |
-          node --test desktop/tests/av-encoder-failure.test.cjs desktop/tests/studio-self-test-failure.test.cjs desktop/tests/studio-self-test-cleanup.test.cjs desktop/tests/link-native-observation.test.cjs desktop/tests/av-recovery-startup.test.cjs desktop/native-process-audio/pcm.test.cjs desktop/native-process-audio/probe.test.cjs desktop/tests/link-save-source.test.cjs desktop/tests/link-session.test.cjs desktop/tests/link-draft-transaction.test.mjs
+          node --test desktop/tests/av-encoder-failure.test.cjs desktop/tests/studio-self-test-failure.test.cjs desktop/tests/studio-self-test-cleanup.test.cjs desktop/tests/studio-watch-confirmation.test.cjs desktop/tests/link-native-observation.test.cjs desktop/tests/av-recovery-startup.test.cjs desktop/native-process-audio/pcm.test.cjs desktop/native-process-audio/probe.test.cjs desktop/tests/link-save-source.test.cjs desktop/tests/link-session.test.cjs desktop/tests/link-draft-transaction.test.mjs
           if ($LASTEXITCODE -ne 0) { throw 'Native foundation regression failed' }
       - uses: actions/setup-go@v5
         with:
@@ -136,7 +136,7 @@ jobs:
           if (Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER) { Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER }
           if ($p.ExitCode -ne 0 -or !(Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER)) { throw "Native desktop self-test failed (exit $($p.ExitCode))" }
           $result=Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER -Raw | ConvertFrom-Json
-          if (!$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or !$result.encoderPreparedAtStartup -or !$result.mainWorkflowVerified -or !$result.nativeLinkVerified -or !$result.recordingMarkersVerified -or !$result.creatorClipVerified -or $result.frontendBuild -ne 'kd-save-watch-recording-20261216') { throw 'Native recording, recovery, transport or Link not verified' }
+          if (!$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or !$result.encoderPreparedAtStartup -or !$result.mainWorkflowVerified -or !$result.nativeLinkVerified -or !$result.nativeWatchVerified -or !$result.recordingMarkersVerified -or !$result.creatorClipVerified -or $result.frontendBuild -ne 'kd-save-watch-recording-20261216') { throw 'Native recording, recovery, transport or Link not verified' }
           Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER
           Run-Setup -Arguments @('--uninstall','--silent')
           if (Test-Path $target) { throw 'Uninstall failed' }

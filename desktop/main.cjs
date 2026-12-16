@@ -153,17 +153,41 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     await waitMain("!!document.querySelector('#kd-link-native-watch')&&!document.querySelector('#kd-link-native-watch').disabled&&document.querySelector('#kd-save-readiness')?.textContent==='Draft saved locally'",'Native Link controls or private draft not ready');
     await mainEval("document.querySelector('#kd-link-native-watch').click();true");
     await waitMain("document.querySelector('#kd-link-status')?.textContent.includes('Observed save')&&!document.querySelector('#kd-link-apply').disabled",'Native Link preview did not load');
-    await mainEval("(()=>{const old=window.confirm;try{window.confirm=()=>true;document.querySelector('#kd-link-apply').click();return true}finally{window.confirm=old}})()");
+    trace('Synthetic native save observed');
+    const acceptedOneImport=await mainEval(`(async()=>{const old=window.confirm;let confirmations=0;
+     try{window.confirm=message=>{if(typeof message==='string'&&message.startsWith('Import observed party and PC into this EMPTY adventure draft?')){confirmations++;return true}return false};
+      const control=document.querySelector('#kd-link-apply-watch');if(!control||control.hidden||control.disabled||typeof control.onclick!=='function')throw Error('Watched import control not available');
+      await control.onclick();return confirmations;
+     }finally{window.confirm=old}
+    })()`);
+    if(acceptedOneImport!==1)throw Error('Synthetic watched import did not complete its expected private confirmation');
+    trace('Synthetic watched import confirmation completed');
     await waitMain("document.querySelector('#kd-link-status')?.textContent.includes('Native source acknowledged')",'Native Link private save or acknowledgement failed');
     const saved=await mainEval("(()=>{const d=JSON.parse(localStorage.getItem('kappadex-draft-v1'));return {history:d?.draft?.linkEvidence?.history?.length,party:d?.draft?.party?.filter(p=>p.instanceId).length,pc:d?.draft?.pc?.length,dirty:d?.dirty,pending:d?.pendingCatchIds?.length}})()");
     if(saved.history!==1||saved.party!==2||saved.pc!==1||saved.dirty!==true||saved.pending!==0)throw Error('Native Link private draft did not match fixture');
     await waitMain("document.querySelector('#kd-link-status')?.textContent.includes('accepted save unchanged')&&document.querySelector('#kd-link-apply').disabled",'Native Link repeated read not suppressed',150);
     if(await mainEval("fetch('/api/state').then(r=>r.json()).then(d=>JSON.stringify({revision:d.revision,state:d.state}))")!==before)throw Error('Native Link changed published state');
     if(!(await fsp.readFile(syntheticLinkFile)).equals(linkFixture))throw Error('Native Link modified save source');
+    const getLinkedRoster="(()=>{const d=JSON.parse(localStorage.getItem('kappadex-draft-v1')).draft;return {ids:[...d.party,...d.pc].map(x=>x.instanceId).filter(Boolean).sort(),level:d.party[0].level,total:d.linkEvidence.history.length}})()";
+    const firstRoster=await mainEval(getLinkedRoster);
+    if(firstRoster.ids.length!==3||firstRoster.level!=='5'||!await mainEval("document.querySelector('#kd-link-auto')?.checked"))throw Error('Synthetic watched import did not arm expected roster');
+    // Advance only the synthetic save. Its filename stays identical, as with an atomic game save.
+    const nextFixture=Buffer.from(linkFixture);
+    const advanceFixtureInteger=(field,from,to)=>{const key=Buffer.from(field),start=nextFixture.indexOf(key);if(start<0||nextFixture[start+key.length]!==0x69||nextFixture[start+key.length+1]!==from+5)throw Error('Synthetic save fixture format changed');nextFixture[start+key.length+1]=to+5};
+    advanceFixtureInteger('@level',5,6);advanceFixtureInteger('@save_count',1,2);
+    const replacement=syntheticLinkFile+'.replacement';await fsp.writeFile(replacement,nextFixture,{flag:'wx'});
+    await fsp.rename(replacement,syntheticLinkFile);
+    await waitMain("document.querySelector('#kd-link-status')?.textContent.includes('saved locally at save 2')||JSON.parse(localStorage.getItem('kappadex-draft-v1'))?.draft?.party?.[0]?.level==='6'",'Installed Windows watcher did not apply next synthetic save',220);
+    const advancedRoster=await mainEval(getLinkedRoster);
+    if(advancedRoster.level!=='6'||advancedRoster.total!==2||JSON.stringify(advancedRoster.ids)!==JSON.stringify(firstRoster.ids))throw Error('Native watched update changed identities or did not save expected history');
+    await waitMain("document.querySelector('#kd-link-status')?.textContent.includes('accepted save unchanged')",'Native watcher did not acknowledge second save');
+    if(await mainEval("fetch('/api/state').then(r=>r.json()).then(d=>JSON.stringify({revision:d.revision,state:d.state}))")!==before)throw Error('Native watched update changed published state');
+    if(!(await fsp.readFile(syntheticLinkFile)).equals(nextFixture))throw Error('Native watcher modified replacement save');
+    result.nativeWatchVerified=true;trace('Native watched next save, stable roster identities and unchanged publication verified');
     await mainEval("document.querySelector('#kd-link-stop').click();true");
     await main.loadURL(origin+'/');
     await waitMain("document.querySelector('#connection')?.textContent==='Local server connected'&&document.body.dataset.draft==='dirty'&&document.querySelector('#quick-party')?.textContent.includes('SYNTHETIC')",'Native Link draft did not recover after reload');
-    if(await mainEval("JSON.parse(localStorage.getItem('kappadex-draft-v1'))?.draft?.linkEvidence?.history?.length")!==1)throw Error('Native Link history was not retained');
+    if(await mainEval("JSON.parse(localStorage.getItem('kappadex-draft-v1'))?.draft?.linkEvidence?.history?.length")!==2)throw Error('Native Link history was not retained');
     result.frontendBuild=await mainEval("import('/diagnostics.mjs').then(m=>m.FRONTEND_BUILD)");const packagedBuild=(await import(pathToFileURL(path.join(root,'standalone','public','diagnostics.mjs')).href)).FRONTEND_BUILD;if(!packagedBuild||result.frontendBuild!==packagedBuild)throw Error('Served frontend does not match packaged frontend');result.nativeLinkVerified=true;trace('Native Link private import, acknowledgement, unchanged read, publication isolation and reload verified');
    }finally{nativeLink.dispose();syntheticLinkFile=null}
    result.trace=testTrace;
