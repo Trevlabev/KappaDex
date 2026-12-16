@@ -110,6 +110,46 @@ export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),bin
  if(new TextEncoder().encode(JSON.stringify(next)).length>4000000)throw Error('Project storage limit exceeded; no changes applied.');
  return {next,changes:events.length,binding:{links,source:o.trainerIdentity,saveCount:o.saveCount,expected:rejuvRosterFingerprint(next),...observationBaseline(o)}};
 }
+// KD-A03: private review suggestions only. No mutation, persistence or effects.
+// This function is inserted into rejuv-intelligence.mjs; it receives the exact
+// existing roster fingerprint and owned instance IDs from its adapter.
+export function planNewObservationReview({observation:o,binding:b,fingerprint,ownedIds,archivedCount,pendingCount,choiceCount}) {
+ const reject=reason=>({status:'review-required',reason,rows:[]});
+ const hex=/^[a-f0-9]{64}$/;
+ if(!b||!(b.links instanceof Map)||!(b.observedLabels instanceof Map))return reject('A current accepted pairing is required.');
+ if(typeof fingerprint!=='string'||b.expected!==fingerprint)return reject('Draft roster or history changed; review pairing manually.');
+ if(!o||o.schema!=='kappadex.rejuv-observation.v1'||!['14.0.20','14.0.24'].includes(o.version)||o.version!==b.observationVersion||!hex.test(b.source||'')||o.trainerIdentity!==b.source)return reject('Source identity or version changed or is unresolved.');
+ if(!Number.isSafeInteger(b.saveCount)||b.saveCount<0||!Number.isSafeInteger(o.saveCount)||o.saveCount!==b.saveCount+1)return reject('An adjacent, advancing save is required.');
+ if(pendingCount!==0||archivedCount!==0)return reject('Pending placements or archived records need manual review.');
+ if(choiceCount!==0)return reject('Existing manual choices must not be overwritten.');
+ if(!Array.isArray(ownedIds)||ownedIds.length>1506||ownedIds.some(x=>typeof x!=='string'||!x)||new Set(ownedIds).size!==ownedIds.length||b.links.size!==ownedIds.length||b.observedLabels.size!==b.links.size)return reject('Prior pairing is incomplete or ambiguous.');
+ const owned=new Set(ownedIds),paired=new Set();
+ for(const [id,instance] of b.links){if(!hex.test(id)||!owned.has(instance)||paired.has(instance)||!b.observedLabels.has(id))return reject('Prior pairing is incomplete or ambiguous.');paired.add(instance);}
+ if(!Array.isArray(o.party)||!Array.isArray(o.storage)||o.party.length>6||o.storage.length>1500)return reject('Unsupported roster geometry.');
+ const identities=new Set(),positions=new Set(),rows=[];
+ for(const [list,party] of [[o.party,true],[o.storage,false]])for(const p of list){
+  if(!p||typeof p.identity!=='string'||!hex.test(p.identity)||identities.has(p.identity))return reject('Missing or duplicate source identity.');
+  const valid=Number.isInteger(p.slot)&&p.slot>=0&&(party?p.box===null&&p.slot<6:Number.isInteger(p.box)&&p.box>=0&&p.box<50&&p.slot<30);
+  if(!valid)return reject('Unsupported roster geometry.');
+  const position=party?'party:'+p.slot:'pc:'+p.box+':'+p.slot;
+  if(positions.has(position))return reject('Duplicate source placement.');
+  positions.add(position);identities.add(p.identity);
+  if(b.links.has(p.identity))continue;
+  if(typeof p.egg!=='boolean'||(!p.egg&&(typeof p.species!=='string'||!p.species.trim()||p.species.length>48||typeof p.shiny!=='boolean'))||(p.nickname!=null&&(typeof p.nickname!=='string'||p.nickname.length>40)))return reject('New individual has unresolved source attributes.');
+  rows.push({identity:p.identity,name:p.egg?'Egg':p.species,placement:party?'Party '+(p.slot+1):'Box '+(p.box+1)+' / '+(p.slot+1),egg:p.egg,shiny:p.egg?null:p.shiny,acquisition:'unknown'});
+ }
+ for(const id of b.links.keys())if(!identities.has(id))return reject('Previously linked individual is absent; no automatic replacement.');
+ if(!rows.length)return {status:'no-new-observations',reason:'No unpaired individuals in this adjacent save.',rows:[]};
+ return {status:'ready-for-review',reason:'Newly observed individuals only; acquisition method and event time are unknown.',rows};
+}
+
+
+// Adapter uses the canonical state and pairing, never a second roster model.
+export function reviewNewObservations(state,o,binding,choices=new Map()){
+ const s=cleanState(state);
+ return planNewObservationReview({observation:o,binding,fingerprint:rejuvRosterFingerprint(s),ownedIds:rosterRows(s).map(p=>p.instanceId),archivedCount:(s.archivedPokemon||[]).length,pendingCount:s.pendingCaptures.length,choiceCount:choices.size});
+}
+
 // Match only the upstream documented icon path with an exact, locally supplied numeric form map.
 export function planRejuvIcons(observation,catalog,links,paths){const files=new Map();for(const p of paths){const key=String(p).replaceAll('\\','/').toLowerCase();if(!/(?:^|\/)pokemon\/icon\d{3,}\.png$/.test(key))continue;const name=key.split('/').at(-1);if(files.has(name))files.set(name,null);else files.set(name,p)}
  const rows=[],unresolved=[];for(const p of observedRows(observation)){const d=exactSpecies(catalog.species,p),id=links.get(p.identity);if(p.egg)continue;const label=String(p.species);if(!id||!d||!Number.isSafeInteger(d.dex)||d.dex<1||!Number.isSafeInteger(d.formIndex)||d.formIndex<0||typeof p.shiny!=='boolean'){unresolved.push(label);continue}const path=files.get('icon'+String(d.dex).padStart(3,'0')+'.png');if(!path){unresolved.push(label);continue}rows.push({instanceId:id,path,formIndex:d.formIndex,shiny:p.shiny})}return {rows,unresolved};}

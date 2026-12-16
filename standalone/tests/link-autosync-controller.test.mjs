@@ -97,3 +97,20 @@ test('reviewed transfer rejects expired, mismatched, duplicate or superseded rec
  const now=Date.now(),id=crypto.randomUUID(),e={id:crypto.randomUUID(),kind:'link-observed',pokemonId:id,name:'Fixture',shiny:false,previousName:'Fixture',previousPlacement:'Party 1',observedPlacement:'Box 1 · slot 2',at:new Date(now).toISOString()};
  const state={party:[],pc:[{instanceId:id,name:'Fixture',shiny:false}],pcBoxes:{placements:{[id]:0},cells:{[id]:1}},adventureEvents:[e]};assert.equal(reviewedTransferEffect(state,e,now).id,e.id);assert.equal(reviewedTransferEffect(state,e,now+120001),null);assert.equal(reviewedTransferEffect(state,e,now-1),null);assert.equal(reviewedTransferEffect(state,{...e,name:'Changed'},now),null);assert.equal(reviewedTransferEffect({...state,pc:[...state.pc,...state.pc]},e,now),null);assert.equal(reviewedTransferEffect({...state,adventureEvents:[e,{...e,id:crypto.randomUUID()}]},e,now),null);assert.equal(reviewedTransferEffect({...state,pcBoxes:{placements:{[id]:0},cells:{[id]:2}}},e,now),null);assert.equal(reviewedTransferEffect(null,e,now),null);
 });
+
+// KD-A03/A04: actual controller + parser + guarded transaction; synthetic adapters.
+for(const native of [true,false])test((native?'Native':'Browser')+' stages mixed new observation and transfer, then shows only committed transfer motion',async t=>{
+ const calls=[];const h=await harness(t,{native,readPrivateMotion:async()=>null,queueReviewedTransfer:e=>{calls.push(e);return true}});await h.start();await h.apply();h.arm();const before=h.state();h.events.length=0;
+ h.change(advanced,o=>{const member=o.party.shift();const newcomer={...member,identity:'f'.repeat(64),slot:0,box:null};member.box=0;member.slot=1;o.storage.push(member);o.party.unshift(newcomer);return o});await h.tick();
+ assert.equal(h.el('auto').checked,false);assert.deepEqual(h.state(),before);assert.equal(h.el('stage-new').disabled,false);
+ h.el('stage-new').onclick();assert.match(h.el('status').textContent,/1 new observations prepared/);assert.deepEqual(h.state(),before);assert.equal(h.el('stage-new').disabled,true);assert.equal(calls.length,0);
+ globalThis.confirm=()=>false;await h.el('reconcile').onclick();assert.deepEqual(h.state(),before);assert.equal(calls.length,0);
+ globalThis.confirm=()=>true;await h.el('reconcile').onclick();const accepted=h.state();assert.equal(accepted.linkEvidence.history.length,2);assert.equal(accepted.pc.find(p=>p.instanceId===before.party[0].instanceId).name,before.party[0].name);assert.notEqual(accepted.party[0].instanceId,before.party[0].instanceId);
+ assert.equal(accepted.adventureEvents.filter(e=>e.pokemonId===accepted.party[0].instanceId&&e.kind==='link-observed').length,1);assert.equal(calls.length,0);h.privateOnly();
+ const receipt=h.el('receipt');assert.ok(receipt.children.some(r=>r.children?.some(x=>x.textContent.includes('acquisition method and gameplay time unknown'))));
+ const motion=receipt.children.find(x=>x.class==='kd-link-motion-preview');assert.ok(motion);const queue=motion.children.filter(x=>x.tag==='button'&&x.textContent.includes('Queue observed transfer'));assert.equal(queue.length,1);queue[0].onclick();assert.equal(calls.length,1);assert.equal(calls[0].pokemonId,before.party[0].instanceId);assert.equal(reviewedTransferEffect(accepted,calls[0]).kind,'deposited');
+ await h.tick();assert.equal(h.state().linkEvidence.history.length,2);h.privateOnly();
+});
+test('Manual review acknowledgement failure does not render a stale motion receipt',async t=>{
+ const h=await harness(t,{readPrivateMotion:async()=>null});await h.start();await h.apply();h.change(advanced,o=>{const member=o.party.shift();member.box=0;member.slot=1;o.storage.push(member);return o});await h.tick();h.ackStatus='rejected';await h.el('reconcile').onclick();assert.equal(h.state().linkEvidence.history.length,2);assert.match(h.el('status').textContent,/acknowledgement unavailable/);assert.equal(h.el('receipt').children.length,0);h.privateOnly();
+});

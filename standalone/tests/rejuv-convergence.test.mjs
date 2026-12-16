@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {decodeRejuvMarshal,observeRejuvSave,rejuvSpriteRect} from '../public/rejuv-link.mjs';
 import {defaults,cleanState,onAir,archivePokemonRecord,recordHallOfFame,cleanCatchEvent,restorePendingCatches} from '../public/model.mjs';
-import {bootstrapObservedRoster,bindObservedRoster,attachLinkEvidence,reconcileObservedRoster,compareObservations,prepareObservedEvolution,observedEvolutionDelivery,rejuvRosterFingerprint} from '../public/rejuv-intelligence.mjs';
+import {reviewNewObservations,bootstrapObservedRoster,bindObservedRoster,attachLinkEvidence,reconcileObservedRoster,compareObservations,prepareObservedEvolution,observedEvolutionDelivery,rejuvRosterFingerprint} from '../public/rejuv-intelligence.mjs';
 import {publishedCatchEvents} from '../public/effects.mjs';
 import {referenceTypes} from '../public/species-reference.mjs';
 // Three synthetic Ruby Marshal 4.8 fixtures, generated using Ruby Marshal.dump on
@@ -156,4 +156,26 @@ test('Evolution art preparation is opt-in and fails closed for canceled reads, a
  assert.equal(await prepareObservedEvolution(s,plan,o,catalog,paths,async()=>{throw Error('decode failed')},options),null);
  const old=new Map(b.observedLabels);old.set(o.party[0].identity,{...old.get(o.party[0].identity),shiny:null});assert.equal(await prepareObservedEvolution(s,plan,o,catalog,paths,decode,{...options,priorBinding:{...b,observedLabels:old}}),null);
  let armed=true,count=0;const canceled=await prepareObservedEvolution(s,plan,o,catalog,paths,async()=>{count++;armed=false;return transitionArt[0]},{...options,stillAuthorized:()=>armed});assert.equal(canceled,null);assert.equal(count,1);
+});
+
+// KD-A03: synthetic observation only, reuse actual canonical pairing and reconciliation.
+test('adjacent new observations can be staged for review without inferring capture',async()=>{
+ const {a,s,b}=await setup();const before=JSON.stringify(s),sourceId='f'.repeat(64);
+ const o={...a,saveCount:a.saveCount+1,party:[...a.party,{...a.party[0],identity:sourceId,slot:1}]};
+ const review=reviewNewObservations(s,o,b);
+ assert.equal(review.status,'ready-for-review');assert.equal(review.rows.length,1);
+ assert.equal(review.rows[0].identity,sourceId);assert.equal(review.rows[0].acquisition,'unknown');
+ assert.equal(review.rows[0].placement,'Party 2');assert.equal(JSON.stringify(s),before);
+ assert.throws(()=>reconcileObservedRoster(s,o,{},new Map(),b,{automatic:true}),/manual review/);
+ const choices=new Map([[sourceId,'@new']]);
+ assert.equal(reviewNewObservations(s,o,b,choices).status,'review-required');
+ const plan=reconcileObservedRoster(s,o,{},choices,b);
+ assert.equal(plan.next.party[0].instanceId,s.party[0].instanceId);
+ assert.notEqual(plan.next.party[1].instanceId,s.party[0].instanceId);
+ assert.ok(plan.next.adventureEvents.some(e=>e.kind==='link-observed'&&e.pokemonId===plan.next.party[1].instanceId));
+ assert.deepEqual(plan.next.catchBatch,s.catchBatch);assert.deepEqual(plan.next.catchEvent,s.catchEvent);
+ const accepted=attachLinkEvidence(plan.next,o,{},plan.binding,{changes:plan.changes});
+ assert.equal(reviewNewObservations(accepted,o,plan.binding).status,'review-required');
+ assert.ok(!('adventureEvents' in onAir(accepted)));assert.ok(!('linkEvidence' in onAir(accepted)));
+ assert.equal(JSON.stringify(s),before);
 });
