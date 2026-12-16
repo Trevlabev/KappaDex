@@ -1,5 +1,5 @@
 import http from 'node:http';
-import {readFile,writeFile,mkdir,rename,stat,realpath,lstat,rm} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,rename,link,stat,realpath,lstat,rm} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
@@ -68,7 +68,7 @@ const server=http.createServer(async(req,res)=>{
   let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)return json(res,413,{error:'Animation exceeds 16 MB'});chunks.push(chunk)}
   const bytes=Buffer.concat(chunks);if(bytes.length<32||mediaType(bytes)!==req.headers['content-type']||idle&&!kind.endsWith(createHash('sha256').update(bytes).digest('hex')))return json(res,422,{error:'Invalid animation or checksum'});if(idle&&info)return json(res,200,{available:true,bytes:info.size});
   await mkdir(dir,{recursive:true});const d=await lstat(dir);if(!d.isDirectory()||d.isSymbolicLink())return json(res,403,{error:'Invalid local animation directory'});const tmp=path.join(dir,randomUUID()+'.tmp');
-  try{await writeFile(tmp,bytes,{flag:'wx',mode:0o600});await rename(tmp,file)}finally{await rm(tmp,{force:true}).catch(()=>{})}return json(res,200,{available:true,bytes:bytes.length});
+  try{await writeFile(tmp,bytes,{flag:'wx',mode:0o600});if(req.headers['if-none-match']==='*'){try{await link(tmp,file)}catch(e){if(e.code==='EEXIST')return json(res,409,{error:'Local animation already exists; no replacement made'});throw e}}else await rename(tmp,file)}finally{await rm(tmp,{force:true}).catch(()=>{})}return json(res,200,{available:true,bytes:bytes.length});
  }
  if(req.method==='GET'&&p==='/api/profiles'){const id=u.searchParams.get('id');return json(res,id&&!vault.get(id)?404:200,id?(vault.get(id)||{error:'Snapshot not found'}):{entries:vault.list()})}
  if(req.method==='POST'&&p==='/api/profiles'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4200000)return json(res,413,{error:'Profile too large'});chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString());if(typeof body.name!=='string'||!body.name.trim())return json(res,400,{error:'Profile name required'});const entry=await vault.save(body.name,cleanState(body.state),'named');return json(res,201,{id:entry.id})}

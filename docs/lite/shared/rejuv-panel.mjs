@@ -19,11 +19,83 @@ export async function completeNativeReview({ticket,save,acknowledge,stop}){
  try{if((await acknowledge(ticket))?.status==='acknowledged')return {acknowledged:true};}catch{}
  await halt();return {acknowledged:false};
 }
-export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewContext,onStatus=()=>{},nativeLink=null}){
+// A save comparison can establish a changed storage region, not its cause or exact time.
+// Use only paired individuals and unambiguous recorded party/PC placements.
+export function observedTransferPreviewKind(e){
+ const party=x=>typeof x==='string'&&/^Party [1-6]$/.test(x);
+ const box=x=>typeof x==='string'&&/^Box (?:[1-9]|[1-4][0-9]|50) · slot (?:[1-9]|[12][0-9]|30)$/.test(x);
+ if(e?.kind!=='link-observed'||!e.previousName||!e.pokemonId)return null;
+ if(party(e.previousPlacement)&&box(e.observedPlacement))return 'deposited';
+ if(box(e.previousPlacement)&&party(e.observedPlacement))return 'withdrawn';
+ return null;
+}
+export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewContext,onStatus=()=>{},nativeLink=null,readPrivateMotion=null}){
  const panel=el('details',null,{id:'kd-rejuv-link',class:'kd-rejuv-link'});panel.append(el('summary','KappaDex Link · Rejuvenation (experimental)'));
  const body=el('div',null,{class:'kd-link-body'});panel.append(body);root.append(panel);
  body.append(el('p','Private, local save observations. Supported source versions: 14.0.20 (synthetic fixtures) and 14.0.24 (synthetic regression tested; actual installation unverified). Other versions require review. Opt-in automatic updates affect only previously paired Pokémon in the private draft. No game changes, automatic captures or broadcast effects. Select a disposable copy first.'));
  const status=el('p','Choose a local save to begin.',{id:'kd-link-status',role:'status','aria-live':'polite'});body.append(status);
+ const summary=el('div',null,{id:'kd-link-receipt'});
+ body.append(summary);
+ let transition,motionGeneration=0,motionUrl=null,motionVideo=null;
+ function stopPrivateMotion(){
+  motionGeneration++;
+  if(motionVideo){try{motionVideo.pause();motionVideo.removeAttribute('src');motionVideo.load()}catch{}motionVideo=null;}
+  if(motionUrl){URL.revokeObjectURL(motionUrl);motionUrl=null;}
+ }
+ function resetSummary(){
+  stopPrivateMotion();
+  summary.replaceChildren();
+  try{transition?.cancel()}catch{}
+  transition=null;
+ }
+ function showSavedChanges(plan){
+  resetSummary();
+  if(!plan.changes)return;
+  const rows=plan.next.adventureEvents.slice(-plan.changes);
+  summary.append(el('strong','Private save '+plan.binding.saveCount+' · '+rows.length+' updated'));
+  const roster=new Map([...plan.next.party,...plan.next.pc].map(p=>[p.instanceId,p]));
+  for(const e of rows.slice(0,6)){
+   const p=roster.get(e.pokemonId);
+   const row=el('div',null);
+   if(p?.image?.startsWith('data:image/png;base64,')){
+    const icon=el('img',null,{width:32,height:32,alt:'',src:p.image});
+    icon.onerror=()=>icon.remove();
+    row.append(icon);
+   }
+   const delta=(a,b)=>a&&b&&a!==b?a+' → '+b:b;
+   row.append(el('span',[e.shiny?'★':'',delta(e.previousName,e.name),e.level?'Lv. '+delta(e.previousLevel,e.level):'',delta(e.previousPlacement,e.observedPlacement)].filter(Boolean).join(' · ')));
+   summary.append(row);
+  }
+  if(rows.length>6)summary.append(el('small','See Adventure history for all '+rows.length+' updates.'));
+  // Only committed, paired, observed transfers get a manual preview. No catch batch,
+  // gameplay claim, publication callback, public stage, or automatic media playback.
+  const transfers=rows.slice(0,6).map(e=>({e,kind:observedTransferPreviewKind(e)})).filter(x=>x.kind);
+  if(readPrivateMotion&&transfers.length){
+   const mediaBox=el('div',null,{class:'kd-link-motion-preview'}),feedback=el('p','Private motion preview · observed transfer, not live event telemetry.',{role:'status'});
+   const player=el('div',null);mediaBox.append(feedback,player);
+   for(const {e,kind} of transfers){
+    const action=el('button',(kind==='deposited'?'Preview PC deposit · ':'Preview PC withdrawal · ')+e.name,{type:'button'});
+    action.onclick=async()=>{
+     stopPrivateMotion();player.replaceChildren();const generation=motionGeneration;
+     feedback.textContent='Checking local motion clip…';
+     try{
+      const blob=await readPrivateMotion(kind);
+      if(generation!==motionGeneration)return;
+      if(!blob){feedback.textContent='No local clip installed. The recorded transfer remains available above.';return;}
+      const video=el('video',null,{controls:'',playsinline:'',preload:'metadata','aria-label':'Private observed transfer animation for '+e.name});
+      video.muted=true;motionUrl=URL.createObjectURL(blob);motionVideo=video;video.src=motionUrl;
+      video.onerror=()=>{if(generation===motionGeneration){stopPrivateMotion();player.replaceChildren();feedback.textContent='Local motion clip unavailable; the observation is unchanged.';}};
+      player.append(video);feedback.textContent='Local clip ready. Press Play to preview privately; nothing is published.';
+     }catch{if(generation===motionGeneration)feedback.textContent='Local motion clip unavailable; the observation is unchanged.';}
+    };mediaBox.append(action);
+   }
+   const stop=el('button','Stop private motion',{type:'button'});stop.onclick=()=>{stopPrivateMotion();player.replaceChildren();feedback.textContent='Private preview stopped. Nothing published.';};mediaBox.append(stop);summary.append(mediaBox);
+  }
+  if(globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches)
+   transition=summary.animate?.([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'ease-out'});
+ }
+ panel.addEventListener('toggle',()=>{if(!panel.open)resetSummary()});
+ window.addEventListener('pagehide',resetSummary);
  const setStatus=t=>{status.textContent=t;onStatus(t)};const key=crypto.getRandomValues(new Uint8Array(32));let nativeActive=false,nativeSelecting=false,nativeTicket=null,nativeApplied=false,polling=false,current=null,catalog={},catalogSizes={},changes=null,handle=null,timer=null,lastSignature='',history=[],logs=[],busy=false,epoch=0,watchEpoch=0,cropEpoch=0,worker=null,workerCancel=null,spoilers=false,cropReady=false,binding=null,choices=new Map();
  const row=()=>{const x=el('div',null,{class:'actions kd-link-actions'});body.append(x);return x};
  const btn=(parent,text,id,fn)=>{const x=el('button',text,{type:'button',id});x.onclick=fn;parent.append(x);return x};
@@ -65,7 +137,7 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
  const folder=input(bulk,'Local Pokémon icon folder','kd-link-icon-folder',{type:'file',webkitdirectory:'',multiple:''});const rights=input(bulk,'I verified this folder, game build and my permitted use of these assets','kd-link-icon-verified',{type:'checkbox'});
  folder.onchange=()=>{rights.checked=false};
  const bulkApply=btn(bulk,'Assign matched missing icons','kd-link-icon-apply',async()=>{if(busy)return;const generation=epoch;let expected,originalBinding=binding;busy=true;try{if(!binding||!current||!rights.checked||!canWrite())throw Error('Link this observation and confirm local asset rights first.');expected=rejuvRosterFingerprint(getDraft());if(binding.expected!==expected||binding.saveCount!==current.saveCount||binding.source!==current.trainerIdentity)throw Error('Synchronize the current observation before assigning art.');if(folder.files.length>10000)throw Error('Too many selected files.');const files=new Map([...folder.files].map(f=>[f.webkitRelativePath||f.name,f]));const plan=planRejuvIcons(current,catalog,binding.links,[...files.keys()]);const existing=new Map([...getDraft().party,...getDraft().pc].map(p=>[p.instanceId,p]));const rows=plan.rows.filter(r=>!existing.get(r.instanceId)?.image);if(rows.length>506)throw Error('Artwork assignment budget exceeded.');const assets=[];let failed=0,total=0;for(const r of rows){if(generation!==epoch||originalBinding!==binding)throw Error('Private artwork assignment cancelled.');let bitmap;try{const bytes=await fileBytes(files.get(r.path),8*1024*1024),b=new Uint8Array(bytes),v=new DataView(bytes);if(b.length<33||[137,80,78,71,13,10,26,10].some((x,i)=>b[i]!==x)||v.getUint32(12)!==0x49484452)throw Error('PNG required');const w=v.getUint32(16),h=v.getUint32(20);if(w*h>16_777_216)throw Error('Pixel budget');const rect=rejuvSpriteRect({kind:'icon-pair',width:w,height:h,formIndex:r.formIndex,shiny:r.shiny,verifiedLayout:true});bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));if(bitmap.width!==w||bitmap.height!==h)throw Error('Dimension mismatch');const c=document.createElement('canvas');c.width=rect.width;c.height=rect.height;c.getContext('2d').drawImage(bitmap,rect.x,rect.y,rect.width,rect.height,0,0,rect.width,rect.height);const image=c.toDataURL('image/png');total+=image.length;if(total>4000000)throw Error('Artwork budget exceeded');assets.push({instanceId:r.instanceId,image});}catch(e){if(e.message==='Artwork budget exceeded')throw e;failed++;}finally{bitmap?.close();}}if(epoch!==generation||binding!==originalBinding||!canWrite())throw Error('Draft changed; no artwork applied.');if(!assets.length)throw Error('No verified missing artwork matches.');if(!confirm('Assign '+assets.length+' verified private icons to the draft? '+(failed+plan.unresolved.length)+' unresolved or failed matches will remain unchanged.'))return;const next=applyRejuvIcons(getDraft(),assets,expected);onBootstrap(next);binding={...binding,expected:rejuvRosterFingerprint(next)};void saveCheckpoint();setStatus('Saved '+assets.length+' private icons; '+(failed+plan.unresolved.length)+' unresolved or failed. Nothing published.');render();}catch(e){if(generation===epoch)setStatus(e.message)}finally{busy=false;folder.value='';}});
- function resetBinding(){binding=null;choices.clear();auto.checked=false;remember.checked=false;rights.checked=false;folder.value='';}
+ function resetBinding(){resetSummary();binding=null;choices.clear();auto.checked=false;remember.checked=false;rights.checked=false;folder.value='';}
  async function saveReviewed(next,paired,count,expectedContext,message){
   if(!canWrite())throw Error('Draft not ready.');
   const accepted=attachLinkEvidence(next,current,catalog,paired,{changes:count}),ticket=nativeTicket,generation=watchEpoch,savedEpoch=epoch;
@@ -81,7 +153,11 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
   const expectedContext=getReviewContext?.();
   if(!expectedContext)throw Error('Private draft context unavailable.');
   const plan=reconcileObservedRoster(getDraft(),current,catalog,new Map(),binding,{automatic:true});
+  const watch=watchEpoch;
   await saveReviewed(plan.next,plan.binding,plan.changes,expectedContext,'Known linked roster saved locally at save '+current.saveCount+' · no publication.');
+  if(watch===watchEpoch&&binding===plan.binding&&auto.checked){
+   try{showSavedChanges(plan)}catch{resetSummary()}
+  }
  }catch(e){auto.checked=false;setStatus('Auto-sync paused: '+(e?.message||'Private transaction unavailable.'));}
 }
  function renderPairing(){remember.disabled=!binding;pairRows.replaceChildren();pairOptions.replaceChildren();linkStatus.textContent=binding?'Linked in this session · save '+binding.saveCount:'Not linked · explicit pairing required';auto.disabled=!binding||(!handle&&!nativeActive);if(auto.disabled)auto.checked=false;reconcile.disabled=!current||(nativeActive&&(nativeApplied||!nativeTicket));bulkApply.disabled=!binding||!current;if(!current||!reconcileBox.open)return;const s=getDraft(),old=[...s.party,...s.pc].filter(p=>p.instanceId),labels=new Map([['New observation (not a capture)','@new']]);for(const m of old){const slot=s.party.findIndex(x=>x.instanceId===m.instanceId),place=slot>=0?'Party '+(slot+1):'PC box '+(s.pcBoxes.placements[m.instanceId]+1);labels.set(place+' · '+(m.nickname||m.name)+' · '+m.instanceId,m.instanceId);}for(const row of s.archivedPokemon||[]){const m=row.pokemon;labels.set('Archived · '+(m.nickname||m.name)+' · '+m.instanceId,m.instanceId)}for(const name of labels.keys())pairOptions.append(el('option',null,{value:name}));const reverse=new Map([...labels].map(([name,id])=>[id,name]));for(const p of [...current.party,...current.storage]){const label=el('label',desc(p)+' · '+(p.egg?'Egg':p.species)+(p.nickname?' · '+p.nickname:''));const linked=binding?.links.get(p.identity);if(linked){label.append(el('small','Linked to existing individual'));}else{const x=el('input',null,{list:'kd-link-pair-options','aria-label':'Pair '+desc(p),placeholder:'Choose existing individual or New observation',autocomplete:'off'});x.value=reverse.get(choices.get(p.identity))||'';x.oninput=()=>{const chosen=labels.get(x.value);if(chosen)choices.set(p.identity,chosen);else choices.delete(p.identity)};label.append(x);}pairRows.append(label);}}
@@ -89,9 +165,9 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
  const exportRow=row();const exportButton=btn(exportRow,'Export private observation','kd-link-export',()=>{if(!current)return;const clean=JSON.parse(JSON.stringify(current));delete clean.trainerIdentity;for(const p of [...clean.party,...clean.storage])delete p.identity;download('kappadex-private-rejuv-observation.json',new Blob([JSON.stringify(clean,null,2)],{type:'application/json'}))});
  const apply=btn(exportRow,'Import roster into empty draft','kd-link-apply',async()=>{try{if(busy||!current||!canWrite())throw Error('Draft not ready or recovery required.');const expectedContext=getReviewContext?.();const next=bootstrapObservedRoster(getDraft(),current,catalog);if(!confirm('Import observed party and PC into this EMPTY adventure draft? Verified private IVs, EVs and move observations will be saved with this adventure; source slot positions inside boxes remain observation-only. No capture history is invented. Nothing publishes automatically.'))return;const paired=bindObservedRoster(next,current);await saveReviewed(next,paired,0,expectedContext,'Roster imported to local draft. Linked for this session; explicit Publish graphics remains separate.')}catch(e){setStatus(e.message)}});
  body.append(el('small','Attribution: adapted from Rejuv Board by JB Brawley (MIT). No game assets distributed.'));const notice=el('a','MIT notice',{href:new URL('./rejuv-link-MIT.txt',import.meta.url).href,target:'_blank',rel:'noopener'});body.append(notice);
- function stopWatch(){auto.checked=false;auto.disabled=true;watchEpoch++;if(timer)clearInterval(timer);timer=null;handle=null;const wasNative=nativeActive||nativeSelecting;nativeActive=false;nativeSelecting=false;nativeTicket=null;nativeApplied=false;if(wasNative)void nativeLink.stop().catch(()=>{});stop.disabled=true}
+ function stopWatch(){resetSummary();auto.checked=false;auto.disabled=true;watchEpoch++;if(timer)clearInterval(timer);timer=null;handle=null;const wasNative=nativeActive||nativeSelecting;nativeActive=false;nativeSelecting=false;nativeTicket=null;nativeApplied=false;if(wasNative)void nativeLink.stop().catch(()=>{});stop.disabled=true}
  function parse(bytes,kind){return new Promise((resolve,reject)=>{const w=new Worker(new URL('./rejuv-worker.mjs',import.meta.url),{type:'module'});worker=w;const finish=()=>{clearTimeout(timeout);w.terminate();if(worker===w){worker=null;workerCancel=null}};const timeout=setTimeout(()=>{finish();reject(Error('Parsing timed out; file was not imported.'))},20000);workerCancel=()=>{finish();reject(Error('Private read cancelled.'))};w.onerror=()=>{finish();reject(Error('Local parser failed to start.'))};w.onmessage=e=>{finish();e.data.ok?resolve(e.data.value):reject(Error(e.data.error))};w.postMessage({kind,bytes,key},[bytes])})}
- function acceptObservation(obs,digest,mode){changes=compareObservations(current,obs);current=obs;choices.clear();lastSignature=digest;history.push({saveCount:obs.saveCount,mapId:obs.mapId,badges:obs.badges,party:obs.party.length,pc:obs.storage.length,frames:obs.progress?.playFrames});if(history.length>100)history.shift();render();setStatus('Observed save '+val(obs.saveCount)+' · private '+mode+' · '+changes.status+' · compatibility unverified');}
+ function acceptObservation(obs,digest,mode){resetSummary();changes=compareObservations(current,obs);current=obs;choices.clear();lastSignature=digest;history.push({saveCount:obs.saveCount,mapId:obs.mapId,badges:obs.badges,party:obs.party.length,pc:obs.storage.length,frames:obs.progress?.playFrames});if(history.length>100)history.shift();render();setStatus('Observed save '+val(obs.saveCount)+' · private '+mode+' · '+changes.status+' · compatibility unverified');}
  async function selectNative(){if(busy||nativeSelecting)return;stopWatch();auto.checked=false;const generation=watchEpoch;nativeSelecting=true;busy=true;stop.disabled=false;nativeWatch.disabled=true;try{const result=await nativeLink.select();if(generation!==watchEpoch)return;if(result?.status!=='selected'){setStatus(result?.status==='cancelled'?'Native file selection cancelled.':'Native save selection unavailable.');stopWatch();return}if(binding&&!confirm('Is this the same linked game save lineage? Cancel clears pairing; existing records are unchanged.'))resetBinding();current=null;changes=null;history=[];lastSignature='';nativeSelecting=false;nativeActive=true;render();setStatus('Native save selected · pair or review, then optionally enable automatic draft updates.');}catch{if(generation===watchEpoch){stopWatch();setStatus('Native selection failed. Use Select save copy instead.')}}finally{busy=false;nativeWatch.disabled=false}if(nativeActive&&generation===watchEpoch){await pollNative();if(nativeActive&&generation===watchEpoch)timer=setInterval(()=>void pollNative(),5000);}}
  async function pollNative(){if(!nativeActive||busy||polling)return;const generation=watchEpoch;busy=true;polling=true;try{const hex=Array.from(key,x=>x.toString(16).padStart(2,'0')).join(''),result=await nativeLink.preview(hex);if(generation!==watchEpoch||!nativeActive)return;if(result?.status==='preview'){nativeTicket=result.ticket;if(result.digest!==lastSignature){nativeApplied=false;acceptObservation(result.observation,result.digest,'native watch');await autoSyncObserved()}else render();return}nativeTicket=null;render();if(result?.status==='unchanged'){nativeApplied=true;setStatus('Native watch · accepted save unchanged. Nothing published.');return}if(['busy','unstable'].includes(result?.status)){setStatus('Native watch waiting for a stable save.');return}if(['unavailable','rejected','oversized'].includes(result?.status)){auto.checked=false;setStatus('Native watch: '+result.status+' · automatic updates off; previous observation retained.');return}stopWatch();setStatus('Native watch stopped. Select the save again.');}catch{if(generation===watchEpoch){stopWatch();setStatus('Native watch unavailable. Use Select save copy instead.')}}finally{busy=false;polling=false}}
  async function readSave(file,watching=false,snapshot=null){if(busy)return;const generation=epoch,watchGeneration=watchEpoch;busy=true;watch.disabled=true;try{const bytes=snapshot?snapshot.bytes:await fileBytes(file);const digest=snapshot?snapshot.digest:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');if(digest===lastSignature||epoch!==generation||(watching&&watchGeneration!==watchEpoch))return;const obs=await parse(bytes,'save');if(epoch!==generation||(watching&&watchGeneration!==watchEpoch))return;acceptObservation(obs,digest,watching?'watch':'import');if(watching)await autoSyncObserved()}catch(e){if(epoch===generation&&(!watching||watchGeneration===watchEpoch)){if(watching)auto.checked=false;setStatus('Read failed; previous observation retained. '+e.message)}}finally{busy=false;watch.disabled=typeof showOpenFilePicker!=='function'}}

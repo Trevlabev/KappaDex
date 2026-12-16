@@ -15,3 +15,20 @@ test('native PCM worklet forwards audible input while speaker output stays zero'
  assert.equal(batches.length,1);const b=Buffer.from(batches[0].buffer);assert.equal(b.length,8192);assert.ok(batches[0].peak>.19);for(let i=0;i<2048;i++){assert.ok(Math.abs(b.readInt16LE(i*4)-Math.round(.2*Math.sin(2*Math.PI*440*i/48000)*32767))<=1);assert.ok(Math.abs(b.readInt16LE(i*4+2)-Math.round(.1*Math.sin(2*Math.PI*440*i/48000)*32767))<=1)}
  p.port.onmessage({data:{clear:9}});for(let i=0;i<16;i++)p.process([],[[new Float32Array(128),new Float32Array(128)]]);assert.equal(batches[1].generation,9);assert.equal(batches[1].peak,0);assert.ok(Buffer.from(batches[1].buffer).every(x=>x===0));
 });
+test('invalid samples cannot arm native signal detection or contaminate the other channel',async()=>{
+ let Processor;const batches=[];
+ vm.runInNewContext(await readFile(new URL('../public/native-pcm-worklet.mjs',import.meta.url),'utf8'),{
+  AudioWorkletProcessor:class{constructor(){this.port={postMessage:x=>batches.push(x)}}},
+  registerProcessor:(_,klass)=>{Processor=klass}
+ });
+ const p=new Processor(),left=new Float32Array(128).fill(Infinity),right=new Float32Array(128).fill(-Infinity);
+ left[0]=NaN;
+ for(let k=0;k<16;k++)p.process([[left,right]],[]);
+ assert.equal(batches[0].peak,0);
+ assert.ok(Buffer.from(batches[0].buffer).every(x=>x===0));
+ right.fill(.5);
+ for(let k=0;k<16;k++)p.process([[left,right]],[]);
+ assert.equal(batches[1].peak,.5);
+ const b=Buffer.from(batches[1].buffer);
+ assert.equal(b.readInt16LE(4),0);assert.equal(b.readInt16LE(6),16384);
+});

@@ -46,3 +46,29 @@ export async function extractMotionClip(file,entry){
  if(bytes[0]!==26||bytes[1]!==69||bytes[2]!==223||bytes[3]!==163)fail('Archive entry is not an EBML/WebM clip.');
  return new Blob([bytes],{type:'video/webm'});
 }
+
+// A named private pack can be installed only when every WebM maps exactly to one
+// known event. Arbitrary names and alternate variants remain single-clip imports.
+export function namedMotionEntries(entries,kinds){
+ const allowed=new Set(kinds),seen=new Set(),mapped=[];
+ for(const entry of entries){const match=/^([a-z][a-z-]*)\.webm$/.exec(entry.name);if(!match||!allowed.has(match[1])||seen.has(match[1]))return [];seen.add(match[1]);mapped.push({kind:match[1],entry});}
+ return mapped;
+}
+// Validate every archive entry before storing anything. Existing clips are not
+// replaced. The production caller uses conditional native writes / IndexedDB add.
+// Writes are per-event (native storage is not a multi-file transaction).
+export async function installNamedMotionPack(file,entries,kinds,{status,save,read,onReceipt=()=>{}}){
+ const mapping=namedMotionEntries(entries,kinds);if(!mapping.length)throw Error('Use a ZIP containing only uniquely named event WebMs.');
+ // Cap aggregate decoded bytes, not just compressed archive/per-clip size.
+ // Otherwise many valid compressed entries could retain nearly 1 GiB before writes.
+ let decoded=0;for(const {entry} of mapping){if(!Number.isSafeInteger(entry.size)||entry.size<32||entry.size>CLIP_LIMIT||(decoded+=entry.size)>PACKAGE_LIMIT)throw Error('Named motion pack exceeds 64 MiB decoded media budget.');}
+ const archive=await sha256(file),prepared=[];
+ for(const {kind,entry} of mapping){const clip=await extractMotionClip(file,entry);prepared.push({kind,name:entry.name,clip,sha:await sha256(clip)});}
+ const result={installed:[],skipped:[],failed:[]};
+ for(const {kind,name,clip,sha} of prepared){try{
+  if(await status(kind)){result.skipped.push(kind);continue}
+  const info=await save(kind,clip),stored=await read(kind);if(!stored||await sha256(stored)!==sha)throw Error('Stored clip checksum could not be verified.');
+  onReceipt(kind,{name,sha,archive,...info});result.installed.push(kind);
+ }catch(e){result.failed.push({kind,error:e instanceof Error?e.message:String(e)})}}
+ return result;
+}

@@ -1569,3 +1569,126 @@ body:not(.overlay):has(> #workspace-nav) .save-tools{background:#f2f4f9;border-c
 #kd-trainer-box[data-moving=true] #kd-trainer-cells button,#kd-trainer-box[data-moving=true][data-move-kind=pc] #kd-trainer-party button{cursor:crosshair;box-shadow:inset 0 0 0 1px #504884}
 #kd-trainer-box[data-moving=true][data-move-kind=party] #kd-trainer-party button{opacity:.65;cursor:not-allowed}
 #kd-trainer-moves button[hidden]{display:none!important}
+
+/* Adventure Modern — Dimensional / first-pass operator surfaces.
+   Paint-only. No sizing, typography, layout, transforms or receiver styles. */
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]){
+ --am-depth-raised:inset 0 1px 0 #ffffff,0 2px 3px #2528370a,0 7px 18px #2528370e;
+ --am-depth-card:inset 0 1px 0 #ffffff,0 1px 2px #2528370d,0 3px 7px #25283709;
+ --am-depth-well:inset 0 1px 3px #25283715,inset 0 -1px 0 #ffffffbf;
+ --am-depth-control:inset 0 1px 0 #ffffff,0 1px 2px #25283712;
+ background:radial-gradient(ellipse at 20% 0%,#f8f9fc 0%,transparent 65%),linear-gradient(155deg,#f0f1f5 30%,#e6e9f0 100%);
+}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) > header{box-shadow:0 1px 0 #ffffff,0 3px 10px #2528370d}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #workspace-nav{background:linear-gradient(180deg,#f8f9fc,#eef0f6);box-shadow:inset 0 1px 0 #fff,0 2px 4px #2528370a}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #workspace-nav button[data-workspace].active:not(#stage *){box-shadow:inset 0 1px 2px #0d102333,0 1px 0 #ffffff}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(#live-party-panel,#live-controls,#archive-board,#quick-start,#inspector,#design-rail):not(#stage *){
+ background:linear-gradient(180deg,#ffffff 0%,#ffffff 76%,#fafbfe 100%);box-shadow:var(--am-depth-raised)
+}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) .stage-toolbar:not(#stage *){background:linear-gradient(180deg,#ffffff,#f0f2f8);box-shadow:var(--am-depth-control)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #preview{box-shadow:0 2px 5px #25283726}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board .archive-hero{box-shadow:inset 0 1px 0 #ffffffc2,0 2px 4px #2528370a}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board #discovery-grid .discovery-card{box-shadow:var(--am-depth-card)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board #discovery-grid .discovery-card .discovery-art{background:radial-gradient(ellipse at 50% 29%,#ffffff9c,transparent 78%),linear-gradient(145deg,var(--am-mon-tint,#e8ebf3),#f6f7fb);box-shadow:var(--am-depth-well)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board .archive-metrics>div{box-shadow:inset 0 1px 1px #2528370b,inset 0 -1px 0 #ffffffad}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) .kd-journey{box-shadow:var(--am-depth-well)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #kd-journey-facts>div,body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #kd-journey-recent article{box-shadow:var(--am-depth-card)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(.kd-pc-card,.kd-biography-card):not(#stage *){box-shadow:var(--am-depth-card)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(.kd-pc-card .kd-pc-art,.kd-pc-details>.kd-pc-art):not(#stage *){box-shadow:var(--am-depth-well)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #quick-party .quick-mon[data-occupied=true]{box-shadow:var(--am-depth-card)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #quick-party .quick-mon[data-occupied=false]{box-shadow:var(--am-depth-well)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #quick-party .quick-mon[data-selected=true]{box-shadow:inset 0 0 0 1px #6877b9,0 2px 4px #414e9226}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #quick-party .quick-art{background:radial-gradient(ellipse at 50% 25%,#ffffffa0,transparent 75%),var(--am-mon-tint,#e8ebf3);box-shadow:var(--am-depth-well)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #kd-trainer-box{box-shadow:inset 0 1px 5px #203d3929,0 1px 0 #ffffff}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #kd-trainer-cells .kd-trainer-cell{box-shadow:inset 0 2px 4px #203d3921,inset 0 -1px 0 #ffffffb0}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #kd-trainer-cells button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #504884,0 2px 4px #50488430}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #kd-trainer-party button:not([aria-pressed=true]){box-shadow:var(--am-depth-control)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #design-rail #parts label{box-shadow:inset 0 1px 0 #ffffff,0 1px 2px #2528370d}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) .kd-scene-map{box-shadow:inset 0 2px 4px #14172666}
+/* Controls retain existing color, border and focus rules. Limit scope to
+   named operator controls rather than styling all buttons or stage elements. */
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(#publish,#quick-start #quick-add,#quick-catch-live,#kd-live-tools button[aria-pressed=true],#desk-tabs button[aria-pressed=true],#kd-archive-jumps button):not(#stage *){box-shadow:var(--am-depth-control)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(#publish,#quick-start #quick-add):not(#stage *){box-shadow:inset 0 1px 0 #ffffff35,0 2px 4px #17694e26}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(#publish,#quick-start #quick-add,#quick-catch-live,#kd-archive-jumps button):active:not(:disabled):not(#stage *){box-shadow:inset 0 2px 3px #25283726}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board #discovery-grid .discovery-card:hover,body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) .kd-pc-card:hover{box-shadow:inset 0 1px 0 #fff,0 3px 5px #25283712,0 8px 16px #25283712}
+}
+@media(forced-colors:active){
+ body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]){background:Canvas}
+ body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(#preview,#archive-board,#inspector,#quick-start,#design-rail,#live-controls,#live-party-panel,.discovery-card,.kd-trainer-cell,.quick-mon){box-shadow:none}
+}
+/* Chassis study 02: stronger hierarchy through material separation. */
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]){
+ --am-depth-raised:inset 0 1px 0 #fff,inset 0 -3px 0 #d5dbe6,0 1px 2px #202c4230,0 9px 22px -9px #263a5b60;
+ --am-depth-card:inset 0 1px 0 #fff,inset 0 -3px 0 #d5dbe6,0 4px 7px #34456324;
+ --am-depth-well:inset 0 3px 7px #3b4c6b35,inset 0 -1px 0 #fff;
+ --am-depth-control:inset 0 1px 0 #fff,inset 0 -2px 0 #d5dbe6,0 2px 3px #26334e1a;
+ background:radial-gradient(ellipse at 17% 0%,#eef2fa 0%,transparent 40%),linear-gradient(145deg,#d3dceb 0%,#aab9d0 100%);
+}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design])>header{background:linear-gradient(180deg,#fff 12%,#eef2f9);border-bottom-color:#9da9be;box-shadow:0 3px 10px #293b5b30}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #workspace-nav{background:linear-gradient(180deg,#c7d0e0,#e1e6f0 55%,#d4ddea);border-color:#aab5c7;box-shadow:inset 0 2px 4px #34456b25,inset 0 -1px 0 #fff}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #workspace-nav button:not(.active):not(:disabled){background:linear-gradient(#fff,#e8ecf4);border-color:#aeb8ca;box-shadow:var(--am-depth-control)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #workspace-nav button[data-workspace].active:not(#stage *){background:linear-gradient(165deg,#454d64,#252837 76%);border-color:#252837;box-shadow:inset 0 1px 0 #77819a,inset 0 -2px 0 #161b28,0 3px 5px #26334e40}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(#live-party-panel,#live-controls,#archive-board,#quick-start,#inspector,#design-rail):not(#stage *){background:linear-gradient(160deg,#fff 0%,#f7f9fc 65%,#e8edf6 100%);border-color:#a5b2c7;box-shadow:var(--am-depth-raised)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board{background:linear-gradient(180deg,#fff 0%,#e8edf6 100%)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(#quick-start,#inspector,#design-rail){background:linear-gradient(180deg,#fff 0%,#e0e7f2 100%)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) .stage-toolbar:not(#stage *){background:linear-gradient(#fff,#dce3ef);border-color:#aab6c9;box-shadow:var(--am-depth-control)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #preview{box-shadow:inset 0 0 0 3px #505b7130,0 0 0 1px #c9d1df,0 4px 0 #a2aec2,0 8px 14px -5px #26334e70}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board .archive-hero{background:radial-gradient(ellipse at 86% 36%,#fffaf0 0%,transparent 38%),radial-gradient(ellipse at 10% 5%,#f3f4ff 0%,transparent 50%),linear-gradient(125deg,#aebee3,#dfd4eb 65%,#f6e6cf);border-color:#aeb9d3;box-shadow:inset 0 2px 0 #fff9,inset 0 -4px 0 #b0b9d355,0 6px 11px -5px #31436860}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board #discovery-grid .discovery-card{background:linear-gradient(#fff 64%,#e2e8f3);border-color:#a9b6cc;box-shadow:var(--am-depth-card)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #archive-board #discovery-grid .discovery-card .discovery-art{background:radial-gradient(ellipse at 50% 40%,#ffffffc9 0%,transparent 72%),linear-gradient(155deg,#aebddd,var(--am-mon-tint,#e8ebf3) 62%,#e9edf6);box-shadow:var(--am-depth-well)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) .kd-journey{background:linear-gradient(160deg,#d0dcf4,#f2f4fc);border-color:#aebad2;box-shadow:var(--am-depth-well)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #kd-journey-facts>div{background:linear-gradient(#fff,#f1f4fa);box-shadow:0 3px 5px #31436826,inset 0 -2px 0 #d9e0ed}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #quick-party .quick-mon[data-occupied=true]{background:linear-gradient(#fff,#e8edf6);border-color:#a3b1c8;box-shadow:var(--am-depth-control)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #quick-party .quick-mon[data-occupied=false]{background:linear-gradient(#d6deec,#e8edf6);box-shadow:var(--am-depth-well)}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #quick-party .quick-mon[data-selected=true]{background:linear-gradient(#f2f0ff,#c8d2f2);border-color:#6877b9;box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 #a5aedb,0 3px 7px #414e9240}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #kd-trainer-box{background:linear-gradient(145deg,#edf6f3 0%,#c4dbd5 43%,#9ebdb8);border-color:#567a75;box-shadow:inset 0 2px 0 #fff,inset 0 -5px 0 #557e7850,0 0 0 2px #dce5e6,0 6px 0 2px #8ba3a7,0 14px 18px -7px #203d3965}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #kd-trainer-box h4{background:linear-gradient(#fff,#d7e8e5);border-color:#72918e;box-shadow:inset 0 1px 0 #fff,0 2px 3px #203d392b}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #kd-trainer-cells{background:#789a96;border-radius:7px;box-shadow:0 0 0 2px #789a96,0 0 0 3px #53716e,inset 0 2px 5px #203d3950}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #kd-trainer-cells .kd-trainer-cell{background:radial-gradient(ellipse at 50% 60%,#f8fcfb,#c9ded9);border-color:#618681;box-shadow:inset 0 4px 7px #203d3940,inset 0 -1px 0 #fff}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #kd-trainer-cells button[aria-pressed=true]{background:linear-gradient(#fff,#dddaf6);box-shadow:inset 0 1px 0 #fff,0 2px 4px #50488460}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #kd-trainer-party button:not([aria-pressed=true]){background:linear-gradient(#fff,#dcebe7);border-color:#789a96;box-shadow:inset 0 1px 0 #fff,0 2px 3px #203d3930}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) #design-rail #parts label{background:linear-gradient(#fff,#e0e6f0);box-shadow:var(--am-depth-control);border-color:#aab7cc}
+body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(#publish,#quick-start #quick-add):not(#stage *){box-shadow:inset 0 1px 0 #ffffff65,inset 0 -3px 0 #104c39,0 3px 5px #17694e40}
+@media(forced-colors:active){body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]){background:Canvas}body:not(.overlay):has(> #workspace-nav):not([data-workspace=design]) :is(header,#workspace-nav,#preview,#archive-board,#inspector,#quick-start,#design-rail,#live-controls,#live-party-panel,.discovery-card,.kd-trainer-cell,.quick-mon,#kd-trainer-box,#kd-trainer-cells){box-shadow:none}}
+
+
+/* Dimensional 03: independent Studio editing surfaces; no preview or stage ancestor paint. */
+body:not(.overlay)[data-workspace=design] :is(#design-rail,#inspector){
+ background:linear-gradient(160deg,#fff 0%,#f7f9fc 65%,#e8edf6 100%);
+ border-color:#a5b2c7;box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 #d5dbe6,0 4px 12px #263a5b25;
+}
+body:not(.overlay)[data-workspace=design] #design-rail #parts label{background:linear-gradient(#fff,#e0e6f0);border-color:#aab7cc;box-shadow:inset 0 1px 0 #fff,0 2px 3px #26334e1a}
+/* The existing selected card becomes the specimen stage; no duplicate record or new state. */
+body:not(.overlay):has(> #workspace-nav) #kd-pc-grid[data-trainer-compact=true] .kd-pc-card[data-trainer-selected=true]{
+ background:linear-gradient(150deg,#fff 12%,#e8edf6 100%);border-color:#a1b0c7;
+ box-shadow:inset 0 1px 0 #fff,inset 0 -4px 0 #d2dae6,0 7px 14px -7px #253b5a75;
+}
+body:not(.overlay):has(> #workspace-nav) #kd-pc-grid[data-trainer-compact=true] .kd-pc-card[data-trainer-selected=true]>.kd-pc-art{
+ position:relative;isolation:isolate;justify-self:center;width:min(100%,116px);height:116px;
+ border:1px solid #a8b6cc;border-radius:12px;
+ background:radial-gradient(ellipse at 50% 26%,#fff 0%,transparent 70%),linear-gradient(145deg,#d6e0ef,#b6c5de);
+ box-shadow:inset 0 4px 9px #3b4c6b40,inset 0 -1px 0 #fff;
+}
+body:not(.overlay):has(> #workspace-nav) #kd-pc-grid[data-trainer-compact=true] .kd-pc-card[data-trainer-selected=true]>.kd-pc-art::before{
+ content:"";position:absolute;z-index:-1;inset:auto 13% 9% 13%;height:19%;border-radius:50%;
+ background:linear-gradient(#f5f8ff,#9aaac7);border:1px solid #a4b3ce;box-shadow:0 4px 0 #8193b2,0 7px 9px #33466a35;
+}
+body:not(.overlay):has(> #workspace-nav) #kd-pc-grid[data-trainer-compact=true] .kd-pc-card[data-trainer-selected=true]>.kd-pc-art:not(.strip) img{max-width:82%;max-height:82%;filter:drop-shadow(0 5px 3px #27375035)}
+body:not(.overlay):has(> #workspace-nav) #kd-trainer-cells .kd-trainer-cell[data-trainer-cell][aria-pressed=true]{
+ background:radial-gradient(ellipse at 50% 20%,#fff,#dcdcf7 75%);border-color:#625b9a;box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 #a7aedb,0 2px 5px #4c47724d;
+}
+body:not(.overlay):has(> #workspace-nav) #kd-trainer-box[data-moving=true] #kd-trainer-cells button{outline-color:#504884}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ body:not(.overlay):has(> #workspace-nav) #kd-trainer-cells .kd-trainer-cell[data-trainer-cell]:not([aria-pressed=true]):hover{box-shadow:inset 0 1px 0 #fff,0 2px 5px #34456335}
+}
+@media(forced-colors:active){
+ body:not(.overlay)[data-workspace=design] :is(#design-rail,#inspector),body:not(.overlay):has(> #workspace-nav) #kd-pc-grid[data-trainer-compact=true] .kd-pc-card[data-trainer-selected=true],body:not(.overlay):has(> #workspace-nav) #kd-pc-grid[data-trainer-compact=true] .kd-pc-card[data-trainer-selected=true]>.kd-pc-art{background:Canvas;box-shadow:none;border-color:ButtonText}
+ body:not(.overlay):has(> #workspace-nav) #kd-pc-grid[data-trainer-compact=true] .kd-pc-card[data-trainer-selected=true]>.kd-pc-art::before{display:none}
+}
+
+/* Private Link receipt media remains outside the Program/overlay stage. */
+#kd-link-receipt .kd-link-motion-preview{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);align-items:start;justify-content:stretch}#kd-link-receipt .kd-link-motion-preview video{display:block;width:min(100%,320px);max-height:240px;object-fit:contain;background:#101715;border-radius:8px}#kd-link-receipt .kd-link-motion-preview button{min-height:44px;text-align:left;white-space:normal}#kd-link-receipt .kd-link-motion-preview p{margin:0;overflow-wrap:anywhere}
+
+/* Preserve the PR #40 Lite studio identity without loading a marketing stylesheet outside /lite/. */
+.gkl-lite-studio-home:focus-visible{outline:3px solid #218f53;outline-offset:3px}.gkl-lite-studio-home{display:inline-flex;align-items:center;justify-content:center;flex:0 0 52px;width:52px;height:52px}.gkl-lite-studio-home img{display:block;width:52px;height:52px;object-fit:contain}

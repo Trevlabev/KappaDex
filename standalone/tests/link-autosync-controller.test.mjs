@@ -3,7 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {mountRejuvPanel} from '../public/rejuv-panel.mjs';
+import {mountRejuvPanel,observedTransferPreviewKind} from '../public/rejuv-panel.mjs';
 import {observeRejuvSave} from '../public/rejuv-link.mjs';
 import {defaults,cleanState,projectFingerprint} from '../public/model.mjs';
 import {persistRejuvDraft} from '../public/rejuv-intelligence.mjs';
@@ -17,8 +17,11 @@ class Element {
  append(...children){for(const c of children){if(this.tag==='select'&&this.children.length===0)this.value=c.value;this.children.push(c)}}
  replaceChildren(...children){this.children=[];this.append(...children)}
  addEventListener(k,f){this.listeners[k]=f}
+ removeAttribute(k){delete this[k]}
+ pause(){this.paused=true}
+ load(){}
 }
-async function harness(t,{native=true,ack='acknowledged'}={}){
+async function harness(t,{native=true,ack='acknowledged',readPrivateMotion=null}={}){
  const ids=new Map(),timers=new Map(),events=[];let i=0,chosen=first,mod=1,transform=o=>o,failWrite=false,failReady=false,readStatus=null,ackStatus=ack,ackWait=null,acceptedDigest=null,seq=0,stopCount=0,previewWait=null,workerCount=0,previewTicket=null;
  const globals={document:globalThis.document,window:globalThis.window,confirm:globalThis.confirm,showOpenFilePicker:globalThis.showOpenFilePicker,Worker:globalThis.Worker,setInterval:globalThis.setInterval,clearInterval:globalThis.clearInterval,localStorage:globalThis.localStorage};
  t.after(()=>{for(const [k,v] of Object.entries(globals)){if(v===undefined)delete globalThis[k];else globalThis[k]=v}});
@@ -30,7 +33,7 @@ async function harness(t,{native=true,ack='acknowledged'}={}){
  const store={rawDraft:()=>raw,saveDraft:r=>{events.push('persist');if(failWrite)throw Error('synthetic storage failure');raw=JSON.stringify(r)},recoveryBlocked:()=>false};
  const tx=createLinkDraftTransaction({store,readContext:()=>({draft,live,base:revision,revision,baseFingerprint:fingerprint,liveFingerprint:fingerprint,pendingCatchIds:[]}),canWrite:()=>!failReady,plan:(_s,next)=>({next}),persist:persistRejuvDraft,install:r=>{events.push('install');draft=r.draft}});
  const adapter={select:async()=>({status:'selected'}),preview:async hex=>{events.push('preview');if(previewWait)await previewWait;if(readStatus)return {status:readStatus};const digest=String(mod);if(digest===acceptedDigest)return {status:'unchanged'};previewTicket=crypto.randomUUID();const o=await observeRejuvSave(chosen,Uint8Array.from(hex.match(/../g),x=>parseInt(x,16)));return {status:'preview',digest,ticket:previewTicket,observation:transform(o)}},acknowledge:async ticket=>{assert.equal(ticket,previewTicket);events.push('ack');if(ackWait)await ackWait;if(ackStatus==='acknowledged')acceptedDigest=String(mod);return {status:ackStatus}},stop:async()=>{events.push('stop');stopCount++;return {status:'stopped'}}};
- const panel=mountRejuvPanel({root:new Element('root',ids),nativeLink:native?adapter:null,getDraft:()=>draft,canWrite:()=>!failReady,getReviewContext:()=>tx.getContext(),onBootstrap:(next,{expectedContext}={})=>tx.commitDraft(next,{expectedContext})});
+ const panel=mountRejuvPanel({root:new Element('root',ids),nativeLink:native?adapter:null,readPrivateMotion,getDraft:()=>draft,canWrite:()=>!failReady,getReviewContext:()=>tx.getContext(),onBootstrap:(next,{expectedContext}={})=>tx.commitDraft(next,{expectedContext})});
  const el=id=>ids.get('kd-link-'+id);const wait=async pred=>{for(let n=0;n<200;n++){if(pred())return;await new Promise(r=>setTimeout(r,10))}throw Error('timeout: '+el('status').textContent)};
  const start=async()=>{if(native){el('native-watch').onclick();await wait(()=>timers.size>0)}else await el('watch').onclick();await wait(()=>el('status').textContent.includes('Observed save'))};
  const tick=async()=>{const before=events.length;for(const f of [...timers.values()])f();if(native)await wait(()=>events.length>before);await new Promise(r=>setTimeout(r,native?40:430));};
@@ -50,3 +53,35 @@ test('native unsafe read disarms, transient unstable does not write',async t=>{c
 test('native stop during ACK preserves stopped status and committed private state',async t=>{const h=await harness(t);await h.start();await h.apply();h.arm();h.events.length=0;let release;h.ackWait=new Promise(r=>release=r);h.change();await h.tick();assert.ok(h.events.includes('ack'));h.el('stop').onclick();release();await new Promise(r=>setTimeout(r,40));assert.match(h.el('status').textContent,/Watching stopped/);assert.equal(h.el('auto').checked,false);assert.equal(h.el('auto').disabled,true);assert.equal(h.state().party[0].level,'6');h.privateOnly()});
 test('browser opt-in uses same guarded private commit; Stop is reachable',async t=>{const h=await harness(t,{native:false});await h.start();assert.equal(h.el('stop').disabled,false);await h.apply();h.arm();h.events.length=0;h.change();await h.tick();assert.deepEqual(h.events,['persist','install']);assert.equal(h.state().party[0].level,'6');assert.equal(h.state().linkEvidence.history.length,2);h.el('stop').onclick();assert.equal(h.el('auto').checked,false);assert.equal(h.el('auto').disabled,true);assert.equal(h.timers.size,0);h.privateOnly()});
 test('browser unsupported saved version disarms without changing accepted draft',async t=>{const h=await harness(t,{native:false});await h.start();await h.apply();h.arm();const before=h.state();h.events.length=0;h.change(wrong);await h.tick();assert.equal(h.el('auto').checked,false);assert.match(h.el('status').textContent,/Unverified save version/);assert.deepEqual(h.state(),before);assert.deepEqual(h.events,[]);h.privateOnly()});
+test('private receipt follows commit and records same-box cell changes',async t=>{
+ const h=await harness(t);await h.start();await h.apply();h.arm();
+ const receipt=h.el('receipt');assert.equal(receipt.children.length,0);
+ const before=h.state(),id=before.pc[0].instanceId,slot=before.pcBoxes.cells[id],target=(slot+1)%30;
+ h.change(advanced,o=>{o.storage[0].slot=target;return o});await h.tick();
+ const s=h.state(),e=s.adventureEvents.findLast(x=>x.pokemonId===id);
+ assert.equal(s.pcBoxes.cells[id],target,h.el('status').textContent);
+ assert.ok(e.previousPlacement.endsWith('slot '+(slot+1)));
+ assert.ok(e.observedPlacement.endsWith('slot '+(target+1)));
+ assert.match(receipt.children[0].textContent,/Private save/);
+ await h.el('stop').onclick();assert.equal(receipt.children.length,0);h.privateOnly();
+});
+
+test('receipt motion classification never infers captures, evolution, or same-region swaps',()=>{
+ const e={kind:'link-observed',pokemonId:'individual',previousName:'Fixture',previousPlacement:'Party 1',observedPlacement:'Box 50 · slot 30'};
+ assert.equal(observedTransferPreviewKind(e),'deposited');assert.equal(observedTransferPreviewKind({...e,previousPlacement:e.observedPlacement,observedPlacement:e.previousPlacement}),'withdrawn');
+ for(const variant of [{previousName:''},{kind:'caught'},{previousPlacement:'Archived record'},{previousPlacement:'Party 7'},{observedPlacement:'Box 51 · slot 30'},{observedPlacement:'Party 2'},{previousPlacement:'Box 1 · slot 1'}])assert.equal(observedTransferPreviewKind({...e,...variant}),null);
+});
+test('committed linked party-to-PC observation offers explicit private clip read, never a broadcast write',async t=>{
+ const calls=[];const h=await harness(t,{readPrivateMotion:async kind=>{calls.push(kind);return null}});await h.start();await h.apply();h.arm();
+ h.change(advanced,o=>{const member=o.party.shift();member.box=0;member.slot=(o.storage[0].slot+1)%30;o.storage.push(member);return o});await h.tick();
+ const receipt=h.el('receipt');const panel=receipt.children.find(x=>x.class==='kd-link-motion-preview');assert.ok(panel,h.el('status').textContent);const button=panel.children.find(x=>x.tag==='button'&&x.textContent.includes('Preview PC deposit'));assert.ok(button);assert.deepEqual(calls,[]);const state=h.state();await button.onclick();assert.deepEqual(calls,['deposited']);assert.match(panel.children[0].textContent,/No local clip installed/);assert.deepEqual(h.state(),state);h.privateOnly();
+});
+
+test('private linked transfer clip URL is revoked on Stop and stale reads cannot attach media',async t=>{
+ const clip=new Blob([Uint8Array.from([26,69,223,163,0,1,2,3])],{type:'video/webm'});let release=null,wait=false;
+ const h=await harness(t,{readPrivateMotion:async()=>wait?new Promise(r=>release=r):clip});await h.start();await h.apply();h.arm();
+ h.change(advanced,o=>{const member=o.party.shift();member.box=0;member.slot=(o.storage[0].slot+1)%30;o.storage.push(member);return o});await h.tick();
+ const panel=h.el('receipt').children.find(x=>x.class==='kd-link-motion-preview'),action=panel.children.find(x=>x.tag==='button'&&x.textContent.includes('Preview PC deposit')),player=panel.children[1];const before=h.state();
+ await action.onclick();const v=player.children[0],url=v.src;assert.equal(v.tag,'video');assert.equal(v.muted,true);assert.equal(v.controls,'');assert.equal(v.preload,'metadata');assert.equal(v.autoplay,undefined);assert.deepEqual(new Uint8Array(await (await fetch(url)).arrayBuffer()),new Uint8Array(await clip.arrayBuffer()));
+ wait=true;const pending=action.onclick();assert.equal(player.children.length,0);await assert.rejects(fetch(url));assert.equal(v.paused,true);h.el('stop').onclick();release(clip);await pending;assert.equal(player.children.length,0);assert.equal(h.el('receipt').children.length,0);assert.deepEqual(h.state(),before);h.privateOnly();
+});

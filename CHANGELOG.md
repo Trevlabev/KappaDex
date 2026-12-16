@@ -1,3 +1,7 @@
+## 2026-12-15 ET — Production Convergence Local 02 (prequalification candidate)
+
+Recovered KappaLink/PCM, Dimensional 03 and private motion importer changes; stable same-box history, private confirmed transfer previews, native PCM finite-sample signal detection, conditional create, 64 MiB decoded batch bound, no publication or new dependencies. Base 319f15a; includes exact PR #40 website changes with the Lite-only studio endorsement styles moved into existing shared CSS (no out-of-subtree stylesheet request; existing assertions retained). Recovered local evidence: 288/288 runtime and 8/8 private adapter tests, 90 shared files zero drift; full HTTP browser blocked locally. New frontend identity requires fresh hosted static/runtime/Lite/Studio qualification. No private asset media, game writes, automatic public effects, physical acceptance, public installer designation or release claim. Main remains prior rollback until exact candidate qualifies. Native GLB, live game observation and physical A/V remain open.
+
 
 ## 2026-12-15 — KD-PROMO-01 cinematic landing publication candidate
 

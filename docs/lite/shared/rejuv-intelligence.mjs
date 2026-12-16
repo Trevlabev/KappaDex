@@ -80,13 +80,13 @@ export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),bin
   if(old)used.add(old.instanceId);
   const sameArt=old&&!p.egg&&old.name===fresh.name&&old.formLabel===fresh.formLabel&&old.shiny===fresh.shiny;
   const member=cleanPokemon({...fresh,instanceId:old?.instanceId??fresh.instanceId,...(sameArt?{image:old.image,artSource:old.artSource,artFrames:old.artFrames}:{}),...(old&&!p.egg&&p.nickname==null?{nickname:old.nickname}:{}),...(old&&p.level==null&&!p.egg?{level:old.level}:{}),...(old&&!p.egg&&p.ball==null?{ball:old.ball,ballLabel:old.ballLabel}:{})});
-  const previousPlace=old?(archived.has(old.instanceId)?'Archived record':s.party.some(x=>x.instanceId===old.instanceId)?'Party '+(s.party.findIndex(x=>x.instanceId===old.instanceId)+1):'Box '+(s.pcBoxes.placements[old.instanceId]+1)):null;
+  const previousPlace=old?(archived.has(old.instanceId)?'Archived record':s.party.some(x=>x.instanceId===old.instanceId)?'Party '+(s.party.findIndex(x=>x.instanceId===old.instanceId)+1):'Box '+(s.pcBoxes.placements[old.instanceId]+1)+' · slot '+(s.pcBoxes.cells[old.instanceId]+1)):null;
   links.set(p.identity,member.instanceId);
   if(!old||JSON.stringify(old)!==JSON.stringify(member)||where!==previousPlace)events.push({id:crypto.randomUUID(),kind:'link-observed',pokemonId:member.instanceId,name:member.name,shiny:member.shiny,ball:member.ball,at,level:member.level,hp:member.hp,status:member.status,previousName:old?.name||'',previousLevel:old?.level||'',observedPlacement:where,previousPlacement:previousPlace||''});
   return member;
  };
  const party=Array.from({length:6},emptySlot);for(const p of o.party)party[p.slot]=convert(p,converted.party[p.slot],'Party '+(p.slot+1));
- const pc=o.storage.map((p,i)=>{const m=convert(p,converted.pc[i],'Box '+(p.box+1));placements[m.instanceId]=p.box;cells[m.instanceId]=p.slot;return m});
+ const pc=o.storage.map((p,i)=>{const m=convert(p,converted.pc[i],'Box '+(p.box+1)+' · slot '+(p.slot+1));placements[m.instanceId]=p.box;cells[m.instanceId]=p.slot;return m});
  if(original.some(p=>!used.has(p.instanceId)))throw Error('Existing Pokémon not observed or paired. No records removed; explicitly archive absent records or review pairing before syncing.');
  if(binding&&[...binding.links.keys()].some(id=>!links.has(id)))throw Error('Previously linked Pokémon no longer observed. No records removed.');
  const next=cleanState({...s,party,pc,pcBoxes:{names:s.pcBoxes.names,placements,cells},...(s.archivedPokemon?{archivedPokemon:s.archivedPokemon.filter(x=>!used.has(x.pokemon.instanceId))}:{}),adventureEvents:[...s.adventureEvents,...associateAdventureEvents(s,events)]});
