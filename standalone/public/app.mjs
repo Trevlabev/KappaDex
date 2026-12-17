@@ -572,21 +572,21 @@ function renderTrainerPC(state,box,visible){
  let selected=byId.has(root.dataset.trainerSelected)?root.dataset.trainerSelected:visible[0]?.instanceId||'',picked=null,dragged=null;
  function partyEndpoint(i){const p=state.party[i];return {kind:'party',slot:i,id:occupiedPokemon(p)?p.instanceId:''}}
  function pcEndpoint(i){return {kind:'pc',box,cell:i,id:positions[i]||''}}
- function updateMove(){if(token!==trainerRenderToken)return;const active=picked||dragged;trainer.dataset.moving=String(!!active);trainer.dataset.moveKind=active?.kind||'';pickPC.disabled=!!active||!selected;pickParty.disabled=!!active||!partyEndpoint(Number($('kd-pc-slot').value)).id;cancel.hidden=!active;const member=active&&(active.kind==='party'?state.party[active.slot]:byId.get(active.id));
-  moveStatus.textContent=member?'Moving '+privateSpeciesLabel(member)+' · Choose a party slot or cell. Occupied slots swap. Escape cancels.':'';
+ function updateMove(){if(token!==trainerRenderToken)return;const active=picked||dragged;trainer.dataset.moving=String(!!active);trainer.dataset.pickup=String(!!picked);trainer.dataset.moveKind=active?.kind||'';pickPC.disabled=!!active||!selected;pickParty.disabled=!!active||!partyEndpoint(Number($('kd-pc-slot').value)).id;cancel.hidden=!active;const member=active&&(active.kind==='party'?state.party[active.slot]:byId.get(active.id));
+  moveStatus.textContent=dragged?'Choose a destination. Occupied destinations exchange Pokémon. Escape cancels.':member?'Moving '+privateSpeciesLabel(member)+' · Choose a party slot or cell. Occupied slots swap. Escape cancels.':'';
   for(const b of trainer.querySelectorAll('[data-lifted]'))b.removeAttribute('data-lifted');
   if(active)(active.kind==='party'?party.children[active.slot]:cells.children[active.cell])?.setAttribute('data-lifted','true');}
  function clearMove(){picked=null;dragged=null;updateMove();}cancelTrainerMove=clearMove;
  function complete(source,target){if(token!==trainerRenderToken)return;clearMove();if(source.kind==='pc')root.dataset.trainerSelected=source.id;runTrainerTransfer(source,target);}
  function attachTarget(button,target){
   const previewDestination=()=>{
-   const source=picked||dragged;
+   const source=picked;
    if(!source||token!==trainerRenderToken)return;
    const label=e=>privateSpeciesLabel(e.kind==='party'?state.party[e.slot]:byId.get(e.id));
    const place=e=>e.kind==='party'?'Party '+(e.slot+1):'Cell '+(e.cell+1);
    moveStatus.textContent=source.id===target.id?'Holding '+label(source)+' · Choose another position':label(source)+' · '+place(source)+(target.id?' ⇄ '+label(target)+' · ':' → ')+place(target);
   };
-  button.onfocus=button.onpointerenter=button.ondragenter=previewDestination;
+  button.onfocus=button.onpointerenter=previewDestination;
   if(target.id){button.draggable=true;button.ondragstart=e=>{if(token!==trainerRenderToken||picked||!e.dataTransfer){e.preventDefault();return}dragged=target;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','KappaDex private move');updateMove();};button.ondragend=clearMove;}
   button.ondragover=e=>{if(!dragged)return;e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='move';};
   button.ondrop=e=>{if(!dragged)return;e.preventDefault();complete(dragged,target);};

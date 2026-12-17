@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Stable drag targets
+
+The interactive destination label moved the drop target in a follow-up native drag rehearsal. Keep native drag instructions stable and reserve space for keyboard and touch feedback. The focused browser rehearsal passed drag, pickup and undo after correction. Requalify the new tip.
+
 ## 2026-12-17 UTC · Trainer motion and placement
 
 Local 348 runtime passes, 7 Ruby skips. Desktop and Lite browser regressions passed. Follow-up private fixture verified party reorder, undo, reduced motion and reset after pickup styling. Synthetic encounter injected at presentation boundary verified private Play display and dismissal. 1000 synthetic PC cards loaded in 1917 ms with 1000 initial move options and 583 ms to filter on one headless system. No physical performance claim.

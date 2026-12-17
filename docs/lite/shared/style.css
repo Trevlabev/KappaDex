@@ -1779,7 +1779,7 @@ body:not(.overlay):has(> #workspace-nav) #kd-trainer-box.kd-hardware #kd-trainer
 .kd-runtime-notice [data-private-motion]{clear:both}
 .kd-runtime-notice [data-private-motion]>.kd-catch{left:50%!important;top:50%!important;transform:translate(-50%,-50%) scale(.55)!important;transform-origin:center}
 @media(max-width:510px){.kd-runtime-notice [data-private-motion]>.kd-catch{transform:translate(-50%,-50%) scale(.42)!important}}
-#kd-trainer-box[data-moving=true] #kd-trainer-move-status{display:block;min-height:32px;background:#153a37;color:#f4f1e4;border-left:4px solid #e4c977;border-radius:5px;padding:6px;overflow-wrap:anywhere}
+#kd-trainer-box[data-pickup=true][data-moving=true] #kd-trainer-move-status{display:block;height:3.6em;overflow:auto;background:#153a37;color:#f4f1e4;border-left:4px solid #e4c977;border-radius:5px;padding:6px;overflow-wrap:anywhere}
 #kd-trainer-box[data-moving=true] :is(#kd-trainer-cells,#kd-trainer-party) button[data-lifted=true]{outline:3px solid #b07415;outline-offset:-3px}
 @media(prefers-reduced-motion:no-preference){
  #kd-trainer-box button .kd-pc-art{transition:transform .14s ease-out}
