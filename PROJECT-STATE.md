@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Native Rejuvenation art and action receipts
+
+Windows Studio can crop approved local Rejuvenation front sheets and show source-level private acquisition and storage activity with session-local instance tokens, without altering or repackaging save data.
+
 ## 2026-12-17 UTC · Streaming sync and PC art refresh
 
 Streaming save sync holds disputed slots without requiring mid-stream review. On sequential observations, safe newcomers in empty slots can be retained privately while unrelated collision records stay isolated. No public effect is emitted from a partial observation. The read-only live preview uses the same freeze logic when the saved baseline is partial. PC art is refreshed when artwork preferences or the library changes.

@@ -1,10 +1,10 @@
 // Private Windows Studio setup. Do not accept a renderer-controlled path,
 // game executable, adapter bytes, transport URL, or arbitrary filename.
 const fs=require('node:fs/promises'),path=require('node:path');
-const {constants}=require('node:fs'),{createHash}=require('node:crypto');
+const {constants}=require('node:fs'),{createHash,randomUUID}=require('node:crypto');
 const VERSION='14.0.27', MAX_FRAME=2*1024*1024+129;
-const SHA='691704ce292ef8a60d849491012d4637d716b5b69fa16beb77e99882a55c4694';
-const PREVIOUS_SHA='26db80458524e1a7d71a68cf437bf3598de2ed8670017645752844ee7bc3af82';
+const SHA='636181dbe21794d80898c3fa4b123542788b85ef5da16c63ae43172b68e964ea';
+const PREVIOUS=new Set(['26db80458524e1a7d71a68cf437bf3598de2ed8670017645752844ee7bc3af82','691704ce292ef8a60d849491012d4637d716b5b69fa16beb77e99882a55c4694']);
 const opts={bigint:true},safe=constants.O_RDONLY|(constants.O_NOFOLLOW||0)|(constants.O_NONBLOCK||0);
 const sum=b=>createHash('sha256').update(b).digest('hex'),result=(status,stage)=>stage?{status,stage}:{status};
 function localPath(p){
@@ -58,7 +58,7 @@ function createLiveSetup({profile,adapter}){
   if(registry&&!canonical(registry,file))throw Error('profile directory changed');
   return registry=file;
  };
- const readRegistry=async()=>{await selectRegistry();if(!await entry(registry))return null;const r=JSON.parse((await bytes(registry,8192)).toString('utf8'));if(r.version!==VERSION||![SHA,PREVIOUS_SHA].includes(r.sha))throw Error('unsupported record');return r};
+ const readRegistry=async()=>{await selectRegistry();if(!await entry(registry))return null;const r=JSON.parse((await bytes(registry,8192)).toString('utf8'));if(r.version!==VERSION||r.sha!==SHA&&!PREVIOUS.has(r.sha))throw Error('unsupported record');return r};
  async function checked(root){
   const x=await inspected(root);await directory(x.mods);x.rootIdentity=await directory(x.root);x.spoolIdentity=await directory(x.spool);
   if(sum(await bytes(x.dest,16384))!==SHA)throw Error('changed adapter');
@@ -71,7 +71,7 @@ function createLiveSetup({profile,adapter}){
  };
  const install=async(root,{version,consent=false}={})=>{
   if(consent!==true)return result('denied');if(version!==VERSION)return result('version');if(busy)return result('busy');busy=true;
-  let x,installDone=false,spoolDone=false,stage='adapter-read';
+  let x,backup,installDone=false,spoolDone=false,stage='adapter-read';
   try{
    // Windows source checkouts may translate line endings. Only normalize CRLF,
    // then independently pin and install the exact canonical source bytes.
@@ -80,16 +80,22 @@ function createLiveSetup({profile,adapter}){
    stage='game-layout';x=await inspected(root);stage='profile';const prior=await readRegistry();
    stage='prepare-install';
    if(prior&&!canonical(await selectedDirectory(prior.root),x.root))return result('conflict');
-   const managedUpgrade=prior?.sha===PREVIOUS_SHA;
-   if(await entry(x.dest)){
-    if(!prior)return result('conflict');
-    try{active=await checked(x.root);return result('ready')}catch{return result('conflict')}
-   }
-   // An owner can move the previous mod out of Mods while the game is closed.
-   // Only an already authorized legacy folder can reuse an existing spool.
-   if((prior||await entry(x.spool))&&!managedUpgrade)return result('conflict');
+   const managedUpgrade=PREVIOUS.has(prior?.sha);
+   if(!prior&&(await entry(x.dest)||await entry(x.spool)))return result('conflict');
    if(!await entry(x.mods))await fs.mkdir(x.mods);
    await directory(x.mods);await directory(x.patch);await directory(x.root);
+   if(await entry(x.dest)){
+    if(!prior)return result('conflict');
+    const priorBytes=await bytes(x.dest,16384),oldSha=sum(priorBytes);
+    if(oldSha===SHA){try{active=await checked(x.root);return result('ready')}catch{return result('conflict')}}
+    if(!PREVIOUS.has(oldSha))return result('conflict');
+    // Explicitly authorized, byte-identified upgrade. A non-.rb backup is
+    // retained so Rejuvenation cannot execute both versions.
+    stage='back-up-adapter';backup=path.join(x.mods,'KappaLink-'+randomUUID()+'.bak');
+    if((await entry(x.dest))?.isSymbolicLink()||sum(await bytes(x.dest,16384))!==oldSha)return result('conflict');
+    await fs.rename(x.dest,backup);
+    if(sum(await bytes(backup,16384))!==oldSha)throw Error('previous adapter changed');
+   }else if((prior||await entry(x.spool))&&!managedUpgrade)return result('conflict');
    if(!await entry(x.spool)){await fs.mkdir(x.spool,{mode:0o700});spoolDone=true;}
    await directory(x.spool);
    // Exclusive file creation: never replace an existing mod, even on a race.
@@ -100,6 +106,7 @@ function createLiveSetup({profile,adapter}){
    stage='verify-install';active=await checked(x.root);return result('installed');
   }catch{
    if(installDone&&x)try{await directory(x.mods);if(sum(await bytes(x.dest,16384))===SHA)await fs.unlink(x.dest)}catch{}
+   if(backup&&x)try{await directory(x.mods);if(!await entry(x.dest)&&PREVIOUS.has(sum(await bytes(backup,16384))))await fs.copyFile(backup,x.dest,constants.COPYFILE_EXCL)}catch{}
    if(spoolDone&&x)try{await directory(x.spool);await fs.rmdir(x.spool)}catch{}
    return result(installDone?'unavailable':'unsupported',stage);
   }finally{busy=false}
@@ -114,6 +121,33 @@ function createLiveSetup({profile,adapter}){
    if(!sameObject(await directory(x.spool),x.spoolIdentity))return result('blocked');return active===x?{status:'frame',bytes:Uint8Array.from(frame)}:result('unconfigured');
   }catch{return result('blocked')}finally{reading=false}
  };
- return Object.freeze({install,resume,read,forget});
+ // Front battlers from the v14 species/form layout. Read only from the
+ // owner-selected managed installation, without loading any game code.
+ const sprite=async key=>{
+  if(!key||typeof key.species!=='string'||!/^[a-zA-Z0-9_]{1,48}$/.test(key.species)||!Number.isInteger(key.form)||key.form<0||key.form>255||typeof key.shiny!=='boolean'||Object.keys(key).length!==3)return result('unsupported');
+  if(busy)return result('waiting');
+  try{
+   const reg=await readRegistry();if(!reg)return result('unconfigured');
+   const x=await inspected(reg.root),rootId=await directory(x.root);
+   const graphics=path.join(x.root,'Graphics'),battlers=path.join(graphics,'Battlers'),species=path.join(battlers,key.species.toLowerCase());
+   for(const dir of [graphics,battlers,species]){
+    if(!await entry(dir))return result('missing');
+    await directory(dir);
+   }
+   const folderId=await directory(species),file=path.join(species,key.form+'.png');
+   if(!await entry(file))return result('missing');
+   const data=await bytes(file,1048576);
+   if(!sameObject(rootId,await directory(x.root))||!sameObject(folderId,await directory(species)))return result('blocked');
+   if(data.length<33||data.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||data.readUInt32BE(8)!==13||data.toString('ascii',12,16)!=='IHDR')return result('unsupported');
+   const w=data.readUInt32BE(16),h=data.readUInt32BE(20);
+   if(w<1||h<1||w>2048||h>2048)return result('unsupported');
+   // Rejuvenation front uses the upper half if the full sheet has back rows.
+   // Refuse an unrepresented shiny column rather than showing a normal sprite.
+   const width=w>=384?Math.floor(w/2):w,height=h>=384?Math.floor(h/2):h;
+   if(key.shiny&&width===w)return result('missing');
+   return {status:'sprite',bytes:Uint8Array.from(data),crop:{x:key.shiny?width:0,y:0,width,height}};
+  }catch{return result('blocked')}
+ };
+ return Object.freeze({install,resume,read,forget,sprite});
 }
 module.exports={createLiveSetup};

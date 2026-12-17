@@ -93,3 +93,25 @@ test('persisted transfer confirms once and supersedes provisional state',()=>{
  assert.throws(()=>s.accept({...frame,seq:3},o,updated));
  assert.equal(plan.next.adventureEvents.length,1);
 });
+
+test('native game action hooks report successful commits and distinguish colliding runtime objects only in private live decode',async t=>{
+ const dir=fs.mkdtempSync(join(tmpdir(),'kd-action-'));
+ t.after(()=>fs.rmSync(dir,{force:true,recursive:true}));
+ const path=fileURLToPath(new URL('../../adapters/rejuvenation/action-fixture.rb',import.meta.url));
+ const p=spawnSync('ruby',['--disable-gems',path],{cwd:dir,timeout:5000});
+ if(p.error?.code==='ENOENT')return t.skip('Ruby interpreter unavailable');
+ assert.equal(p.status,0,String(p.stderr));
+ const bytes=fs.readFileSync(join(dir,'action-frame.bin'));
+ const time=Number(bytes.subarray(0,bytes.indexOf(10)).toString().split(' ')[5]);
+ const frame=unpackLive(bytes,time),key=new Uint8Array(32);
+ const live=await observeRejuvSave(frame.payload,key,{runtime:true});
+ assert.deepEqual(live.runtimeActions.map(x=>x.kind),['caught','obtained','storage-move']);
+ assert.deepEqual(live.runtimeActions.at(-1).from,[0,3]);
+ assert.deepEqual(live.runtimeActions.at(-1).to,[0,9]);
+ assert.equal(live.party[0].identity,live.party[1].identity);
+ assert.notEqual(live.party[0].runtimeId,live.party[1].runtimeId);
+ assert.equal(live.party[0].runtimeId,live.runtimeActions[0].individual);
+ const saved=await observeRejuvSave(frame.payload,key);
+ assert.equal(saved.runtimeActions,undefined);
+ assert.equal(saved.party[0].runtimeId,undefined);
+});

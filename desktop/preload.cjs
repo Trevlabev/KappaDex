@@ -21,5 +21,6 @@ contextBridge.exposeInMainWorld('kdNativeLink',Object.freeze({
 if(process.platform==='win32')contextBridge.exposeInMainWorld('kdNativeLive',Object.freeze({
  install:version=>ipcRenderer.invoke('link:live-install',version),
  resume:()=>ipcRenderer.invoke('link:live-resume'),
- read:()=>ipcRenderer.invoke('link:live-read')
+ read:()=>ipcRenderer.invoke('link:live-read'),
+ sprite:key=>ipcRenderer.invoke('link:game-sprite',key)
 }));

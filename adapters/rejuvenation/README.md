@@ -1,12 +1,18 @@
 # KappaLink runtime preview · KD-LINK-02/03
 
+## Native artwork and private game actions
+
+Windows Studio reads exact front sheets from the approved installation using the Rejuvenation v14 `Graphics/Battlers/<species>/<form>.png` layout, with the right column for shiny and upper row for front. Unknown sheets or missing palettes are not guessed. The app does not copy game art into projects, archives, releases or published graphics. Local manually assigned artwork still wins.
+
+A bounded, private recent-action feed wraps the loaded game methods for a successfully placed battle capture, ordinary obtain, and successful storage move. It uses a process-local object token to distinguish Pokémon with equal save IDs. The observer never changes the Pokémon object or original save and never starts or publishes output. Those tokens do not identify ambiguous Pokémon across restarts or repair historical save identity pairs. Other UI operations, such as some drag swaps, still use observed snapshots. Live slot labels show what the game reports without rematching saved roster identities.
+
 Experimental, disabled by default. Target Rejuvenation 14.0.27. Ruby 3.3 synthetic objects exercised the adapter. A real mod loader, runtime globals, version field, map transitions, frame cost, filesystem replacement on Windows and installed Studio folder permission remain unverified. Keep ordinary save watching available.
 
 ## Windows Studio guided setup (development candidate)
 
 In a private test project pair the 14.0.27 save, then open **Adventure → Manage game connection → Set up unsaved live preview → Install KappaLink and connect**. Close Rejuvenation and select an extracted private test game folder, not the save folder. The native confirmation explains the two additions: one bundled, checksum-verified adapter in `patch/Mods`, and the new private `KappaLink` directory. It refuses a different existing mod, an already-used snapshot directory, unsupported installation layout, or linked filesystem path. Nothing edits or replaces the game’s saves, scripts, configuration or executable.
 
-**Recover a previous managed install:** close the game and move the old `patch/Mods/KappaLink.rb` outside the entire Mods directory. Keep the existing `KappaLink` folder and leave Discord Rich Presence and saves alone. Run the guided installer again from the updated Studio build, or copy in only the corrected `KappaLink.rb`. Restart the game and load the same paired save. Status waits for a fresh snapshot. Studio remembers only the user-approved game folder locally; on a later launch it resumes after pairing the correct save again. Disconnect disables automatic reconnect until explicitly reconnected. No stream is started; unsaved observations remain a private preview. The manual directory picker stays available for an existing manual installation and in Lite. Windows Studio, real game compatibility and owner machine acceptance require qualification; synthetic producer success cannot establish them.
+**Upgrade a previous managed install:** close the game and use the guided installer in the new Studio build. Only an exact older bundled adapter is moved to a uniquely named local `.bak` file. An unknown or manually modified adapter remains untouched. Leave Discord Rich Presence and saves alone. Restart the game and load the same paired save. Status waits for a fresh snapshot. Studio remembers only the user-approved game folder locally; on a later launch it resumes after pairing the correct save again. Disconnect disables automatic reconnect until explicitly reconnected. No stream is started; unsaved observations remain a private preview. The manual directory picker stays available for an existing manual installation and in Lite. Windows Studio, real game compatibility and owner machine acceptance require qualification; synthetic producer success cannot establish them.
 
 ## Install in a disposable copy
 

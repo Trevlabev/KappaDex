@@ -273,13 +273,33 @@ function showSpecies(){const s=results.find(x=>x.id===$('species').value);option
 function clearSpriteUrls(){for(const url of spriteUrls.values())URL.revokeObjectURL(url);spriteUrls.clear()}
 function artUrl(path){if(path.startsWith('public:'))return publicUrls(path)[0]||'';if(platform.desktop)return '/api/art?path='+encodeURIComponent(path);if(!browserFiles.has(path))return '';if(!spriteUrls.has(path))spriteUrls.set(path,URL.createObjectURL(browserFiles.get(path)));return spriteUrls.get(path)}
 async function localLinkedArtwork(p,signal){
- const rows=platform.desktop?(await libraryQuery(p.name,true,true,p.shiny?'Shiny':'Normal',signal)).results:
-  browserIndex?exactQuery(browserIndex,p.name,true,searchIndex):[];
- const v=exactLocalSprite(rows,p);
- if(!v)return null;
- if(!platform.desktop)return browserFiles.get(v.path);
- const r=await platform.request(artUrl(v.path),{signal,cache:'no-store'});
- return r.ok?r.blob():null;
+ // An explicitly assigned local catalog remains the first choice. The
+ // connected game's exact battler sheet is a separate private fallback.
+ try{
+  const rows=platform.desktop?(await libraryQuery(p.name,true,true,p.shiny?'Shiny':'Normal',signal)).results:
+   browserIndex?exactQuery(browserIndex,p.name,true,searchIndex):[];
+  const v=exactLocalSprite(rows,p);
+  if(v){
+   if(!platform.desktop)return browserFiles.get(v.path);
+   const r=await platform.request(artUrl(v.path),{signal,cache:'no-store'});
+   if(r.ok)return r.blob();
+  }
+ }catch{/* A catalog outage must not hide approved game artwork. */}
+ const m=/^Source form (0|[1-9]\d*)$/.exec(p.formLabel);
+ if(!platform.nativeLive?.sprite||!m||signal?.aborted)return null;
+ const r=await platform.nativeLive.sprite({species:p.name,form:Number(m[1]),shiny:p.shiny===true});
+ if(r?.status!=='sprite'||signal?.aborted||!(r.bytes instanceof Uint8Array)||r.bytes.length>1048576)return null;
+ const {x,y,width,height}=r.crop;
+ if(![x,y,width,height].every(Number.isSafeInteger)||x<0||y!==0||width<1||height<1||width>2048||height>2048)return null;
+ const bitmap=await createImageBitmap(new Blob([r.bytes],{type:'image/png'}),x,y,width,height);
+ try{
+  if(signal?.aborted)return null;
+  const size=Math.min(1,256/Math.max(width,height)),canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(width*size));canvas.height=Math.max(1,Math.round(height*size));
+  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+ }finally{bitmap.close()}
+
 }
 function refreshLinkedArtwork(){
  resetPrivateSprites();previewKey='';pcFingerprint='';party();renderPC();preview();
@@ -683,6 +703,7 @@ $('kd-export-completions').onclick=()=>downloadJson(draft.hallOfFame||[],'kappad
 $('kd-link-play-open').onclick=openLinkSetup;mountDebugExportButton($('kd-link-play-open').parentElement,'kd-play-debug-export');
 $('kd-link-archive-open').onclick=openLinkSetup;
 $('kd-link-copy-footer').onclick=()=>{const config={enabled:$('kd-link-widget-enable').checked,badges:$('kd-link-widget-badges').checked,dex:$('kd-link-widget-dex').checked,location:$('kd-link-widget-location').checked};if(config.enabled&&!config.badges&&!config.dex&&!config.location){toast('Select at least one game field.');return;}if(!confirm('Apply these game-aware footer settings to the local draft? Only selected fields will be included when graphics are published; spoiler mode hides location.'))return;draft.linkWidget=config;changed();persist();toast('Game-aware footer configured. Preview and publish separately.')};
+window.addEventListener('kd-game-artwork-ready',refreshLinkedArtwork);
 configureLocalSprites(localLinkedArtwork);try{setPrivateBasePreviews(localStorage.getItem('kd-private-base-preview-v1')==='yes')}catch{}
 desk=mountDesk({applyWorkspaceDisplay,get:()=>draft,getActiveSlot:()=>activeSlot,quickAdd,artUrl,queueCatch,previewPopup:localPopupPreview,stopPopup:stopLocalPopup,refreshStartingMedia:()=>{previewMode='draft';preview();refreshStartingMedia(stage,true)},publishNow:()=>$('publish').click(),pendingPopup:()=>pendingCatchEvents.length?{...pendingCatchEvents.at(-1),count:pendingCatchEvents.length}:null,cancelPopup:()=>{pendingCatchEvents=[];draft.catchEvent=clone(live.catchEvent);draft.catchBatch=clone(live.catchBatch);changed();persist()},commitNewAdventure:next=>{commitPrivateAdventure(next,{rosterHistory:false,resetAfterBackup:true});$('kd-rejuv-link')?.dispatchEvent(new Event('kd-link-adventure-changed'));all();clearSearch()},newAdventure:title=>{const next=defaults();next.creator=draft.creator;next.game=draft.game;next.title=title;next.scene=draft.scene;const design=exportDesign(draft);Object.assign(next,{layouts:design.layouts,layers:design.layers,theme:design.theme,decor:design.decor});return next},incrementShiny:()=>{const cleanBefore=!dirty;if(draft.shiny>=999999)return;draft.shiny++;counters();changed();publishQuick(cleanBefore);toast('Shiny counter updated; check publication status')},applyDesign:designOnly,applyDefaultDesign:()=>designOnly(defaults()),workspaceChanged:()=>{syncPCHost();if(document.body.dataset.workspace!=='live'){operatorMonitor='composition';setFocusPlay(false)}if(document.body.dataset.workspace==='design')previewMode='draft';preview();filterArchive()},mutate:fn=>{fn(draft);changed()},mutateDesign:fn=>{rememberLayout();fn(draft);changed()},replace:next=>{pendingCatchEvents=[];draft=cleanState(next);base=rev;baseFingerprint=liveFingerprint;all();clearSearch();changed();persist()},editSlot:i=>{desk.tab('party',true,'detail');party([i]);$('slot').value=String(i);$('party').querySelector('[data-slot="'+i+'"] summary')?.focus({preventScroll:true});},findSlot:i=>openPicker(i,draft.party[i].name),quickAction:runProgress,notify:toast,chooseVariant:path=>{$('variant').value=path;showVariant()}});mountRejuvPanel({nativeLink:platform.nativeLink,nativeLive:platform.nativeLive,readPrivateMotion:readMotionClip,queueReviewedTransfer:queueReviewedLinkTransfer,previewEvolution:localPopupPreview,beginAutoEvolution,publishAutoEvolution,beginAutoCatch,publishAutoCatch,root:document.getElementById('kd-link-host'),onCapture:()=>{desk.tab('party',true,'capture');$('game-capture').click()},onNewAdventure:()=>$('new-adventure').click(),onBasePreviews:enabled=>{setPrivateBasePreviews(enabled);refreshLinkedArtwork();},onStatus:(t,connection)=>{$('kd-link-connection-state').textContent=t;if(connection){$('kd-link-play-state').textContent=connection;$('kd-link-play-open').textContent=connection.startsWith('Not connected')?'Connect game':'Game connection'}},getDraft:()=>draft,canWrite:canCommitPrivateAdventure,getReviewContext:()=>privateAdventureTransaction.getContext(),onBootstrap:commitPrivateAdventure});window.addEventListener('pagehide',persist);if(platform.desktop)(await import('./obs-panel.mjs')).mountObsPanel(()=>({scene:draft.scene,layout:clone(draft.layouts[draft.scene]),published:JSON.stringify(draft.layouts[draft.scene])===JSON.stringify(live.layouts[draft.scene]),overlayUrl:platform.outputUrl(draft.scene)}),{releaseMedia:()=>{media.stop();capture.stop()}});init();
 

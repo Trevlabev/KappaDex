@@ -125,3 +125,30 @@ test('managed upgrade accepts a second path spelling for the same approved folde
  await fs.rename(actual,root);
  await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'unsupported');
 });
+
+test('private game sprite read is scoped to the approved install and exact species/form/palette',async t=>{
+ const {root,profile,adapter,setup}=await fixture(t);
+ const folder=path.join(root,'Graphics','Battlers','ogerpon');
+ await fs.mkdir(folder,{recursive:true});
+ const png=Buffer.alloc(45);Buffer.from('89504e470d0a1a0a0000000d49484452','hex').copy(png);
+ png.writeUInt32BE(384,16);png.writeUInt32BE(384,20);
+ await fs.writeFile(path.join(folder,'2.png'),png);
+ const key={species:'OGERPON',form:2,shiny:true};
+ await expectSetup(setup.sprite(key),'unconfigured');
+ await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'installed');
+ const manager=createLiveSetup({profile,adapter});
+ const art=await manager.sprite(key);
+ assert.equal(art.status,'sprite');
+ assert.deepEqual(art.crop,{x:192,y:0,width:192,height:192});
+ assert.deepEqual(Buffer.from(art.bytes),png);
+ assert.equal((await manager.sprite({...key,form:0})).status,'missing');
+ assert.equal((await manager.sprite({...key,species:'../Ogerpon'})).status,'unsupported');
+ assert.equal((await manager.sprite({...key,path:'Game.rxdata'})).status,'unsupported');
+ png.writeUInt32BE(192,16);await fs.writeFile(path.join(folder,'2.png'),png);
+ assert.equal((await manager.sprite(key)).status,'missing');
+ assert.equal((await manager.sprite({...key,shiny:false})).status,'sprite');
+ await fs.rename(folder,path.join(root,'outside'));
+ try{await fs.symlink(path.join(root,'outside'),folder,process.platform==='win32'?'junction':'dir');}
+ catch(e){if(['EACCES','EPERM'].includes(e.code))return;throw e;}
+ assert.equal((await manager.sprite({...key,shiny:false})).status,'blocked');
+});

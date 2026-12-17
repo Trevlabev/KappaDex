@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Native Rejuvenation art and action receipts
+
+Perform real Windows acceptance with a disposable Rejuvenation 14.0.27 save: restart with KappaLink upgraded, view native forms in the PC, catch to party and PC, then transfer. Keep unsupported swaps and cross-session collision identity explicit.
+
 ## 2026-12-17 UTC · Streaming sync and PC art refresh
 
 On a disposable Windows Rejuvenation copy, reproduce the held-identity report with a full PC, change an unrelated party member, save twice, and inspect PC art after enabling private previews. Confirm collision cells and publication remain unchanged. Custom forms without exact assets still use a placeholder.

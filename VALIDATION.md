@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Native Rejuvenation art and action receipts
+
+Source inspection used the owner-provided Windows game scripts and representative real front sheets read privately. Synthetic Ruby verified distinct object IDs for a duplicate source pair, failed-action suppression, successful capture/obtain/move, and no runtime metadata in saved observations. Private fixture checks selected a real normal Noivern sheet and shiny Ogerpon form 2 crop and verified reversible known-mod migration. No real game process or owner save was modified or exercised.
+
 ## 2026-12-17 UTC · Streaming sync and PC art refresh
 
 Local regression covers a 946-member source with 12 held rows and safe newcomers, duplicate frames and partial-save idempotency, deferred newcomers across gaps, read-only live preview under collision drift, and verification that the actual PC re-renders and decodes an opt-in sprite after enabling previews without changing the roster. Real owner save files were not modified or used as committed fixtures.

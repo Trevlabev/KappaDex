@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Native Rejuvenation art and action receipts
+
+Added game-folder artwork for private Party and PC previews, recognized-adapter backup and upgrade, and a private feed for confirmed game battle placement, obtain, and storage move callbacks.
+
 ## 2026-12-17 UTC · Streaming sync and PC art refresh
 
 Kept trusted updates moving during collision review, preserved private live preview for safe records on a partial baseline, and fixed the unchanged PC view not refreshing when preview preferences or artwork sources change.

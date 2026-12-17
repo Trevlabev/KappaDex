@@ -146,23 +146,31 @@ export function mountLive(parent,context,trace,native=null){
   if(active)trace('runtime.connection',{result:'disconnected'});active?.abort();active=null;stop.disabled=true;connect.disabled=setup.disabled=reconnect.disabled=false;
   view.replaceChildren();log.replaceChildren();status.textContent=message;
  }
- function show(result,o){
-  const {roster,changes,missed,aligned}=result;
-  const summary=make('p','Map '+(o.mapId??'unknown')+' · Badges '+(o.badges??'unknown')+' · PC '+roster.pc.length);
+ function show(result,o,actions=[]){
+  const {changes,missed,aligned}=result;
+  const summary=make('p','Live game slots · Map '+(o.mapId??'unknown')+' · Badges '+(o.badges??'unknown')+' · PC '+o.storage.length);
   const list=make('ol','');
-  for(const p of roster.party)list.append(make('li',p.name?
-    [p.nickname||p.name,p.shiny?'★':'',p.level?'Lv '+p.level:'',p.hp==null?'':'HP '+p.hp+'%'].filter(Boolean).join(' '):'Empty'));
+  const slots=new Map(o.party.map(p=>[p.slot,p]));
+  const name=p=>p.egg?'Egg':(p.nickname||p.species);
+  for(let i=0;i<6;i++){
+   const p=slots.get(i),hp=p&&p.hp!=null&&p.totalHp>0?Math.round(p.hp*100/p.totalHp):null;
+   list.append(make('li',p?[name(p),p.shiny?'★':'',p.level?'Lv '+p.level:'',hp===null?'':'HP '+hp+'%'].filter(Boolean).join(' '):'Empty'));
+  }
   const pc=make('details',''),open=view.querySelector('details')?.open;
   pc.open=!!open;pc.append(make('summary','View PC positions'));
   const populate=()=>{
    if(!pc.open||pc.childElementCount>1)return;
-   const lines=roster.pc.map(p=>(roster.pcBoxes.placements[p.instanceId]+1)+' / '+(roster.pcBoxes.cells[p.instanceId]+1)+' · '+(p.nickname||p.name));
+   const lines=o.storage.map(p=>(p.box+1)+' / '+(p.slot+1)+' · '+name(p));
    const text=make('p',lines.join('\n'));text.style.whiteSpace='pre-line';pc.append(text);
   };
   pc.ontoggle=populate;populate();
   view.replaceChildren(summary,list,pc);
   if(missed)log.replaceChildren(make('li','Skipped '+missed+' snapshots. Baseline refreshed.'));
   for(const event of changes.slice(-12))log.prepend(make('li',[event.name,event.kind].filter(Boolean).join(' · ')));
+  const label={caught:'Caught',snagged:'Snagged','battle-stored':'Stored after battle',obtained:'Obtained','storage-move':'Moved'};
+  const place=([box,slot])=>box<0?'Party '+(slot+1):'Box '+(box+1)+' / '+(slot+1);
+  for(const action of actions)log.prepend(make('li',label[action.kind]+' '+action.species+' · '+(action.from?place(action.from)+' → ':'')+place(action.to)+' · Game event'));
+
   while(log.childElementCount>12)log.lastChild.remove();
   const message='Receiving · '+(result.held?result.held+' protected records excluded · ':'')+(result.limited?'Safe private preview · disputed slots unchanged':aligned?'Tracked fields match save':'Provisional · '+result.baselineChanges.length+' differences from save')+' · Last 12 differences';
   if(status.textContent!==message)status.textContent=message;
@@ -185,7 +193,7 @@ export function mountLive(parent,context,trace,native=null){
     const messages={unsupported:'This game folder or Studio build does not support automatic setup.',conflict:'An existing adapter or folder was left unchanged. Use Connect live folder for a manual installation.',cancelled:'Installation canceled. No changes were requested.',version:'Pair a supported Rejuvenation 14.0.27 save.',busy:'Finish the active Program operation before installing.',unconfigured:'No saved setup. Choose Install KappaLink and connect.'};
     return clear(messages[r?.status]||'Could not open KappaLink setup.');
    }
-   pref(true);status.textContent='KappaLink ready. Start or restart Rejuvenation, load the paired adventure, and enter a map.';
+   pref(true);window.dispatchEvent(new Event('kd-game-artwork-ready'));status.textContent='KappaLink ready. Start or restart Rejuvenation, load the paired adventure, and enter a map.';
    receive(controller,async()=>{
     const q=await native.read();if(q?.status==='frame'&&q.bytes instanceof Uint8Array)return q.bytes;
     if(q?.status==='blocked')throw Error('Unsafe snapshot. Reconnect the game.');
@@ -211,7 +219,7 @@ export function mountLive(parent,context,trace,native=null){
  function receive(controller,read,nativeSource){
   const {signal}=controller;
   trace('runtime.connection',{result:'connected'});const session=liveSession();
-  let last=null,expiry;
+  let last=null,expiry,actionSession=null,actionCursor=0;
   signal.addEventListener('abort',()=>{clearTimeout(expiry);session.reset()},{once:true});
   const unavailable=()=>{if(!status.textContent.startsWith('No fresh'))trace('runtime.connection',{result:'waiting'});
    view.replaceChildren();log.replaceChildren();
@@ -235,7 +243,10 @@ export function mountLive(parent,context,trace,native=null){
     last={session:frame.session,seq:frame.seq,saved:current.saved};
     clearTimeout(expiry);
     expiry=setTimeout(unavailable,Math.max(0,frame.time+liveAdapter.ttl-Date.now()));
-    trace('runtime.heartbeat',{result:'ok',received:frame.seq,dropped:result.missed,stored:o.storage.length,party:o.party.length});show(result,o);
+    if(actionSession!==frame.session){actionSession=frame.session;actionCursor=0;}
+   const actions=(o.runtimeActions||[]).filter(x=>x.id>actionCursor&&x.time<=frame.time+250&&frame.time-x.time<=30000);
+   if(o.runtimeActions?.length)actionCursor=Math.max(actionCursor,o.runtimeActions.at(-1).id);
+   trace('runtime.heartbeat',{result:'ok',received:frame.seq,dropped:result.missed,stored:o.storage.length,party:o.party.length});show(result,o,actions);
    }catch(e){
     if(signal.aborted)return;
     if(e.name==='NotFoundError'||e.name==='NotReadableError'||e.message==='Expired heartbeat')unavailable();

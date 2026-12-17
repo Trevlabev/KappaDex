@@ -1,5 +1,5 @@
 // Standalone Windows shell; all content remains the canonical local server.
-const {app,BrowserWindow,session,desktopCapturer,dialog,shell,ipcMain,Menu}=require('electron');
+const {app,BrowserWindow,session,desktopCapturer,dialog,shell,ipcMain,Menu,nativeImage}=require('electron');
 const {spawn}=require('node:child_process');const http=require('node:http');
 const fs=require('node:fs');const fsp=require('node:fs/promises');const path=require('node:path');const {pathToFileURL}=require('node:url');const os=require('node:os');const {randomUUID}=require('node:crypto');
 const {getEncoder}=require('./encoder.cjs');
@@ -9,7 +9,7 @@ const {createNativeOutput,recoverRecording,verifyRecording,verifyAudibleRecordin
 const prepareEncoder=process.argv.includes('--prepare-encoder'),dev=process.argv.includes('--dev'),startupTest=process.argv.includes('--startup-test'),test=startupTest||process.argv.includes('--self-test'),port=test?4298:dev?4181:4180,origin='http://127.0.0.1:'+port;
 const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
 let server,main,quitting=false,sessionDir,active=null,starting=false,exitCode=0,serverLog='',preparedEncoder=null,encoderPreparationError='',encoderTask=null,encoderPhase='idle',encoderPercent=0,lastRecording=null;
-let syntheticLinkFile=null; // Only assigned inside the existing isolated self-test.
+let syntheticLinkFile=null,syntheticGameArt=null; // Only assigned inside the existing isolated self-test.
 const nativeLink=createNativeObservationBridge({origin,getEditor:()=>main?.webContents,chooseFile:async()=>{if(test&&syntheticLinkFile)return syntheticLinkFile;const selected=await dialog.showOpenDialog(main,{title:'Choose an active Rejuvenation save (read only)',defaultPath:fs.existsSync(path.join(os.homedir(),'Saved Games','Rejuv'))?path.join(os.homedir(),'Saved Games','Rejuv'):undefined,properties:['openFile'],filters:[{name:'Supported game save',extensions:['rxdata','dat','bin']}]});return selected.canceled||selected.filePaths.length!==1?null:selected.filePaths[0]}});
 for(const method of ['select','preview','acknowledge','stop'])ipcMain.handle('link:'+method,(event,...args)=>nativeLink[method](event,...args));
 const testTrace=[];const trace=message=>{if(!test)return;testTrace.push(message);try{const marker=process.env.KAPPADEX_STUDIO_TEST_MARKER;if(marker)fs.appendFileSync(marker+'.trace',message+'\n')}catch{}};
@@ -37,7 +37,7 @@ async function startServer(){
  const env={...process.env,ELECTRON_RUN_AS_NODE:'1',PORT:String(port),KAPPADEX_INSTANCE:instance};
  if(test){const marker=process.env.KAPPADEX_STUDIO_TEST_MARKER;const parent=marker?path.dirname(path.resolve(marker)):os.tmpdir();sessionDir=await fsp.mkdtemp(path.join(parent,'kd-studio-test-'));env.KAPPADEX_DATA_DIR=sessionDir;env.KAPPADEX_LIBRARY_DIR=path.join(sessionDir,'test-library');
  const catalog={schema:1,species:[],sprites:[]};
- for(const [id,png] of [['synthetic','iVBORw0KGgoAAAANSUhEUgAAABEAAAARCAYAAAA7bUf6AAAAJUlEQVR4nGM4wRX1X2TBr/+U0AyUGgCiGUZdMuqSUZeMuiTqPwAwvLvKQYyllQAAAABJRU5ErkJggg=='],['synthetic_pc','iVBORw0KGgoAAAANSUhEUgAAABMAAAATCAYAAAByUDbMAAAAJ0lEQVR4nGM4wRX1X2TBr//UoBmoZRCIZhh12ajLRl026rJRl2HSAKxLajn2HYfnAAAAAElFTkSuQmCC']]){
+ for(const [id,png] of [['synthetic','iVBORw0KGgoAAAANSUhEUgAAABEAAAARCAYAAAA7bUf6AAAAJUlEQVR4nGM4wRX1X2TBr/+U0AyUGgCiGUZdMuqSUZeMuiTqPwAwvLvKQYyllQAAAABJRU5ErkJggg==']]){
   const rel='library/battle/'+id+'/0/front-normal.png',file=path.join(env.KAPPADEX_LIBRARY_DIR,rel);
   await fsp.mkdir(path.dirname(file),{recursive:true});await fsp.writeFile(file,Buffer.from(png,'base64'));
   catalog.species.push({id,display_name:id.toUpperCase()});
@@ -94,7 +94,7 @@ ipcMain.handle('link:live-install',async(event,version)=>{
  try{
   const chosen=await dialog.showOpenDialog(main,{title:'Select a private copy of the Rejuvenation 14.0.27 game folder',properties:['openDirectory']});
   if(chosen.canceled||chosen.filePaths.length!==1)return {status:'cancelled'};
-  const answer=await dialog.showMessageBox(main,{type:'question',title:'Install local KappaLink adapter?',message:'Install the bundled KappaLink adapter into this game folder?',detail:'Close Rejuvenation before continuing. This adds one mod and a private snapshot folder. If updating an existing KappaLink install, first move the old KappaLink.rb out of patch/Mods and leave the KappaLink folder in place. No original scripts or saves will be replaced. Use a private test copy outside cloud-sync folders. Restart the game after installation.',buttons:['Cancel','Install KappaLink'],defaultId:0,cancelId:0,noLink:true});
+  const answer=await dialog.showMessageBox(main,{type:'question',title:'Install local KappaLink adapter?',message:'Install the bundled KappaLink adapter into this game folder?',detail:'Close Rejuvenation before continuing. This adds one mod and a private snapshot folder and lets Studio read exact front sprites from this game folder for private previews. Studio backs up its older verified adapter here before updating it. Other mods, original scripts and saves will not be changed. Use a private test copy outside cloud-sync folders. Restart the game after installation.',buttons:['Cancel','Install KappaLink'],defaultId:0,cancelId:0,noLink:true});
   if(answer.response!==1)return {status:'cancelled'};
   requireEditor(event);
   if(starting||active)return {status:'busy'};
@@ -103,6 +103,12 @@ ipcMain.handle('link:live-install',async(event,version)=>{
 });
 ipcMain.handle('link:live-resume',event=>{
  requireEditor(event);return process.platform==='win32'&&!test&&!dev?liveManager().resume():{status:'unsupported'};
+});
+ipcMain.handle('link:game-sprite',async(event,key)=>{
+ requireEditor(event);
+ if(process.platform!=='win32'||dev||(test&&!syntheticGameArt))return {status:'unsupported'};
+ const result=await (syntheticGameArt||liveManager()).sprite(key);
+ try{requireEditor(event);return result}catch{return {status:'blocked'}}
 });
 ipcMain.handle('link:live-read',event=>{
  requireEditor(event);return liveSetup?.read()??{status:'unconfigured'};
@@ -240,6 +246,11 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     if((await probe.install(probeRoot,{version:'14.0.27',consent:true})).status!=='installed')throw Error('Packaged KappaLink setup assets missing or invalid');
     const now=Date.now(),marker=Buffer.from('KDL1 rejuv14 roster,map,badges '+now+'-1 1 '+now+' '+nextFixture.length+'\n');
     const snap=Buffer.concat([marker,nextFixture]);await fsp.writeFile(path.join(probeRoot,'KappaLink','live.kdl'),snap);
+    const battlers=path.join(probeRoot,'Graphics','Battlers','synthetic_pc');
+    await fsp.mkdir(battlers,{recursive:true});
+    const sheet=nativeImage.createFromBitmap(Buffer.alloc(384*384*4,220),{width:384,height:384});
+    await fsp.writeFile(path.join(battlers,'0.png'),sheet.toPNG());
+    syntheticGameArt=probe;
     const connected=createLiveSetup({profile:probeProfile,adapter:path.join(root,'adapters','rejuvenation','KappaLink.rb')});
     if((await connected.resume()).status!=='ready')throw Error('Packaged KappaLink setup did not remember the test root');
     const got=await connected.read();if(got.status!=='frame'||!Buffer.from(got.bytes).equals(snap))throw Error('Packaged KappaLink reader did not reconnect');
@@ -270,8 +281,8 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     await waitMain("document.body.dataset.workspace==='archive'&&document.querySelector('#kd-trainer-view')?.getBoundingClientRect().width>0",'Adventure PC controls unavailable');
     await mainEval("(()=>{const box=document.querySelector('#kd-pc-box'),view=document.querySelector('#kd-trainer-view');if(box.value!=='0'){box.value='0';box.dispatchEvent(new Event('change',{bubbles:true}));}if(document.querySelector('#kd-trainer-box').hidden&&!view.disabled)view.click();return true})()");
     await waitMain("!document.querySelector('#kd-trainer-box')?.hidden&&document.querySelector('#kd-trainer-cells [data-trainer-position=\"0\"]')?.getAttribute('aria-label')?.includes('PC_NICK_NAME')",'Synthetic visual PC cell unavailable');
-    await checkArt('#kd-trainer-cells [data-trainer-position="0"] .kd-pc-art img',19);
-    result.automaticSpritesVerified=true;trace('Automatic party and PC image decode and visibility verified');
+    await checkArt('#kd-trainer-cells [data-trainer-position="0"] .kd-pc-art img',192);
+    result.automaticSpritesVerified=true;trace('Visible party image and PC game-folder front crop decoded, both with nicknames');
     if(await mainEval("JSON.parse(localStorage.getItem('kappadex-draft-v1'))?.draft?.linkEvidence?.history?.length")!==2)throw Error('Native Link history was not retained');
     result.frontendBuild=await mainEval("import('/diagnostics.mjs').then(m=>m.FRONTEND_BUILD)");const packagedBuild=(await import(pathToFileURL(path.join(root,'standalone','public','diagnostics.mjs')).href)).FRONTEND_BUILD;if(!packagedBuild||result.frontendBuild!==packagedBuild)throw Error('Served frontend does not match packaged frontend');result.nativeLinkVerified=true;trace('Native Link private import, acknowledgement, unchanged read, publication isolation and reload verified');
    }finally{nativeLink.dispose();syntheticLinkFile=null}

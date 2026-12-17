@@ -68,32 +68,32 @@ const scalar=v=>typeof v==='string'?v.slice(0,256):typeof v==='boolean'?v:typeof
 const integer=v=>Number.isSafeInteger(v)?v:null;
 const numericArray=v=>Array.isArray(v)?v.slice(0,6).map(integer):null;
 function shiny(p){const flag=get(p,'@shinyflag');if(typeof flag==='boolean')return flag;const a=get(p,'@personalID'),b=get(p,'@trainerID');if(![a,b].every(v=>typeof v==='bigint'||Number.isSafeInteger(v)))return null;const x=BigInt.asUintN(32,BigInt(bounded(a))^BigInt(bounded(b)));return Number((x&65535n)^(x>>16n))<656;}
-function pokemon(p,slot,box=null,identify=null){
+function pokemon(p,slot,box=null,identify=null,runtime=false){
   if(!(p?.iv instanceof Map))throw Error('Unsupported Pokémon record');
-  const g=k=>get(p,'@'+k);const egg=integer(g('eggsteps'));const placement={slot,box};const identity=identify?.(g('personalID'),g('trainerID'))??null;if(identify)placement.identity=identity;
+  const g=k=>get(p,'@'+k);const egg=integer(g('eggsteps'));const placement={slot,box};const identity=identify?.(g('personalID'),g('trainerID'))??null;if(identify)placement.identity=identity;const instance=runtime?integer(g('kdRuntime')):null;if(instance>0)placement.runtimeId=instance;
   if(egg>0)return {...placement,egg:true,eggSteps:egg,species:'EGG'};
   const species=scalar(g('species'));if(typeof species!=='string'||!species)throw Error('Missing species');
   return {...placement,egg:false,species,form:scalar(g('form')),nickname:scalar(g('name')),level:integer(g('level')),shiny:shiny(p),ball:scalar(g('ballused')),nature:scalar(g('nature')),ability:scalar(g('ability')),item:scalar(g('item')),status:scalar(g('status')),hp:integer(g('hp')),totalHp:integer(g('totalhp')),iv:numericArray(g('iv')),ev:numericArray(g('ev')),stats:['totalhp','attack','defense','spatk','spdef','speed'].map(k=>integer(g(k))),moves:array(g('moves')).slice(0,4).map(m=>({id:scalar(get(m,'@move')),pp:integer(get(m,'@pp'))})),obtainMap:scalar(g('obtainMap')),obtainLevel:integer(g('obtainLevel'))};
 }
-function extractSnapshot(bytes,identify=null){
+function extractSnapshot(bytes,identify=null,runtime=false){
   const d=decodeRejuvMarshal(bytes)[0];if(!(d instanceof Map))throw Error('Unsupported save root');
   const trainer=d.get('Trainer'),storage=d.get('PokemonStorage');
   const version=scalar(get(d.get('system'),'@game_version'));
   if(!supportedRejuvVersion(version))throw Error('Unverified save version; supported: 14.0.20, 14.0.24 and 14.0.27');
   const party=get(trainer,'@party'),boxes=get(storage,'@boxes');
   if(!Array.isArray(party)||party.length>6||!Array.isArray(boxes)||boxes.length>100)throw Error('Unsupported party/storage shape');
-  const stored=[];boxes.forEach((b,bi)=>{const mons=get(b,'@pokemon');if(!Array.isArray(mons)||mons.length>100)throw Error('Unsupported box shape');mons.forEach((p,si)=>{if(p!==null)stored.push(pokemon(p,si,bi,identify))})});
+  const stored=[];boxes.forEach((b,bi)=>{const mons=get(b,'@pokemon');if(!Array.isArray(mons)||mons.length>100)throw Error('Unsupported box shape');mons.forEach((p,si)=>{if(p!==null)stored.push(pokemon(p,si,bi,identify,runtime))})});
   const dexData=get(get(trainer,'@pokedex'),'@dexList'),badgeData=get(trainer,'@badges');const dex=[];for(const [species,e] of fields(dexData)){const forms=[];for(const [name,v] of fields(get(e,'@forms'))){const seen=get(v,'seen')===true,owned=integer(get(v,'owned'))??0;if(seen||owned>0)forms.push({name:scalar(name),seen,owned:Math.max(0,owned),shiny:get(v,'shiny')===true})}if(forms.length)dex.push({species:scalar(species),forms});}
-  const result={schema:'kappadex.rejuv-observation.v1',version,confidence:['14.0.24','14.0.27'].includes(version)?'sample-validated':'unverified-fixture-only',saveCount:integer(get(d.get('system'),'@save_count')),mapId:integer(d.get('map_id')),badges:Array.isArray(badgeData)&&badgeData.every(x=>typeof x==='boolean')?badgeData.filter(x=>x===true).length:null,dexAvailable:dexData instanceof Map||dexData?.iv instanceof Map,party:party.flatMap((p,i)=>p===null?[]:[pokemon(p,i,null,identify)]),storage:stored,dex};
+  const result={schema:'kappadex.rejuv-observation.v1',version,confidence:['14.0.24','14.0.27'].includes(version)?'sample-validated':'unverified-fixture-only',saveCount:integer(get(d.get('system'),'@save_count')),mapId:integer(d.get('map_id')),badges:Array.isArray(badgeData)&&badgeData.every(x=>typeof x==='boolean')?badgeData.filter(x=>x===true).length:null,dexAvailable:dexData instanceof Map||dexData?.iv instanceof Map,party:party.flatMap((p,i)=>p===null?[]:[pokemon(p,i,null,identify,runtime)]),storage:stored,dex};
   if(identify)result.trainerIdentity=identify(get(trainer,'@id'),get(trainer,'@secretID')??0);
   return result;
 }
 export function extractRejuvSnapshot(bytes){return extractSnapshot(bytes)}
 // Per-session HMAC identifiers; raw IDs never leave the decoder, and tokens are never persisted.
-export async function observeRejuvSave(bytes,key){
+export async function observeRejuvSave(bytes,key,{runtime=false}={}){
   if(!(key instanceof Uint8Array)||key.length!==32)throw Error('Invalid session key');
   const identities=[];const identify=(a,b)=>{if(![a,b].every(v=>typeof v==='bigint'||Number.isSafeInteger(v)))return null;const i=identities.length;identities.push(`${bounded(a)}:${bounded(b)}`);return i};
-  const observation=extractSnapshot(bytes,identify);
+  const observation=extractSnapshot(bytes,identify,runtime);
   const hmac=await crypto.subtle.importKey('raw',key,{name:'HMAC',hash:'SHA-256'},false,['sign']);
   const tokens=new Map();
   async function token(i,domain){if(i===null)return null;const v=domain+':'+identities[i];if(!tokens.has(v))tokens.set(v,Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',hmac,new TextEncoder().encode(v))),x=>x.toString(16).padStart(2,'0')).join(''));return tokens.get(v)}
@@ -101,6 +101,22 @@ export async function observeRejuvSave(bytes,key){
   observation.trainerIdentity=await token(observation.trainerIdentity,'trainer');
   // Decode again is unnecessary for identity but keeps the original extraction contract separate.
   const root=decodeRejuvMarshal(bytes)[0],trainer=root.get('Trainer'),global=root.get('PokemonGlobal');
+  if(runtime){
+   const rows=root.get('KappaLinkActions');
+   const allowed=new Set(['caught','snagged','battle-stored','obtained','storage-move']);
+   const slot=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isSafeInteger)&&a[0]>=-1&&a[0]<50&&a[1]>=0&&a[1]<(a[0]===-1?6:30);
+   if(Array.isArray(rows)&&rows.length<=32){
+    const events=[];let last=0;
+    for(const row of rows){
+     if(!Array.isArray(row)||row.length!==7)continue;
+     const [id,rawTime,kind,species,individual,from,to]=row;
+     const time=typeof rawTime==='bigint'&&rawTime>=0n&&rawTime<=BigInt(Number.MAX_SAFE_INTEGER)?Number(rawTime):rawTime;
+     if(!Number.isSafeInteger(id)||id<=last||!Number.isSafeInteger(time)||time<0||!allowed.has(kind)||typeof species!=='string'||!/^([A-Za-z0-9_]{1,48})$/.test(species)||!Number.isSafeInteger(individual)||individual<1||(from!==null&&!slot(from))||!slot(to))continue;
+     last=id;events.push({id,time,kind,species,individual,from,to});
+    }
+    observation.runtimeActions=events;
+   }
+  }
   const quests=get(global,'@quests');
   const questRows=k=>array(get(quests,k)).map(q=>({id:scalar(get(q,'@id')),stage:integer(get(q,'@stage')),location:scalar(get(q,'@location'))}));
   observation.progress={questsActiveAvailable:Array.isArray(get(quests,'@active_quests')),questsCompletedAvailable:Array.isArray(get(quests,'@completed_quests')),playFrames:integer(root.get('playtime')),steps:integer(get(global,'@stepcount')),bag:Array.from(fields(get(root.get('PokemonBag'),'@contents')),([id,count])=>({id:scalar(id),count:integer(count)})).filter(x=>typeof x.id==='string'&&x.count>0),questsActive:questRows('@active_quests'),questsCompleted:questRows('@completed_quests'),achievements:Array.from(fields(get(trainer,'@achievements')),([id,row])=>({id:scalar(id),progress:integer(get(row,'progress'))})).filter(x=>x.progress!==null),boxNames:array(get(root.get('PokemonStorage'),'@boxes')).map(b=>scalar(get(b,'@name')))};

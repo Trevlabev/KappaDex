@@ -31,15 +31,94 @@ module KappaLink14
   end
   def self.members(list,limit)
     raise RangeError unless list.is_a?(Array) && list.size <= limit
-    list.map { |p| p.nil? ? nil : copy(p,FIELDS) }
+    list.map do |p|
+      next nil if p.nil?
+      row = copy(p,FIELDS)
+      put(row,'kdRuntime',runtime_id(p))
+      row
+    end
+  end
+  def self.runtime_state
+    unless @runtime_trainer.equal?($Trainer)
+      @runtime_trainer = $Trainer
+      @objects = ObjectSpace::WeakMap.new
+      @object_seq = @event_seq = @sent_action = 0
+      @events = []
+    end
+  end
+  def self.runtime_id(pokemon)
+    runtime_state
+    @objects[pokemon] ||= (@object_seq += 1)
+  end
+  def self.place(pokemon)
+    return nil unless pokemon && $Trainer && $PokemonStorage
+    party = read($Trainer,'party')
+    slot = party&.index { |p| p.equal?(pokemon) }
+    return [-1,slot] if slot
+    read($PokemonStorage,'boxes')&.each_with_index do |box,i|
+      slot = read(box,'pokemon')&.index { |p| p.equal?(pokemon) }
+      return [i,slot] if slot
+    end
+    nil
+  end
+  def self.record_action(kind,pokemon,from,to)
+    return if !to || from == to || !safe_spool? || !$game_system ||
+      read($game_system,'game_version').to_s != '14.0.27'
+    species = read(pokemon,'species').to_s
+    return unless species.match?(/\A[A-Za-z0-9_]{1,48}\z/)
+    runtime_state
+    @event_seq += 1
+    @events << [@event_seq,(Time.now.to_f*1000).to_i,kind,species,runtime_id(pokemon),from,to]
+    @events.shift while @events.size > 32
+  end
+  # Bind the already-loaded host method, call it exactly once, and never
+  # replace its result or intercept its exceptions. All observer calls are best effort.
+  def self.action_hook(owner,method,kind)
+    previous = owner.instance_method(method)
+    return unless previous.owner.equal?(owner)
+    @wrapped ||= {}
+    return if @wrapped[[owner,method]]
+    is_private = owner.private_method_defined?(method)
+    is_protected = owner.protected_method_defined?(method)
+    owner.define_method(method) do |*args, **kwargs, &block|
+      pokemon = (kind == 'storage-move' ? self[args[2],args[3]] : args.first) rescue nil
+      trainer = $Trainer
+      from = KappaLink14.place(pokemon) rescue nil
+      result = previous.bind_call(self,*args,**kwargs,&block)
+      begin
+        if pokemon && trainer && trainer.equal?($Trainer)
+          to = KappaLink14.place(pokemon)
+          mode = KappaLink14.read(pokemon,'obtainMode')
+          action = kind == 'battle-store' ? (mode == 3 ? 'caught' : mode == 5 ? 'snagged' : 'battle-stored') : kind
+          eligible = kind == 'storage-move' ? (!!result && !!from) : from.nil?
+          KappaLink14.record_action(action,pokemon,from,to) if eligible
+        end
+      rescue StandardError
+        # Telemetry can fail without changing gameplay.
+      end
+      result
+    end
+    owner.send(:private,method) if is_private
+    owner.send(:protected,method) if is_protected
+    @wrapped[[owner,method]]=true
+  rescue NameError,TypeError
+    nil
+  end
+  def self.install_actions
+    action_hook(PokeBattle_BattleCommon,:pbBattleStorePokemonCore,'battle-store') if defined?(PokeBattle_BattleCommon)
+    action_hook(PokemonStorage,:pbMove,'storage-move') if defined?(PokemonStorage)
+    action_hook(Object,:pbStorePokemon,'obtained') if Object.private_method_defined?(:pbStorePokemon)
   end
   def self.sample
     now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     return if @next && now < @next
     @next = now + 1
-    return unless $Trainer && $PokemonStorage && $game_system && $game_map && $scene.is_a?(Scene_Map)
+    return unless $Trainer && $PokemonStorage && $game_system && $game_map
     return unless read($game_system,'game_version').to_s == '14.0.27'
     return unless safe_spool?
+    runtime_state
+    # A recorded, completed gameplay action can flush even before the next map frame.
+    return unless $scene.is_a?(Scene_Map) || @event_seq > @sent_action
     trainer = copy($Trainer,%w[id secretID])
     put(trainer,'party',members(read($Trainer,'party'),6))
     badges = read($Trainer,'badges')
@@ -56,7 +135,8 @@ module KappaLink14
     end)
     map = read($game_map,'map_id')
     payload = Marshal.dump({'Trainer'=>trainer,'PokemonStorage'=>storage,
-      'system'=>copy($game_system,%w[game_version save_count]),'map_id'=>map.is_a?(Integer) ? map : nil})
+      'system'=>copy($game_system,%w[game_version save_count]),'map_id'=>map.is_a?(Integer) ? map : nil,
+      'KappaLinkActions'=>@events})
     raise RangeError if payload.bytesize > 2097152
     stamp = (Time.now.to_f*1000).to_i
     unless @trainer.equal?($Trainer)
@@ -78,6 +158,7 @@ module KappaLink14
     @seq = seq
     @payload = payload
     @sent = now
+    @sent_action = @event_seq
   rescue StandardError
     @next = now + 5 if now
   ensure
@@ -105,4 +186,7 @@ module KappaLink14
     @hook_installed = true
   end
 end
-KappaLink14.install_hook(Graphics) if defined?(Graphics)
+if KappaLink14.safe_spool?
+  KappaLink14.install_actions
+  KappaLink14.install_hook(Graphics) if defined?(Graphics)
+end
