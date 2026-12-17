@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Streaming sync and PC art refresh
+
+Kept trusted updates moving during collision review, preserved private live preview for safe records on a partial baseline, and fixed the unchanged PC view not refreshing when preview preferences or artwork sources change.
+
 ## 2026-12-17 UTC · Compact game connection
 
 Compacted game connection, retained separate private live preview, fixed managed folder reconnect across aliases, and recovered exact artwork identity when an older linked record displayed its nickname in both name fields.

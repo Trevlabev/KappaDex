@@ -234,11 +234,11 @@ const keyHex=bytes=>Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('')
 const rosterDigest=async state=>keyHex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rejuvRosterFingerprint(state)))));
 async function legacyRosterDigest(state){const legacy=legacyPCLayoutState(state);return legacy?rosterDigest(legacy):null;}
 function validateCheckpointLinks(state,entries,held=new Map()){const owned=new Set(rosterRows(state).map(p=>p.instanceId)),used=new Set(),links=new Map();if(!Array.isArray(entries)||entries.length>PC_CAPACITY+6||entries.length!==owned.size)throw Error('Saved pairing does not cover the current roster.');for(const row of entries){if(!Array.isArray(row)||row.length!==2||typeof row[0]!=='string'||!(hex64.test(row[0])||held.has(row[0]))||!owned.has(row[1])||used.has(row[1])||links.has(row[0]))throw Error('Invalid or duplicate saved pairing.');used.add(row[1]);links.set(row[0],row[1]);}if([...held.keys()].some(k=>!links.has(k)))throw Error('Incomplete unresolved pairing.');return links;}
-export async function createRejuvCheckpoint(state,binding,key){if(!(key instanceof Uint8Array)||key.length!==32||!binding||!hex64.test(binding.source||'')||!Number.isSafeInteger(binding.saveCount)||binding.saveCount<0||binding.expected!==rejuvRosterFingerprint(state))throw Error('Current pairing is stale or incomplete.');const links=[...binding.links],held=binding.held??new Map();validateCheckpointLinks(state,links,held);return {version:held.size?2:1,...(held.size?{held:[...held],observationVersion:binding.observationVersion??null}:{}),source:binding.source,saveCount:binding.saveCount,partialSave:binding.partialSave,observationVersion:binding.observationVersion,rosterDigest:await rosterDigest(state),key:keyHex(key),links};}
+export async function createRejuvCheckpoint(state,binding,key){if(!(key instanceof Uint8Array)||key.length!==32||!binding||!hex64.test(binding.source||'')||!Number.isSafeInteger(binding.saveCount)||binding.saveCount<0||binding.expected!==rejuvRosterFingerprint(state))throw Error('Current pairing is stale or incomplete.');const links=[...binding.links],held=binding.held??new Map();validateCheckpointLinks(state,links,held);return {version:held.size?2:1,...(held.size?{held:[...held],observationVersion:binding.observationVersion??null}:{}),source:binding.source,saveCount:binding.saveCount,partialSave:binding.partialSave,...(binding.deferredNew?.size?{deferredNew:[...binding.deferredNew]}:{}),observationVersion:binding.observationVersion,rosterDigest:await rosterDigest(state),key:keyHex(key),links};}
 // 64 hex characters + up to 80 ASCII instance-ID characters, JSON punctuation, and a bounded header.
 // Keep all schema-1 pairing rows recoverable after the 50-box expansion.
-const MAX_CHECKPOINT_CHARS=1024+(PC_CAPACITY+6)*185;
-export async function restoreRejuvCheckpoint(state,raw){if(typeof raw!=='string'||raw.length>MAX_CHECKPOINT_CHARS)throw Error('Invalid saved pairing.');let c;try{c=JSON.parse(raw)}catch{throw Error('Invalid saved pairing.');}if(![1,2].includes(c?.version)||!hex64.test(c.key||'')||!hex64.test(c.source||'')||!hex64.test(c.rosterDigest||'')||!Number.isSafeInteger(c.saveCount)||c.saveCount<0||state.pendingCaptures.length)throw Error('Invalid saved pairing.');if(c.rosterDigest!==await rosterDigest(state)&&c.rosterDigest!==await legacyRosterDigest(state))throw Error('Saved pairing belongs to a different or edited roster. Clear and pair manually.');const held=new Map();if(c.version===2){if(!Array.isArray(c.held)||!c.held.length||c.held.length>PC_CAPACITY+6)throw Error('Invalid unresolved pairing.');for(const e of c.held){if(!Array.isArray(e)||e.length!==2||typeof e[0]!=='string'||!heldKey.test(e[0])||held.has(e[0])||!(e[1]===null||typeof e[1]==='string'&&hex64.test(e[1])))throw Error('Invalid unresolved pairing.');held.set(...e);}}const links=validateCheckpointLinks(state,c.links,held);return {key:Uint8Array.from(c.key.match(/../g),x=>parseInt(x,16)),binding:{links,held,...(Number.isSafeInteger(c.partialSave)&&c.partialSave>c.saveCount?{partialSave:c.partialSave}:{}),...(supportedRejuvVersion(c.observationVersion)?{observationVersion:c.observationVersion}:{}),source:c.source,saveCount:c.saveCount,expected:rejuvRosterFingerprint(state)}};}
+const MAX_CHECKPOINT_CHARS=1024+(PC_CAPACITY+6)*252;
+export async function restoreRejuvCheckpoint(state,raw){if(typeof raw!=='string'||raw.length>MAX_CHECKPOINT_CHARS)throw Error('Invalid saved pairing.');let c;try{c=JSON.parse(raw)}catch{throw Error('Invalid saved pairing.');}if(![1,2].includes(c?.version)||!hex64.test(c.key||'')||!hex64.test(c.source||'')||!hex64.test(c.rosterDigest||'')||!Number.isSafeInteger(c.saveCount)||c.saveCount<0||state.pendingCaptures.length)throw Error('Invalid saved pairing.');if(c.rosterDigest!==await rosterDigest(state)&&c.rosterDigest!==await legacyRosterDigest(state))throw Error('Saved pairing belongs to a different or edited roster. Clear and pair manually.');const held=new Map();if(c.version===2){if(!Array.isArray(c.held)||!c.held.length||c.held.length>PC_CAPACITY+6)throw Error('Invalid unresolved pairing.');for(const e of c.held){if(!Array.isArray(e)||e.length!==2||typeof e[0]!=='string'||!heldKey.test(e[0])||held.has(e[0])||!(e[1]===null||typeof e[1]==='string'&&hex64.test(e[1])))throw Error('Invalid unresolved pairing.');held.set(...e);}}const links=validateCheckpointLinks(state,c.links,held);let deferredNew;if(c.deferredNew!==undefined){if(!Array.isArray(c.deferredNew)||c.deferredNew.length>PC_CAPACITY+6||new Set(c.deferredNew).size!==c.deferredNew.length||c.deferredNew.some(k=>typeof k!=='string'||!hex64.test(k)||links.has(k)))throw Error('Invalid deferred pairing');deferredNew=new Set(c.deferredNew);}return {key:Uint8Array.from(c.key.match(/../g),x=>parseInt(x,16)),binding:{links,held,...(deferredNew?{deferredNew}:{}),...(Number.isSafeInteger(c.partialSave)&&c.partialSave>c.saveCount?{partialSave:c.partialSave}:{}),...(supportedRejuvVersion(c.observationVersion)?{observationVersion:c.observationVersion}:{}),source:c.source,saveCount:c.saveCount,expected:rejuvRosterFingerprint(state)}};}
 
 // Persist before the operator installs the new in-memory draft. A failed storage
 // write must not advance the linked identity checkpoint or the visible roster.
@@ -309,13 +309,16 @@ export function planWatchedRoster(state,o,catalog,binding,evolutionCatalogVersio
  const members=observedRows(observation),incoming=new Map(members.map(p=>[p.identity,p]));
  const added=members.filter(p=>!held.has(p.identity)&&!binding.links.has(p.identity));
  const missing=[...binding.links.keys()].filter(id=>!prior.has(id)&&!incoming.has(id));
+ const lastSeen=Math.max(binding.saveCount,binding.partialSave??0);
+ const deferredNew=new Set([...(binding.deferredNew??[])].filter(key=>incoming.has(key)&&!binding.links.has(key)));
+ if(o.saveCount>lastSeen+1)for(const p of added)deferredNew.add(p.identity);
  if(!drift&&!added.length&&!missing.length)
   return reconcileObservedRoster(state,o,catalog,new Map(),binding,{automatic:true,evolutionCatalogVersion});
  if(missing.length&&!drift)throw Error('Previously linked Pokémon no longer observed. Review missing individuals before resuming.');
  // Only explicit session consent can use the same exhaustive review gate for
  // additions. A skipped save, changed held set, or any missing old ID stays
  // in review. The saved observation is not proof of a capture event.
- if(addClearNew===true&&!drift&&!missing.length&&added.length&&o.saveCount===binding.saveCount+1){
+ if(addClearNew===true&&!drift&&!missing.length&&added.length&&!deferredNew.size&&o.saveCount===binding.saveCount+1){
   const review=reviewNewObservations(state,o,binding);
   if(review.status==='ready-for-review'&&review.rows.length===added.length){
    const selected=new Map(review.rows.map(row=>[row.identity,'@new']));
@@ -355,26 +358,45 @@ export function planWatchedRoster(state,o,catalog,binding,evolutionCatalogVersio
   if(from)frozen.add(from);
   if(to)frozen.add(to);
  }
- const eligible=p=>binding.links.has(p.identity)&&!frozen.has(binding.links.get(p.identity));
+ // A distinct new row in an empty destination can be imported privately
+ // even if unrelated held slots drifted. Never reinterpret a former collision,
+ // a missing known individual, or an observation across an unobserved gap.
+ const ambiguousIds=new Set(prior.values());
+ const safeNew=new Set(addClearNew===true&&!missing.length&&o.saveCount===lastSeen+1
+  ?added.filter(p=>!deferredNew.has(p.identity)&&!ambiguousIds.has(p.identity)&&!occupied.has(cell(p))&&typeof p.egg==='boolean'&&(p.egg||(typeof p.species==='string'&&p.species.trim()&&p.species.length<=48&&typeof p.shiny==='boolean'))&&(p.nickname==null||typeof p.nickname==='string'&&p.nickname.length<=40)).map(p=>p.identity):[]);
+ const eligible=p=>safeNew.has(p.identity)||(binding.links.has(p.identity)&&!frozen.has(binding.links.get(p.identity)));
  const subset={...observation,party:observation.party.filter(eligible),storage:observation.storage.filter(eligible)};
  const eligibleLinks=new Map([...binding.links].filter(([,id])=>!frozen.has(id)));
  const active=cleanState({...s,party:s.party.map(p=>frozen.has(p.instanceId)?emptySlot():p),pc:s.pc.filter(p=>!frozen.has(p.instanceId))});
- const plan=reconcileObservedRoster(active,subset,catalog,new Map(),{
+ const plan=reconcileObservedRoster(active,subset,catalog,new Map([...safeNew].map(id=>[id,'@new'])),{
   ...binding,links:eligibleLinks,held:new Map(),expected:rejuvRosterFingerprint(active)
- },{automatic:true});
+ },{automatic:!safeNew.size});
  const pcBoxes=structuredClone(s.pcBoxes);
  for(const p of plan.next.pc)for(const field of ['placements','cells'])pcBoxes[field][p.instanceId]=plan.next.pcBoxes[field][p.instanceId];
  const party=plan.next.party.map((p,i)=>frozen.has(s.party[i].instanceId)?s.party[i]:p);
  const pc=[...plan.next.pc,...s.pc.filter(p=>frozen.has(p.instanceId))];
  pc.sort((a,b)=>pcBoxes.placements[a.instanceId]-pcBoxes.placements[b.instanceId]||pcBoxes.cells[a.instanceId]-pcBoxes.cells[b.instanceId]);
- const next=cleanState({...s,pc,party,pcBoxes,adventureEvents:plan.next.adventureEvents});
+ let next=cleanState({...s,pc,party,pcBoxes,adventureEvents:plan.next.adventureEvents});
  const ids=new Set(rosterRows(next).map(p=>p.instanceId));
- if(ids.size!==owned.length||owned.some(p=>!ids.has(p.instanceId))||new TextEncoder().encode(JSON.stringify(next)).length>4000000)
+ if(ids.size!==owned.length+safeNew.size||owned.some(p=>!ids.has(p.instanceId))||new TextEncoder().encode(JSON.stringify(next)).length>4000000)
   throw Error('Partial roster integrity or size check failed.');
  const observedLabels=new Map(binding.observedLabels);
  for(const [key,label] of plan.binding.observedLabels)observedLabels.set(key,label);
- return {partial:true,changes:plan.changes,next,added:added.length,frozen:frozen.size,drift,
-  binding:{...binding,observedLabels,partialSave:o.saveCount,expected:rejuvRosterFingerprint(next)}};
+ const links=new Map(binding.links);
+ if(safeNew.size){
+  const importedIds=new Set();
+  for(const key of safeNew){const id=plan.binding.links.get(key);if(!id||links.has(key))throw Error('New record could not be mapped safely.');links.set(key,id);importedIds.add(id)}
+  if(next.linkEvidence){
+   const accepted=attachLinkEvidence(plan.next,subset,catalog,plan.binding,{changes:plan.changes});
+   const addedEvidence=accepted.linkEvidence.members.filter(x=>importedIds.has(x.id));
+   if(addedEvidence.length!==importedIds.size)throw Error('New record artwork identity unavailable.');
+   next=cleanState({...next,linkEvidence:{...next.linkEvidence,members:[...next.linkEvidence.members,...addedEvidence]}});
+  }
+  if(new TextEncoder().encode(JSON.stringify(next)).length>4000000)throw Error('Partial roster integrity or size check failed.');
+ }
+ return {partial:true,changes:plan.changes,next,added:added.length-safeNew.size,frozen:frozen.size,drift,
+  ...(safeNew.size?{addedAutomatically:safeNew.size}:{}),
+  binding:{...binding,links,observedLabels,deferredNew,partialSave:o.saveCount,expected:rejuvRosterFingerprint(next)}};
 }
 
 

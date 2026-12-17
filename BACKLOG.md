@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Streaming sync and PC art refresh
+
+On a disposable Windows Rejuvenation copy, reproduce the held-identity report with a full PC, change an unrelated party member, save twice, and inspect PC art after enabling private previews. Confirm collision cells and publication remain unchanged. Custom forms without exact assets still use a placeholder.
+
 ## 2026-12-17 UTC · Compact game connection
 
 Qualify the exact Windows Setup and verify a launch/save pairing in a real Rejuvenation 14.0.27 test copy, then verify actual nicknamed party and PC artwork against approved assets. Unknown forms and missing art still need verified local assets. Native per-window audio remains separate.

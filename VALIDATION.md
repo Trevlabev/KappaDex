@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Streaming sync and PC art refresh
+
+Local regression covers a 946-member source with 12 held rows and safe newcomers, duplicate frames and partial-save idempotency, deferred newcomers across gaps, read-only live preview under collision drift, and verification that the actual PC re-renders and decodes an opt-in sprite after enabling previews without changing the roster. Real owner save files were not modified or used as committed fixtures.
+
 ## 2026-12-17 UTC · Compact game connection
 
 The first Windows run installed and launched the application, passed native managed reconnect and decoded visible distinct nickname sprites in Party and PC. The wrapper failed on a stale hard-coded frontend marker before uninstall qualification and upload. The successor compares the installed identity with the checkout’s canonical marker and keeps all functional checks. The controller test now verifies the new collapsed live preview disclosure rather than trying to invoke the removed duplicate button.

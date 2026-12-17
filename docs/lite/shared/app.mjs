@@ -282,7 +282,7 @@ async function localLinkedArtwork(p,signal){
  return r.ok?r.blob():null;
 }
 function refreshLinkedArtwork(){
- resetPrivateSprites();previewKey='';party();renderPC();preview();
+ resetPrivateSprites();previewKey='';pcFingerprint='';party();renderPC();preview();
 }
 async function libraryQuery(q,blind,reveal,palette,signal){if(platform.desktop){const r=await platform.request('/api/library?q='+encodeURIComponent(q)+'&blind='+(blind?'1':'0')+'&reveal='+(reveal?'1':'0')+'&palette='+encodeURIComponent(palette),{signal});if(!r.ok)throw Error('Library unavailable');return r.json()}const index=mergeIndexes(browserIndex);return {ready:true,generation:browserGeneration,speciesCount:index.species.length,variantCount:index.variantCount,source:browserIndex?'Local override + default online sprites':'Default online sprites via PokéAPI',error:'',results:safeVariants(exactQuery(index,q,blind,searchIndex),blind,reveal,palette)}}
 function clearSearch(){clearSpriteUrls();clearTimeout(searchTimer);$('filter-palette').value='';$('filter-pose').value='';searchToken++;assignmentToken++;results=[];options($('species'),[],'Search a discovered species');showSpecies()}

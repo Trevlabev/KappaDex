@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Streaming sync and PC art refresh
+
+Streaming save sync holds disputed slots without requiring mid-stream review. On sequential observations, safe newcomers in empty slots can be retained privately while unrelated collision records stay isolated. No public effect is emitted from a partial observation. The read-only live preview uses the same freeze logic when the saved baseline is partial. PC art is refreshed when artwork preferences or the library changes.
+
 ## 2026-12-17 UTC · Compact game connection
 
 Consolidated game connection candidate: native setup compares physical folder identities across normal Windows path spellings; no existing mod or save is overwritten. Shared Desktop/Lite UI exposes save connection and sync first; live preview and advanced tools use separate disclosures. Sprite rendering uses accepted species/form evidence in the party editor, quick party and PC.

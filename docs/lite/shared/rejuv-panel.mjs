@@ -278,7 +278,9 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
    disarmEvolutionMotion();resetSummary();
    traceNote(plan.drift?'link.collision':'link.new',{result:'review',automatic:true,held:plan.frozen,changedCount:plan.changes,received:plan.added});
    render();
-   setStatus('Save '+source.saveCount+' · '+plan.changes+' known changes applied privately · '+plan.frozen+' records protected · '+plan.added+' unpaired. '+(plan.drift?'Identity positions changed. Review pairing before moving disputed records.':'Choose Review newly observed Pokémon, then apply the reviewed roster.')+' Automatic updates remain on.');
+   const update=plan.changes?plan.changes+' private update'+(plan.changes===1?'':'s'):'No safe changes';
+   const held=[plan.frozen?plan.frozen+' protected':null,plan.added?plan.added+' unpaired':null].filter(Boolean).join(' · ');
+   setStatus('Save '+source.saveCount+' · '+update+(held?' · '+held+' for later review':'')+'. Sync stays on.');
    return true;
   }
   const authorized=()=>watch===watchEpoch&&epoch===sourceEpoch&&current===source&&evolutionCatalogVersion===authVersion&&motionReady()&&evolutionMotion.checked;
@@ -352,9 +354,9 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
   const watching=!!(nativeActive||handle),linked=!!binding,obs=!!current;
   const stale=linked&&rejuvRosterFingerprint(getDraft())!==binding.expected;
   const needsReview=obs&&linked&&(stale||current.trainerIdentity!==binding.source||current.saveCount!==binding.saveCount);
-  const state=!watching?(obs?'Save loaded · not watching':linked?'Pairing restored · choose the same save':'Not connected'):!obs?'Waiting for readable save':!linked?'Save found · connect adventure':stale?'Adventure changed · review required':auto.checked&&binding?.partialSave?'Watching · known updates on · outstanding review for save '+binding.partialSave:auto.checked?'Watching · automatic private updates':needsReview?'Review required · automatic updates off':'Watching · automatic updates off';
+  const state=!watching?(obs?'Save loaded · not watching':linked?'Pairing restored · choose the same save':'Not connected'):!obs?'Waiting for readable save':!linked?'Save found · connect adventure':stale?'Adventure changed · review required':auto.checked&&binding?.partialSave?'Sync on · uncertain records held for later':auto.checked?'Watching · automatic private updates':needsReview?'Review required · automatic updates off':'Watching · automatic updates off';
   banner.textContent=state+(linked?' · last accepted save '+binding.saveCount:'');
-  banner.setAttribute('data-state',watching&&linked&&auto.checked&&!stale&&!binding?.partialSave?'active':needsReview?'review':'idle');
+  banner.setAttribute('data-state',watching&&linked&&auto.checked&&!stale?'active':needsReview?'review':'idle');
   importStep.hidden=!obs;syncStep.hidden=!linked;stopLive.setAvailable(linked&&obs);
   status.hidden=!obs&&status.textContent==='Choose a local save to begin.';
   stop.hidden=!watching&&!nativeSelecting;

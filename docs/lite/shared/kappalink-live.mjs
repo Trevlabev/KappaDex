@@ -1,5 +1,5 @@
 // Read-only private projection. There is deliberately no draft writer or effect sink.
-import {partitionObservation,bootstrapObservedRoster,bindObservedRoster,rejuvRosterFingerprint} from './rejuv-intelligence.mjs';
+import {partitionObservation,bootstrapObservedRoster,bindObservedRoster,rejuvRosterFingerprint,planWatchedRoster} from './rejuv-intelligence.mjs';
 import {defaults,cleanState} from './model.mjs';
 export const liveAdapter=Object.freeze({protocol:'KDL1',adapter:'rejuv14',version:'14.0.27',
  capabilities:'roster,map,badges',transport:'local snapshot',maxBytes:2097152,ttl:6000});
@@ -50,20 +50,29 @@ export function liveSession(){
    assert(Math.abs(now-frame.time)<=liveAdapter.ttl,'Expired heartbeat');
    assert(saved&&binding&&binding.source===o.trainerIdentity&&saved.trainerIdentity===binding.source,'Pair this trainer first');
    assert(o.version===liveAdapter.version&&saved.version===o.version,'Unsupported version');
-   assert(saved.saveCount===binding.saveCount&&Number.isSafeInteger(o.saveCount)&&o.saveCount>=saved.saveCount,'Review saved baseline');
+   const savedPartially=saved.saveCount===binding.partialSave&&saved.saveCount>binding.saveCount;
+   assert((saved.saveCount===binding.saveCount||savedPartially)&&Number.isSafeInteger(o.saveCount)&&o.saveCount>=saved.saveCount,'Review saved baseline');
    assert(binding.expected===rejuvRosterFingerprint(draft),'Review edited roster');
    const pairedHeld=binding.held??new Map();
-   const protect=source=>{
-    const {observation,held}=partitionObservation(source);
-    assert(held.size===pairedHeld.size&&[...held].every(([k,v])=>pairedHeld.has(k)&&pairedHeld.get(k)===v),'Resolve identity collisions');
-    return observation;
-   };
-   const projected=protect(o),persisted=protect(saved);
+   const compatible=held=>held.size===pairedHeld.size&&[...held].every(([k,v])=>pairedHeld.has(k)&&pairedHeld.get(k)===v);
+   const before=partitionObservation(saved),after=partitionObservation(o);
    if(last){
     assert(last.session===frame.session,'Game reloaded');
     assert(frame.seq>last.seq&&frame.time>=last.time,'Duplicate or delayed frame');
     assert(o.saveCount>=last.o.saveCount,'Save counter reversed');
    }
+   if(savedPartially||!compatible(after.held)){
+    // A partial saved baseline or live collision drift may still have safe
+    // movements. Use the same frozen-slot planner without persistence, new
+    // admissions, effect receipts, or an accepted-save counter change.
+    const plan=planWatchedRoster(draft,{...o,saveCount:Math.max(o.saveCount,binding.saveCount+1)},catalog,binding);
+    const roster=cleanState({...plan.next,adventureEvents:draft.adventureEvents});
+    const missed=last?frame.seq-last.seq-1:0;
+    last={session:frame.session,seq:frame.seq,time:frame.time,o:null};ids.clear();
+    return {roster,held:Math.max(pairedHeld.size,plan.frozen??0),changes:[],missed,baselineChanges:[],aligned:false,limited:true};
+   }
+   assert(compatible(before.held),'Resolve identity collisions');
+   const projected=after.observation,persisted=before.observation;
    const observed=index(projected),baseline=index(persisted);
    assert(observed.size>0,'Empty live collection');
    assert(baseline.size===binding.links.size&&[...baseline.keys()].every(id=>binding.links.has(id)),'Review paired roster');
@@ -92,7 +101,7 @@ export function liveSession(){
    const missed=last?frame.seq-last.seq-1:0;
    const trusted=v=>({...v,party:v.party.filter(p=>!pairedHeld.has(p.identity)),storage:v.storage.filter(p=>!pairedHeld.has(p.identity))});
    const current=trusted(projected);
-   const changes=last&&!missed&&frame.time-last.time<=liveAdapter.ttl?difference(last.o,current):[];
+   const changes=last?.o&&!missed&&frame.time-last.time<=liveAdapter.ttl?difference(last.o,current):[];
    const baselineChanges=difference(trusted(persisted),current);
    last={session:frame.session,seq:frame.seq,time:frame.time,o:current};ids=nextIds;
    return {roster,held:pairedHeld.size,changes,missed,baselineChanges,aligned:!baselineChanges.length&&saved.saveCount===o.saveCount};
@@ -155,7 +164,7 @@ export function mountLive(parent,context,trace,native=null){
   if(missed)log.replaceChildren(make('li','Skipped '+missed+' snapshots. Baseline refreshed.'));
   for(const event of changes.slice(-12))log.prepend(make('li',[event.name,event.kind].filter(Boolean).join(' · ')));
   while(log.childElementCount>12)log.lastChild.remove();
-  const message='Receiving · '+(result.held?result.held+' protected records excluded · ':'')+(aligned?'Tracked fields match save':'Provisional · '+result.baselineChanges.length+' differences from save')+' · Last 12 differences';
+  const message='Receiving · '+(result.held?result.held+' protected records excluded · ':'')+(result.limited?'Safe private preview · disputed slots unchanged':aligned?'Tracked fields match save':'Provisional · '+result.baselineChanges.length+' differences from save')+' · Last 12 differences';
   if(status.textContent!==message)status.textContent=message;
   if(changes.length||missed)trace('link.state',{changedCount:changes.length,dropped:missed,party:o.party.length,stored:o.storage.length});
  }

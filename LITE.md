@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Streaming sync and PC art refresh
+
+Save synchronization and live preview use the same hold rules as Desktop; opening or refreshing private PC artwork does not assign, publish or guess custom-form art.
+
 ## 2026-12-17 UTC · Compact game connection
 
 The shared game connection panel defaults to save connection; live preview and advanced artwork/diagnostics are disclosures. Browser file watching depends on browser permission; one-time save input remains accessible. Guided native KappaLink installation remains Windows Studio only.

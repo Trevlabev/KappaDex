@@ -125,7 +125,11 @@ test('runtime freezes paired collisions while showing a trusted unsaved level',a
  const r=live.accept({...frame,seq:2},o,c);
  assert.equal(r.roster.party[1].level,'13');assert.equal(r.roster.pc[14].level,'5');
  assert.equal(r.held,12);assert.equal(r.changes.length,1);
- o.storage[14].identity=id(990);assert.throws(()=>live.accept({...frame,seq:3},o,c));
+ o.storage[14].identity=id(990);
+ const limited=live.accept({...frame,seq:3},o,c);
+ assert.equal(limited.limited,true);assert.equal(limited.roster.party[1].level,'13');
+ assert.equal(limited.roster.pc[14].instanceId,draft.pc[14].instanceId);assert.equal(limited.roster.pc[14].level,'5');
+ assert.equal(limited.changes.length,0);
  assert.equal(draft.party[1].level,'5');
 });
 
@@ -191,4 +195,45 @@ test('only recent assumed catches with explicit consent can produce an overlay d
  assert.equal(packet.assumedCaught,true);
  assert.equal(cleanCatchEvent({...packet,kind:'gift'}).assumedCaught,undefined);
  assert.ok(!JSON.stringify(onAir(plan.next)).includes('assumedCaught'));
+});
+
+test('streaming sync imports independent clear newcomers while moved collision rows stay held',async()=>{
+ const {planWatchedRoster}=await import('../public/rejuv-intelligence.mjs');
+ const a=observation(946,true);a.saveCount=2980;
+ const {state,binding}=setup(a),b=structuredClone(a);b.saveCount++;
+ const [x,y]=[b.storage[14],b.storage[1]];
+ b.storage[14]={...y,slot:14};b.storage[1]={...x,slot:1};
+ b.storage.push(mk(1900,41,1));b.party[2].level=19;
+ const plan=planWatchedRoster(state,b,{},binding,null,{addClearNew:true});
+ assert.equal(plan.partial,true);assert.equal(plan.binding.saveCount,2980);
+ assert.equal(plan.binding.partialSave,2981);assert.equal(plan.addedAutomatically,1);
+ assert.equal(plan.next.party[2].level,'19');
+ for(const p of [state.pc[1],state.pc[14]])assert.equal(plan.next.pcBoxes.cells[p.instanceId],state.pcBoxes.cells[p.instanceId]);
+ assert.ok(list(state).every(x=>list(plan.next).includes(x)));
+ assert.equal(plan.next.pc.length,941);
+ const newId=plan.binding.links.get(id(1900));
+ assert.ok(plan.next.linkEvidence.members.some(x=>x.id===newId&&x.sourceForm===0));
+ assert.deepEqual(plan.next.linkEvidence.history,state.linkEvidence.history);
+ assert.equal(plan.assumedCatchIds,undefined);
+ const again=planWatchedRoster(plan.next,b,{},plan.binding,null,{addClearNew:true});
+ assert.equal(again.changes,0);assert.deepEqual(list(again.next),list(plan.next));
+ const c=structuredClone(b);c.saveCount++;c.storage.push(mk(1901,41,2));
+ const later=planWatchedRoster(again.next,c,{},again.binding,null,{addClearNew:true});
+ assert.equal(later.addedAutomatically,1);
+ assert.notEqual(later.binding.links.get(id(1901)),newId);
+ assert.deepEqual(onAir(state).party,onAir(plan.next).party.map((p,i)=>i===2?onAir(state).party[i]:p));
+});
+
+
+test('live preview keeps showing safe updates after a partially accepted saved baseline',async()=>{
+ const {planWatchedRoster}=await import('../public/rejuv-intelligence.mjs');
+ const {liveSession}=await import('../public/kappalink-live.mjs');
+ const a=observation(946,true),{state,binding}=setup(a),b=structuredClone(a);b.saveCount++;
+ const [x,y]=[b.storage[14],b.storage[1]];
+ b.storage[14]={...y,slot:14};b.storage[1]={...x,slot:1};
+ const plan=planWatchedRoster(state,b,{},binding);
+ const live=structuredClone(b);live.party[2].level=79;
+ const result=liveSession().accept({time:Date.now(),session:'t',seq:1},live,{saved:b,binding:plan.binding,draft:plan.next});
+ assert.equal(result.limited,true);assert.equal(result.roster.party[2].level,'79');assert.equal(result.roster.pc[14].instanceId,state.pc[14].instanceId);
+ assert.equal(plan.next.party[2].level,'5');assert.deepEqual(result.roster.adventureEvents,plan.next.adventureEvents);
 });

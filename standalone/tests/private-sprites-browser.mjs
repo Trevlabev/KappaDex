@@ -1,5 +1,5 @@
 // Real server CSP and real image decode; only the external sprite is synthetic.
-import {chromium} from 'playwright';import {spawn} from 'node:child_process';import {mkdtemp,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import assert from 'node:assert/strict';
+import {chromium} from 'playwright';import {spawn} from 'node:child_process';import {mkdtemp,readFile,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import assert from 'node:assert/strict';
 const dir=await mkdtemp(join(tmpdir(),'kd-art-ui-')),url='http://127.0.0.1:4389';
 const server=spawn(process.execPath,['server.mjs'],{cwd:new URL('..',import.meta.url),env:{...process.env,PORT:'4389',KAPPADEX_DATA_DIR:dir},stdio:'ignore'});
 let browser;
@@ -25,5 +25,34 @@ try{
  catch(e){const sprite=await page.locator('#test-preview img').evaluate(i=>({alt:i.alt,mime:i.src.slice(0,30),width:i.naturalWidth,ready:i.dataset.artReady||''}));throw Error('Private sprite did not render (fetch attempts='+attempts+'): '+JSON.stringify(sprite),{cause:e})}
  assert.equal(attempts,2);
  assert.equal(await page.evaluate(()=>!!window.baseFixture.image),false);
+ // An existing, unchanged PC roster must refresh when previews are enabled.
+ await page.reload();
+ await page.waitForFunction(()=>document.querySelector('#connection')?.textContent==='Local server connected');
+ await page.locator('#workspace-nav [data-workspace=archive]').click();
+ await page.locator('#kd-link-archive-open').click();
+ const fixtureText=await readFile(new URL('./rejuv-convergence.test.mjs',import.meta.url),'utf8');
+ const savedFixture=Buffer.from(fixtureText.match(/const first=Buffer\.from\('([^']+)'/)[1],'base64');
+ const species=savedFixture.indexOf('SYNTHETIC_PC');
+ assert.ok(species>=0);
+ savedFixture.write('CRABOMINABLE',species,'ascii');
+ await page.locator('#kd-link-save').setInputFiles({name:'synthetic.rxdata',mimeType:'application/octet-stream',buffer:savedFixture});
+ page.on('dialog',dialog=>dialog.accept());
+ await page.locator('#kd-link-apply').click();
+ await page.waitForFunction(()=>document.querySelector('#kd-link-status')?.textContent.startsWith('Roster imported'));
+ await page.locator('#kd-pc-box').selectOption('0');
+ const pc=page.locator('#kd-trainer-cells [data-trainer-position="0"] .kd-pc-art img');
+ await pc.waitFor({state:'visible'});
+ assert.equal(await pc.getAttribute('data-art-ready'),null);
+ const option=page.locator('#kd-link-base-previews');
+ for(const disclosure of (await option.locator('xpath=ancestor::details').all()).reverse()){
+  if(!await disclosure.evaluate(e=>e.open))await disclosure.locator(':scope > summary').click();
+ }
+ await option.check();
+ await pc.scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>{const i=document.querySelector('#kd-trainer-cells [data-trainer-position="0"] .kd-pc-art img');return i?.dataset.artReady==='true'&&i.complete&&i.naturalWidth===1});
+ assert.match(await pc.getAttribute('alt'),/Base species preview/);
+ const kept=await page.evaluate(()=>JSON.parse(localStorage.getItem('kappadex-draft-v1')).draft.pc[0]);
+ assert.equal(kept.image,'');assert.equal(kept.name,'CRABOMINABLE');assert.equal(kept.nickname,'SYNTHETIC_PC');
+ console.log('PASS retained PC Pokémon refreshes visibly after artwork preference changes, without modifying the roster');
  console.log('PASS opt-in sprite preview retries allowed CORS fetch, decodes under existing CSP, and never assigns artwork or infers custom forms.');
 }finally{await browser?.close();server.kill();await rm(dir,{recursive:true,force:true})}
