@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Saved additions and assumed catch graphics
+
+Sync On handles clearly identified newcomers from the next saved roster. Assumed catch labels are explicitly sourced to the save, not counted as confirmed gameplay. With Live auto-publish also enabled, an eligible saved catch may publish through the existing revision-protected graphics path from a clean draft. Existing ambiguous, stale, skipped and missing-source guards remain. An explicit unsaved-preview setup control points to the separate, experimental adapter.
+
 ## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
 
 Candidate against 3a01641f3c72810d790e4a74c6ded82c65154bd4. A whole-save exception previously disarmed sync and was classified as ignored. A newcomer can trigger this independently of held pairs. Exact historic exception unknown. Private previews previously depended on a session-only public toggle and base form eligibility. Local matching now runs automatically on linked private surfaces.

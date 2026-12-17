@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Saved additions and assumed catch graphics
+
+Sync On adds clear next-save newcomers privately and labels non-eggs as caught (assumed from save). Live auto-publish can send the labeled catch to the overlay under its clean-draft and scene guards. Added explicit setup entry point for the experimental unsaved preview.
+
 ## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
 
 Known independent changes can advance while a newcomer awaits review. Held identity movements freeze dependent transfers. Stable held rows also work in the live projection. Added private sprite selection from a local catalog, public opt-in persistence, image decode and watch diagnostics, and an installed Windows sprite check.

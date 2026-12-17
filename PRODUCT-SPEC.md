@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Saved additions and assumed catch graphics
+
+Sync On is explicit per-watch consent for safely adding clearly identified newcomers from the next saved roster. A non-egg is marked caught (assumed from save), not as a confirmed acquisition or gameplay timestamp. Live auto-publish plus a clean, non-holding scene and enabled catch animation allow guarded graphics publication only, not streaming/recording control. Ambiguity stays in review; no unsaved preview is committed or broadcast.
+
 ## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
 
 Preserve the full accepted save ticket while unrelated known placements and attributes advance privately. A new individual or disputed cell must stay visible for review. The current watch session owns automatic update consent. Local catalog images are private by default. Public species previews require separate, remembered opt-in.

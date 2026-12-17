@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Saved additions and assumed catch graphics
+
+The shared Sync On option privately adds clear next-save newcomers, with an assumption label. Live auto-publish remains separate and guarded. The unsaved Rejuvenation preview uses the optional game-side producer and a supported read-only directory picker.
+
 ## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
 
 Shared automatic private preview uses the selected local catalog, preserving explicit uploaded images. Online previews require opt-in under game connection and can be turned off there. Missing, ambiguous and unverified forms retain placeholders. No artwork is assigned to Program.

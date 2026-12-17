@@ -297,7 +297,7 @@ export function pairImportedSnapshot(state,o,catalog={}){
 }
 // Partial receipts never advance the accepted source or consume its native ticket.
 // Freeze both ends of a disputed move, then transitively freeze dependent moves.
-export function planWatchedRoster(state,o,catalog,binding,evolutionCatalogVersion=null){
+export function planWatchedRoster(state,o,catalog,binding,evolutionCatalogVersion=null,{addClearNew=false}={}){
  verifyLinkObservation(o);
  if(!binding||binding.source!==o.trainerIdentity)throw Error('Different source. Select the paired adventure.');
  if(binding.observationVersion&&binding.observationVersion!==o.version)throw Error('Version changed. Verify compatibility before pairing again.');
@@ -312,6 +312,25 @@ export function planWatchedRoster(state,o,catalog,binding,evolutionCatalogVersio
  if(!drift&&!added.length&&!missing.length)
   return reconcileObservedRoster(state,o,catalog,new Map(),binding,{automatic:true,evolutionCatalogVersion});
  if(missing.length&&!drift)throw Error('Previously linked Pokémon no longer observed. Review missing individuals before resuming.');
+ // Only explicit session consent can use the same exhaustive review gate for
+ // additions. A skipped save, changed held set, or any missing old ID stays
+ // in review. The saved observation is not proof of a capture event.
+ if(addClearNew===true&&!drift&&!missing.length&&added.length&&o.saveCount===binding.saveCount+1){
+  const review=reviewNewObservations(state,o,binding);
+  if(review.status==='ready-for-review'&&review.rows.length===added.length){
+   const selected=new Map(review.rows.map(row=>[row.identity,'@new']));
+   const trial=reconcileObservedRoster(state,o,catalog,selected,binding);
+   const assumedIds=new Set(review.rows.filter(row=>!row.egg).map(row=>trial.binding.links.get(row.identity)));
+   const captures=[];
+   const next=cleanState({...trial.next,adventureEvents:trial.next.adventureEvents.map((e,i)=>{
+    if(i<trial.next.adventureEvents.length-trial.changes||e.kind!=='link-observed'||e.previousPlacement||e.previousName||!assumedIds.has(e.pokemonId))return e;
+    captures.push(e.id);return {...e,assumedCaught:true};
+   })});
+   if(new TextEncoder().encode(JSON.stringify(next)).length>4000000)throw Error('Private draft storage limit exceeded; clear addition requires review.');
+   return {...trial,next,addedAutomatically:review.rows.length,assumedCatchIds:captures,binding:{...trial.binding,expected:rejuvRosterFingerprint(next)}};
+  }
+ }
+
  const s=cleanState(state),owned=rosterRows(s);
  if(owned.length!==binding.links.size||s.archivedPokemon?.length)throw Error('Incomplete pairing or archived records require review.');
  const occupied=new Map(),oldCell=new Map();
@@ -356,4 +375,19 @@ export function planWatchedRoster(state,o,catalog,binding,evolutionCatalogVersio
  for(const [key,label] of plan.binding.observedLabels)observedLabels.set(key,label);
  return {partial:true,changes:plan.changes,next,added:added.length,frozen:frozen.size,drift,
   binding:{...binding,observedLabels,partialSave:o.saveCount,expected:rejuvRosterFingerprint(next)}};
+}
+
+
+// Only a recent saved, explicitly marked first observation can announce an
+// assumed catch. Never replay it, count it as confirmed, or include an egg.
+export function assumedCatchDeliveries(state,ids,{authorized=false,now=Date.now(),alreadyDelivered=[]}={}){
+ if(!authorized||!Array.isArray(ids)||!ids.length||ids.length>6||new Set(ids).size!==ids.length)return [];
+ const events=state.adventureEvents||[],owned=new Map(rosterRows(state).map(p=>[p.instanceId,p])),out=[];
+ for(const id of ids){
+  const e=events.findLast(x=>x.id===id),age=now-Date.parse(e?.at);
+  if(!e||e.kind!=='link-observed'||!e.assumedCaught||e.previousName||e.previousPlacement||e.name==='Egg'||!Number.isFinite(age)||age<0||age>120000||alreadyDelivered.includes(id)||events.findLast(x=>x.pokemonId===e.pokemonId)!==e)return [];
+  const p=owned.get(e.pokemonId);if(!p||p.name!==e.name||p.shiny!==e.shiny)return [];
+  out.push({id,member:p});
+ }
+ return out;
 }

@@ -119,9 +119,10 @@ export function mountLive(parent,context,trace){
  const status=make('p','Save-only mode'),view=make('div',''),log=make('ol','');
  status.setAttribute('role','status');
  connect.type=stop.type='button';stop.disabled=true;
- panel.id='kd-link-runtime';
+ connect.setAttribute('id','kd-link-live-connect');stop.setAttribute('id','kd-link-live-disconnect');
+ panel.setAttribute('id','kd-link-runtime');
  panel.append(make('summary','Experimental · Unsaved gameplay (14.0.27)'),
-  make('p','Pair a save first. With the optional Ruby adapter running, select only its KappaLink folder. This private preview resets on disconnect. Save in game to update Adventure through the usual review process.'),
+  make('p','Save sync and this live preview are separate. Pair the exact save first. On a disposable copy of Rejuvenation 14.0.27, run the optional KappaLink Ruby adapter. When it creates KappaLink/live.kdl, select only that KappaLink folder. Unsaved changes appear here privately; save in game for Adventure and overlay updates.'),
   connect,stop,status,view,log);
  parent.append(panel);
  let active=null;
@@ -200,5 +201,7 @@ export function mountLive(parent,context,trace){
   }
   poll();
  };
- return ()=>clear('Save-only mode');
+ const stopLive=()=>clear('Save-only mode');
+ stopLive.open=()=>{panel.open=true;panel.scrollIntoView?.({block:'nearest'});connect.focus?.();};
+ return stopLive;
 }

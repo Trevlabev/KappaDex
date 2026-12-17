@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Saved additions and assumed catch graphics
+
+Synthetic coverage for adjacent saved addition through a full party, 12 held collision rows, guarded native persistence before source ACK, duplicate and stale rejection, semantic separation of assumed catches/eggs and received overlay packets. Advanced real-game live telemetry and custom artwork coverage remain unverified. Browser and installed Windows release qualification are separate gates.
+
 ## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
 
 Synthetic linked collection with six duplicate pairs, six party and 940 stored at review. Simulated watcher verifies guarded partial writes across saves, no premature ACK, explicit newcomer review and later normal ACK. Local Node 24 runtime 333/333 plus one art resolver test, 68 native tests and eight draft adapter tests. Desktop and Lite browser, private sprite retry, site audit, synchronized 95 shared files, local TLS relay and real Chromium party and PC PNG decode exercised. Windows workflow requires two visible decoded private images on the installed app and preserved synthetic data. Real gameplay, creator images and physical acceptance unverified.

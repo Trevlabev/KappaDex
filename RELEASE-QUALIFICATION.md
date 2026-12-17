@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Saved additions and assumed catch graphics
+
+Development candidate kd-clear-save-additions-20261217. Require exact shared sources, static/runtime/Lite and packaged Windows qualification. Private sync, graphics publishing, and experimental unsaved preview are separate; passing synthetic checks is not real-device acceptance.
+
 ## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
 
 Candidate kd-selective-art-20261217 on 3a01641. Existing QA ref with exact tree parity required before direct main. Windows qualification now checks installed image decoding and visibility, and existing data preservation through install, reinstall and removal. Rollback by scoped forward revert. Public installer designation unchanged.

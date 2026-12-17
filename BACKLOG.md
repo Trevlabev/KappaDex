@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Saved additions and assumed catch graphics
+
+Rehearse a saved catch at full party plus PC displacement on a real disposable Windows copy, and verify overlay effects only when Live auto-publish is on, the baseline is clean and the catch animation is enabled. Unsaved Rejuvenation preview and complete private custom sprite coverage are separate operator checks.
+
 ## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
 
 Partial. Exercise an actual patched game and operator library, qualify ambiguous movements on real copies and evaluate direct event hooks. Continue to block trainer mismatches, stale drafts, missing known individuals and unsafe writes. Newly observed records require review. No cause inferred.

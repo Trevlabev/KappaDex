@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,cleanState,onAir,occupiedPokemon} from '../public/model.mjs';
+import {defaults,cleanState,onAir,occupiedPokemon,adventureTimeline} from '../public/model.mjs';
 import {bootstrapObservedRoster,bindObservedRoster,reconcileObservedRoster,attachLinkEvidence,createRejuvCheckpoint,restoreRejuvCheckpoint,rejuvCollisionReview,reviewNewObservations} from '../public/rejuv-intelligence.mjs';
 const id=n=>(n+1).toString(16).padStart(64,'0');
 const mk=(n,box,slot)=>({identity:id(n),box,slot,species:'FIXTUREMON',nickname:'Synthetic '+n,form:0,egg:false,shiny:false,level:5,hp:10,totalHp:10});
@@ -127,4 +127,68 @@ test('runtime freezes paired collisions while showing a trusted unsaved level',a
  assert.equal(r.held,12);assert.equal(r.changes.length,1);
  o.storage[14].identity=id(990);assert.throws(()=>live.accept({...frame,seq:3},o,c));
  assert.equal(draft.party[1].level,'5');
+});
+
+test('opt-in privately adds a clear newcomer who takes a full-party slot, preserving every known and held individual',async()=>{
+ const {planWatchedRoster}=await import('../public/rejuv-intelligence.mjs');
+ const a=observation(946,true);a.saveCount=2979;
+ const {state,binding}=setup(a),b=structuredClone(a);b.saveCount++;
+ const prior=b.party[0];b.party[0]=mk(1800,null,0);b.storage.push({...prior,box:31,slot:10});b.party[2].level=16;
+ const priorOutput=onAir(state),off=planWatchedRoster(state,b,{},binding);
+ assert.equal(off.partial,true);assert.equal(list(off.next).length,946);
+ assert.equal(off.next.party[0].instanceId,state.party[0].instanceId);
+ const on=planWatchedRoster(state,b,{},binding,null,{addClearNew:true});
+ assert.equal(on.addedAutomatically,1);
+ assert.equal(on.binding.saveCount,2980);
+ assert.equal(on.binding.held.size,12);
+ assert.equal(list(on.next).length,947);
+ assert.equal(new Set(list(on.next)).size,947);
+ assert.ok(list(state).every(x=>list(on.next).includes(x)));
+ assert.equal(on.binding.links.get(prior.identity),state.party[0].instanceId);
+ assert.equal(on.next.pcBoxes.placements[state.party[0].instanceId],31);
+ assert.equal(on.next.party[2].level,'16');
+ const observed=on.next.adventureEvents.find(x=>x.pokemonId===on.next.party[0].instanceId);
+ assert.equal(observed.kind,'link-observed');
+ assert.equal(observed.assumedCaught,true);
+ assert.match(adventureTimeline(cleanState(on.next)).find(e=>e.event?.id===observed.id).title,/Caught \(assumed from save\)/);
+ assert.equal(on.next.encounters,state.encounters);
+ assert.deepEqual(onAir(state),priorOutput);
+ assert.throws(()=>planWatchedRoster(on.next,b,{},on.binding,null,{addClearNew:true}),/reversed or repeated/);
+ const c={...b,saveCount:2981};
+ assert.equal(planWatchedRoster(on.next,c,{},on.binding,null,{addClearNew:true}).changes,0);
+});
+
+test('opt-in does not replace disappearing individuals, claim a colliding newcomer, or infer additions across skipped saves',async()=>{
+ const {planWatchedRoster}=await import('../public/rejuv-intelligence.mjs');
+ const a=observation(138),{state,binding}=setup(a);
+ const missing=structuredClone(a);missing.saveCount++;missing.party[0]=mk(900,null,0);
+ assert.throws(()=>planWatchedRoster(state,missing,{},binding,null,{addClearNew:true}),/no longer observed/);
+ const colliding=structuredClone(a);colliding.saveCount++;colliding.storage.push({...colliding.party[0],box:20,slot:0});
+ const conflict=planWatchedRoster(state,colliding,{},binding,null,{addClearNew:true});
+ assert.equal(conflict.partial,true);assert.equal(conflict.addedAutomatically,undefined);
+ assert.deepEqual(list(conflict.next).sort(),list(state).sort());
+ const skipped=structuredClone(a);skipped.saveCount+=2;skipped.storage.push(mk(901,20,0));
+ const gap=planWatchedRoster(state,skipped,{},binding,null,{addClearNew:true});
+ assert.equal(gap.partial,true);assert.equal(list(gap.next).length,138);
+});
+
+test('only recent assumed catches with explicit consent can produce an overlay delivery',async()=>{
+ const {planWatchedRoster,assumedCatchDeliveries}=await import('../public/rejuv-intelligence.mjs');
+ const {cleanCatchEvent}=await import('../public/model.mjs');
+ const a=observation(138),{state,binding}=setup(a),b=structuredClone(a);b.saveCount++;
+ b.storage.push(mk(1800,22,0));
+ b.storage.push({...mk(1801,22,1),egg:true});
+ const plan=planWatchedRoster(state,b,{},binding,null,{addClearNew:true});
+ assert.equal(plan.addedAutomatically,2);assert.equal(plan.assumedCatchIds.length,1);
+ const ids=plan.assumedCatchIds,ctx={authorized:true};
+ assert.deepEqual(assumedCatchDeliveries(plan.next,ids),[]);
+ assert.deepEqual(assumedCatchDeliveries(plan.next,ids,{...ctx,alreadyDelivered:ids}),[]);
+ assert.deepEqual(assumedCatchDeliveries(plan.next,ids,{...ctx,now:Date.now()+121000}),[]);
+ assert.deepEqual(assumedCatchDeliveries(plan.next,[ids[0],ids[0]],ctx),[]);
+ const [delivery]=assumedCatchDeliveries(plan.next,ids,ctx);
+ assert.equal(delivery.member.nickname,'Synthetic 1800');
+ const packet=cleanCatchEvent({id:delivery.id,name:delivery.member.name,at:Date.now(),kind:'caught',assumedCaught:true});
+ assert.equal(packet.assumedCaught,true);
+ assert.equal(cleanCatchEvent({...packet,kind:'gift'}).assumedCaught,undefined);
+ assert.ok(!JSON.stringify(onAir(plan.next)).includes('assumedCaught'));
 });

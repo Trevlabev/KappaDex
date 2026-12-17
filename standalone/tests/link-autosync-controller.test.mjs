@@ -21,7 +21,7 @@ class Element {
  pause(){this.paused=true}
  load(){}
 }
-async function harness(t,{native=true,ack='acknowledged',readPrivateMotion=null,queueReviewedTransfer=null}={}){
+async function harness(t,{native=true,ack='acknowledged',readPrivateMotion=null,queueReviewedTransfer=null,beginAutoCatch=null,publishAutoCatch=null}={}){
  const ids=new Map(),timers=new Map(),events=[];let i=0,chosen=first,mod=1,transform=o=>o,failWrite=false,failReady=false,readStatus=null,ackStatus=ack,ackWait=null,acceptedDigest=null,seq=0,stopCount=0,previewWait=null,workerCount=0,previewTicket=null;
  const globals={document:globalThis.document,window:globalThis.window,confirm:globalThis.confirm,showOpenFilePicker:globalThis.showOpenFilePicker,Worker:globalThis.Worker,setInterval:globalThis.setInterval,clearInterval:globalThis.clearInterval,localStorage:globalThis.localStorage};
  t.after(()=>{for(const [k,v] of Object.entries(globals)){if(v===undefined)delete globalThis[k];else globalThis[k]=v}});
@@ -33,7 +33,7 @@ async function harness(t,{native=true,ack='acknowledged',readPrivateMotion=null,
  const store={rawDraft:()=>raw,saveDraft:r=>{events.push('persist');if(failWrite)throw Error('synthetic storage failure');raw=JSON.stringify(r)},recoveryBlocked:()=>false};
  const tx=createLinkDraftTransaction({store,readContext:()=>({draft,live,base:revision,revision,baseFingerprint:fingerprint,liveFingerprint:fingerprint,pendingCatchIds:[]}),canWrite:()=>!failReady,plan:(_s,next)=>({next}),persist:persistRejuvDraft,install:r=>{events.push('install');draft=r.draft}});
  const adapter={select:async()=>({status:'selected'}),preview:async hex=>{events.push('preview');if(previewWait)await previewWait;if(readStatus)return {status:readStatus};const digest=String(mod);if(digest===acceptedDigest)return {status:'unchanged'};previewTicket=crypto.randomUUID();const o=await observeRejuvSave(chosen,Uint8Array.from(hex.match(/../g),x=>parseInt(x,16)));return {status:'preview',digest,ticket:previewTicket,observation:transform(o)}},acknowledge:async ticket=>{assert.equal(ticket,previewTicket);events.push('ack');if(ackWait)await ackWait;if(ackStatus==='acknowledged')acceptedDigest=String(mod);return {status:ackStatus}},stop:async()=>{events.push('stop');stopCount++;return {status:'stopped'}}};
- const panel=mountRejuvPanel({root:new Element('root',ids),nativeLink:native?adapter:null,readPrivateMotion,queueReviewedTransfer,getDraft:()=>draft,canWrite:()=>!failReady,getReviewContext:()=>tx.getContext(),onBootstrap:(next,{expectedContext}={})=>tx.commitDraft(next,{expectedContext})});
+ const panel=mountRejuvPanel({root:new Element('root',ids),nativeLink:native?adapter:null,readPrivateMotion,queueReviewedTransfer,beginAutoCatch,publishAutoCatch,getDraft:()=>draft,canWrite:()=>!failReady,getReviewContext:()=>tx.getContext(),onBootstrap:(next,{expectedContext}={})=>tx.commitDraft(next,{expectedContext})});
  const el=id=>ids.get('kd-link-'+id);const wait=async pred=>{for(let n=0;n<200;n++){if(pred())return;await new Promise(r=>setTimeout(r,10))}throw Error('timeout: '+el('status').textContent)};
  const start=async()=>{if(native){el('native-watch').onclick();await wait(()=>timers.size>0)}else await el('watch').onclick();await wait(()=>el('status').textContent.includes('Observed save'))};
  const tick=async()=>{const before=events.length;for(const f of [...timers.values()])f();if(native)await wait(()=>events.length>before);await new Promise(r=>setTimeout(r,native?40:430));};
@@ -42,7 +42,7 @@ async function harness(t,{native=true,ack='acknowledged',readPrivateMotion=null,
  const change=(b=advanced,fn=o=>o)=>{chosen=b;mod++;transform=fn};
  const state=()=>JSON.parse(raw).draft;
  const privateOnly=()=>{assert.equal(JSON.stringify(live),originalPublic);assert.deepEqual(state().catchBatch,live.catchBatch);assert.deepEqual(state().catchEvent,live.catchEvent);assert.equal(state().shiny,live.shiny)};
- return {el,events,timers,start,tick,apply,arm,change,state,privateOnly,get stops(){return stopCount},get workers(){return workerCount},set readStatus(v){readStatus=v},set failWrite(v){failWrite=v},set failReady(v){failReady=v},set ackStatus(v){ackStatus=v},set ackWait(v){ackWait=v},set previewWait(v){previewWait=v},wait};
+ return {el,ids,events,timers,start,tick,apply,arm,change,state,privateOnly,get stops(){return stopCount},get workers(){return workerCount},set readStatus(v){readStatus=v},set failWrite(v){failWrite=v},set failReady(v){failReady=v},set ackStatus(v){ackStatus=v},set ackWait(v){ackWait=v},set previewWait(v){previewWait=v},wait};
 }
 test('native opt-in auto-sync uses actual parser and guarded save before ACK, preserves ID and public state',async t=>{const h=await harness(t);await h.start();assert.equal(h.el('auto').disabled,true);await h.apply();const id=h.state().party[0].instanceId;h.arm();h.events.length=0;h.change();await h.tick();assert.deepEqual(h.events,['preview','persist','install','ack']);assert.equal(h.state().party[0].level,'6');assert.equal(h.state().party[0].instanceId,id);assert.equal(h.state().linkEvidence.history.length,2);h.privateOnly();h.events.length=0;await h.tick();assert.deepEqual(h.events,['preview']);assert.equal(h.state().linkEvidence.history.length,2)});
 test('native does not auto-save before explicit opt-in; later enabling does not replay observed digest',async t=>{const h=await harness(t);await h.start();await h.apply();h.change();await h.tick();assert.equal(h.state().party[0].level,'5');h.arm();await h.tick();assert.equal(h.state().party[0].level,'5');h.privateOnly()});
@@ -101,7 +101,7 @@ test('reviewed transfer rejects expired, mismatched, duplicate or superseded rec
 // KD-A03/A04: actual controller + parser + guarded transaction; synthetic adapters.
 for(const native of [true,false])test((native?'Native':'Browser')+' stages mixed new observation and transfer, then shows only committed transfer motion',async t=>{
  const calls=[];const h=await harness(t,{native,readPrivateMotion:async()=>null,queueReviewedTransfer:e=>{calls.push(e);return true}});await h.start();await h.apply();h.arm();const before=h.state();h.events.length=0;
- h.change(advanced,o=>{const member=o.party.shift();const newcomer={...member,identity:'f'.repeat(64),slot:0,box:null};member.box=0;member.slot=1;o.storage.push(member);o.party.unshift(newcomer);return o});await h.tick();
+ h.change(advanced,o=>{const member=o.party.shift();const newcomer={...member,identity:'f'.repeat(64),slot:0,box:null};member.box=0;member.slot=1;o.storage.push(member);o.party.unshift(newcomer);o.saveCount++;return o});await h.tick();
  assert.equal(h.el('auto').checked,true);assert.deepEqual(h.state(),before);assert.equal(h.el('stage-new').disabled,false);
  h.el('stage-new').onclick();assert.match(h.el('status').textContent,/1 new observations prepared/);assert.deepEqual(h.state(),before);assert.equal(h.el('stage-new').disabled,true);assert.equal(calls.length,0);
  globalThis.confirm=()=>false;await h.el('reconcile').onclick();assert.deepEqual(h.state(),before);assert.equal(calls.length,0);
@@ -139,7 +139,7 @@ test('Windows watch keeps 12 collisions and a newcomer pending through independe
   return {...o,version:'14.0.27',saveCount,party:rows.slice(0,6),storage:rows.slice(6)};
  };
  h.change(first,transform(2975,945,5));await h.start();await h.apply();h.arm();
- for(const n of [2976,2978]){
+ for(const n of [2977,2978]){
   h.events.length=0;h.change(advanced,transform(n,946,n-2970));await h.tick();
   assert.equal(h.el('auto').checked,true,h.el('status').textContent);
   assert.equal(h.state().party[0].level,String(n-2970));
@@ -150,4 +150,26 @@ test('Windows watch keeps 12 collisions and a newcomer pending through independe
  assert.equal(h.state().pc.length,940);assert.equal(h.events.at(-1),'ack');
  h.change(advanced,transform(2979,946,9));await h.tick();
  assert.equal(h.state().party[0].level,'9');assert.equal(h.state().linkEvidence.history.length,3);h.privateOnly();
+});
+
+test('Sync On adds a clear saved catch and passes it to overlay only after private persistence and acknowledgement',async t=>{
+ let deliveries=0;
+ const h=await harness(t,{beginAutoCatch:()=>({revision:1}),publishAutoCatch:async(permit,accepted,ids,consent)=>{
+  assert.equal(permit.revision,1);assert.equal(ids.length,1);assert.equal(consent(),true);
+  assert.match(h.events.join(','),/persist,install,ack$/);
+  assert.ok(accepted.adventureEvents.some(e=>e.id===ids[0]&&e.assumedCaught));
+  deliveries++;return true;
+ }});
+ h.change(first,o=>({...o,version:'14.0.27',saveCount:2979}));
+ await h.start();await h.apply();h.arm();
+ const old=h.state().party[0].instanceId, priorCount=h.state().pc.length;
+ h.change(advanced,o=>({...o,version:'14.0.27',saveCount:2980,storage:[...o.storage,{...o.storage[0],identity:'a'.repeat(64),nickname:'New synthetic',slot:1}]}));
+ h.events.length=0;await h.tick();
+ assert.deepEqual(h.events,['preview','persist','install','ack']);
+ assert.equal(h.state().party[0].instanceId,old);assert.equal(h.state().pc.length,priorCount+1);
+ assert.equal(h.state().linkEvidence.history.at(-1).saveCount,2980);
+ h.el('live-setup').onclick();assert.equal(h.ids?.get('kd-link-runtime')?.open,true);
+ assert.equal(deliveries,1);
+ h.events.length=0;await h.tick();assert.deepEqual(h.events,['preview']);assert.equal(deliveries,1);
+ h.el('stop').onclick();assert.equal(h.el('auto').checked,false);h.privateOnly();
 });
