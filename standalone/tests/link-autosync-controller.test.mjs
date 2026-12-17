@@ -168,7 +168,11 @@ test('Sync On adds a clear saved catch and passes it to overlay only after priva
  assert.deepEqual(h.events,['preview','persist','install','ack']);
  assert.equal(h.state().party[0].instanceId,old);assert.equal(h.state().pc.length,priorCount+1);
  assert.equal(h.state().linkEvidence.history.at(-1).saveCount,2980);
- h.el('live-setup').onclick();assert.equal(h.ids?.get('kd-link-runtime')?.open,true);
+ const runtime=h.ids.get('kd-link-runtime');
+ assert.equal(runtime.hidden,false);
+ assert.equal(runtime.open,false);
+ assert.equal(runtime.children[0].tag,'summary');
+ assert.equal(runtime.children[0].textContent,'Live preview without saving');
  assert.equal(deliveries,1);
  h.events.length=0;await h.tick();assert.deepEqual(h.events,['preview']);assert.equal(deliveries,1);
  h.el('stop').onclick();assert.equal(h.el('auto').checked,false);h.privateOnly();

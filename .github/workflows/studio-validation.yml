@@ -147,7 +147,9 @@ jobs:
           if (Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER) { Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER }
           if ($p.ExitCode -ne 0 -or !(Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER)) { throw "Native desktop self-test failed (exit $($p.ExitCode))" }
           $result=Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER -Raw | ConvertFrom-Json
-          if (!$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or $null -eq $result.localStreamPeakDb -or $result.localStreamPeakDb -lt -50 -or !$result.encoderPreparedAtStartup -or !$result.mainWorkflowVerified -or !$result.nativeLinkVerified -or !$result.nativeLiveSetupVerified -or !$result.nativeWatchVerified -or !$result.automaticSpritesVerified -or !$result.recordingMarkersVerified -or !$result.creatorClipVerified -or $result.frontendBuild -ne 'kd-managed-kappalink-20261217') { throw 'Native recording, recovery, transport or Link not verified' }
+          $expectedFrontend = node --input-type=module -e "import { FRONTEND_BUILD } from './standalone/public/diagnostics.mjs'; process.stdout.write(FRONTEND_BUILD);"
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($expectedFrontend)) { throw 'Canonical frontend identity unavailable' }
+          if (!$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or $null -eq $result.localStreamPeakDb -or $result.localStreamPeakDb -lt -50 -or !$result.encoderPreparedAtStartup -or !$result.mainWorkflowVerified -or !$result.nativeLinkVerified -or !$result.nativeLiveSetupVerified -or !$result.nativeWatchVerified -or !$result.automaticSpritesVerified -or !$result.recordingMarkersVerified -or !$result.creatorClipVerified -or $result.frontendBuild -ne $expectedFrontend) { throw 'Native recording, recovery, transport or Link not verified' }
           Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER
           Run-Setup -Arguments @('--uninstall','--silent')
           if (Test-Path $target) { throw 'Uninstall failed' }

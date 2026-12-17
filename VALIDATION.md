@@ -1,5 +1,7 @@
 ## 2026-12-17 UTC · Compact game connection
 
+The first Windows run installed and launched the application, passed native managed reconnect and decoded visible distinct nickname sprites in Party and PC. The wrapper failed on a stale hard-coded frontend marker before uninstall qualification and upload. The successor compares the installed identity with the checkout’s canonical marker and keeps all functional checks. The controller test now verifies the new collapsed live preview disclosure rather than trying to invoke the removed duplicate button.
+
 Local Node/Ruby runtime and native suite: 419 passed. Lite generated parity and static site audit passed. Synthetic Marshal fixture separates nickname and species for installed Windows party and PC decode checks. Physical game, actual artwork library and production installer require independent verification.
 
 ## 2026-12-17 UTC · KappaLink startup compatibility
