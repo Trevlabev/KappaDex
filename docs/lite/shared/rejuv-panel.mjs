@@ -259,7 +259,7 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
  async function planAutoSync(){
  if(!auto.checked||!binding||!current)return;
  try{
-  if(!canWrite()){watchRetry=true;setStatus('New save detected · waiting for the draft to be ready. Finish pending effects, save the draft, or resolve a conflict.');return false;}
+  if(!canWrite()){watchRetry=true;setStatus('New save detected · waiting for the draft to be ready. Save the draft or resolve a storage or revision conflict.');return false;}
   watchRetry=false;
   const expectedContext=getReviewContext?.();
   if(!expectedContext)throw Error('Private draft context unavailable.');

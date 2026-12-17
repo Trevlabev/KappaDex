@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Windows playback and nonblocking private sync
+
+The shared Link draft transaction can preserve an existing, exact queue without publishing it. The new Windows Playback chooser and Studio Program input preflight are native Windows controls; Lite still uses browser capture permissions.
+
 ## 2026-12-17 UTC · Native Rejuvenation art and action receipts
 
 Shared runtime preview can display events from a selected adapter snapshot folder. Native access to an authorized local game installation for front battler artwork remains Windows Studio only.

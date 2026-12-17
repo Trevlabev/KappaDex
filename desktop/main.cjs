@@ -5,6 +5,7 @@ const fs=require('node:fs');const fsp=require('node:fs/promises');const path=req
 const {getEncoder}=require('./encoder.cjs');
 const {createNativeObservationBridge}=require('./link-native-observation.cjs');
 const {createLiveSetup}=require('./link-live-setup.cjs');
+const {chooseDisplayAudio}=require('./display-audio.cjs');
 const {createNativeOutput,recoverRecording,verifyRecording,verifyAudibleRecording,preflightCodec,exportRecordingClip}=require('./native-output.cjs');
 const prepareEncoder=process.argv.includes('--prepare-encoder'),dev=process.argv.includes('--dev'),startupTest=process.argv.includes('--startup-test'),test=startupTest||process.argv.includes('--self-test'),port=test?4298:dev?4181:4180,origin='http://127.0.0.1:'+port;
 const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
@@ -61,11 +62,17 @@ function installSecurity(){
    const frame=request.frame;if(!frame||!local(frame.url)||!request.userGesture||!request.videoRequested)return callback({});
    // Recording captures precisely the dedicated composition, never a desktop or camera chooser.
    if(output(frame.url)){trace('display capture authorized for program frame');return callback({video:frame})}
+   const editor=main?.webContents,editorFrame=editor?.mainFrame;
+   if(!editorFrame||frame.routingId!==editorFrame.routingId||frame.processId!==editorFrame.processId||new URL(frame.url).pathname!=='/')return callback({});
    const sources=await desktopCapturer.getSources({types:['window','screen'],thumbnailSize:{width:0,height:0}});
    const choices=sources.slice(0,20);if(!choices.length)return callback({});
    const answer=await dialog.showMessageBox(main,{type:'question',title:'Choose game capture',message:'Select the window or display to share locally.',buttons:[...choices.map(s=>s.name.slice(0,90)),'Cancel'],cancelId:choices.length,defaultId:choices.length,noLink:true});
-   const selected=choices[answer.response];if(!selected)return callback({});let loopback=false;
-   if(request.audioRequested&&selected.id.startsWith('screen:')&&process.platform==='win32'){const audio=await dialog.showMessageBox(main,{type:'question',title:'Share computer audio?',message:'Include all computer playback audio in KappaDex?',detail:'This includes other applications and notifications. Headphone monitoring is disabled to avoid feedback. Choose video only if you do not want this.',buttons:['Video only','Include computer audio'],defaultId:0,cancelId:0,noLink:true});loopback=audio.response===1}callback({video:selected,...(loopback?{audio:'loopback'}:{})});
+   const selected=choices[answer.response];if(!selected)return callback({});
+   const grant=await chooseDisplayAudio({platform:process.platform,audioRequested:request.audioRequested,source:selected,ask:options=>dialog.showMessageBox(main,options)});
+   const current=editor?.mainFrame;
+   if(!grant.allowed||!current||current.routingId!==frame.routingId||current.processId!==frame.processId||!local(current.url)||new URL(current.url).pathname!=='/')return callback({});
+   callback({video:selected,...(grant.audio?{audio:grant.audio}:{})});
+
   }catch{callback({})}
  });
 }
@@ -171,6 +178,9 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    const evaluate=code=>out.webContents.executeJavaScript(code,true);
    async function waitFor(code,description,attempts=100){for(let i=0;i<attempts;i++){checkTestFailure();try{if(await evaluate(code))return}catch{}checkTestFailure();await delay(100)}checkTestFailure();let detail='';try{detail=await evaluate("JSON.stringify({url:location.href,opener:!!window.opener,ready:document.readyState,status:document.querySelector('#studio-output-status')?.textContent})")}catch{}throw Error(description+' · '+detail)}
    await waitFor("!!document.querySelector('video[data-output-media=game]') && !!document.querySelector('audio')?.srcObject?.getAudioTracks().length",'Program did not receive synthetic HDMI media');trace('Program received paired video and audio');
+   await waitFor("document.querySelector('#studio-input-game-status')?.textContent==='Signal' && document.querySelector('#studio-input-mic-status')?.textContent==='Not connected'",'Separate Program audio preflight did not reflect the HDMI tone and absent mic');
+   result.audioInputsVerified=true;trace('Program input preflight distinguished HDMI tone from absent microphone');
+
    await waitFor("document.body.classList.contains('studio-recording')",'Program recording did not start');trace('recording started');
    await waitFor("window.kdStudio.status().then(x=>x?.frames>=15&&x.audioReceived>0&&x.audioPeak>.001)",'Native encoder did not receive frames and audible PCM',450);await waitMain("!document.querySelector('#kd-main-marker-add').disabled",'Private marker control unavailable');await mainEval("document.querySelector('#kd-main-marker-label').value='Synthetic highlight';document.querySelector('#kd-main-marker-add').click();true");await delay(1800);await waitMain("!document.querySelector('#studio-stop-main').hidden",'Main stop control unavailable');await mainEval("document.querySelector('#studio-stop-main').click();true");
    await waitFor("!document.body.classList.contains('studio-recording') && document.querySelector('#studio-output-status').textContent.startsWith('Saved ')",'Recording did not finalize successfully');trace('recording finalized');

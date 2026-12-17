@@ -242,12 +242,12 @@ export async function restoreRejuvCheckpoint(state,raw){if(typeof raw!=='string'
 
 // Persist before the operator installs the new in-memory draft. A failed storage
 // write must not advance the linked identity checkpoint or the visible roster.
-export function persistRejuvDraft(next,{live,base,revision,baseFingerprint,liveFingerprint,saveDraft}){
+export function persistRejuvDraft(next,{live,base,revision,baseFingerprint,liveFingerprint,pendingCatchIds=[],saveDraft}){
  const draft=cleanState(next);if(typeof saveDraft!=='function')throw Error('Draft storage unavailable.');
  if(new TextEncoder().encode(JSON.stringify(draft)).length>4000000)throw Error('Project storage limit exceeded.');
  const dirty=JSON.stringify(draft)!==JSON.stringify(live),baseRevision=dirty?base:revision,fingerprint=dirty?baseFingerprint:liveFingerprint;
  if(!Number.isSafeInteger(baseRevision)||baseRevision<0||typeof fingerprint!=='string'||!fingerprint)throw Error('Published base revision unresolved.');
- const record={draft,baseRevision,dirty,baseFingerprint:fingerprint,pendingCatchIds:[]};
+ const record={draft,baseRevision,dirty,baseFingerprint:fingerprint,pendingCatchIds:[...pendingCatchIds]};
  try{saveDraft(record)}catch{throw Error('Local save failed; prior adventure unchanged.');}return record;
 }
 

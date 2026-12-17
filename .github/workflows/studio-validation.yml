@@ -32,7 +32,7 @@ jobs:
       - name: Native audio and save-source regression (synthetic)
         shell: pwsh
         run: |
-          node --test desktop/tests/av-encoder-failure.test.cjs desktop/tests/studio-self-test-failure.test.cjs desktop/tests/studio-self-test-cleanup.test.cjs desktop/tests/studio-watch-confirmation.test.cjs desktop/tests/link-native-observation.test.cjs desktop/tests/link-live-setup.test.cjs desktop/tests/av-recovery-startup.test.cjs desktop/native-process-audio/pcm.test.cjs desktop/native-process-audio/probe.test.cjs desktop/tests/link-save-source.test.cjs desktop/tests/link-session.test.cjs desktop/tests/link-draft-transaction.test.mjs
+          node --test desktop/tests/display-audio.test.cjs desktop/tests/av-encoder-failure.test.cjs desktop/tests/studio-self-test-failure.test.cjs desktop/tests/studio-self-test-cleanup.test.cjs desktop/tests/studio-watch-confirmation.test.cjs desktop/tests/link-native-observation.test.cjs desktop/tests/link-live-setup.test.cjs desktop/tests/av-recovery-startup.test.cjs desktop/native-process-audio/pcm.test.cjs desktop/native-process-audio/probe.test.cjs desktop/tests/link-save-source.test.cjs desktop/tests/link-session.test.cjs desktop/tests/link-draft-transaction.test.mjs
           if ($LASTEXITCODE -ne 0) { throw 'Native foundation regression failed' }
       - uses: actions/setup-go@v5
         with:
@@ -88,7 +88,7 @@ jobs:
           Remove-Item (Join-Path $resources 'default_app.asar') -ErrorAction SilentlyContinue
           $application = Join-Path $resources 'app'
           New-Item -ItemType Directory -Force -Path $application,(Join-Path $resources 'standalone') | Out-Null
-          Copy-Item desktop/main.cjs,desktop/preload.cjs,desktop/encoder.cjs,desktop/mux.cjs,desktop/native-output.cjs,desktop/link-save-source.cjs,desktop/link-session.cjs,desktop/link-live-setup.cjs,desktop/link-native-observation.cjs,desktop/link-observation-worker.cjs,desktop/package.json $application
+          Copy-Item desktop/main.cjs,desktop/display-audio.cjs,desktop/preload.cjs,desktop/encoder.cjs,desktop/mux.cjs,desktop/native-output.cjs,desktop/link-save-source.cjs,desktop/link-session.cjs,desktop/link-live-setup.cjs,desktop/link-native-observation.cjs,desktop/link-observation-worker.cjs,desktop/package.json $application
           Copy-Item standalone/public (Join-Path $resources 'standalone') -Recurse
           Copy-Item standalone/*.mjs,standalone/package.json (Join-Path $resources 'standalone')
           Copy-Item sprite-library.js $resources
@@ -149,7 +149,7 @@ jobs:
           $result=Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER -Raw | ConvertFrom-Json
           $expectedFrontend = node --input-type=module -e "import { FRONTEND_BUILD } from './standalone/public/diagnostics.mjs'; process.stdout.write(FRONTEND_BUILD);"
           if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($expectedFrontend)) { throw 'Canonical frontend identity unavailable' }
-          if (!$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or $null -eq $result.localStreamPeakDb -or $result.localStreamPeakDb -lt -50 -or !$result.encoderPreparedAtStartup -or !$result.mainWorkflowVerified -or !$result.nativeLinkVerified -or !$result.nativeLiveSetupVerified -or !$result.nativeWatchVerified -or !$result.automaticSpritesVerified -or !$result.recordingMarkersVerified -or !$result.creatorClipVerified -or $result.frontendBuild -ne $expectedFrontend) { throw 'Native recording, recovery, transport or Link not verified' }
+          if (!$result.audioInputsVerified -or !$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or $null -eq $result.localStreamPeakDb -or $result.localStreamPeakDb -lt -50 -or !$result.encoderPreparedAtStartup -or !$result.mainWorkflowVerified -or !$result.nativeLinkVerified -or !$result.nativeLiveSetupVerified -or !$result.nativeWatchVerified -or !$result.automaticSpritesVerified -or !$result.recordingMarkersVerified -or !$result.creatorClipVerified -or $result.frontendBuild -ne $expectedFrontend) { throw 'Native recording, recovery, transport or Link not verified' }
           Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER
           Run-Setup -Arguments @('--uninstall','--silent')
           if (Test-Path $target) { throw 'Uninstall failed' }

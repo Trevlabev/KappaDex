@@ -49,6 +49,15 @@ function markerControls(controls,ledger,prefix,stage){
  controls.append(input,mark,autoLabel,download,status);sync();return sync;
 }
 
+export function normalizeProgramPreflight(value){
+ const clean=v=>{
+  const state=['missing','muted','quiet','signal'].includes(v?.state)?v.state:'missing';
+  const level=state==='quiet'||state==='signal'?Math.max(0,Math.min(1,Number.isFinite(v?.level)?v.level:0)):0;
+  return {state:state==='signal'&&level<.004?'quiet':state,level};
+ };
+ return {game:clean(value?.game),mic:clean(value?.mic),route:['windows','capture'].includes(value?.route)?value.route:'none'};
+}
+
 export function mountLocalOutput({desktop,stage}){
  const hash=location.hash.match(/^#local-media=([0-9a-f-]{36})$/i);if(!hash||!window.opener)return{attach(){},native:false};
  const native=!!window.kdStudio;const idle=mountIdleMedia(stage,{nativeProgram:native});const token=hash[1],owner=window.opener,tracks={camera:null,game:null,audio:null,nativeAudio:[],gameAudioLoopback:false};let audioEnabled=false,audioTrack=null,audioAttempt=0;window.kdLocalOutputInstance=crypto.randomUUID();
@@ -67,10 +76,14 @@ export function mountLocalOutput({desktop,stage}){
  }
  button.onclick=()=>{if(button.disabled)return;audioEnabled=!audioEnabled;setAudio()};
  function attach(){for(const key of ['camera','game']){const region=stage.querySelector('[data-part='+key+']');if(!region)continue;const prior=region.querySelector('video[data-output-media]');const track=tracks[key];if(prior&&track?.readyState==='live'&&prior.srcObject?.getVideoTracks()[0]===track){region.dataset.localOutputMedia='active';if(native&&prior.paused)void prior.play().catch(()=>{});continue}if(prior){prior.srcObject=null;prior.remove()}if(!track||track.readyState!=='live'){delete region.dataset.localOutputMedia;continue}const el=document.createElement('video');el.dataset.outputMedia=key;el.className='local-output-video';el.autoplay=true;el.muted=true;el.playsInline=true;el.srcObject=new MediaStream([track]);region.dataset.localOutputMedia='active';region.prepend(el);void el.play().catch(()=>{if(el.isConnected&&el.parentElement===region)delete region.dataset.localOutputMedia})}idle.sync()}
- window.kdReceiveLocalMedia=(id,value)=>{if(id!==token||window.opener!==owner)return false;document.documentElement.dataset.cameraFit=value?.cameraFit==='cover'?'cover':'contain';for(const key of ['camera','game','audio']){const track=value?.[key];tracks[key]=track?.kind===(key==='audio'?'audio':'video')&&track.readyState==='live'?track:null}tracks.nativeAudio=native?uniqueNativeAudio(value?.nativeAudio):[];tracks.gameAudioLoopback=native&&value?.gameAudioLoopback===true;attach();setAudio();recording?.sceneChanged();browserRecording?.sceneChanged();if(!value){audioEnabled=false;audio.muted=true;button.textContent=monitorOn;label.textContent='Media disconnected · audio off'}return true};
+ window.kdReceiveLocalMedia=(id,value)=>{if(id!==token||window.opener!==owner)return false;document.documentElement.dataset.cameraFit=value?.cameraFit==='cover'?'cover':'contain';for(const key of ['camera','game','audio']){const track=value?.[key];tracks[key]=track?.kind===(key==='audio'?'audio':'video')&&track.readyState==='live'?track:null}tracks.nativeAudio=native?uniqueNativeAudio(value?.nativeAudio):[];tracks.gameAudioLoopback=native&&value?.gameAudioLoopback===true;attach();setAudio();recording?.sceneChanged();browserRecording?.sceneChanged();if(!value){recording?.inputPreflight(null);audioEnabled=false;audio.muted=true;button.textContent=monitorOn;label.textContent='Media disconnected · audio off'}return true};
+ if(native)window.kdReceiveInputPreflight=(id,value)=>{
+  if(id!==token||window.opener!==owner||owner.closed)return false;
+  recording?.inputPreflight(value);return true;
+ };
  window.kdLocalMediaHealth=()=>{const holding=holdingScenes.includes(stage.dataset.scene);return{receiver:window.kdLocalOutputInstance?.slice(0,8)||'',camera:trackHealth(tracks.camera,stage.querySelector('[data-output-media=camera]'),!!stage.querySelector('[data-part=camera]')),game:trackHealth(tracks.game,stage.querySelector('[data-output-media=game]'),!!stage.querySelector('[data-part=game]')),audio:holding?'suppressed by scene':!audioTrack||audioTrack.readyState!=='live'?'not shared':!audioEnabled?'not authorized':audio.muted||audio.paused?'muted or paused':'playing'}};
  programTrace('open','connected');const recording=mountRecording({stage,controls,tracks}),browserRecording=!desktop&&!window.kdStudio?mountBrowserRecording({stage,controls,owner,audioIssue:()=>programAudioIssue({holding:holdingScenes.includes(stage.dataset.scene),track:audioTrack,enabled:audioEnabled,paused:audio.paused,muted:audio.muted,holdingAudio:stage.dataset.startingAudio}),programAudio:()=>resolveDirectProgramAudio(stage,tracks.audio)}):null;setAudio();const monitor=setInterval(()=>{if(owner.closed){browserRecording?.dispose();for(const k of Object.keys(tracks))tracks[k]=k==='nativeAudio'?[]:null;attach();setAudio();recording?.sceneChanged();clearInterval(monitor)}else if(native)attach()},500);
- window.addEventListener('pagehide',()=>{idle.dispose();browserRecording?.dispose();clearInterval(monitor);delete window.kdReceiveLocalMedia;delete window.kdLocalOutputInstance;delete window.kdLocalMediaHealth;audio.srcObject=null;for(const v of stage.querySelectorAll('video'))v.srcObject=null});return{native:!!window.kdStudio,attach(){attach();setAudio();recording?.sceneChanged();browserRecording?.sceneChanged()}};
+ window.addEventListener('pagehide',()=>{idle.dispose();browserRecording?.dispose();clearInterval(monitor);delete window.kdReceiveLocalMedia;delete window.kdReceiveInputPreflight;delete window.kdLocalOutputInstance;delete window.kdLocalMediaHealth;audio.srcObject=null;for(const v of stage.querySelectorAll('video'))v.srcObject=null});return{native:!!window.kdStudio,attach(){attach();setAudio();recording?.sceneChanged();browserRecording?.sceneChanged()}};
 }
 
 // An audio track can exist while its PCM is silent. Observe the selected capture
@@ -229,6 +242,25 @@ function mountRecording({stage,controls,tracks}){
  const test=el('input','studio-test');test.type='checkbox';test.checked=true;const testLabel=document.createElement('label');testLabel.append(test,' Bandwidth test (not public)');
  const go=el('button','studio-go','Start Twitch output'),cancel=el('button','studio-cancel','Cancel');go.type=cancel.type='button';config.append(key,testLabel,go,cancel);const cueToggle=el('input','studio-cues');cueToggle.type='checkbox';try{cueToggle.checked=localStorage.getItem('kd-cues-enabled')==='yes'}catch{};cueToggle.onchange=()=>{cancelCues();try{localStorage.setItem('kd-cues-enabled',cueToggle.checked?'yes':'no')}catch{}};const cueStyle=selector('studio-cue-style',[['synth','Synthesized'],['kenney','Acquired cues']]);cueStyle.setAttribute('aria-label','Native Program event sound style');cueStyle.title='Acquired cues enter the encoder only when Event sounds is enabled. Selection is not persisted.';cueStyle.onchange=()=>cancelCues();const cueStatus=el('span','studio-cue-status','');cueStatus.setAttribute('role','status');const cueLabel=document.createElement('label');cueLabel.append(cueToggle,' Event sounds');const recover=el('button','studio-recover','Recover recording');recover.type='button';recover.onclick=async()=>{recover.disabled=record.disabled=stream.disabled=true;try{const r=await window.kdStudio.recover();status.textContent=r.canceled?'Recovery canceled':'Recovered '+(r.bytes/1048576).toFixed(1)+' MiB · '+r.path}catch(e){status.textContent='Recovery failed: '+e.message}finally{recover.disabled=record.disabled=stream.disabled=false}};controls.append(status,preset,format,codec,cueLabel,cueStyle,cueStatus,record,stream,stop,recover,config);
  const markers=createRecordingMarkers(),syncMarkers=markerControls(controls,markers,'kd-studio',stage);let running=false,starting=false,stopping=false,encoderFallback=false,ctx=null,source=null,processor=null,silent=null,timer=0,lastTrack=null,lastScene='',lastInputs=[],audioPending=false,audioDrops=0,mixNodes=[],peak=0,pcmBatches=0,lastPCM=0,nativeStatus=null,pcmGeneration=0;const meter=el('meter','studio-audio-meter');meter.min=0;meter.max=1;meter.value=0;meter.setAttribute('aria-label','Native broadcast audio peak');const audioLabel=el('span','studio-audio-status','Audio signal not tested');controls.append(meter,audioLabel);const allowSilent=el('input','studio-allow-silent');allowSilent.type='checkbox';const silentLabel=document.createElement('label');silentLabel.append(allowSilent,' Allow silent output');controls.append(silentLabel);const voices=new Set();let cueObserver=null,startingNode=null,startingVideo=null;
+ const inputCheck=el('div','studio-input-preflight');inputCheck.className='studio-input-preflight';
+ const routeLabel=el('strong','studio-input-route');
+ const inputRows=Object.fromEntries(['game','mic'].map(key=>{
+  const row=el('label','studio-input-'+key),meter=el('meter','studio-input-'+key+'-level'),label=el('span','studio-input-'+key+'-status');
+  meter.min=0;meter.max=1;meter.value=0;row.append(key==='game'?'Game / Windows ':'Microphone ',meter,label);inputCheck.append(row);return [key,{meter,label}];
+ }));
+ inputCheck.prepend(routeLabel);controls.append(inputCheck);
+ let observedInput=normalizeProgramPreflight();
+ function inputPreflight(value){
+  observedInput=normalizeProgramPreflight(value);
+  const holding=holdingScenes.includes(stage.dataset.scene),route=observedInput.route;
+  routeLabel.textContent=holding?'Holding scene suppresses game and mic':route==='windows'?'Windows playback (all apps)':route==='capture'?'Selected capture audio':'No game audio source';
+  for(const key of ['game','mic']){
+   const {state,level}=observedInput[key],row=inputRows[key];
+   row.meter.value=holding?0:level;
+   row.label.textContent=holding?'Suppressed':({missing:'Not connected',muted:'Muted or excluded',quiet:'No audible signal',signal:'Signal'})[state];
+  }
+ }
+ inputPreflight(null);
  const acquiredCues=createProgramCuePlayer({allowed:(detail,context,destination)=>running&&!stopping&&cueToggle.checked&&cueStyle.value==='kenney'&&ctx===context&&processor===destination&&!holdingScenes.includes(stage.dataset.scene)&&detail.popup.parentElement===stage.parentElement,report:t=>{cueStatus.textContent=t}});
  function updateAudio(){if(!ctx||!processor)return;try{source?.disconnect();source=null;for(const n of mixNodes){n.source.disconnect();n.gain.disconnect()}mixNodes=[];peak=0;pcmBatches=0;processor.port.postMessage({clear:++pcmGeneration});
  const holding=holdingScenes.includes(stage.dataset.scene),video=stage.querySelector('video[data-starting-media]:not([hidden])');
@@ -268,5 +300,8 @@ function mountRecording({stage,controls,tracks}){
    lastTrack=tracks.audio;lastScene=stage.dataset.scene;
    timer=setInterval(async()=>{if(stopping||!running)return;sceneChanged();try{const s=await window.kdStudio.status();nativeStatus=s;if(!s||s.failed){programTrace('encoder','failed');status.textContent=s?.error||'Encoder unavailable';void finish();return}status.textContent=(mode==='record'?'Recording':'Twitch encoding')+' · '+s.preset.width+'×'+s.preset.height+' · '+s.frames+' captured / '+s.encodedFrames+' encoded · '+s.elapsed+'s · '+s.encoderFPS+' fps · drops '+s.dropped+' · audio gaps '+audioDrops+(Number.isFinite(s.captureMissed)?' · capture pacing misses '+s.captureMissed:'')+(Number.isFinite(s.audioReceived)?' · PCM '+s.audioReceived+' frames · missing '+s.audioMissing+' samples':'')+(audioUnavailable?' · audio unavailable; recording video':performance.now()-lastPCM>1000?' · WARNING: AUDIO PROCESSING LOST':(s.audioAgeMs===null||s.audioAgeMs>1000)?' · WARNING: AUDIO DELIVERY LOST':meter.value<.001&&!holdingScenes.includes(stage.dataset.scene)?' · audio currently silent':'')+(encoderFallback?' · CPU fallback':'')}catch{void finish()}},500);
   }catch(e){programTrace(phase,'failed');if(nativeAttempted)try{await window.kdStudio.finish()}catch{}cleanup();status.textContent='Could not start: '+e.message}}
- record.onclick=()=>void start('record');stream.onclick=()=>{config.hidden=!config.hidden;if(!config.hidden)key.focus()};cancel.onclick=()=>{key.value='';config.hidden=true};go.onclick=()=>void start('twitch');stop.onclick=()=>void finish();window.addEventListener('pagehide',()=>void finish(),{once:true});return{sceneChanged};
+ record.onclick=()=>void start('record');stream.onclick=()=>{config.hidden=!config.hidden;if(!config.hidden)key.focus()};cancel.onclick=()=>{key.value='';config.hidden=true};go.onclick=()=>{
+  if(!test.checked&&tracks.game&&!holdingScenes.includes(stage.dataset.scene)&&observedInput.game.state!=='signal'&&!window.confirm('No game audio signal was detected. Check Windows playback or the selected capture input. Start Twitch output anyway?'))return;
+  void start('twitch');
+ };stop.onclick=()=>void finish();window.addEventListener('pagehide',()=>void finish(),{once:true});return{sceneChanged,inputPreflight};
 }

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {mountRejuvPanel,observedTransferPreviewKind,reviewedTransferEffect} from '../public/rejuv-panel.mjs';
 import {observeRejuvSave} from '../public/rejuv-link.mjs';
-import {defaults,cleanState,projectFingerprint} from '../public/model.mjs';
+import {defaults,cleanState,cleanCatchEvent,projectFingerprint} from '../public/model.mjs';
 import {persistRejuvDraft} from '../public/rejuv-intelligence.mjs';
 import {createLinkDraftTransaction} from '../public/link-draft-transaction.mjs';
 const fixture=readFileSync(new URL('./rejuv-convergence.test.mjs',import.meta.url),'utf8');
@@ -29,9 +29,9 @@ async function harness(t,{native=true,ack='acknowledged',readPrivateMotion=null,
  globalThis.setInterval=fn=>{timers.set(++i,fn);return i};globalThis.clearInterval=id=>timers.delete(id);
  globalThis.showOpenFilePicker=async()=>[{getFile:async()=>({size:chosen.length,lastModified:mod,arrayBuffer:async()=>Uint8Array.from(chosen).buffer})}];
  globalThis.Worker=class {postMessage({bytes,key}){workerCount++;observeRejuvSave(new Uint8Array(bytes),key).then(value=>this.onmessage({data:{ok:true,value:transform(value)}}),e=>this.onmessage({data:{ok:false,error:e.message}}))}terminate(){}};
- const live=cleanState(defaults());let draft=structuredClone(live);const fingerprint=projectFingerprint(live);const revision=1;const initial=()=>({draft,baseRevision:revision,dirty:JSON.stringify(draft)!==JSON.stringify(live),baseFingerprint:fingerprint,pendingCatchIds:[]});let raw=JSON.stringify(initial());const originalPublic=JSON.stringify(live);
+ const live=cleanState(defaults());let draft=structuredClone(live);const fingerprint=projectFingerprint(live);const revision=1;let pendingCatchIds=[];const initial=()=>({draft,baseRevision:revision,dirty:JSON.stringify(draft)!==JSON.stringify(live),baseFingerprint:fingerprint,pendingCatchIds});let raw=JSON.stringify(initial());const originalPublic=JSON.stringify(live);
  const store={rawDraft:()=>raw,saveDraft:r=>{events.push('persist');if(failWrite)throw Error('synthetic storage failure');raw=JSON.stringify(r)},recoveryBlocked:()=>false};
- const tx=createLinkDraftTransaction({store,readContext:()=>({draft,live,base:revision,revision,baseFingerprint:fingerprint,liveFingerprint:fingerprint,pendingCatchIds:[]}),canWrite:()=>!failReady,plan:(_s,next)=>({next}),persist:persistRejuvDraft,install:r=>{events.push('install');draft=r.draft}});
+ const tx=createLinkDraftTransaction({store,retainPendingEffects:true,readContext:()=>({draft,live,base:revision,revision,baseFingerprint:fingerprint,liveFingerprint:fingerprint,pendingCatchIds}),canWrite:()=>!failReady,plan:(_s,next)=>({next}),persist:persistRejuvDraft,install:r=>{events.push('install');draft=r.draft}});
  const adapter={select:async()=>({status:'selected'}),preview:async hex=>{events.push('preview');if(previewWait)await previewWait;if(readStatus)return {status:readStatus};const digest=String(mod);if(digest===acceptedDigest)return {status:'unchanged'};previewTicket=crypto.randomUUID();const o=await observeRejuvSave(chosen,Uint8Array.from(hex.match(/../g),x=>parseInt(x,16)));return {status:'preview',digest,ticket:previewTicket,observation:transform(o)}},acknowledge:async ticket=>{assert.equal(ticket,previewTicket);events.push('ack');if(ackWait)await ackWait;if(ackStatus==='acknowledged')acceptedDigest=String(mod);return {status:ackStatus}},stop:async()=>{events.push('stop');stopCount++;return {status:'stopped'}}};
  const panel=mountRejuvPanel({root:new Element('root',ids),nativeLink:native?adapter:null,readPrivateMotion,queueReviewedTransfer,beginAutoCatch,publishAutoCatch,getDraft:()=>draft,canWrite:()=>!failReady,getReviewContext:()=>tx.getContext(),onBootstrap:(next,{expectedContext}={})=>tx.commitDraft(next,{expectedContext})});
  const el=id=>ids.get('kd-link-'+id);const wait=async pred=>{for(let n=0;n<200;n++){if(pred())return;await new Promise(r=>setTimeout(r,10))}throw Error('timeout: '+el('status').textContent)};
@@ -42,7 +42,7 @@ async function harness(t,{native=true,ack='acknowledged',readPrivateMotion=null,
  const change=(b=advanced,fn=o=>o)=>{chosen=b;mod++;transform=fn};
  const state=()=>JSON.parse(raw).draft;
  const privateOnly=()=>{assert.equal(JSON.stringify(live),originalPublic);assert.deepEqual(state().catchBatch,live.catchBatch);assert.deepEqual(state().catchEvent,live.catchEvent);assert.equal(state().shiny,live.shiny)};
- return {el,ids,events,timers,start,tick,apply,arm,change,state,privateOnly,get stops(){return stopCount},get workers(){return workerCount},set readStatus(v){readStatus=v},set failWrite(v){failWrite=v},set failReady(v){failReady=v},set ackStatus(v){ackStatus=v},set ackWait(v){ackWait=v},set previewWait(v){previewWait=v},wait};
+ return {el,ids,events,timers,start,tick,apply,arm,change,state,privateOnly,getEnvelope:()=>JSON.parse(raw),queue:event=>{draft={...draft,catchEvent:event,catchBatch:[event]};pendingCatchIds=[event.id];raw=JSON.stringify(initial());},get stops(){return stopCount},get workers(){return workerCount},set readStatus(v){readStatus=v},set failWrite(v){failWrite=v},set failReady(v){failReady=v},set ackStatus(v){ackStatus=v},set ackWait(v){ackWait=v},set previewWait(v){previewWait=v},wait};
 }
 test('native opt-in auto-sync uses actual parser and guarded save before ACK, preserves ID and public state',async t=>{const h=await harness(t);await h.start();assert.equal(h.el('auto').disabled,true);await h.apply();const id=h.state().party[0].instanceId;h.arm();h.events.length=0;h.change();await h.tick();assert.deepEqual(h.events,['preview','persist','install','ack']);assert.equal(h.state().party[0].level,'6');assert.equal(h.state().party[0].instanceId,id);assert.equal(h.state().linkEvidence.history.length,2);h.privateOnly();h.events.length=0;await h.tick();assert.deepEqual(h.events,['preview']);assert.equal(h.state().linkEvidence.history.length,2)});
 test('native does not auto-save before explicit opt-in; later enabling does not replay observed digest',async t=>{const h=await harness(t);await h.start();await h.apply();h.change();await h.tick();assert.equal(h.state().party[0].level,'5');h.arm();await h.tick();assert.equal(h.state().party[0].level,'5');h.privateOnly()});
@@ -176,4 +176,19 @@ test('Sync On adds a clear saved catch and passes it to overlay only after priva
  assert.equal(deliveries,1);
  h.events.length=0;await h.tick();assert.deepEqual(h.events,['preview']);assert.equal(deliveries,1);
  h.el('stop').onclick();assert.equal(h.el('auto').checked,false);h.privateOnly();
+});
+
+
+test('watched update commits a normal save without consuming, altering, or publishing an existing graphic',async t=>{
+ const h=await harness(t);await h.start();await h.apply();h.arm();
+ const graphic=cleanCatchEvent({id:crypto.randomUUID(),name:'Existing effect',kind:'caught',at:Date.now(),shiny:false});
+ h.queue(graphic);
+ h.events.length=0;h.change(advanced);await h.tick();
+ assert.deepEqual(h.events,['preview','persist','install','ack']);
+ assert.equal(h.state().party[0].level,'6');
+ assert.deepEqual(h.state().catchEvent,graphic);
+ assert.deepEqual(h.state().catchBatch,[graphic]);
+ assert.deepEqual(h.getEnvelope().pendingCatchIds,[graphic.id]);
+ h.events.length=0;await h.tick();assert.deepEqual(h.events,['preview']);
+ assert.deepEqual(h.getEnvelope().pendingCatchIds,[graphic.id]);
 });

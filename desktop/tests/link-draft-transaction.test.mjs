@@ -71,3 +71,26 @@ test('explicit backed-up reset clears stale draft notifications without loosenin
  const f=fixture({plan:()=>({next:{...next,catchEvent:{id:'unreviewed'}}}),allowDraftChange:emptyAdventureReset});
  assert.equal(f.tx.commitDraft(null,{expectedContext:f.tx.getContext()}),'rejected');assert.equal(f.getWrites(),0);
 });
+
+test('opt-in Link commit preserves the existing effects and queue envelope byte for byte',()=>{
+ const f=fixture(), event={id:'event-a',name:'Queued',image:'unchanged'};
+ const context=f.defaults.readContext(), queued={...context.draft,catchEvent:event,catchBatch:[event]};
+ let current=queued;
+ const pendingCatchIds=['event-a'];
+ f.setRaw(JSON.stringify({draft:current,baseRevision:3,dirty:true,baseFingerprint:'published:3',pendingCatchIds}));
+ const policy={...f.defaults,retainPendingEffects:true,readContext:()=>({...context,draft:current,pendingCatchIds}),
+  persist:(next,{saveDraft,pendingCatchIds:ids})=>{
+   const save={draft:next,baseRevision:3,dirty:true,baseFingerprint:'published:3',pendingCatchIds:ids};
+   saveDraft(save);return save;
+  },install:saved=>{current=saved.draft}};
+ const tx=createLinkDraftTransaction(policy);
+ assert.equal(tx.commitDraft(obs,{expectedContext:tx.getContext()}),'committed');
+ assert.deepEqual(JSON.parse(f.getRaw()).pendingCatchIds,['event-a']);
+ assert.deepEqual(current.catchBatch,[event]);assert.deepEqual(current.catchEvent,event);
+ assert.deepEqual(current.party,obs.party);assert.deepEqual(context.live.catchBatch,[]);
+ const rejected=createLinkDraftTransaction({...policy,persist:(next,{saveDraft})=>{
+  const value={draft:next,baseRevision:3,dirty:true,baseFingerprint:'published:3',pendingCatchIds:[]};saveDraft(value);return value;
+ }});
+ assert.equal(rejected.commitDraft(obs,{expectedContext:rejected.getContext()}),'rejected');
+ assert.deepEqual(JSON.parse(f.getRaw()).pendingCatchIds,['event-a']);
+});

@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Windows playback and nonblocking private sync
+
+Separated Windows playback consent from picture selection, added per-input Program preflight, and let save sync preserve queued graphic IDs and payloads without publishing or dropping them.
+
 ## 2026-12-17 UTC · Native Rejuvenation art and action receipts
 
 Added game-folder artwork for private Party and PC previews, recognized-adapter backup and upgrade, and a private feed for confirmed game battle placement, obtain, and storage move callbacks.

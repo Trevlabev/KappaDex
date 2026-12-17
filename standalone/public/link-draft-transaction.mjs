@@ -25,7 +25,7 @@ export function emptyAdventureReset(before,next) {
     Array.isArray(next.pc)&&next.pc.length===0&&Array.isArray(next.pendingCaptures)&&next.pendingCaptures.length===0&&
     Array.isArray(next.adventureEvents)&&next.adventureEvents.length===0&&!next.linkEvidence;
 }
-export function createLinkDraftTransaction({store, readContext, canWrite, plan, persist, install, encodeDraft = serialize, allowDraftChange = unchangedEffectFields, newTicket = () => globalThis.crypto.randomUUID()} = {}) {
+export function createLinkDraftTransaction({store, readContext, canWrite, plan, persist, install, encodeDraft = serialize, retainPendingEffects = false, allowDraftChange = unchangedEffectFields, newTicket = () => globalThis.crypto.randomUUID()} = {}) {
   if (![store?.rawDraft, store?.saveDraft, store?.recoveryBlocked, readContext, canWrite, plan, persist, install, encodeDraft, allowDraftChange, newTicket].every(f => typeof f === 'function')) throw Error('Trusted draft adapters required');
   let last = null, busy = false, stopped = false;
   function encodeRecord(value) {
@@ -36,14 +36,18 @@ export function createLinkDraftTransaction({store, readContext, canWrite, plan, 
   function snapshot() {
     if (stopped || synchronous(canWrite()) !== true || synchronous(store.recoveryBlocked()) !== false) return null;
     const c = synchronous(readContext());
-    if (!c?.draft || !c.live || !Array.isArray(c.pendingCatchIds) || c.pendingCatchIds.length ||
+    if (!c?.draft || !c.live || !Array.isArray(c.pendingCatchIds) || (c.pendingCatchIds.length&&!retainPendingEffects) ||
         !Number.isSafeInteger(c.base) || c.base < 0 || !Number.isSafeInteger(c.revision) || c.revision < 0 ||
         typeof c.baseFingerprint !== 'string' || !c.baseFingerprint || c.baseFingerprint !== c.liveFingerprint || c.base !== c.revision) return null;
+    const ids=c.pendingCatchIds;
+    if(ids.length&&(ids.length>6||new Set(ids).size!==ids.length||ids.some(id=>typeof id!=='string'||!id||id.length>80)||
+      !Array.isArray(c.draft.catchBatch)||c.draft.catchBatch.length!==ids.length||
+      !c.draft.catchBatch.every((event,i)=>event?.id===ids[i])||serialize(c.draft.catchEvent)!==serialize(c.draft.catchBatch.at(-1))))return null;
     const raw = synchronous(store.rawDraft());
     if (typeof raw !== 'string' || encoder.encode(raw).length > MAX_STATE_BYTES) return null;
     // Refuse an unsaved or externally edited envelope. Never replace it with
     // a stale in-memory draft. Caller must explicitly resolve or save first.
-    const record = {draft:c.draft,baseRevision:c.base,dirty:serialize(c.draft)!==serialize(c.live),baseFingerprint:c.baseFingerprint,pendingCatchIds:[]};
+    const record = {draft:c.draft,baseRevision:c.base,dirty:serialize(c.draft)!==serialize(c.live),baseFingerprint:c.baseFingerprint,pendingCatchIds:[...ids]};
     const expectedRaw = encodeRecord(record);
     if (raw !== expectedRaw) return null;
     const memory = serialize({draft:c.draft,live:c.live,base:c.base,revision:c.revision,baseFingerprint:c.baseFingerprint,liveFingerprint:c.liveFingerprint,pendingCatchIds:c.pendingCatchIds}, MAX_STATE_BYTES*2+4096);
@@ -75,10 +79,10 @@ export function createLinkDraftTransaction({store, readContext, canWrite, plan, 
       if (!matches(before,snapshot())) return 'conflict';
       writeOpen=true;
       let record;
-      try { record=synchronous(persist(proposal.next,{live:before.c.live,base:before.c.base,revision:before.c.revision,baseFingerprint:before.c.baseFingerprint,liveFingerprint:before.c.liveFingerprint,saveDraft:value=>{
+      try { record=synchronous(persist(proposal.next,{live:before.c.live,base:before.c.base,revision:before.c.revision,baseFingerprint:before.c.baseFingerprint,liveFingerprint:before.c.liveFingerprint,pendingCatchIds:[...before.c.pendingCatchIds],saveDraft:value=>{
         if (!writeOpen || !busy || attempted || signal?.aborted || !matches(before,snapshot())) throw Error('Draft changed before write');
         // Validate the exact outgoing canonical envelope, not just the plan.
-        if (!value?.draft || value.baseRevision!==before.c.revision || value.baseFingerprint!==before.c.liveFingerprint || value.dirty!==(serialize(value.draft)!==serialize(before.c.live)) || !Array.isArray(value.pendingCatchIds) || value.pendingCatchIds.length) throw Error('Invalid private draft envelope');
+        if (!value?.draft || value.baseRevision!==before.c.revision || value.baseFingerprint!==before.c.liveFingerprint || value.dirty!==(serialize(value.draft)!==serialize(before.c.live)) || !Array.isArray(value.pendingCatchIds) || serialize(value.pendingCatchIds)!==serialize(before.c.pendingCatchIds)) throw Error('Invalid private draft envelope');
         if(synchronous(allowDraftChange(before.c.draft,value.draft))!==true)throw Error('Unexpected private draft change');
         expectedSaved=encodeRecord(value);attempted=true;
         try { synchronous(store.saveDraft(value)); }

@@ -1725,3 +1725,8 @@ body:not(.overlay):has(> #workspace-nav) header .app-brand .gkl-lite-studio-home
 .kd-link-guide #kd-link-runtime{padding:6px 0 0;border-top:1px solid #dce1e9}
 .kd-link-guide #kd-link-runtime:not([open])>*:not(summary){display:none}
 .kd-link-guide #kd-link-receipt:empty{display:none}
+
+
+.studio-input-preflight{display:grid;gap:3px;min-width:180px;padding:4px 8px}
+.studio-input-preflight label{display:grid;grid-template-columns:minmax(90px,1fr) 60px auto;gap:6px;align-items:center}
+.studio-input-preflight meter{width:100%;height:10px}

@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Windows playback and nonblocking private sync
+
+Native permission tests cover window and display, explicit system playback, safe default and cancellation; Program preflight distinguishes sources using existing input meters. Installed Windows checks require a synthetic HDMI signal and absent mic to be visible in their separate Program indicators. A runtime test advances a save with a queued graphic and verifies persist-before-ACK, unchanged effect and ordered IDs, no replay and no publish. Physical Windows loopback/Twitch ingest is outside the synthetic fixture.
+
 ## 2026-12-17 UTC · Native Rejuvenation art and action receipts
 
 Source inspection used the owner-provided Windows game scripts and representative real front sheets read privately. Synthetic Ruby verified distinct object IDs for a duplicate source pair, failed-action suppression, successful capture/obtain/move, and no runtime metadata in saved observations. Private fixture checks selected a real normal Noivern sheet and shiny Ogerpon form 2 crop and verified reversible known-mod migration. No real game process or owner save was modified or exercised.

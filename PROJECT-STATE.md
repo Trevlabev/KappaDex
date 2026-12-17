@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Windows playback and nonblocking private sync
+
+Windows Studio offers an explicit, session-only choice of video-only or whole-system Windows playback for the selected game window or display. Program shows separate game/Windows and microphone status. Sync can privately retain an exact queued graphic and continue updating against the same guarded draft revision.
+
 ## 2026-12-17 UTC · Native Rejuvenation art and action receipts
 
 Windows Studio can crop approved local Rejuvenation front sheets and show source-level private acquisition and storage activity with session-local instance tokens, without altering or repackaging save data.

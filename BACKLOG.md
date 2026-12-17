@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Windows playback and nonblocking private sync
+
+On a real Windows device, select a game window, choose Include Windows playback, play game audio while the microphone is muted, and decode a short local recording. Verify video stays window-only, Windows playback is audible, and Game/Mic indicators agree. Separately verify direct Twitch ingest with appropriate permission. Per-process-only capture is not delivered by system playback.
+
 ## 2026-12-17 UTC · Native Rejuvenation art and action receipts
 
 Perform real Windows acceptance with a disposable Rejuvenation 14.0.27 save: restart with KappaLink upgraded, view native forms in the PC, catch to party and PC, then transfer. Keep unsupported swaps and cross-session collision identity explicit.
