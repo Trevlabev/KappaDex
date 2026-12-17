@@ -109,3 +109,19 @@ test('previously managed folder reconnects after owner removes the old mod; no e
  assert.equal(await fs.readFile(path.join(root,'Game.rxdata'),'utf8'),'private save sentinel');
  assert.equal((await createLiveSetup({profile,adapter}).resume()).status,'ready');
 });
+
+
+test('managed upgrade accepts a second path spelling for the same approved folder, but not a different folder',async t=>{
+ const {root,profile,setup}=await fixture(t);
+ const oldSHA='26db80458524e1a7d71a68cf437bf3598de2ed8670017645752844ee7bc3af82';
+ const base=path.dirname(root),alias=path.join(base,'approved-alias');
+ // Resolve an alias in a parent, never accept a final symlink as a game root.
+ const container=path.join(base,'actual');await fs.mkdir(container);await fs.rename(root,path.join(container,'game'));
+ try{await fs.symlink(container,alias,process.platform==='win32'?'junction':'dir')}catch(e){if(['EACCES','EPERM'].includes(e.code))return t.skip('Symlink fixture unavailable');throw e;}
+ const actual=path.join(container,'game'),legacy=path.join(alias,'game');
+ await fs.writeFile(path.join(profile,'kappalink-live-setup-v1.json'),JSON.stringify({version:'14.0.27',sha:oldSHA,root:legacy}));
+ await expectSetup(setup.install(actual,{version:'14.0.27',consent:true}),'installed');
+ await expectSetup(setup.resume(),'ready');
+ await fs.rename(actual,root);
+ await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'unsupported');
+});

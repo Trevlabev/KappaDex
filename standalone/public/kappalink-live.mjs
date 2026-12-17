@@ -124,9 +124,12 @@ export function mountLive(parent,context,trace,native=null){
  connect.type=stop.type='button';stop.disabled=true;
  connect.setAttribute('id','kd-link-live-connect');stop.setAttribute('id','kd-link-live-disconnect');
  panel.setAttribute('id','kd-link-runtime');
- panel.append(make('summary','Experimental · Unsaved gameplay (14.0.27)'),
-  make('p','Save sync and this live preview are separate. Pair the exact save first. On a disposable copy of Rejuvenation 14.0.27, run the optional KappaLink Ruby adapter. When it creates KappaLink/live.kdl, select only that KappaLink folder. Unsaved changes appear here privately; save in game for Adventure and overlay updates.'),
-  setup,reconnect,connect,stop,status,view,log);
+ const controls=make('div','');controls.className='kd-link-actions actions';controls.append(setup,reconnect,stop);
+ const manual=make('details','');manual.append(make('summary','Manual live connection'),make('p','If KappaLink is already installed, select its snapshot folder.'),connect);
+ if(!native)manual.open=true;
+ const heading=make('summary','Live preview without saving');heading.id='kd-link-live-setup';
+ panel.append(heading,
+  make('p','Private preview for Rejuvenation 14.0.27. Pair a save first. Save in-game to update Adventure or overlay.'),controls,status,manual,view,log);
  parent.append(panel);
  let active=null,attempted=false;
  const pref=on=>{try{localStorage.setItem('kd-live-native-reconnect-v1',on?'yes':'no')}catch{}};
@@ -237,6 +240,6 @@ export function mountLive(parent,context,trace,native=null){
  };
  const stopLive=()=>{attempted=false;clear('Save-only mode');};
  stopLive.resumeIfPaired=()=>{if(attempted||active||!native||!paired())return;attempted=true;try{if(localStorage.getItem('kd-live-native-reconnect-v1')==='yes')void startNative('resume',true)}catch{}};
- stopLive.open=()=>{panel.open=true;panel.scrollIntoView?.({block:'nearest'});connect.focus?.();};
+ stopLive.setAvailable=on=>{panel.hidden=!on;if(!on)panel.open=false;};
  return stopLive;
 }

@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Compact game connection
+
+The shared game connection panel defaults to save connection; live preview and advanced artwork/diagnostics are disclosures. Browser file watching depends on browser permission; one-time save input remains accessible. Guided native KappaLink installation remains Windows Studio only.
+
 ## 2026-12-17 UTC · Guided KappaLink live setup
 
 Windows Studio’s native adapter installation is not exposed to Lite. Lite remains able to connect to a manually installed private KappaLink folder in supported browsers.

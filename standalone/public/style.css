@@ -1713,3 +1713,15 @@ body:not(.overlay):has(> #workspace-nav) header .app-brand .gkl-lite-studio-home
 .kd-link-guide .kd-link-guide-lead p,.kd-link-guide #kd-link-status{color:#47526a}.kd-link-guide #kd-link-status{margin:0}.kd-link-step[data-next=true]{border-color:#83bda6;box-shadow:inset 3px 0 0 #237d5b}.kd-link-guide button.primary:not(:disabled){background:#176a4f;border-color:#176a4f;color:white}.kd-link-guide button.primary:not(:disabled):hover{background:#11573f}.kd-link-guide button:not(.primary):not(:disabled){background:#edf0f6;border-color:#c7cfdd;color:#273348}.kd-link-guide .kd-link-optional>summary{color:#47526a;font-size:.87rem}.kd-link-guide .kd-link-optional[open]{display:grid;gap:8px}.kd-link-guide .kd-link-optional[open]>summary{display:list-item}
 
 .kd-link-guide label{color:#47526a}.kd-link-guide label:has(input:disabled){color:#707b8e}.kd-link-guide input:disabled{opacity:.6}.kd-link-guide #kd-link-binding-status{font-size:.86rem;color:#52647a}
+
+
+/* One compact connection surface; secondary operations stay behind disclosure. */
+.kd-link-guide{gap:8px;padding:10px}
+.kd-link-guide [hidden]{display:none!important}
+.kd-link-guide-state{padding:6px 9px}
+.kd-link-guide .kd-link-step{border:0;background:none;padding:0;gap:6px}
+.kd-link-guide .kd-link-step .actions,.kd-link-guide #kd-link-runtime .actions{display:flex;flex-wrap:wrap;gap:6px}
+.kd-link-guide .kd-link-step button{width:auto;min-height:44px}
+.kd-link-guide #kd-link-runtime{padding:6px 0 0;border-top:1px solid #dce1e9}
+.kd-link-guide #kd-link-runtime:not([open])>*:not(summary){display:none}
+.kd-link-guide #kd-link-receipt:empty{display:none}

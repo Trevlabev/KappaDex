@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Compact game connection
+
+Consolidated game connection candidate: native setup compares physical folder identities across normal Windows path spellings; no existing mod or save is overwritten. Shared Desktop/Lite UI exposes save connection and sync first; live preview and advanced tools use separate disclosures. Sprite rendering uses accepted species/form evidence in the party editor, quick party and PC.
+
 ## 2026-12-17 UTC · KappaLink startup compatibility
 
 Windows startup hotfix for the KappaLink frame wrapper. A real Windows 14.0.27 error log showed recursion against Discord Rich Presence. The wrapper now calls the captured frame implementation. New Windows Studio builds recognize the existing managed folder after the owner has moved the previous mod out of Mods, without overwriting any installed mod or save. Real game acceptance is still open.

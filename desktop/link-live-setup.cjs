@@ -79,7 +79,7 @@ function createLiveSetup({profile,adapter}){
    if(sum(payload)!==SHA)return result('unsupported','adapter-checksum');
    stage='game-layout';x=await inspected(root);stage='profile';const prior=await readRegistry();
    stage='prepare-install';
-   if(prior&&!canonical(prior.root,x.root))return result('conflict');
+   if(prior&&!canonical(await selectedDirectory(prior.root),x.root))return result('conflict');
    const managedUpgrade=prior?.sha===PREVIOUS_SHA;
    if(await entry(x.dest)){
     if(!prior)return result('conflict');

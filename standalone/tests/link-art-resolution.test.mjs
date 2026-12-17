@@ -61,3 +61,18 @@ test('an already visible mounted sprite starts without waiting on an intersectio
  for(let i=0;i<6&&!img.src.startsWith('data:image/png');i++)await new Promise(r=>setImmediate(r));
  assert.equal(img.src,'data:image/png;base64,AA==');
 });
+
+test('older rosters with the nickname in both display fields still resolve from matching save evidence',()=>{
+ const member={instanceId:'stable',name:'Sparky',nickname:'Sparky',formLabel:'Source form 0',shiny:false};
+ const evidence={id:'stable',name:'Pikachu',form:'0',sourceSpecies:'PIKACHU',sourceForm:0,egg:false};
+ assert.equal(privateBaseVariant(privateArtworkIdentity(member,evidence))?.path,'public:25:Normal');
+ assert.equal(privateArtworkIdentity({...member,name:'Eevee'},evidence).name,'Eevee');
+ assert.equal(privateArtworkIdentity(member,{...evidence,id:'other'}),member);
+ assert.equal(privateArtworkIdentity(member,{...evidence,sourceForm:2}).name,'Sparky');
+});
+
+test('a verified local base sprite accepts explicit Base or Normal labels and ignores nonmatching aliases',()=>{
+ const row={name:'Mr. Mime',id:'mr-mime',variants:[{kind:'battle-sprite',pose:'Front',palette:'Normal',formIndex:0,artFrames:1,path:'local',label:'verified'}]};
+ const other={...row,name:'Mime Jr.',id:'mime-jr'};
+ for(const formLabel of ['Base','Normal'])assert.equal(exactLocalSprite([other,row],{name:'MRMIME',formLabel,shiny:false})?.path,'local');
+});

@@ -196,6 +196,11 @@ async function rehearseRuntime(browser,url,lite){
   await page.waitForFunction(l=>document.querySelector('#connection')?.textContent===(l?'Browser storage ready':'Local server connected'),lite);
   await page.locator('#workspace-nav [data-workspace=archive]').click();
   await page.locator('#kd-link-archive-open').click();
+  assert.ok(await page.locator('#kd-link-import-step').isHidden());
+  assert.ok(await page.locator('#kd-link-sync-step').isHidden());
+  assert.ok(await page.locator('#kd-link-debug-export').isHidden());
+  assert.ok(await page.locator('#kd-link-live-connect').isHidden());
+  assert.ok(await page.locator('.kd-link-guide').evaluate(e=>e.getBoundingClientRect().height < 330));
   const bytes=version(first,'14.0.27');
   await page.locator('#kd-link-save').setInputFiles({name:'synthetic.rxdata',mimeType:'application/octet-stream',buffer:bytes});
   await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.startsWith('Observed save'));

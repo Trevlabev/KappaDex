@@ -14,7 +14,10 @@ export function privateSpeciesLabel(p){const name=p?.name||'';return name&&p.nic
 // Source species/form come only from the matching private save observation.
 // A nickname is presentation, not a lookup key.
 export function privateArtworkIdentity(member,evidence){
- if(!member||member.image||!evidence||evidence.egg||evidence.unresolvedIdentity||member.instanceId!==evidence.id||member.name!==evidence.name||!/^([a-z0-9_-]{1,48})$/i.test(evidence.sourceSpecies||'')||!Number.isInteger(evidence.sourceForm)||evidence.sourceForm<0||evidence.sourceForm>255)return member;
+ if(!member||member.image||!evidence||evidence.egg||evidence.unresolvedIdentity||member.instanceId!==evidence.id||!/^([a-z0-9_-]{1,48})$/i.test(evidence.sourceSpecies||'')||!Number.isInteger(evidence.sourceForm)||evidence.sourceForm<0||evidence.sourceForm>255)return member;
+ // Legacy display rows can have the nickname in both fields. Recover only
+ // from the accepted evidence for this same individual, never from nickname text.
+ if(member.name!==evidence.name&&(!member.nickname||member.name!==member.nickname))return member;
  const formLabel='Source form '+evidence.sourceForm;
  if(member.formLabel!==evidence.form&&member.formLabel!==formLabel)return member;
  return {...member,name:evidence.sourceSpecies,formLabel};
@@ -26,12 +29,13 @@ export function privateBaseVariant(p){
 const candidate=p=>!!(p?.name&&p.name!=='Egg'&&!p.image&&(local||enabled)&&p.formLabel);
 export const privateSpritePreview=p=>p?.image||(candidate(p)?fallback:'');
 export function exactLocalSprite(results,p){
- if(results?.length!==1)return null;
+ const exact=results?.filter(row=>[row.name,row.id].some(x=>key(x)===key(p.name)));
+ if(exact?.length!==1)return null;
  const source=/^Source form (0|[1-9]\d*)$/.exec(p.formLabel);
- if(!source)return null;
- const [row]=results;
- if(![row.name,row.id].some(x=>key(x)===key(p.name)))return null;
- const matches=row.variants.filter(v=>v.kind==='battle-sprite'&&v.pose==='Front'&&v.palette===(p.shiny?'Shiny':'Normal')&&v.formIndex===Number(source[1])&&!v.label.includes('Female')&&v.artFrames===1&&!v.path.startsWith('public:'));
+ const form=source?Number(source[1]):['Base','Normal'].includes(p.formLabel)?0:null;
+ if(form===null)return null;
+ const [row]=exact;
+ const matches=row.variants.filter(v=>v.kind==='battle-sprite'&&v.pose==='Front'&&v.palette===(p.shiny?'Shiny':'Normal')&&v.formIndex===form&&!v.label.includes('Female')&&v.artFrames===1&&!v.path.startsWith('public:'));
  return matches.length===1?matches[0]:null;
 }
 function note(code,field,result='ok'){

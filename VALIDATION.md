@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Compact game connection
+
+Local Node/Ruby runtime and native suite: 419 passed. Lite generated parity and static site audit passed. Synthetic Marshal fixture separates nickname and species for installed Windows party and PC decode checks. Physical game, actual artwork library and production installer require independent verification.
+
 ## 2026-12-17 UTC · KappaLink startup compatibility
 
 With Ruby 3.3.8, a synthetic alias/redefine fixture reproduced the alternating wrapper stack overflow. The fix passed both load orders, including frame results, observer failures, and upstream error propagation. Local runtime and desktop suite: 416 passed, zero skipped. Legacy-folder recovery preserves existing spool and save sentinels. This is not an actual Rejuvenation launch or Windows installer result.

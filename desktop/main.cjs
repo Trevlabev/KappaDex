@@ -184,7 +184,16 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    // dialog's result is replaced ONLY in isolated --self-test with a generated
    // Ruby Marshal fixture. No actual game, real device, or public service.
    syntheticLinkFile=path.join(sessionDir,'synthetic-link.rxdata');
-   const linkFixture=Buffer.from('BAh7CkkiDFRyYWluZXIGOgZFVG86DFRyYWluZXIKOghAaWRpA0DiAToOQHNlY3JldElEaQMGEg86C0BwYXJ0eVsIbzoMUG9rZW1vbhI6EEBwZXJzb25hbElEaQ86D0B0cmFpbmVySURpA0DiAToNQHNwZWNpZXM6DlNZTlRIRVRJQzoKQGZvcm1pADoKQG5hbWVJIg5TWU5USEVUSUMGOwBGOgtAbGV2ZWxpCjoPQHNoaW55ZmxhZ0Y6DkBlZ2dzdGVwc2kAOghAaHBpEToNQHRvdGFsaHBpFDoLQG1vdmVzWwA6CEBpdlsLaQZpB2kIaQlpCmkLOghAZXZbC2kAaQBpAGkAaQBpADBvOwoSOwtpEDsMaQNA4gE7DToPSElEREVOX0VHRzsPaQA7EEkiD0hJRERFTl9FR0cGOwBGOxFpBjsSRjsTaWk7FGkROxVpFDsWWwA7F1sLaQZpB2kIaQlpCmkLOxhbC2kAaQBpAGkAaQBpADoMQGJhZGdlc1sHVEY6DUBwb2tlZGV4bzoMUG9rZWRleAY6DUBkZXhMaXN0ewBJIhNQb2tlbW9uU3RvcmFnZQY7AFRvOhNQb2tlbW9uU3RvcmFnZQY6C0Bib3hlc1sGbzoPUG9rZW1vbkJveAc7EEkiElN5bnRoZXRpYyBCb3gGOwBUOg1AcG9rZW1vblsHbzsKEjsLaRE7DGkDQOIBOw06EVNZTlRIRVRJQ19QQzsPaQA7EEkiEVNZTlRIRVRJQ19QQwY7AEY7EWkKOxJGOxNpADsUaRE7FWkUOxZbADsXWwtpBmkHaQhpCWkKaQs7GFsLaQBpAGkAaQBpAGkAMEkiC3N5c3RlbQY7AFRvOhJQb2tlbW9uU3lzdGVtBzoSQGdhbWVfdmVyc2lvbkkiDDE0LjAuMjAGOwBUOhBAc2F2ZV9jb3VudGkGSSILbWFwX2lkBjsAVGkGSSISUG9rZW1vbkdsb2JhbAY7AFRvOhJQb2tlbW9uR2xvYmFsAA==','base64');await fsp.writeFile(syntheticLinkFile,linkFixture,{flag:'wx'});
+   const linkFixture=Buffer.from('BAh7CkkiDFRyYWluZXIGOgZFVG86DFRyYWluZXIKOghAaWRpA0DiAToOQHNlY3JldElEaQMGEg86C0BwYXJ0eVsIbzoMUG9rZW1vbhI6EEBwZXJzb25hbElEaQ86D0B0cmFpbmVySURpA0DiAToNQHNwZWNpZXM6DlNZTlRIRVRJQzoKQGZvcm1pADoKQG5hbWVJIg5TWU5USEVUSUMGOwBGOgtAbGV2ZWxpCjoPQHNoaW55ZmxhZ0Y6DkBlZ2dzdGVwc2kAOghAaHBpEToNQHRvdGFsaHBpFDoLQG1vdmVzWwA6CEBpdlsLaQZpB2kIaQlpCmkLOghAZXZbC2kAaQBpAGkAaQBpADBvOwoSOwtpEDsMaQNA4gE7DToPSElEREVOX0VHRzsPaQA7EEkiD0hJRERFTl9FR0cGOwBGOxFpBjsSRjsTaWk7FGkROxVpFDsWWwA7F1sLaQZpB2kIaQlpCmkLOxhbC2kAaQBpAGkAaQBpADoMQGJhZGdlc1sHVEY6DUBwb2tlZGV4bzoMUG9rZWRleAY6DUBkZXhMaXN0ewBJIhNQb2tlbW9uU3RvcmFnZQY7AFRvOhNQb2tlbW9uU3RvcmFnZQY6C0Bib3hlc1sGbzoPUG9rZW1vbkJveAc7EEkiElN5bnRoZXRpYyBCb3gGOwBUOg1AcG9rZW1vblsHbzsKEjsLaRE7DGkDQOIBOw06EVNZTlRIRVRJQ19QQzsPaQA7EEkiEVNZTlRIRVRJQ19QQwY7AEY7EWkKOxJGOxNpADsUaRE7FWkUOxZbADsXWwtpBmkHaQhpCWkKaQs7GFsLaQBpAGkAaQBpAGkAMEkiC3N5c3RlbQY7AFRvOhJQb2tlbW9uU3lzdGVtBzoSQGdhbWVfdmVyc2lvbkkiDDE0LjAuMjAGOwBUOhBAc2F2ZV9jb3VudGkGSSILbWFwX2lkBjsAVGkGSSISUG9rZW1vbkdsb2JhbAY7AFRvOhJQb2tlbW9uR2xvYmFsAA==','base64');
+   // Replace the display strings in the Marshal fixture, not species symbols.
+   const nicknames=[['SYNTHETIC','PARTY_NIC'],['SYNTHETIC_PC','PC_NICK_NAME']];
+   for(const [species,nickname] of nicknames){
+    const token=Buffer.concat([Buffer.from([0x49,0x22,species.length+5]),Buffer.from(species)]);
+    const where=linkFixture.indexOf(token);
+    if(where<0||nickname.length!==species.length)throw Error('Invalid synthetic nickname fixture');
+    linkFixture.write(nickname,where+3,'ascii');
+   }
+   await fsp.writeFile(syntheticLinkFile,linkFixture,{flag:'wx'});
    try{
     const before=await mainEval("fetch('/api/state').then(r=>r.json()).then(d=>JSON.stringify({revision:d.revision,state:d.state}))");
     await waitMain("!!document.querySelector('#kd-link-native-watch')&&!document.querySelector('#kd-link-native-watch').disabled&&document.querySelector('#kd-save-readiness')?.textContent==='Draft saved locally'",'Native Link controls or private draft not ready');
@@ -238,7 +247,7 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     result.nativeWatchVerified=true;trace('Native watched next save, stable roster identities and unchanged publication verified');
     await mainEval("document.querySelector('#kd-link-stop').click();true");
     await main.loadURL(origin+'/');
-    await waitMain("document.querySelector('#connection')?.textContent==='Local server connected'&&document.body.dataset.draft==='dirty'&&document.querySelector('#quick-party')?.textContent.includes('SYNTHETIC')",'Native Link draft did not recover after reload');
+    await waitMain("document.querySelector('#connection')?.textContent==='Local server connected'&&document.body.dataset.draft==='dirty'&&document.querySelector('#quick-party')?.textContent.includes('PARTY_NIC')",'Native Link draft did not recover after reload');
     // Verify decoded, visible renderer images after ordinary import and reload.
     // Use the shipped view controls and wait for the requested cell to mount;
     // an off-screen, lazy-loaded image cannot be qualified by an existence check.
@@ -255,10 +264,12 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     };
     await mainEval("document.querySelector('#workspace-nav [data-workspace=live]').click();true");
     await checkArt('#quick-party .quick-art img',17);
+    if(!await mainEval("document.querySelector('#quick-party')?.textContent.includes('PARTY_NIC')"))throw Error('Nicknamed party fixture did not reach the workspace');
+
     await mainEval("document.querySelector('#workspace-nav [data-workspace=archive]').click();true");
     await waitMain("document.body.dataset.workspace==='archive'&&document.querySelector('#kd-trainer-view')?.getBoundingClientRect().width>0",'Adventure PC controls unavailable');
     await mainEval("(()=>{const box=document.querySelector('#kd-pc-box'),view=document.querySelector('#kd-trainer-view');if(box.value!=='0'){box.value='0';box.dispatchEvent(new Event('change',{bubbles:true}));}if(document.querySelector('#kd-trainer-box').hidden&&!view.disabled)view.click();return true})()");
-    await waitMain("!document.querySelector('#kd-trainer-box')?.hidden&&document.querySelector('#kd-trainer-cells [data-trainer-position=\"0\"]')?.getAttribute('aria-label')?.includes('SYNTHETIC_PC')",'Synthetic visual PC cell unavailable');
+    await waitMain("!document.querySelector('#kd-trainer-box')?.hidden&&document.querySelector('#kd-trainer-cells [data-trainer-position=\"0\"]')?.getAttribute('aria-label')?.includes('PC_NICK_NAME')",'Synthetic visual PC cell unavailable');
     await checkArt('#kd-trainer-cells [data-trainer-position="0"] .kd-pc-art img',19);
     result.automaticSpritesVerified=true;trace('Automatic party and PC image decode and visibility verified');
     if(await mainEval("JSON.parse(localStorage.getItem('kappadex-draft-v1'))?.draft?.linkEvidence?.history?.length")!==2)throw Error('Native Link history was not retained');

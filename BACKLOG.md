@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Compact game connection
+
+Qualify the exact Windows Setup and verify a launch/save pairing in a real Rejuvenation 14.0.27 test copy, then verify actual nicknamed party and PC artwork against approved assets. Unknown forms and missing art still need verified local assets. Native per-window audio remains separate.
+
 ## 2026-12-17 UTC · KappaLink startup compatibility
 
 After replacing the old managed mod in a disposable game folder, launch Windows Rejuvenation 14.0.27 with Discord Rich Presence enabled. Load the copied save, check a fresh heartbeat and an unsaved change, then verify save-watch continuity. If anything fails, close the game and move only the KappaLink mod out of Mods.

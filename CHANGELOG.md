@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Compact game connection
+
+Compacted game connection, retained separate private live preview, fixed managed folder reconnect across aliases, and recovered exact artwork identity when an older linked record displayed its nickname in both name fields.
+
 ## 2026-12-17 UTC · KappaLink startup compatibility
 
 Fixed a Rejuvenation startup crash where KappaLink and Discord Rich Presence could recursively call Graphics.update. Guided setup can reuse a previously approved folder after the old mod is removed; it still never overwrites a mod.

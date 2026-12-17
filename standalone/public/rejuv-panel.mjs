@@ -62,16 +62,16 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
  const panel=el('details',null,{id:'kd-rejuv-link',class:'kd-rejuv-link'});panel.append(el('summary','Connect your game · Pokémon Rejuvenation'));panel.open=true;
  const body=el('div',null,{class:'kd-link-body'});panel.append(body);root.append(panel);
  const guide=el('section',null,{class:'kd-link-guide','aria-label':'Game connection setup'});body.append(guide);
- const lead=el('div',null,{class:'kd-link-guide-lead'});lead.append(el('small','GAME CONNECTION / PRIVATE'),el('h3','Play in Rejuvenation. Keep your adventure in sync.'),el('p','Connect your save once, then save normally in the game. Adventure follows saves. The optional live preview is private. Updates are private until you publish them.'));guide.append(lead);
  const banner=el('div',null,{id:'kd-link-guide-state',class:'kd-link-guide-state',role:'status','aria-live':'polite'});guide.append(banner);
- const status=el('p','Choose a local save to begin.',{id:'kd-link-status',role:'status','aria-live':'polite'});guide.append(status);
- const step=(number,title)=>{const section=el('section',null,{class:'kd-link-step'}),heading=el('h4',number+' · '+title);section.append(heading);guide.append(section);return section};
- const sourceStep=step('1','Choose your game save');sourceStep.append(el('p','Choose the active Game.rxdata or Game_#.rxdata file, not Game.dat, Settings.dat or an older backup. On Windows, look in Saved Games → Rejuv.'));if(!nativeLink&&typeof showOpenFilePicker!=='function')sourceStep.append(el('p','This browser does not support watching files. Read the save again manually after saving in the game.'));
- const importStep=step('2','Connect your adventure');const importHint=el('p','Choose your save above first.',{id:'kd-link-import-hint'});importStep.append(importHint);
- const syncStep=step('3','Keep it updated');const syncHint=el('p','Import or pair your adventure first.',{id:'kd-link-sync-hint'});syncStep.append(syncHint);
- const captureStep=el('section',null,{class:'kd-link-step kd-link-capture-step'});captureStep.append(el('h4','Optional · Show gameplay'),el('p','The game picture and audio are separate from save synchronization. Choose the Rejuvenation window to capture gameplay; this does not publish or go live.'));if(onCapture)guide.append(captureStep);
- const summary=el('div',null,{id:'kd-link-receipt'});guide.append(summary);const debugRow=el('div',null,{class:'actions kd-link-actions'});guide.append(debugRow);mountDebugExportButton(debugRow,'kd-link-debug-export');
- const advanced=el('details',null,{class:'kd-link-advanced'});advanced.append(el('summary','Advanced tools · reference data, artwork and diagnostics'));body.append(advanced);
+ const status=el('p','Choose a local save to begin.',{id:'kd-link-status',role:'status'});guide.append(status);
+ const section=(label,id)=>{const n=el('section',null,{class:'kd-link-step',id,'aria-label':label});guide.append(n);return n};
+ const sourceStep=section('Game save','kd-link-source-step');
+ const importStep=section('Adventure pairing','kd-link-import-step');const importHint=el('p','',{id:'kd-link-import-hint'});importStep.append(importHint);
+ const syncStep=section('Synchronization','kd-link-sync-step');const syncHint=el('p','',{id:'kd-link-sync-hint'});
+ const advanced=el('details',null,{class:'kd-link-advanced'});advanced.append(el('summary','Connection options, artwork & diagnostics'));body.append(advanced);
+ const captureStep=advanced;
+ const summary=el('div',null,{id:'kd-link-receipt'});guide.append(summary);const debugRow=el('div',null,{class:'actions kd-link-actions'});advanced.append(debugRow);mountDebugExportButton(debugRow,'kd-link-debug-export');
+
  const inspect=el('details',null,{class:'kd-link-advanced'});inspect.append(el('summary','Inspect save contents and history'));body.append(inspect);
  let transition,motionGeneration=0,motionUrl=null,motionVideo=null,receiptGeneration=0;
  function stopPrivateMotion(){
@@ -153,19 +153,19 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
  panel.addEventListener('toggle',()=>{if(!panel.open)resetSummary()});
  window.addEventListener('pagehide',resetSummary);
  const setStatus=t=>{status.textContent=t;refreshGuide()};const key=crypto.getRandomValues(new Uint8Array(32));let watchRetry=false,evolutionCatalogVersion=null,nativeActive=false,nativeSelecting=false,nativeTicket=null,nativeApplied=false,polling=false,current=null,catalog={},catalogSizes={},changes=null,handle=null,timer=null,lastSignature='',history=[],logs=[],busy=false,epoch=0,watchEpoch=0,cropEpoch=0,worker=null,workerCancel=null,spoilers=false,cropReady=false,binding=null,choices=new Map();
- const stopLive=mountLive(body,()=>({saved:current,binding,draft:getDraft(),catalog,key}),traceNote,nativeLive);
+ const stopLive=mountLive(guide,()=>({saved:current,binding,draft:getDraft(),catalog,key}),traceNote,nativeLive);
  const row=(parent=advanced)=>{const x=el('div',null,{class:'actions kd-link-actions'});parent.append(x);return x};
  const btn=(parent,text,id,fn)=>{const x=el('button',text,{type:'button',id});x.onclick=fn;parent.append(x);return x};
  const input=(parent,label,id,attrs={})=>{const l=el('label',label),x=el('input',null,{id,...attrs});l.append(x);parent.append(l);return x};
  const select=(parent,label,id,opts)=>{const l=el('label',label),x=el('select',null,{id});for(const [value,text] of opts)x.append(el('option',text,{value}));l.append(x);parent.append(l);return x};
 
- const action=row(sourceStep);const watch=btn(action,nativeLink?'Browser file watcher (alternative)':'Choose game save & watch','kd-link-watch',async()=>{if(busy)return;try{if(typeof showOpenFilePicker!=='function')throw Error('File watching unavailable here. Use Select save copy again after saving.');const [picked]=await showOpenFilePicker({multiple:false,types:[{description:'Game save',accept:{'application/octet-stream':['.rxdata','.dat','.bin']}}]});if(!picked)return;stopWatch();if(binding&&!confirm('Is this the same linked game save lineage? Cancel clears the session pairing; no existing records are changed.'))resetBinding();auto.checked=false;current=null;changes=null;history=[];lastSignature='';handle=picked;stop.disabled=false;render();await poll();if(handle){timer=setInterval(()=>void poll(),watchIntervalMs);setStatus(status.textContent+' · Watching every 5 s (private)')}}catch(e){if(e.name!=='AbortError')setStatus(e.message)}});
- const nativeWatch=nativeLink?btn(action,'Choose game save & watch','kd-link-native-watch',()=>void selectNative()):null;
- if(nativeWatch){nativeWatch.setAttribute('class','primary');watch.hidden=true;}else watch.setAttribute('class','primary');
+ const action=row(sourceStep);const watch=btn(action,nativeLink?'Browser file watcher (alternative)':'Connect save','kd-link-watch',async()=>{if(busy)return;try{if(typeof showOpenFilePicker!=='function')throw Error('File watching unavailable here. Use Select save copy again after saving.');const [picked]=await showOpenFilePicker({multiple:false,types:[{description:'Game save',accept:{'application/octet-stream':['.rxdata','.dat','.bin']}}]});if(!picked)return;stopWatch();if(binding&&!confirm('Is this the same linked game save lineage? Cancel clears the session pairing; no existing records are changed.'))resetBinding();auto.checked=false;current=null;changes=null;history=[];lastSignature='';handle=picked;stop.disabled=false;render();await poll();if(handle){timer=setInterval(()=>void poll(),watchIntervalMs);setStatus(status.textContent+' · Watching every 5 s (private)')}}catch(e){if(e.name!=='AbortError')setStatus(e.message)}});
+ const nativeWatch=nativeLink?btn(action,'Connect save','kd-link-native-watch',()=>void selectNative()):null;
+ if(nativeWatch){nativeWatch.setAttribute('class','primary');advanced.append(watch);}else watch.setAttribute('class','primary');
  async function checkNow(){if(busy||polling)return;if(nativeActive)return pollNative();if(handle)return poll();}
- const check=btn(action,'Check for a new save now','kd-link-check-now',()=>void checkNow());check.hidden=true;
- const stop=btn(action,'Disconnect save','kd-link-stop',()=>{stopWatch();auto.checked=false;setStatus('Watching stopped. Existing observation remains private.')});stop.disabled=true;
- const singleRead=el('details',null,{class:'kd-link-optional'});singleRead.append(el('summary','Only read a save once (optional)'));sourceStep.append(singleRead);singleRead.open=!nativeLink&&typeof showOpenFilePicker!=='function';const saveInput=input(singleRead,'Select a save file','kd-link-save',{type:'file',accept:'.rxdata,.dat,.bin'});
+ const check=btn(action,'Check now','kd-link-check-now',()=>void checkNow());check.hidden=true;
+ const stop=btn(action,'Stop watching','kd-link-stop',()=>{stopWatch();auto.checked=false;setStatus('Watching stopped. Existing observation remains private.')});stop.disabled=true;
+ const singleRead=el('details',null,{class:'kd-link-optional'});singleRead.append(el('summary','Open save once'));const canWatch=!!nativeLink||typeof showOpenFilePicker==='function';(canWatch?advanced:sourceStep).append(singleRead);singleRead.open=!canWatch;watch.hidden=!canWatch;const saveInput=input(singleRead,'Select a save file','kd-link-save',{type:'file',accept:'.rxdata,.dat,.bin'});
  const clear=btn(advanced,'Clear private Link data','kd-link-clear',()=>{epoch++;stopWatch();workerCancel?.();key.set(crypto.getRandomValues(new Uint8Array(32)));resetBinding();let cleared=true;try{localStorage.removeItem(checkpointKey)}catch{cleared=false}current=null;catalog={};catalogSizes={};changes=null;history=[];logs=[];spoilers=false;spoiler.checked=false;cropReady=false;canvas.width=0;canvas.height=0;asset.value='';saveInput.value='';dataInput.value='';logInput.value='';downloadCrop.disabled=true;render();setStatus(cleared?'Private session data and saved pairing cleared. Accepted adventure observations remain in the project.':'Private session cleared; local saved pairing could not be removed.')});
  const info=el('div',null,{id:'kd-link-info'});importStep.append(info);
  const filters=row(inspect),q=input(filters,'Find observed Pokémon','kd-link-query',{type:'search',maxlength:'128'}),loc=select(filters,'Location','kd-link-location',[['all','All'],['party','Party'],['pc','PC']]),sort=select(filters,'Sort','kd-link-sort',[['placement','Placement'],['iv','IV total'],['level','Level'],['name','Name']]);
@@ -207,17 +207,17 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
   newReviewStatus.textContent=p.status==='ready-for-review'?p.rows.length+' newly observed individual(s). Acquisition method and time unknown; prepare private review only.':p.reason;
  }
 
- const previewPolicy=input(syncStep,'Automatically fill missing base sprites from PokéAPI (online, private preview)','kd-link-base-previews',{type:'checkbox'});
- syncStep.append(el('p','Local catalog artwork loads automatically. Optional online previews request public species numbers and palettes only. Unknown forms keep a placeholder. No preview is published.'));
+ const previewPolicy=input(advanced,'Fill missing base sprites online (private previews)','kd-link-base-previews',{type:'checkbox'});
+ advanced.append(el('p','Local catalog artwork loads automatically. Optional online previews request public species numbers and palettes only. Unknown forms keep a placeholder. No preview is published.'));
  try{previewPolicy.checked=localStorage.getItem('kd-private-base-preview-v1')==='yes'}catch{}
  previewPolicy.onchange=()=>{try{localStorage.setItem('kd-private-base-preview-v1',previewPolicy.checked?'yes':'no')}catch{}onBasePreviews?.(previewPolicy.checked)};
- const reconcile=btn(importStep,'Review & apply changes','kd-link-reconcile',async()=>{try{if(busy||!current||!canWrite())throw Error('Draft not ready.');const expectedContext=getReviewContext?.();const plan=reconcileObservedRoster(getDraft(),current,catalog,choices,binding);if(!confirm('Apply this reviewed save observation to the draft? '+plan.changes+' individual observations will be recorded, without publishing graphics or effects. All current records must be accounted for.'))return;const source=current,watch=watchEpoch,sourceEpoch=epoch;traceNote('link.plan',{result:'reviewed',automatic:auto.checked,changedCount:plan.changes,held:plan.binding.held?.size});
+ const reconcile=btn(reconcileBox,'Review & apply changes','kd-link-reconcile',async()=>{try{if(busy||!current||!canWrite())throw Error('Draft not ready.');const expectedContext=getReviewContext?.();const plan=reconcileObservedRoster(getDraft(),current,catalog,choices,binding);if(!confirm('Apply this reviewed save observation to the draft? '+plan.changes+' individual observations will be recorded, without publishing graphics or effects. All current records must be accounted for.'))return;const source=current,watch=watchEpoch,sourceEpoch=epoch;traceNote('link.plan',{result:'reviewed',automatic:auto.checked,changedCount:plan.changes,held:plan.binding.held?.size});
   const accepted=await saveReviewed(plan.next,plan.binding,plan.changes,expectedContext,'Linked roster saved locally. Nothing published.');if(accepted&&source===current&&watch===watchEpoch&&sourceEpoch===epoch&&binding===plan.binding){try{showSavedChanges(plan)}catch{resetSummary()}}}catch(e){setStatus(e.message)}});
- const auto=input(syncStep,'Sync automatically after each save','kd-link-auto',{type:'checkbox'});auto.disabled=true;
+ const auto=input(syncStep,'Sync when I save','kd-link-auto',{type:'checkbox'});auto.disabled=true;
  function setAuto(yes){auto.checked=yes===true&&!!binding&&!!(handle||nativeActive);traceNote('link.preference',{automatic:auto.checked,result:'changed'});disarmEvolutionMotion();if(auto.checked&&readPrivateMotion)preview.disabled=false;else disarmPreview();refreshGuide();}
  auto.onchange=()=>{setAuto(auto.checked);try{if(auto.checked&&current&&binding&&current.saveCount===binding.saveCount+1&&reviewNewObservations(getDraft(),current,binding,choices).status==='ready-for-review'){watchRetry=true;void(nativeActive?pollNative():poll());}}catch{/* Existing review remains untouched. */}};
- btn(syncStep,'Set up unsaved live preview','kd-link-live-setup',()=>stopLive.open());
- const syncOptions=el('details',null,{class:'kd-link-optional'});syncOptions.append(el('summary','Optional · previews and remembered pairing'));syncStep.append(syncOptions);
+
+ const syncOptions=el('details',null,{class:'kd-link-optional'});syncOptions.append(el('summary','Local pairing & update settings'),syncHint);advanced.append(syncOptions);
  const preview=input(syncOptions,'Preview observed level-ups and PC transfers here (muted, private)','kd-link-preview-auto',{type:'checkbox'});
  preview.disabled=true;
  const disarmPreview=()=>{preview.checked=false;preview.disabled=true;stopPrivateMotion()};
@@ -355,9 +355,12 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
   const state=!watching?(obs?'Save loaded · not watching':linked?'Pairing restored · choose the same save':'Not connected'):!obs?'Waiting for readable save':!linked?'Save found · connect adventure':stale?'Adventure changed · review required':auto.checked&&binding?.partialSave?'Watching · known updates on · outstanding review for save '+binding.partialSave:auto.checked?'Watching · automatic private updates':needsReview?'Review required · automatic updates off':'Watching · automatic updates off';
   banner.textContent=state+(linked?' · last accepted save '+binding.saveCount:'');
   banner.setAttribute('data-state',watching&&linked&&auto.checked&&!stale&&!binding?.partialSave?'active':needsReview?'review':'idle');
-  sourceStep.setAttribute('data-next',String(!obs||(!watching&&!linked)));importStep.setAttribute('data-next',String(obs&&(!linked||needsReview&&!auto.checked)));syncStep.setAttribute('data-next',String(watching&&linked&&!auto.checked&&!needsReview));
+  importStep.hidden=!obs;syncStep.hidden=!linked;stopLive.setAvailable(linked&&obs);
+  status.hidden=!obs&&status.textContent==='Choose a local save to begin.';
+  stop.hidden=!watching&&!nativeSelecting;
+  if(nativeWatch)nativeWatch.textContent=watching?'Change save':'Connect save';else watch.textContent=watching?'Change save':'Connect save';
   const d=getDraft();const occupied=!!(d?.party?.some(p=>p.instanceId||p.name||p.nickname||p.image)||d?.pc?.length||d?.pendingCaptures?.length||d?.adventureEvents?.length||d?.archivedPokemon?.length||d?.linkEvidence||d?.hallOfFame?.length||d?.journal?.length||d?.encounterLog?.length||d?.adventureSessions?.length||d?.adventureMilestones?.length||d?.encounters||d?.shiny||d?.milestones||d?.catchEvent||d?.catchBatch?.length);
-  importHint.textContent=!obs?'Choose your save above first.':linked?'Your adventure is paired. Review new or conflicting records only when needed.':occupied?'This adventure already contains records. Match them below, or create a separate empty adventure before importing.':'Import the observed party and PC into this empty adventure. No capture history will be invented.';
+  importHint.hidden=linked;importHint.textContent=occupied?'Link the existing roster or start a separate adventure.':'Import your party and PC to get started.';
   apply.hidden=linked||occupied;applyWatch.hidden=apply.hidden||!watching;applyWatch.disabled=busy||apply.disabled;check.hidden=!watching;check.disabled=busy||polling;
   reconnectSnapshot.hidden=!obs||linked||!d?.linkEvidence;
   reconnectSnapshot.disabled=busy||(nativeActive&&(nativeApplied||!nativeTicket));
@@ -367,7 +370,7 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
   reconcile.hidden=!obs||(!linked&&!occupied);
   reconcileBox.hidden=!obs;
   // Existing review remains reachable even when no change is pending.
-  syncHint.textContent=!linked?'Import or pair your adventure first.':!watching?'Choose game save & watch again to enable automatic updates.':auto.checked?'Save normally in Rejuvenation. KappaDex checks every few seconds. Clear additions are marked caught (assumed from save). Ambiguous, missing or skipped cases require review. Overlay publication requires Live auto-publish and a clean draft.':'Turn on automatic updates to keep known Pokémon synchronized. New or missing individuals still require review.';
+  syncHint.textContent=!linked?'Import or pair your adventure first.':!watching?'Choose Connect save again to enable automatic updates.':auto.checked?'Save normally in Rejuvenation. KappaDex checks every few seconds. Clear additions are marked caught (assumed from save). Ambiguous, missing or skipped cases require review. Overlay publication requires Live auto-publish and a clean draft.':'Turn on automatic updates to keep known Pokémon synchronized. New or missing individuals still require review.';
   updateDebugState('link',{watching,paired:linked,automatic:auto.checked,review:!!needsReview,busy,native:!!nativeLink,observedSave:current?.saveCount,acceptedSave:binding?.saveCount,party:current?.party?.length,stored:current?.storage?.length,identityCollisions:current?current.party.length+current.storage.length-new Set([...current.party,...current.storage].map(p=>p.identity)).size:undefined,unresolvedHeld:binding?.held?.size,version:current?.version,result:debugResult(status.textContent)});
   onStatus(status.textContent,state);
  }
