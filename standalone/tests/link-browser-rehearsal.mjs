@@ -213,11 +213,12 @@ async function rehearseRuntime(browser,url,lite){
   },[[...bytes],[...version(advanced,'14.0.27')]]);
   const root=page.locator('#kd-link-runtime');
   await root.locator('summary').first().click();
-  await root.locator('button').first().click();
+  assert.equal(await root.locator('#kd-link-live-install').isHidden(),true);
+  await root.getByRole('button',{name:'Connect live folder',exact:true}).click();
   await root.getByText(/Tracked fields match save/).waitFor();
   await page.evaluate(()=>window.frameIndex++);
   await root.getByText(/Provisional/).waitFor();
-  await root.locator('button').last().click();
+  await root.getByRole('button',{name:'Disconnect live',exact:true}).click();
   assert.equal(await root.locator('li').count(),0);
   assert.deepEqual(await state(),before);
   console.log('PASS private live roster and rollback via synthetic folder and real worker');
