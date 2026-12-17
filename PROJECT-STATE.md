@@ -1,3 +1,7 @@
+## 2026-12-16 ET — KD-LINK-02/03 · KappaLink live preview
+
+[CONFIRMED] Local candidate from dd355909ab58593688ed7b3f62945f3d656e8be0. KDL1 uses an opt-in Ruby observer and a private shared preview. Actual 14.0.27 execution and hosted promotion remain unverified. See adapters/rejuvenation/README.md.
+
 ## Recording, sprite previews, and save watching
 
 Capture, sprite previews and game observation are separate. Windows window sharing can be video-only; display audio requires explicit whole-computer loopback consent, and HDMI uses the selected audio source. Rejuvenation observation follows saves, not unsaved gameplay. Main promotion remains gated on the exact installed Windows candidate.

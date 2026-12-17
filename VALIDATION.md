@@ -1,3 +1,7 @@
+## 2026-12-16 ET — KD-LINK-02/03 · KappaLink live preview
+
+[CONFIRMED] Synthetic Ruby 3.3.8 sampler, two 944-member snapshots and unsupported version suppression. Node 24 runtime 329/329, selected native 68/68, private adapters 8/8, static audit, 95 shared files zero drift, local HTTPS relay, Desktop/Lite Chromium 143 suites and new-adventure, recording and sprite checks passed locally. Browser rehearsal uses a simulated folder and real worker. Final empty-collection and stale-gap guards followed the browser rehearsal. No real game, physical acceptance, Windows installer, hosted or served result claimed.
+
 ## Installed Windows qualification harness correction
 
 On aff1577, the installed Windows application launched and verified audible MKV/MP4, interrupted-recording recovery and local FLV. It then timed out in the native save test: the harness restored its private-import confirmation stub before the async import reached the dialog. Keep the stub scoped to the single expected synthetic confirmation until the actual handler resolves. Add a second atomic write of a generated save to prove the installed watcher changes the same individual, acknowledges the save, keeps published output unchanged and retains both observations across reload. No user-facing logic, consent, or real game files changed.

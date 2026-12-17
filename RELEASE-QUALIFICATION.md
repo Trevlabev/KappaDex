@@ -1,3 +1,7 @@
+## 2026-12-16 ET — KD-LINK-02/03 · KappaLink live preview
+
+Private candidate kd-kappalink-live-20261216 against dd355909ab58593688ed7b3f62945f3d656e8be0. Local evidence in VALIDATION.md. Require exact hosted static, runtime, browser, Lite and Windows Studio checks through existing QA before main. No installer redesignation. Roll back with a scoped forward revert and remove the optional mod as documented.
+
 ## 2026-12-15 ET — KD-CONV-02 cumulative qualification candidate
 
 Integrates guarded newly observed individual review, committed mixed acquisition/transfer receipts, and opt-in recording-relative Program effect markers. Save differences do not establish capture cause; timestamps are presentation-clock estimates, not exact gameplay or calibrated encoded-media time. Local candidate evidence: 311/311 runtime, 8/8 private adapters, 91 generated Lite files zero drift; added browser rehearsal syntax checked only. No new runtime dependency, private art, actual save data, automatic game writes or output starts. Frontend identity kd-production-convergence-20261215.6. Exact candidate hosted static, runtime, Desktop/Lite browser and installed Windows checks required before promotion; actual creator saves, physical A/V and served identity remain outstanding. Rollback baseline 321194a52d2613d99bfa046d5bbc674df85587be. Defer discretionary dimensional and creator expansion until qualification.

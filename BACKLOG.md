@@ -1,3 +1,7 @@
+## 2026-12-16 ET — KD-LINK-02/03 · KappaLink live preview
+
+Partial. Qualify the loader, globals and game timing on a disposable playable 14.0.27 copy. Compare a map reorder, storage transfer, unsaved reset and save confirmation. Check Windows folder access and same-trainer slot ambiguity. Direct lifecycle events and provisional presentation remain unavailable.
+
 ## Detailed private debugging
 
 Qualification: verify the exact integrated Windows candidate. Follow-on scope is missing workflow-specific diagnostics found in real reproductions, not blanket capture of text, saves, credentials or every internal instruction.

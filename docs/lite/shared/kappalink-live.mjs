@@ -1,0 +1,194 @@
+// Read-only private projection. There is deliberately no draft writer or effect sink.
+import {bootstrapObservedRoster,bindObservedRoster,rejuvRosterFingerprint} from './rejuv-intelligence.mjs';
+import {defaults,cleanState} from './model.mjs';
+export const liveAdapter=Object.freeze({protocol:'KDL1',adapter:'rejuv14',version:'14.0.27',
+ capabilities:'roster,map,badges',transport:'local snapshot',maxBytes:2097152,ttl:6000});
+const rows=o=>[...o.party,...o.storage];
+const assert=(ok,message)=>{if(!ok)throw Error(message)};
+export function unpackLive(bytes,now=Date.now()){
+ const i=bytes.indexOf(10);
+ assert(i>0&&i<=128,'Invalid frame');
+ const [protocol,adapter,caps,session,seq,time,size,...rest]=new TextDecoder().decode(bytes.subarray(0,i)).split(' ');
+ assert(protocol===liveAdapter.protocol&&adapter===liveAdapter.adapter&&caps===liveAdapter.capabilities,'Incompatible adapter');
+ assert(!rest.length&&/^\d{13}-\d{1,24}$/.test(session)&&[seq,time,size].every(s=>/^[1-9]\d*$/.test(s)&&Number.isSafeInteger(+s)),'Invalid header');
+ assert(+size===bytes.length-i-1&&+size<=liveAdapter.maxBytes,'Incomplete frame');
+ assert(Math.abs(now-time)<=liveAdapter.ttl,'Expired heartbeat');
+ return {session,seq:+seq,time:+time,payload:bytes.subarray(i+1)};
+}
+function index(o){
+ const map=new Map();
+ for(const p of rows(o)){
+  assert(p.identity&&!map.has(p.identity),'Ambiguous individual');
+  map.set(p.identity,p);
+ }
+ return map;
+}
+function difference(a,b){
+ const before=index(a),after=index(b),events=[];
+ const add=(kind,p)=>events.push({kind,name:p?.species,source:'runtime snapshots',confidence:'difference'});
+ for(const [id,p] of after){
+  const q=before.get(id);
+  if(!q){add('newly observed',p);continue}
+  if(q.box!==p.box)add(q.box===null?'party to PC':p.box===null?'PC to party':'box changed',p);
+  else if(q.slot!==p.slot)add(p.box===null?'party reordered':'PC slot changed',p);
+  if(q.egg!==p.egg)add('egg state changed',p);
+  if(!q.egg&&!p.egg){
+   for(const field of ['species','form','nickname','level','shiny','status','totalHp','ball'])
+    if(q[field]!==p[field])add(field+' changed',p);
+   if(q.hp!==p.hp)add(q.hp>0&&p.hp===0?'HP reached zero':q.hp===0&&p.hp>0?'HP recovered':'HP changed',p);
+  }
+ }
+ for(const [id,p] of before)if(!after.has(id))add('no longer observed',p);
+ for(const field of ['mapId','badges'])if(a[field]!==b[field])add(field+' changed');
+ return events;
+}
+export function liveSession(){
+ let last=null,ids=new Map();
+ return {
+  reset(){last=null;ids.clear()},
+  accept(frame,o,{saved,binding,draft,catalog,now=Date.now()}){
+   assert(Math.abs(now-frame.time)<=liveAdapter.ttl,'Expired heartbeat');
+   assert(saved&&binding&&binding.source===o.trainerIdentity&&saved.trainerIdentity===binding.source,'Pair this trainer first');
+   assert(o.version===liveAdapter.version&&saved.version===o.version,'Unsupported version');
+   assert(saved.saveCount===binding.saveCount&&Number.isSafeInteger(o.saveCount)&&o.saveCount>=saved.saveCount,'Review saved baseline');
+   assert(binding.expected===rejuvRosterFingerprint(draft),'Review edited roster');
+   assert(!binding.held?.size,'Resolve identity collisions');
+   if(last){
+    assert(last.session===frame.session,'Game reloaded');
+    assert(frame.seq>last.seq&&frame.time>=last.time,'Duplicate or delayed frame');
+    assert(o.saveCount>=last.o.saveCount,'Save counter reversed');
+   }
+   const observed=index(o),baseline=index(saved);
+   assert(observed.size>0,'Empty live collection');
+   assert(baseline.size===binding.links.size&&[...baseline.keys()].every(id=>binding.links.has(id)),'Review paired roster');
+   const model=bootstrapObservedRoster(defaults(),o,catalog);
+   const placement=bindObservedRoster(model,o),nextIds=new Map();
+   const previousMembers=new Map([...draft.party,...draft.pc].map(p=>[p.instanceId,p]));
+   const remap=new Map();
+   for(const [id,temp] of placement.links){
+    const stable=binding.links.get(id)??ids.get(id)??temp;
+    remap.set(temp,stable);nextIds.set(id,stable);
+   }
+   const convert=p=>{
+    const instanceId=remap.get(p.instanceId);
+    if(!instanceId)return p;
+    const old=previousMembers.get(instanceId);
+    const art=old&&old.name===p.name&&old.formLabel===p.formLabel&&old.shiny===p.shiny?
+     {image:old.image,artSource:old.artSource,artFrames:old.artFrames}:{};
+    return {...p,...art,instanceId};
+   };
+   const rekey=obj=>Object.fromEntries(Object.entries(obj).map(([id,x])=>[remap.get(id),x]));
+   const roster=cleanState({...model,party:model.party.map(convert),pc:model.pc.map(convert),
+    pcBoxes:{...model.pcBoxes,placements:rekey(model.pcBoxes.placements),cells:rekey(model.pcBoxes.cells)}});
+   assert(new Set(nextIds.values()).size===observed.size&&roster.pc.length===o.storage.length,'Placement mismatch');
+   const missed=last?frame.seq-last.seq-1:0;
+   const changes=last&&!missed&&frame.time-last.time<=liveAdapter.ttl?difference(last.o,o):[];
+   const baselineChanges=difference(saved,o);
+   last={session:frame.session,seq:frame.seq,time:frame.time,o};ids=nextIds;
+   return {roster,changes,missed,baselineChanges,aligned:!baselineChanges.length&&saved.saveCount===o.saveCount};
+  }
+ };
+}
+
+function decode(payload,key,signal){
+ return new Promise((resolve,reject)=>{
+  const worker=new Worker(new URL('./rejuv-worker.mjs',import.meta.url),{type:'module'});
+  const stop=()=>{clearTimeout(timeout);worker.terminate();signal.removeEventListener('abort',cancel)};
+  const cancel=()=>{stop();reject(Error('Read interrupted'))};
+  const timeout=setTimeout(cancel,5000);
+  signal.addEventListener('abort',cancel,{once:true});
+  worker.onerror=cancel;
+  worker.onmessage=({data})=>{stop();if(data.ok)resolve(data.value);else reject(Error('Adapter data rejected'))};
+  const bytes=payload.slice().buffer;
+  worker.postMessage({kind:'save',bytes,key},[bytes]);
+ });
+}
+export function mountLive(parent,context,trace){
+ const make=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node};
+ const panel=make('details',''),connect=make('button','Connect live folder'),stop=make('button','Disconnect live');
+ const status=make('p','Save-only mode'),view=make('div',''),log=make('ol','');
+ status.setAttribute('role','status');
+ connect.type=stop.type='button';stop.disabled=true;
+ panel.id='kd-link-runtime';
+ panel.append(make('summary','Experimental · Unsaved gameplay (14.0.27)'),
+  make('p','Pair a save first. With the optional Ruby adapter running, select only its KappaLink folder. This private preview resets on disconnect. Save in game to update Adventure through the usual review process.'),
+  connect,stop,status,view,log);
+ parent.append(panel);
+ let active=null;
+ function clear(message){
+  active?.abort();active=null;stop.disabled=true;connect.disabled=false;
+  view.replaceChildren();log.replaceChildren();status.textContent=message;
+ }
+ function show(result,o){
+  const {roster,changes,missed,aligned}=result;
+  const summary=make('p','Map '+(o.mapId??'unknown')+' · Badges '+(o.badges??'unknown')+' · PC '+roster.pc.length);
+  const list=make('ol','');
+  for(const p of roster.party)list.append(make('li',p.name?
+    [p.nickname||p.name,p.shiny?'★':'',p.level?'Lv '+p.level:'',p.hp==null?'':'HP '+p.hp+'%'].filter(Boolean).join(' '):'Empty'));
+  const pc=make('details',''),open=view.querySelector('details')?.open;
+  pc.open=!!open;pc.append(make('summary','View PC positions'));
+  const populate=()=>{
+   if(!pc.open||pc.childElementCount>1)return;
+   const lines=roster.pc.map(p=>(roster.pcBoxes.placements[p.instanceId]+1)+' / '+(roster.pcBoxes.cells[p.instanceId]+1)+' · '+(p.nickname||p.name));
+   const text=make('p',lines.join('\n'));text.style.whiteSpace='pre-line';pc.append(text);
+  };
+  pc.ontoggle=populate;populate();
+  view.replaceChildren(summary,list,pc);
+  if(missed)log.replaceChildren(make('li','Skipped '+missed+' snapshots. Baseline refreshed.'));
+  for(const event of changes.slice(-12))log.prepend(make('li',[event.name,event.kind].filter(Boolean).join(' · ')));
+  while(log.childElementCount>12)log.lastChild.remove();
+  const message='Receiving · '+(aligned?'Tracked fields match save':'Provisional · '+result.baselineChanges.length+' differences from save')+' · Last 12 differences';
+  if(status.textContent!==message)status.textContent=message;
+  if(changes.length||missed)trace('link.state',{changedCount:changes.length,dropped:missed,party:o.party.length,stored:o.storage.length});
+ }
+ stop.onclick=()=>clear('Disconnected · save-only mode');
+ connect.onclick=async()=>{
+  if(!context().binding)return clear('First import or restore a paired save.');
+  if(typeof showDirectoryPicker!=='function')return clear('Live folder access unavailable here. Use a browser with a directory picker or continue with saves.');
+  clear('Choose the adapter folder…');
+  const controller=active=new AbortController(),{signal}=controller;
+  connect.disabled=true;stop.disabled=false;
+  let dir;
+  try{dir=await showDirectoryPicker({mode:'read'})}catch{if(!signal.aborted)clear('Folder selection cancelled.');return}
+  if(signal.aborted)return;
+  if(dir.name!=='KappaLink')return clear('Choose the KappaLink folder only.');
+  const session=liveSession();
+  let last=null,expiry;
+  signal.addEventListener('abort',()=>{clearTimeout(expiry);session.reset()},{once:true});
+  const unavailable=()=>{
+   view.replaceChildren();log.replaceChildren();
+   status.textContent='No fresh snapshot. Return to the map or check adapter version and folder. Retrying…';
+  };
+  async function poll(){
+   try{
+    const file=await (await dir.getFileHandle('live.kdl')).getFile();
+    if(file.size>liveAdapter.maxBytes+129)throw Error('Oversized snapshot');
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    if(signal.aborted)return;
+    const frame=unpackLive(bytes);
+    if(last&&last.session===frame.session&&frame.seq===last.seq){
+     if(context().saved!==last.saved)unavailable();
+     return;
+    }
+    const source=context();
+    const o=await decode(frame.payload,source.key,signal);
+    if(signal.aborted)return;
+    const current=context();
+    if(source.binding!==current.binding||source.saved!==current.saved)return;
+    const result=session.accept(frame,o,current);
+    last={session:frame.session,seq:frame.seq,saved:current.saved};
+    clearTimeout(expiry);
+    expiry=setTimeout(unavailable,Math.max(0,frame.time+liveAdapter.ttl-Date.now()));
+    show(result,o);
+   }catch(e){
+    if(signal.aborted)return;
+    if(e.name==='NotFoundError'||e.name==='NotReadableError'||e.message==='Expired heartbeat')unavailable();
+    else clear((['Game reloaded','Review saved baseline','Review edited roster','Resolve identity collisions','Unsupported version','Pair this trainer first','Ambiguous individual','Save counter reversed','Incompatible adapter'].includes(e.message)?e.message:'Live read stopped')+'. Verify the paired save and reconnect.');
+   }finally{
+    if(!signal.aborted)setTimeout(()=>{if(!signal.aborted)poll()},750);
+   }
+  }
+  poll();
+ };
+ return ()=>clear('Save-only mode');
+}

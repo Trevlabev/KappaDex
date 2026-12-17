@@ -67,6 +67,7 @@ async function rehearseAcquiredAssets(page,lite){
  console.log('PASS '+(lite?'Lite':'Desktop')+' acquired graphics and explicit cue controls; unchanged draft/publication');
 }
 export async function rehearseLink(browser,url,{lite=false}={}){
+ await rehearseRuntime(browser,url,lite);
  const context=await browser.newContext({viewport:{width:1366,height:768}});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());page.setDefaultTimeout(15000);
  const draftKey=lite?'kappadex-lite:v2:draft':'kappadex-draft-v1';
@@ -184,4 +185,41 @@ async function rehearseObservedEvolution(browser,url,lite){
   await receiver.reload();await waitReceiver(final);assert.equal(await receiver.locator('.kd-catch').count(),0);await page.reload();await page.waitForFunction(l=>document.querySelector('#connection')?.textContent===(l?'Browser storage ready':'Local server connected'),lite);await open();assert.equal(await page.locator('#kd-link-evolution-broadcast').isChecked(),false);assert.equal(await page.locator('#kd-link-evolution-motion').isChecked(),false);assert.equal((await published()).revision,final.revision);assert.deepEqual(errors,[]);
   console.log('PASS '+(lite?'Lite':'Desktop')+' automatic catalog-consistent evolution: watched save, exact private icons, single guarded publication, receiver presentation and reload suppression');
  }finally{await context.close();await rm(dir,{recursive:true,force:true});if(prior){const now=await fetch(new URL('/api/state',url)).then(r=>r.json());if(now.revision!==prior.revision){const response=await fetch(new URL('/api/state',url),{method:'PUT',headers:{Origin:new URL(url).origin,'Content-Type':'application/json'},body:JSON.stringify({state:prior.state,revision:now.revision})});assert.equal(response.status,200)}}}
+}
+
+async function rehearseRuntime(browser,url,lite){
+ const page=await browser.newPage({viewport:{width:820,height:1180}});
+ page.setDefaultTimeout(12000);
+ page.on('dialog',d=>d.accept());
+ try{
+  await page.goto(url);
+  await page.waitForFunction(l=>document.querySelector('#connection')?.textContent===(l?'Browser storage ready':'Local server connected'),lite);
+  await page.locator('#workspace-nav [data-workspace=archive]').click();
+  await page.locator('#kd-link-archive-open').click();
+  const bytes=version(first,'14.0.27');
+  await page.locator('#kd-link-save').setInputFiles({name:'synthetic.rxdata',mimeType:'application/octet-stream',buffer:bytes});
+  await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.startsWith('Observed save'));
+  await page.locator('#kd-link-apply').click();
+  await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.startsWith('Roster imported'));
+  const state=()=>page.evaluate(l=>[localStorage.getItem(l?'kappadex-lite:v2:draft':'kappadex-draft-v1'),localStorage.getItem('kappadex-lite:v2:state')],lite);
+  const before=await state();
+  await page.evaluate(([a,b])=>{
+   const start=Date.now();
+   window.frameIndex=1;
+   window.showDirectoryPicker=async()=>({name:'KappaLink',getFileHandle:async()=>({getFile:async()=>{
+    const bytes=new Uint8Array(window.frameIndex===1?a:b);
+    return new File(['KDL1 rejuv14 roster,map,badges '+start+'-1 '+window.frameIndex+' '+Date.now()+' '+bytes.length+'\n',bytes],'live.kdl');
+   }})});
+  },[[...bytes],[...version(advanced,'14.0.27')]]);
+  const root=page.locator('#kd-link-runtime');
+  await root.locator('summary').first().click();
+  await root.locator('button').first().click();
+  await root.getByText(/Tracked fields match save/).waitFor();
+  await page.evaluate(()=>window.frameIndex++);
+  await root.getByText(/Provisional/).waitFor();
+  await root.locator('button').last().click();
+  assert.equal(await root.locator('li').count(),0);
+  assert.deepEqual(await state(),before);
+  console.log('PASS private live roster and rollback via synthetic folder and real worker');
+ }finally{await page.close()}
 }

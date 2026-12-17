@@ -1,3 +1,7 @@
+## 2026-12-16 ET — KD-LINK-02/03 · KappaLink live preview
+
+Chromium directory access in a secure context is required for the optional live preview. No handle is persisted. Browsers without a directory picker retain existing save controls. No runtime payload is sent to the site.
+
 ## Detailed private debugging
 
 Start detailed trace is present in the shared control room; browser-local actions, adapter results and available media state are recorded. Windows-only process information is not available in Lite. Stop retains the most recent 5,000 events for export, and closing the app clears the session.

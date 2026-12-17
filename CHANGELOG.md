@@ -1,3 +1,7 @@
+## 2026-12-16 ET — KD-LINK-02/03 · KappaLink live preview
+
+Adds an experimental private gameplay preview to Connect your game. A separately installed map sampler supplies provisional observations. Disconnect discards them. Existing save synchronization and publication controls remain authoritative.
+
 ## Recording, sprite previews, and save watching
 
 Local recordings proceed with video if audio is quiet or unavailable. Watch-and-import can opt into subsequent private draft updates in one step. Private, optional base-species sprite previews use the existing CORS sprite fetch path without relaxing Content Security Policy.
