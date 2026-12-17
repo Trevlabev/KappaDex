@@ -47,3 +47,17 @@ test('mounted preview retries when a library refresh invalidates a pending sprit
  assert.equal(calls,2);
  assert.equal(img.src,'data:image/png;base64,AA==');
 });
+
+test('an already visible mounted sprite starts without waiting on an intersection notification',async t=>{
+ const lib=await import('../public/private-sprite-preview.mjs?visible-regression');
+ const restore={document:globalThis.document,IntersectionObserver:globalThis.IntersectionObserver,Image:globalThis.Image,FileReader:globalThis.FileReader};
+ t.after(()=>{Object.assign(globalThis,restore)});
+ globalThis.document={documentElement:{clientWidth:100,clientHeight:100},createElement:()=>({isConnected:true,src:'',alt:'',dataset:{},getBoundingClientRect:()=>({top:5,left:5,bottom:25,right:25,width:20,height:20}),addEventListener(){}})};
+ globalThis.IntersectionObserver=class{observe(){}disconnect(){}};
+ globalThis.Image=class{naturalWidth=1;naturalHeight=1;async decode(){}};
+ globalThis.FileReader=class{readAsDataURL(){this.result='data:image/png;base64,AA==';this.onload()}};
+ lib.configureLocalSprites(async()=>new Blob(['fixture'],{type:'image/png'}));
+ const img=lib.privateSpriteElement({name:'Pikachu',formLabel:'Source form 0'});
+ for(let i=0;i<6&&!img.src.startsWith('data:image/png');i++)await new Promise(r=>setImmediate(r));
+ assert.equal(img.src,'data:image/png;base64,AA==');
+});

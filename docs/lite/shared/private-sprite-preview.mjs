@@ -106,8 +106,19 @@ export function privateSpriteElement(p){
   }
  };
  if(typeof IntersectionObserver==='function'){
-  const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting||!img.isConnected){observer.disconnect();if(entry.isIntersecting)void load()}},{rootMargin:'100px'});
+  let requested=false;
+  const start=()=>{if(requested||!img.isConnected)return;requested=true;observer.disconnect();void load()};
+  const observer=new IntersectionObserver(([entry])=>{if(entry?.isIntersecting)start()},{rootMargin:'100px'});
   observer.observe(img);
+  // A newly appended tile can be visibly laid out without an observer
+  // notification (window swaps and detached-to-mounted transitions).
+  const visible=()=>{
+   if(requested||!img.isConnected||!img.getBoundingClientRect)return;
+   const r=img.getBoundingClientRect(),root=document.documentElement;
+   if(root&&r.width>0&&r.height>0&&r.left<root.clientWidth&&r.right>0&&r.top<root.clientHeight&&r.bottom>0)start();
+  };
+  queueMicrotask(visible);
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(visible);
  }else queueMicrotask(()=>void load());
  return img;
 }
