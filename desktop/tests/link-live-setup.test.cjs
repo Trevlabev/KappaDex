@@ -1,6 +1,7 @@
 const {test}=require('node:test'), assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os');
 const {createLiveSetup}=require('../link-live-setup.cjs');
+async function expectSetup(run,want){const r=await run;assert.equal(r.status,want,JSON.stringify(r));}
 async function fixture(t){
  const base=await fs.mkdtemp(path.join(os.tmpdir(),'kd-live-install-'));t.after(()=>fs.rm(base,{recursive:true,force:true}));
  const root=path.join(base,'game'),profile=path.join(base,'profile');
@@ -16,7 +17,7 @@ test('setup is explicit, installs only the bundled adapter, and resumes without 
  const {root,profile,adapter,setup}=await fixture(t);
  assert.equal((await setup.install(root,{version:'14.0.27',consent:false})).status,'denied');
  assert.equal((await setup.install(root,{version:'14.0.24',consent:true})).status,'version');
- assert.equal((await setup.install(root,{version:'14.0.27',consent:true})).status,'installed');
+ await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'installed');
  const mod=path.join(root,'patch','Mods','KappaLink.rb');
  assert.deepEqual(await fs.readFile(mod),Buffer.from((await fs.readFile(adapter,'utf8')).replace(/\r\n/g,'\n')));
  assert.equal(await fs.readFile(path.join(root,'Game.rxdata'),'utf8'),'private save sentinel');
@@ -32,17 +33,17 @@ test('setup is explicit, installs only the bundled adapter, and resumes without 
 test('existing mods and existing unowned telemetry are never overwritten',async t=>{
  const {root,setup}=await fixture(t);await fs.mkdir(path.join(root,'patch','Mods'));
  const dest=path.join(root,'patch','Mods','KappaLink.rb');await fs.writeFile(dest,'owner version');
- assert.equal((await setup.install(root,{version:'14.0.27',consent:true})).status,'conflict');
+ await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'conflict');
  assert.equal(await fs.readFile(dest,'utf8'),'owner version');
  await fs.unlink(dest);await fs.mkdir(path.join(root,'KappaLink'));await fs.writeFile(path.join(root,'KappaLink','private.txt'),'not ours');
- assert.equal((await setup.install(root,{version:'14.0.27',consent:true})).status,'conflict');
+ await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'conflict');
  assert.equal(await fs.readFile(path.join(root,'KappaLink','private.txt'),'utf8'),'not ours');
 });
 test('malformed or changed adapter or symlink does not produce a native snapshot',async t=>{
  const {root,profile,adapter,setup}=await fixture(t);
  const wrong=path.join(profile,'bad.rb');await fs.writeFile(wrong,'not the bundled adapter');
  assert.equal((await createLiveSetup({profile,adapter:wrong}).install(root,{version:'14.0.27',consent:true})).status,'unsupported');
- const st=await setup.install(root,{version:'14.0.27',consent:true});assert.equal(st.status,'installed');
+ const st=await setup.install(root,{version:'14.0.27',consent:true});assert.equal(st.status,'installed',JSON.stringify(st));
  const other=path.join(profile,'other');await fs.writeFile(other,'private');
  const snap=path.join(root,'KappaLink','live.kdl');try{await fs.symlink(other,snap)}catch(e){if(e.code==='EPERM'||e.code==='EACCES'){t.diagnostic('Symlink fixture unavailable');return}throw e}
  assert.equal((await setup.read()).status,'blocked');
@@ -54,7 +55,7 @@ test('installed Ruby producer streams into the chosen game folder even with a di
  const {root,profile,setup}=await fixture(t);
  const {spawnSync}=require('node:child_process');
  const runner=path.resolve(__dirname,'../../adapters/rejuvenation/fixture.rb');
- assert.equal((await setup.install(root,{version:'14.0.27',consent:true})).status,'installed');
+ await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'installed');
  const installed=path.join(root,'patch','Mods','KappaLink.rb');
  const run=spawnSync('ruby',['--disable-gems',runner,installed],{cwd:profile,timeout:15000});
  if(run.error?.code==='ENOENT')return t.skip('Ruby interpreter unavailable');
@@ -85,6 +86,6 @@ test('a Windows CRLF checkout still pins the same adapter and installs canonical
  const checkout=path.join(profile,'windows-checkout.rb');
  await fs.writeFile(checkout,original.replace(/\n/g,'\r\n'));
  const manager=createLiveSetup({profile,adapter:checkout});
- assert.equal((await manager.install(root,{version:'14.0.27',consent:true})).status,'installed');
+ await expectSetup(manager.install(root,{version:'14.0.27',consent:true}),'installed');
  assert.equal(await fs.readFile(path.join(root,'patch','Mods','KappaLink.rb'),'utf8'),original);
 });

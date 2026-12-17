@@ -5,7 +5,7 @@ const {constants}=require('node:fs'),{createHash}=require('node:crypto');
 const VERSION='14.0.27', MAX_FRAME=2*1024*1024+129;
 const SHA='26db80458524e1a7d71a68cf437bf3598de2ed8670017645752844ee7bc3af82';
 const opts={bigint:true},safe=constants.O_RDONLY|(constants.O_NOFOLLOW||0)|(constants.O_NONBLOCK||0);
-const sum=b=>createHash('sha256').update(b).digest('hex'),result=status=>({status});
+const sum=b=>createHash('sha256').update(b).digest('hex'),result=(status,stage)=>stage?{status,stage}:{status};
 function localPath(p){
  if(typeof p!=='string'||!path.isAbsolute(p)||p.includes('\0')||(process.platform==='win32'&&(!/^[A-Z]:[\\/]/i.test(p)||p.slice(2).includes(':'))))throw Error('local path required');
  return path.resolve(p);
@@ -18,6 +18,16 @@ async function directory(p){
  const s=await fs.lstat(p,opts);
  if(!s.isDirectory()||s.isSymbolicLink()||!canonical(await fs.realpath(p),p))throw Error('unsafe directory');
  return s;
+}
+// Windows may name a real folder through a short-name alias. Reject a
+// selected junction/symlink, resolve the authorized root once, then keep
+// strict canonical checks on every descendant and snapshot.
+async function selectedDirectory(input){
+ const p=localPath(input),st=await fs.lstat(p,opts);
+ if(!st.isDirectory()||st.isSymbolicLink())throw Error('unsafe selected directory');
+ const resolved=localPath(await fs.realpath(p)),actual=await directory(resolved);
+ if(!sameObject(st,actual))throw Error('selected directory changed');
+ return resolved;
 }
 async function bytes(p,limit){
  const st=await fs.lstat(p,opts);
@@ -34,15 +44,20 @@ async function bytes(p,limit){
 }
 const targetPaths=root=>({root,patch:path.join(root,'patch'),mods:path.join(root,'patch','Mods'),dest:path.join(root,'patch','Mods','KappaLink.rb'),spool:path.join(root,'KappaLink'),frame:path.join(root,'KappaLink','live.kdl')});
 async function inspected(root){
- const x=targetPaths(localPath(root));await directory(x.root);await directory(x.patch);await directory(path.join(x.root,'Data'));
+ const x=targetPaths(await selectedDirectory(root));await directory(x.root);await directory(x.patch);await directory(path.join(x.root,'Data'));
  const exe=await entry(path.join(x.root,'Rejuvenation.exe'));
  if(!exe?.isFile()||exe.isSymbolicLink()||!/^\s*Title\s*=.*Rejuvenation/i.test((await bytes(path.join(x.root,'Game.ini'),4096)).toString('utf8').split(/\r?\n/).find(l=>/^\s*Title\s*=/i.test(l))||'')||!/patch[\\/]Mods/i.test((await bytes(path.join(x.root,'Modding.txt'),16384)).toString('utf8')))throw Error('unsupported layout');
  return x;
 }
 function createLiveSetup({profile,adapter}){
- const registry=path.join(localPath(profile),'kappalink-live-setup-v1.json');
- let active=null,busy=false,reading=false;
- const readRegistry=async()=>{await directory(path.dirname(registry));if(!await entry(registry))return null;const r=JSON.parse((await bytes(registry,8192)).toString('utf8'));if(r.version!==VERSION||r.sha!==SHA)throw Error('unsupported record');return r};
+ const profilePath=localPath(profile);
+ let active=null,busy=false,reading=false,registry=null;
+ const selectRegistry=async()=>{
+  const dir=await selectedDirectory(profilePath),file=path.join(dir,'kappalink-live-setup-v1.json');
+  if(registry&&!canonical(registry,file))throw Error('profile directory changed');
+  return registry=file;
+ };
+ const readRegistry=async()=>{await selectRegistry();if(!await entry(registry))return null;const r=JSON.parse((await bytes(registry,8192)).toString('utf8'));if(r.version!==VERSION||r.sha!==SHA)throw Error('unsupported record');return r};
  async function checked(root){
   const x=await inspected(root);await directory(x.mods);x.rootIdentity=await directory(x.root);x.spoolIdentity=await directory(x.spool);
   if(sum(await bytes(x.dest,16384))!==SHA)throw Error('changed adapter');
@@ -55,31 +70,32 @@ function createLiveSetup({profile,adapter}){
  };
  const install=async(root,{version,consent=false}={})=>{
   if(consent!==true)return result('denied');if(version!==VERSION)return result('version');if(busy)return result('busy');busy=true;
-  let x,installDone=false,spoolDone=false;
+  let x,installDone=false,spoolDone=false,stage='adapter-read';
   try{
    // Windows source checkouts may translate line endings. Only normalize CRLF,
    // then independently pin and install the exact canonical source bytes.
    const payload=Buffer.from((await bytes(adapter,16384)).toString('utf8').replace(/\r\n/g,'\n'));
-   if(sum(payload)!==SHA)return result('unsupported');
-   x=await inspected(root);const prior=await readRegistry();
+   if(sum(payload)!==SHA)return result('unsupported','adapter-checksum');
+   stage='game-layout';x=await inspected(root);stage='profile';const prior=await readRegistry();
+   stage='prepare-install';
    if(prior){if(canonical(prior.root,x.root)){active=await checked(x.root);return result('ready')}return result('conflict')}
    if(await entry(x.dest)||await entry(x.spool))return result('conflict');
    if(!await entry(x.mods))await fs.mkdir(x.mods);
    await directory(x.mods);await directory(x.patch);await directory(x.root);
    await fs.mkdir(x.spool,{mode:0o700});spoolDone=true;await directory(x.spool);
    // Exclusive file creation: never replace an existing mod, even on a race.
-   const f=await fs.open(x.dest,'wx',0o600);installDone=true;
+   stage='write-adapter';const f=await fs.open(x.dest,'wx',0o600);installDone=true;
    try{await f.writeFile(payload);await f.sync()}finally{await f.close()}
-   try{await fs.writeFile(registry,JSON.stringify({version:VERSION,sha:SHA,root:x.root}),{flag:'wx',mode:0o600});}
+   stage='remember-setup';try{await fs.writeFile(registry,JSON.stringify({version:VERSION,sha:SHA,root:x.root}),{flag:'wx',mode:0o600});}
    catch{throw Error('cannot remember setup')}
-   active=await checked(x.root);return result('installed');
+   stage='verify-install';active=await checked(x.root);return result('installed');
   }catch{
    if(installDone&&x)try{await directory(x.mods);if(sum(await bytes(x.dest,16384))===SHA)await fs.unlink(x.dest)}catch{}
    if(spoolDone&&x)try{await directory(x.spool);await fs.rmdir(x.spool)}catch{}
-   return result(installDone?'unavailable':'unsupported');
+   return result(installDone?'unavailable':'unsupported',stage);
   }finally{busy=false}
  };
- const forget=async()=>{if(busy)return result('busy');busy=true;active=null;try{await directory(path.dirname(registry));if(await entry(registry)){await bytes(registry,8192);await fs.unlink(registry)}return result('forgotten')}catch{return result('blocked')}finally{busy=false}};
+ const forget=async()=>{if(busy)return result('busy');busy=true;active=null;try{await selectRegistry();if(await entry(registry)){await bytes(registry,8192);await fs.unlink(registry)}return result('forgotten')}catch{return result('blocked')}finally{busy=false}};
  const read=async()=>{
   if(!active)return result('unconfigured');if(busy||reading)return result('waiting');
   const x=active;reading=true;

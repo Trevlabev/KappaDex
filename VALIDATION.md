@@ -1,3 +1,7 @@
+## Windows folder aliases and bounded setup diagnostics
+
+Windows CI still could not open setup after the CRLF fix. Canonicalize explicitly selected physical roots and the internal profile once, allowing normal case and path aliases while still rejecting symlinked selected roots and enforcing strict descendant checks. The setup returns a bounded stage code without exposing paths, so failures can be diagnosed rather than guessed.
+
 ## Windows adapter checksum portability
 
 The packaged Windows candidate rejected the adapter during native setup tests before it could inspect the target game. Reproduced the same rejection by materializing the pinned Ruby source with CRLF. Normalize only CRLF before checking the unchanged canonical SHA-256 and write canonical bytes. A test exercises both representations and altered bytes are still rejected.
