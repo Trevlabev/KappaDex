@@ -1,3 +1,7 @@
+## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
+
+Shared automatic private preview uses the selected local catalog, preserving explicit uploaded images. Online previews require opt-in under game connection and can be turned off there. Missing, ambiguous and unverified forms retain placeholders. No artwork is assigned to Program.
+
 ## 2026-12-16 ET — KD-LINK-02/03 · KappaLink live preview
 
 Chromium directory access in a secure context is required for the optional live preview. No handle is persisted. Browsers without a directory picker retain existing save controls. No runtime payload is sent to the site.

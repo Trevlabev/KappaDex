@@ -67,7 +67,7 @@ function observedRows(s){return [...s.party,...s.storage]}
 const heldKey=/^@(p:[0-5]|b:(?:[0-9]|[1-4][0-9]):(?:[0-9]|[12][0-9]))$/;
 // Placements are snapshot keys, never identity evidence. Ambiguous entries stay distinct
 // and are held unchanged across sync. Any change in the held footprint stops the transaction.
-function partitionObservation(o){
+export function partitionObservation(o){
  const counts=new Map(),held=new Map();
  for(const p of observedRows(o)){
   if(!p||!(p.identity==null||typeof p.identity==='string'&&hex64.test(p.identity)))throw Error('Invalid source identity; no changes applied.');
@@ -107,7 +107,7 @@ export function bindObservedRoster(state,o){verifyLinkObservation(o);const {obse
  const boxRows=o.storage; if(boxRows.length!==state.pc.length)throw Error('Imported PC no longer matches');boxRows.forEach((p,i)=>links.set(p.identity,state.pc[i].instanceId));if(links.size!==observedRows(o).length)throw Error('Duplicate source identity');return {links,source:o.trainerIdentity,saveCount:o.saveCount,expected:rejuvRosterFingerprint(state),held,...observationBaseline(o)};}
 export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),binding=null,{automatic=false,at=new Date().toISOString(),evolutionCatalogVersion=null}={}){
  verifyLinkObservation(o);const {observation,held}=partitionObservation(o);o=observation;const s=cleanState(state);if(s.pendingCaptures.length)throw Error('Resolve pending captures before linking.');
- if(binding){const prior=binding.held??new Map();if(prior.size!==held.size||[...held].some(([k,id])=>!prior.has(k)||prior.get(k)!==id))throw Error('Unresolved identities changed position, appeared, or disappeared. Existing records were preserved; review the source before continuing.');if(binding.observationVersion&&binding.observationVersion!==o.version)throw Error('Source version changed; review before continuing.');if(binding.source!==o.trainerIdentity)throw Error('Different source; clear the link and pair manually.');if(o.saveCount<=binding.saveCount)throw Error('Save count has not advanced.');if(binding.expected!==rejuvRosterFingerprint(s))throw Error('Draft roster or history changed since last link; clear link and review pairing.');}
+ if(binding){const prior=binding.held??new Map();if(prior.size!==held.size||[...held].some(([k,id])=>!prior.has(k)||prior.get(k)!==id))throw Error('Unresolved identities changed position, appeared, or disappeared. Existing records were preserved; review the source before continuing.');if(binding.observationVersion&&binding.observationVersion!==o.version)throw Error('Source version changed; review before continuing.');if(binding.source!==o.trainerIdentity)throw Error('Different source; clear the link and pair manually.');if(o.saveCount<=binding.saveCount||o.saveCount<(binding.partialSave??0))throw Error('Save count has not advanced.');if(binding.expected!==rejuvRosterFingerprint(s))throw Error('Draft roster or history changed since last link; clear link and review pairing.');}
  else if(automatic)throw Error('Manual pairing required.');
  const original=rosterRows(s),archived=new Map((s.archivedPokemon||[]).map(x=>[x.pokemon.instanceId,x])),byId=new Map([...original.map(p=>[p.instanceId,p]),...[...archived].map(([id,row])=>[id,row.pokemon])]),used=new Set(),links=new Map(),events=[];
  // Reuse the strict geometry, size and identity conversion of bootstrap without touching existing state.
@@ -128,7 +128,8 @@ export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),bin
   const previousSource=binding?.observedLabels?.get(p.identity);
   const sourceLabelChanged=previousSource&&(previousSource.species!==p.species||previousSource.form!==p.form||previousSource.egg!==p.egg);
   const candidate=old&&priorId&&!archived.has(old.instanceId)?catalogEvolutionCandidate(binding,o,p,catalog,evolutionCatalogVersion):null;
-  const sameArt=old&&!p.egg&&!sourceLabelChanged&&old.name===fresh.name&&old.formLabel===fresh.formLabel&&old.shiny===fresh.shiny;
+  const manual=old?.image&&old.artSource==='Local file';
+  const sameArt=manual||old&&!p.egg&&!sourceLabelChanged&&old.name===fresh.name&&old.formLabel===fresh.formLabel&&old.shiny===fresh.shiny;
   const member=cleanPokemon({...fresh,instanceId:old?.instanceId??fresh.instanceId,...(sameArt?{image:old.image,artSource:old.artSource,artFrames:old.artFrames}:{}),...(old&&!p.egg&&p.nickname==null?{nickname:old.nickname}:{}),...(old&&p.level==null&&!p.egg?{level:old.level}:{}),...(old&&!p.egg&&p.ball==null?{ball:old.ball,ballLabel:old.ballLabel}:{})});
   const previousPlace=old?(archived.has(old.instanceId)?'Archived record':s.party.some(x=>x.instanceId===old.instanceId)?'Party '+(s.party.findIndex(x=>x.instanceId===old.instanceId)+1):'Box '+(s.pcBoxes.placements[old.instanceId]+1)+' · slot '+(s.pcBoxes.cells[old.instanceId]+1)):null;
   links.set(p.identity,member.instanceId);
@@ -152,7 +153,7 @@ export function planNewObservationReview({observation:o,binding:b,fingerprint,ow
  if(!b||!(b.links instanceof Map)||!(b.observedLabels instanceof Map))return reject('A current accepted pairing is required.');
  if(typeof fingerprint!=='string'||b.expected!==fingerprint)return reject('Draft roster or history changed; review pairing manually.');
  if(!o||o.schema!=='kappadex.rejuv-observation.v1'||!supportedRejuvVersion(o.version)||o.version!==b.observationVersion||!hex.test(b.source||'')||o.trainerIdentity!==b.source)return reject('Source identity or version changed or is unresolved.');
- if(!Number.isSafeInteger(b.saveCount)||b.saveCount<0||!Number.isSafeInteger(o.saveCount)||o.saveCount!==b.saveCount+1)return reject('An adjacent, advancing save is required.');
+ if(!Number.isSafeInteger(b.saveCount)||b.saveCount<0||!Number.isSafeInteger(o.saveCount)||(o.saveCount!==b.saveCount+1&&!(b.partialSave===o.saveCount&&o.saveCount>b.saveCount)))return reject('An adjacent, advancing save is required.');
  if(pendingCount!==0||archivedCount!==0)return reject('Pending placements or archived records need manual review.');
  if(choiceCount!==0)return reject('Existing manual choices must not be overwritten.');
  if(!Array.isArray(ownedIds)||ownedIds.length>1506||ownedIds.some(x=>typeof x!=='string'||!x)||new Set(ownedIds).size!==ownedIds.length||b.links.size!==ownedIds.length||b.observedLabels.size!==b.links.size)return reject('Prior pairing is incomplete or ambiguous.');
@@ -233,11 +234,11 @@ const keyHex=bytes=>Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('')
 const rosterDigest=async state=>keyHex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rejuvRosterFingerprint(state)))));
 async function legacyRosterDigest(state){const legacy=legacyPCLayoutState(state);return legacy?rosterDigest(legacy):null;}
 function validateCheckpointLinks(state,entries,held=new Map()){const owned=new Set(rosterRows(state).map(p=>p.instanceId)),used=new Set(),links=new Map();if(!Array.isArray(entries)||entries.length>PC_CAPACITY+6||entries.length!==owned.size)throw Error('Saved pairing does not cover the current roster.');for(const row of entries){if(!Array.isArray(row)||row.length!==2||typeof row[0]!=='string'||!(hex64.test(row[0])||held.has(row[0]))||!owned.has(row[1])||used.has(row[1])||links.has(row[0]))throw Error('Invalid or duplicate saved pairing.');used.add(row[1]);links.set(row[0],row[1]);}if([...held.keys()].some(k=>!links.has(k)))throw Error('Incomplete unresolved pairing.');return links;}
-export async function createRejuvCheckpoint(state,binding,key){if(!(key instanceof Uint8Array)||key.length!==32||!binding||!hex64.test(binding.source||'')||!Number.isSafeInteger(binding.saveCount)||binding.saveCount<0||binding.expected!==rejuvRosterFingerprint(state))throw Error('Current pairing is stale or incomplete.');const links=[...binding.links],held=binding.held??new Map();validateCheckpointLinks(state,links,held);return {version:held.size?2:1,...(held.size?{held:[...held],observationVersion:binding.observationVersion??null}:{}),source:binding.source,saveCount:binding.saveCount,rosterDigest:await rosterDigest(state),key:keyHex(key),links};}
+export async function createRejuvCheckpoint(state,binding,key){if(!(key instanceof Uint8Array)||key.length!==32||!binding||!hex64.test(binding.source||'')||!Number.isSafeInteger(binding.saveCount)||binding.saveCount<0||binding.expected!==rejuvRosterFingerprint(state))throw Error('Current pairing is stale or incomplete.');const links=[...binding.links],held=binding.held??new Map();validateCheckpointLinks(state,links,held);return {version:held.size?2:1,...(held.size?{held:[...held],observationVersion:binding.observationVersion??null}:{}),source:binding.source,saveCount:binding.saveCount,partialSave:binding.partialSave,observationVersion:binding.observationVersion,rosterDigest:await rosterDigest(state),key:keyHex(key),links};}
 // 64 hex characters + up to 80 ASCII instance-ID characters, JSON punctuation, and a bounded header.
 // Keep all schema-1 pairing rows recoverable after the 50-box expansion.
 const MAX_CHECKPOINT_CHARS=1024+(PC_CAPACITY+6)*185;
-export async function restoreRejuvCheckpoint(state,raw){if(typeof raw!=='string'||raw.length>MAX_CHECKPOINT_CHARS)throw Error('Invalid saved pairing.');let c;try{c=JSON.parse(raw)}catch{throw Error('Invalid saved pairing.');}if(![1,2].includes(c?.version)||!hex64.test(c.key||'')||!hex64.test(c.source||'')||!hex64.test(c.rosterDigest||'')||!Number.isSafeInteger(c.saveCount)||c.saveCount<0||state.pendingCaptures.length)throw Error('Invalid saved pairing.');if(c.rosterDigest!==await rosterDigest(state)&&c.rosterDigest!==await legacyRosterDigest(state))throw Error('Saved pairing belongs to a different or edited roster. Clear and pair manually.');const held=new Map();if(c.version===2){if(!Array.isArray(c.held)||!c.held.length||c.held.length>PC_CAPACITY+6)throw Error('Invalid unresolved pairing.');for(const e of c.held){if(!Array.isArray(e)||e.length!==2||typeof e[0]!=='string'||!heldKey.test(e[0])||held.has(e[0])||!(e[1]===null||typeof e[1]==='string'&&hex64.test(e[1])))throw Error('Invalid unresolved pairing.');held.set(...e);}}const links=validateCheckpointLinks(state,c.links,held);return {key:Uint8Array.from(c.key.match(/../g),x=>parseInt(x,16)),binding:{links,held,...(supportedRejuvVersion(c.observationVersion)?{observationVersion:c.observationVersion}:{}),source:c.source,saveCount:c.saveCount,expected:rejuvRosterFingerprint(state)}};}
+export async function restoreRejuvCheckpoint(state,raw){if(typeof raw!=='string'||raw.length>MAX_CHECKPOINT_CHARS)throw Error('Invalid saved pairing.');let c;try{c=JSON.parse(raw)}catch{throw Error('Invalid saved pairing.');}if(![1,2].includes(c?.version)||!hex64.test(c.key||'')||!hex64.test(c.source||'')||!hex64.test(c.rosterDigest||'')||!Number.isSafeInteger(c.saveCount)||c.saveCount<0||state.pendingCaptures.length)throw Error('Invalid saved pairing.');if(c.rosterDigest!==await rosterDigest(state)&&c.rosterDigest!==await legacyRosterDigest(state))throw Error('Saved pairing belongs to a different or edited roster. Clear and pair manually.');const held=new Map();if(c.version===2){if(!Array.isArray(c.held)||!c.held.length||c.held.length>PC_CAPACITY+6)throw Error('Invalid unresolved pairing.');for(const e of c.held){if(!Array.isArray(e)||e.length!==2||typeof e[0]!=='string'||!heldKey.test(e[0])||held.has(e[0])||!(e[1]===null||typeof e[1]==='string'&&hex64.test(e[1])))throw Error('Invalid unresolved pairing.');held.set(...e);}}const links=validateCheckpointLinks(state,c.links,held);return {key:Uint8Array.from(c.key.match(/../g),x=>parseInt(x,16)),binding:{links,held,...(Number.isSafeInteger(c.partialSave)&&c.partialSave>c.saveCount?{partialSave:c.partialSave}:{}),...(supportedRejuvVersion(c.observationVersion)?{observationVersion:c.observationVersion}:{}),source:c.source,saveCount:c.saveCount,expected:rejuvRosterFingerprint(state)}};}
 
 // Persist before the operator installs the new in-memory draft. A failed storage
 // write must not advance the linked identity checkpoint or the visible roster.
@@ -293,4 +294,66 @@ export function pairImportedSnapshot(state,o,catalog={}){
  if(!expected.linkEvidence.members.every(p=>comparable(p)===comparable(evidence.get(p.id))))
    throw Error('Private observation details differ from the original import. No automatic matching was done.');
  return pairing;
+}
+// Partial receipts never advance the accepted source or consume its native ticket.
+// Freeze both ends of a disputed move, then transitively freeze dependent moves.
+export function planWatchedRoster(state,o,catalog,binding,evolutionCatalogVersion=null){
+ verifyLinkObservation(o);
+ if(!binding||binding.source!==o.trainerIdentity)throw Error('Different source. Select the paired adventure.');
+ if(binding.observationVersion&&binding.observationVersion!==o.version)throw Error('Version changed. Verify compatibility before pairing again.');
+ if(o.saveCount<=binding.saveCount||o.saveCount<(binding.partialSave??0))throw Error('Save counter reversed or repeated. Check the selected slot.');
+ if(binding.expected!==rejuvRosterFingerprint(state))throw Error('Draft changed. Review pairing before applying this save.');
+ if(state.pendingCaptures.length)throw Error('Pending captures require placement before synchronization.');
+ const {observation,held}=partitionObservation(o),prior=binding.held??new Map();
+ const drift=held.size!==prior.size||[...held].some(([k,v])=>!prior.has(k)||prior.get(k)!==v);
+ const members=observedRows(observation),incoming=new Map(members.map(p=>[p.identity,p]));
+ const added=members.filter(p=>!held.has(p.identity)&&!binding.links.has(p.identity));
+ const missing=[...binding.links.keys()].filter(id=>!prior.has(id)&&!incoming.has(id));
+ if(!drift&&!added.length&&!missing.length)
+  return reconcileObservedRoster(state,o,catalog,new Map(),binding,{automatic:true,evolutionCatalogVersion});
+ if(missing.length&&!drift)throw Error('Previously linked Pokémon no longer observed. Review missing individuals before resuming.');
+ const s=cleanState(state),owned=rosterRows(s);
+ if(owned.length!==binding.links.size||s.archivedPokemon?.length)throw Error('Incomplete pairing or archived records require review.');
+ const occupied=new Map(),oldCell=new Map();
+ function put(id,cell){occupied.set(cell,id);oldCell.set(id,cell)}
+ s.party.forEach((p,i)=>{if(occupiedPokemon(p))put(p.instanceId,'p'+i)});
+ for(const p of s.pc)put(p.instanceId,s.pcBoxes.placements[p.instanceId]+':'+s.pcBoxes.cells[p.instanceId]);
+ const cell=p=>p.box===null?'p'+p.slot:p.box+':'+p.slot;
+ const targets=new Map(),frozen=new Set(),moves=new Map();
+ for(const [key,id] of binding.links){
+  if(!oldCell.has(id))throw Error('Incomplete pairing. Review the draft.');
+  if(prior.has(key)||!incoming.has(key))frozen.add(id);
+ }
+ for(const p of members){
+  const c=cell(p),id=binding.links.get(p.identity);
+  if(targets.has(c))throw Error('Duplicate source placement.');
+  targets.set(c,id);
+  if(!id||held.has(p.identity)){if(occupied.has(c))frozen.add(occupied.get(c))}
+  else moves.set(id,c);
+ }
+ for(const id of frozen){
+  const from=targets.get(oldCell.get(id)),to=occupied.get(moves.get(id));
+  if(from)frozen.add(from);
+  if(to)frozen.add(to);
+ }
+ const eligible=p=>binding.links.has(p.identity)&&!frozen.has(binding.links.get(p.identity));
+ const subset={...observation,party:observation.party.filter(eligible),storage:observation.storage.filter(eligible)};
+ const eligibleLinks=new Map([...binding.links].filter(([,id])=>!frozen.has(id)));
+ const active=cleanState({...s,party:s.party.map(p=>frozen.has(p.instanceId)?emptySlot():p),pc:s.pc.filter(p=>!frozen.has(p.instanceId))});
+ const plan=reconcileObservedRoster(active,subset,catalog,new Map(),{
+  ...binding,links:eligibleLinks,held:new Map(),expected:rejuvRosterFingerprint(active)
+ },{automatic:true});
+ const pcBoxes=structuredClone(s.pcBoxes);
+ for(const p of plan.next.pc)for(const field of ['placements','cells'])pcBoxes[field][p.instanceId]=plan.next.pcBoxes[field][p.instanceId];
+ const party=plan.next.party.map((p,i)=>frozen.has(s.party[i].instanceId)?s.party[i]:p);
+ const pc=[...plan.next.pc,...s.pc.filter(p=>frozen.has(p.instanceId))];
+ pc.sort((a,b)=>pcBoxes.placements[a.instanceId]-pcBoxes.placements[b.instanceId]||pcBoxes.cells[a.instanceId]-pcBoxes.cells[b.instanceId]);
+ const next=cleanState({...s,pc,party,pcBoxes,adventureEvents:plan.next.adventureEvents});
+ const ids=new Set(rosterRows(next).map(p=>p.instanceId));
+ if(ids.size!==owned.length||owned.some(p=>!ids.has(p.instanceId))||new TextEncoder().encode(JSON.stringify(next)).length>4000000)
+  throw Error('Partial roster integrity or size check failed.');
+ const observedLabels=new Map(binding.observedLabels);
+ for(const [key,label] of plan.binding.observedLabels)observedLabels.set(key,label);
+ return {partial:true,changes:plan.changes,next,added:added.length,frozen:frozen.size,drift,
+  binding:{...binding,observedLabels,partialSave:o.saveCount,expected:rejuvRosterFingerprint(next)}};
 }

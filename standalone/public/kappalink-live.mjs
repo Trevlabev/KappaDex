@@ -1,5 +1,5 @@
 // Read-only private projection. There is deliberately no draft writer or effect sink.
-import {bootstrapObservedRoster,bindObservedRoster,rejuvRosterFingerprint} from './rejuv-intelligence.mjs';
+import {partitionObservation,bootstrapObservedRoster,bindObservedRoster,rejuvRosterFingerprint} from './rejuv-intelligence.mjs';
 import {defaults,cleanState} from './model.mjs';
 export const liveAdapter=Object.freeze({protocol:'KDL1',adapter:'rejuv14',version:'14.0.27',
  capabilities:'roster,map,badges',transport:'local snapshot',maxBytes:2097152,ttl:6000});
@@ -52,27 +52,35 @@ export function liveSession(){
    assert(o.version===liveAdapter.version&&saved.version===o.version,'Unsupported version');
    assert(saved.saveCount===binding.saveCount&&Number.isSafeInteger(o.saveCount)&&o.saveCount>=saved.saveCount,'Review saved baseline');
    assert(binding.expected===rejuvRosterFingerprint(draft),'Review edited roster');
-   assert(!binding.held?.size,'Resolve identity collisions');
+   const pairedHeld=binding.held??new Map();
+   const protect=source=>{
+    const {observation,held}=partitionObservation(source);
+    assert(held.size===pairedHeld.size&&[...held].every(([k,v])=>pairedHeld.has(k)&&pairedHeld.get(k)===v),'Resolve identity collisions');
+    return observation;
+   };
+   const projected=protect(o),persisted=protect(saved);
    if(last){
     assert(last.session===frame.session,'Game reloaded');
     assert(frame.seq>last.seq&&frame.time>=last.time,'Duplicate or delayed frame');
     assert(o.saveCount>=last.o.saveCount,'Save counter reversed');
    }
-   const observed=index(o),baseline=index(saved);
+   const observed=index(projected),baseline=index(persisted);
    assert(observed.size>0,'Empty live collection');
    assert(baseline.size===binding.links.size&&[...baseline.keys()].every(id=>binding.links.has(id)),'Review paired roster');
    const model=bootstrapObservedRoster(defaults(),o,catalog);
    const placement=bindObservedRoster(model,o),nextIds=new Map();
    const previousMembers=new Map([...draft.party,...draft.pc].map(p=>[p.instanceId,p]));
-   const remap=new Map();
+   const remap=new Map(),protectedIds=new Set();
    for(const [id,temp] of placement.links){
     const stable=binding.links.get(id)??ids.get(id)??temp;
+    if(pairedHeld.has(id))protectedIds.add(stable);
     remap.set(temp,stable);nextIds.set(id,stable);
    }
    const convert=p=>{
     const instanceId=remap.get(p.instanceId);
     if(!instanceId)return p;
     const old=previousMembers.get(instanceId);
+    if(protectedIds.has(instanceId)){assert(old,"Review paired roster");return old}
     const art=old&&old.name===p.name&&old.formLabel===p.formLabel&&old.shiny===p.shiny?
      {image:old.image,artSource:old.artSource,artFrames:old.artFrames}:{};
     return {...p,...art,instanceId};
@@ -82,10 +90,12 @@ export function liveSession(){
     pcBoxes:{...model.pcBoxes,placements:rekey(model.pcBoxes.placements),cells:rekey(model.pcBoxes.cells)}});
    assert(new Set(nextIds.values()).size===observed.size&&roster.pc.length===o.storage.length,'Placement mismatch');
    const missed=last?frame.seq-last.seq-1:0;
-   const changes=last&&!missed&&frame.time-last.time<=liveAdapter.ttl?difference(last.o,o):[];
-   const baselineChanges=difference(saved,o);
-   last={session:frame.session,seq:frame.seq,time:frame.time,o};ids=nextIds;
-   return {roster,changes,missed,baselineChanges,aligned:!baselineChanges.length&&saved.saveCount===o.saveCount};
+   const trusted=v=>({...v,party:v.party.filter(p=>!pairedHeld.has(p.identity)),storage:v.storage.filter(p=>!pairedHeld.has(p.identity))});
+   const current=trusted(projected);
+   const changes=last&&!missed&&frame.time-last.time<=liveAdapter.ttl?difference(last.o,current):[];
+   const baselineChanges=difference(trusted(persisted),current);
+   last={session:frame.session,seq:frame.seq,time:frame.time,o:current};ids=nextIds;
+   return {roster,held:pairedHeld.size,changes,missed,baselineChanges,aligned:!baselineChanges.length&&saved.saveCount===o.saveCount};
   }
  };
 }
@@ -116,7 +126,7 @@ export function mountLive(parent,context,trace){
  parent.append(panel);
  let active=null;
  function clear(message){
-  active?.abort();active=null;stop.disabled=true;connect.disabled=false;
+  if(active)trace('runtime.connection',{result:'disconnected'});active?.abort();active=null;stop.disabled=true;connect.disabled=false;
   view.replaceChildren();log.replaceChildren();status.textContent=message;
  }
  function show(result,o){
@@ -137,7 +147,7 @@ export function mountLive(parent,context,trace){
   if(missed)log.replaceChildren(make('li','Skipped '+missed+' snapshots. Baseline refreshed.'));
   for(const event of changes.slice(-12))log.prepend(make('li',[event.name,event.kind].filter(Boolean).join(' · ')));
   while(log.childElementCount>12)log.lastChild.remove();
-  const message='Receiving · '+(aligned?'Tracked fields match save':'Provisional · '+result.baselineChanges.length+' differences from save')+' · Last 12 differences';
+  const message='Receiving · '+(result.held?result.held+' protected records excluded · ':'')+(aligned?'Tracked fields match save':'Provisional · '+result.baselineChanges.length+' differences from save')+' · Last 12 differences';
   if(status.textContent!==message)status.textContent=message;
   if(changes.length||missed)trace('link.state',{changedCount:changes.length,dropped:missed,party:o.party.length,stored:o.storage.length});
  }
@@ -152,10 +162,10 @@ export function mountLive(parent,context,trace){
   try{dir=await showDirectoryPicker({mode:'read'})}catch{if(!signal.aborted)clear('Folder selection cancelled.');return}
   if(signal.aborted)return;
   if(dir.name!=='KappaLink')return clear('Choose the KappaLink folder only.');
-  const session=liveSession();
+  trace('runtime.connection',{result:'connected'});const session=liveSession();
   let last=null,expiry;
   signal.addEventListener('abort',()=>{clearTimeout(expiry);session.reset()},{once:true});
-  const unavailable=()=>{
+  const unavailable=()=>{if(!status.textContent.startsWith('No fresh'))trace('runtime.connection',{result:'waiting'});
    view.replaceChildren();log.replaceChildren();
    status.textContent='No fresh snapshot. Return to the map or check adapter version and folder. Retrying…';
   };
@@ -179,7 +189,7 @@ export function mountLive(parent,context,trace){
     last={session:frame.session,seq:frame.seq,saved:current.saved};
     clearTimeout(expiry);
     expiry=setTimeout(unavailable,Math.max(0,frame.time+liveAdapter.ttl-Date.now()));
-    show(result,o);
+    trace('runtime.heartbeat',{result:'ok',received:frame.seq,dropped:result.missed,stored:o.storage.length,party:o.party.length});show(result,o);
    }catch(e){
     if(signal.aborted)return;
     if(e.name==='NotFoundError'||e.name==='NotReadableError'||e.message==='Expired heartbeat')unavailable();

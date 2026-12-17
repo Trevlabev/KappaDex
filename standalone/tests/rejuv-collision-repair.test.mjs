@@ -82,3 +82,49 @@ test('serialized synthetic 14.0.27 data decodes in both sizes and preserves sour
   assert.equal(list(plan.next).length,total);
  }
 });
+
+test('2975 → 2978: hold 12 ambiguous records and newcomer, advance independent roster, review once',async()=>{
+ const {planWatchedRoster}=await import('../public/rejuv-intelligence.mjs');
+ const a=observation(945,true);a.saveCount=2975;
+ const {state,binding}=setup(a),b=across(a,3);
+ b.storage.push(mk(990,31,9));b.party[1].level=11;
+ const first=planWatchedRoster(state,b,{},binding);
+ assert.equal(first.partial,true);assert.equal(first.binding.saveCount,2975);
+ assert.equal(first.next.party[1].level,'11');assert.equal(first.next.party[0].instanceId,state.pc[0].instanceId);
+ assert.equal(first.next.pc.length,939);assert.deepEqual(first.next.pc[14],state.pc[14]);
+ assert.deepEqual(first.next.linkEvidence,state.linkEvidence);
+ assert.deepEqual(list(first.next).sort(),list(state).sort());
+ assert.equal(reviewNewObservations(first.next,b,first.binding).rows.length,1);
+ assert.equal(planWatchedRoster(first.next,b,{},first.binding).changes,0);
+ const later=structuredClone(b);later.saveCount++;later.party[1].level=12;
+ const second=planWatchedRoster(first.next,later,{},first.binding);
+ assert.equal(second.next.party[1].level,'12');
+ const full=reconcileObservedRoster(second.next,later,{},new Map([[id(990),'@new']]),second.binding);
+ assert.equal(full.changes,1);assert.equal(full.next.pc.length,940);
+ assert.equal(full.binding.saveCount,2979);
+ assert.throws(()=>planWatchedRoster(second.next,b,{},second.binding));
+});
+test('moving collision freezes affected cells without blocking unrelated levels',async()=>{
+ const {planWatchedRoster}=await import('../public/rejuv-intelligence.mjs');
+ const a=observation(944,true),{state,binding}=setup(a),b=structuredClone(a);
+ b.saveCount++;b.party[2].level=13;
+ const [x,y]=[b.storage[14],b.storage[1]];
+ b.storage[14]={...y,slot:14};b.storage[1]={...x,slot:1};
+ const r=planWatchedRoster(state,b,{},binding);
+ assert.equal(r.next.party[2].level,'13');
+ for(const p of [state.pc[1],state.pc[14]])assert.equal(r.next.pcBoxes.cells[p.instanceId],state.pcBoxes.cells[p.instanceId]);
+ assert.equal(r.next.adventureEvents.length,1);
+});
+test('runtime freezes paired collisions while showing a trusted unsaved level',async()=>{
+ const {liveSession}=await import('../public/kappalink-live.mjs');
+ const saved=observation(945,true),{state:draft,binding}=setup(saved);
+ const live=liveSession(),now=Date.now(),frame={time:now,session:'t',seq:1};
+ const c={draft,binding,saved,now};
+ live.accept(frame,saved,c);
+ const o=structuredClone(saved);o.party[1].level=13;o.storage[14].level=12;
+ const r=live.accept({...frame,seq:2},o,c);
+ assert.equal(r.roster.party[1].level,'13');assert.equal(r.roster.pc[14].level,'5');
+ assert.equal(r.held,12);assert.equal(r.changes.length,1);
+ o.storage[14].identity=id(990);assert.throws(()=>live.accept({...frame,seq:3},o,c));
+ assert.equal(draft.party[1].level,'5');
+});

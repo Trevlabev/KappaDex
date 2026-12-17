@@ -15,7 +15,7 @@ try{
  await page.evaluate(async()=>{
   window.fixture=await import('/private-sprite-preview.mjs');const p={name:'PIKACHU',nickname:'Should not leave device',formLabel:'Source form 0',shiny:false};
   window.baseFixture=p;const target=document.createElement('div');target.id='test-preview';target.style.cssText='position:fixed;top:10px;left:10px;z-index:1000;width:80px;height:80px';document.body.append(target);
-  if(window.fixture.privateSpriteElement(p))throw Error('Preview was not opt-in');
+  if(document.querySelector('#kd-link-base-previews').checked)throw Error('Remote preview was not opt-in');
   if(window.fixture.privateBaseVariant({...p,formLabel:'Source form 3'}))throw Error('Incorrect unknown form');
   window.fixture.setPrivateBasePreviews(true);
   const img=window.fixture.privateSpriteElement(p);img.style.cssText='width:64px;height:64px';target.append(img);

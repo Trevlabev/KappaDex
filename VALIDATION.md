@@ -1,3 +1,7 @@
+## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
+
+Synthetic linked collection with six duplicate pairs, six party and 940 stored at review. Simulated watcher verifies guarded partial writes across saves, no premature ACK, explicit newcomer review and later normal ACK. Local Node 24 runtime 333/333 plus one art resolver test, 68 native tests and eight draft adapter tests. Desktop and Lite browser, private sprite retry, site audit, synchronized 95 shared files, local TLS relay and real Chromium party and PC PNG decode exercised. Windows workflow requires two visible decoded private images on the installed app and preserved synthetic data. Real gameplay, creator images and physical acceptance unverified.
+
 ## 2026-12-16 ET — KD-LINK-02/03 · KappaLink live preview
 
 [CONFIRMED] Synthetic Ruby 3.3.8 sampler, two 944-member snapshots and unsupported version suppression. Node 24 runtime 329/329, selected native 68/68, private adapters 8/8, static audit, 95 shared files zero drift, local HTTPS relay, Desktop/Lite Chromium 143 suites and new-adventure, recording and sprite checks passed locally. Browser rehearsal uses a simulated folder and real worker. Final empty-collection and stale-gap guards followed the browser rehearsal. No real game, physical acceptance, Windows installer, hosted or served result claimed.

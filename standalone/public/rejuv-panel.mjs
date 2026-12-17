@@ -2,7 +2,7 @@ import {mountLive} from './kappalink-live.mjs';
 import {traceStep,traceNote} from './debug-trace.mjs';
 import {updateDebugState,debugResult,mountDebugExportButton} from './diagnostics.mjs';
 // Local private observation panel. No save writes, network uploads, public effects or auto-publication.
-import {pairImportedSnapshot,rejuvCollisionReview,prepareInitialRoster,reviewNewObservations,prepareObservedEvolution,attachLinkEvidence,compareObservations,filterObservedPokemon,teamCoverage,dexProgress,summarizeBattleLog,bootstrapObservedRoster,bindObservedRoster,reconcileObservedRoster,rejuvRosterFingerprint,planRejuvIcons,applyRejuvIcons,createRejuvCheckpoint,restoreRejuvCheckpoint} from './rejuv-intelligence.mjs';
+import {planWatchedRoster,pairImportedSnapshot,rejuvCollisionReview,prepareInitialRoster,reviewNewObservations,prepareObservedEvolution,attachLinkEvidence,compareObservations,filterObservedPokemon,teamCoverage,dexProgress,summarizeBattleLog,bootstrapObservedRoster,bindObservedRoster,reconcileObservedRoster,rejuvRosterFingerprint,planRejuvIcons,applyRejuvIcons,createRejuvCheckpoint,restoreRejuvCheckpoint} from './rejuv-intelligence.mjs';
 import {rejuvSpriteRect,readStableRejuvSave} from './rejuv-link.mjs';
 const maxFile=32*1024*1024, maxCatalog=96*1024*1024, watchIntervalMs=2200;
 const checkpointKey='kappadex-rejuv-private-pairing-v1';
@@ -207,13 +207,14 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
   newReviewStatus.textContent=p.status==='ready-for-review'?p.rows.length+' newly observed individual(s). Acquisition method and time unknown; prepare private review only.':p.reason;
  }
 
- const previewPolicy=input(advanced,'Show public base-species previews in the private workspace','kd-link-base-previews',{type:'checkbox'});
- advanced.append(el('p','Optional: downloads public sprite images by species from PokéAPI. No saves or names are sent. Does not assign exact forms or change published artwork.'));
- previewPolicy.onchange=()=>onBasePreviews?.(previewPolicy.checked);
+ const previewPolicy=input(syncStep,'Automatically fill missing base sprites from PokéAPI (online, private preview)','kd-link-base-previews',{type:'checkbox'});
+ syncStep.append(el('p','Local catalog artwork loads automatically. Optional online previews request public species numbers and palettes only. Unknown forms keep a placeholder. No preview is published.'));
+ try{previewPolicy.checked=localStorage.getItem('kd-private-base-preview-v1')==='yes'}catch{}
+ previewPolicy.onchange=()=>{try{localStorage.setItem('kd-private-base-preview-v1',previewPolicy.checked?'yes':'no')}catch{}onBasePreviews?.(previewPolicy.checked)};
  const reconcile=btn(importStep,'Review & apply changes','kd-link-reconcile',async()=>{try{if(busy||!current||!canWrite())throw Error('Draft not ready.');const expectedContext=getReviewContext?.();const plan=reconcileObservedRoster(getDraft(),current,catalog,choices,binding);if(!confirm('Apply this reviewed save observation to the draft? '+plan.changes+' individual observations will be recorded, without publishing graphics or effects. All current records must be accounted for.'))return;const source=current,watch=watchEpoch,sourceEpoch=epoch;traceNote('link.plan',{result:'reviewed',automatic:auto.checked,changedCount:plan.changes,held:plan.binding.held?.size});
   const accepted=await saveReviewed(plan.next,plan.binding,plan.changes,expectedContext,'Linked roster saved locally. Nothing published.');if(accepted&&source===current&&watch===watchEpoch&&sourceEpoch===epoch&&binding===plan.binding){try{showSavedChanges(plan)}catch{resetSummary()}}}catch(e){setStatus(e.message)}});
  const auto=input(syncStep,'Update known Pokémon automatically after each save (private draft only)','kd-link-auto',{type:'checkbox'});auto.disabled=true;
- function setAuto(yes){auto.checked=yes===true&&!!binding&&!!(handle||nativeActive);disarmEvolutionMotion();if(auto.checked&&readPrivateMotion)preview.disabled=false;else disarmPreview();refreshGuide();}
+ function setAuto(yes){auto.checked=yes===true&&!!binding&&!!(handle||nativeActive);traceNote('link.preference',{automatic:auto.checked,result:'changed'});disarmEvolutionMotion();if(auto.checked&&readPrivateMotion)preview.disabled=false;else disarmPreview();refreshGuide();}
  auto.onchange=()=>setAuto(auto.checked);
  const syncOptions=el('details',null,{class:'kd-link-optional'});syncOptions.append(el('summary','Optional · previews and remembered pairing'));syncStep.append(syncOptions);
  const preview=input(syncOptions,'Preview observed level-ups and PC transfers here (muted, private)','kd-link-preview-auto',{type:'checkbox'});
@@ -263,7 +264,21 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
   if(!expectedContext)throw Error('Private draft context unavailable.');
   const before=structuredClone(getDraft()),source=current,originalBinding=binding,watch=watchEpoch,sourceEpoch=epoch,authVersion=evolutionCatalogVersion;
   const permit=motionReady()&&evolutionMotion.checked&&evolutionBroadcast.checked?beginAutoEvolution?.():null;
-  let plan=reconcileObservedRoster(before,source,catalog,new Map(),originalBinding,{automatic:true,evolutionCatalogVersion}),presentation=null;
+  let plan=planWatchedRoster(before,source,catalog,originalBinding,evolutionCatalogVersion),presentation=null;
+  if(plan.partial){
+   if(choices.size)throw Error('Manual review in progress. Finish staged choices first.');
+   if(nativeActive&&(nativeApplied||!nativeTicket))throw Error('Native ticket unavailable. Reconnect the save.');
+   // Commit only reconciled fields. A receipt for the full observation would
+   // consume the very ticket the creator still needs for manual review.
+   if(plan.changes&&onBootstrap(plan.next,{expectedContext})!=='committed')throw Error('Private save was not confirmed.');
+   binding=plan.binding;
+   void saveCheckpoint();
+   disarmEvolutionMotion();resetSummary();
+   traceNote(plan.drift?'link.collision':'link.new',{result:'review',automatic:true,held:plan.frozen,changedCount:plan.changes,received:plan.added});
+   render();
+   setStatus('Save '+source.saveCount+' · '+plan.changes+' known changes applied privately · '+plan.frozen+' records protected · '+plan.added+' unpaired. '+(plan.drift?'Identity positions changed. Review pairing before moving disputed records.':'Choose Review newly observed Pokémon, then apply the reviewed roster.')+' Automatic updates remain on.');
+   return true;
+  }
   const authorized=()=>watch===watchEpoch&&epoch===sourceEpoch&&current===source&&evolutionCatalogVersion===authVersion&&motionReady()&&evolutionMotion.checked;
   if(authorized()){
    const files=new Map([...folder.files].map(f=>[f.webkitRelativePath||f.name,f]));
@@ -282,7 +297,12 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
     else {if(evolutionBroadcast.checked){evolutionBroadcast.checked=false;setStatus('Evolution observation saved; automatic publication paused because the baseline was not clean or other records changed.');}previewEvolution?.(presentation);}
    }else if(evolutionMotion.checked&&plan.changes>0&&plan.next.adventureEvents.slice(-plan.changes).some(e=>e.evolutionCandidate)){evolutionBroadcast.checked=false;setStatus('Evolution observation saved privately; exact paired art unavailable or session authorization changed. Automatic publication paused.');}
   }
- }catch(e){traceNote('link.review',{result:'blocked',automatic:true});disarmPreview();auto.checked=false;disarmEvolutionMotion();setStatus('Auto-sync paused: '+(e?.message||'Private transaction unavailable.'));}
+ }catch(e){
+  const reason=String(e.message||'');
+  const code=[[/Different source/i,'source'],[/Version changed/i,'version'],[/Save counter/i,'order'],[/Pending captures/i,'pending'],[/no longer observed/i,'missing'],[/placement|capacity|box layout/i,'placement'],[/identity|pairing/i,'identity'],[/history full/i,'history'],[/storage|save|write|commit/i,'storage'],[/draft|context/i,'draft'],[/ticket/i,'ticket'],[/shiny|name|ball/i,'attributes']].find(([re])=>re.test(reason))?.[1]||'other';
+  traceNote('link.block.'+code,{result:'blocked',automatic:true,held:binding?.held?.size});
+  disarmPreview();auto.checked=false;disarmEvolutionMotion();setStatus('Auto-sync paused: '+(reason||'Private transaction unavailable.'));return false;
+ }
 }
  function renderPairing(){refreshNewReview();evolutionCatalog.disabled=!current||!catalog.species?.length;remember.disabled=!binding;pairRows.replaceChildren();pairOptions.replaceChildren();linkStatus.textContent=binding?'Linked in this session · save '+binding.saveCount:'Not linked · explicit pairing required';auto.disabled=!binding||(!handle&&!nativeActive);if(auto.disabled){disarmPreview();auto.checked=false;}reconcile.disabled=!current||(nativeActive&&(nativeApplied||!nativeTicket));bulkApply.disabled=!binding||!current;refreshGuide();if(!current||!reconcileBox.open)return;const s=getDraft(),old=[...s.party,...s.pc].filter(p=>p.instanceId),labels=new Map([['New observation (not a capture)','@new']]);for(const m of old){const slot=s.party.findIndex(x=>x.instanceId===m.instanceId),place=slot>=0?'Party '+(slot+1):'PC box '+(s.pcBoxes.placements[m.instanceId]+1);labels.set(place+' · '+(m.nickname||m.name)+' · '+m.instanceId,m.instanceId);}for(const row of s.archivedPokemon||[]){const m=row.pokemon;labels.set('Archived · '+(m.nickname||m.name)+' · '+m.instanceId,m.instanceId)}for(const name of labels.keys())pairOptions.append(el('option',null,{value:name}));const reverse=new Map([...labels].map(([name,id])=>[id,name]));for(const p of rejuvCollisionReview(current).rows){const label=el('label',desc(p)+' · '+(p.egg?'Egg':p.species)+(p.nickname?' · '+p.nickname:''));const linked=binding?.links.get(p.identity);if(p.identity.startsWith('@')){label.append(el('small','Unresolved identity · kept separate; not automatically matched'));}else if(linked){label.append(el('small','Linked to existing individual'));}else{const x=el('input',null,{list:'kd-link-pair-options','aria-label':'Pair '+desc(p),placeholder:'Choose existing individual or New observation',autocomplete:'off'});x.value=reverse.get(choices.get(p.identity))||'';x.oninput=()=>{const chosen=labels.get(x.value);if(chosen)choices.set(p.identity,chosen);else choices.delete(p.identity);refreshNewReview()};label.append(x);}pairRows.append(label);}}
  reconcileBox.addEventListener('toggle',()=>{if(reconcileBox.open)renderPairing()});
@@ -324,9 +344,9 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
   const watching=!!(nativeActive||handle),linked=!!binding,obs=!!current;
   const stale=linked&&rejuvRosterFingerprint(getDraft())!==binding.expected;
   const needsReview=obs&&linked&&(stale||current.trainerIdentity!==binding.source||current.saveCount!==binding.saveCount);
-  const state=!watching?(obs?'Save loaded · not watching':linked?'Pairing restored · choose the same save':'Not connected'):!obs?'Waiting for readable save':!linked?'Save found · connect adventure':stale?'Adventure changed · review required':auto.checked?'Watching · automatic private updates':needsReview?'Review required · automatic updates off':'Watching · automatic updates off';
+  const state=!watching?(obs?'Save loaded · not watching':linked?'Pairing restored · choose the same save':'Not connected'):!obs?'Waiting for readable save':!linked?'Save found · connect adventure':stale?'Adventure changed · review required':auto.checked&&binding?.partialSave?'Watching · known updates on · outstanding review for save '+binding.partialSave:auto.checked?'Watching · automatic private updates':needsReview?'Review required · automatic updates off':'Watching · automatic updates off';
   banner.textContent=state+(linked?' · last accepted save '+binding.saveCount:'');
-  banner.setAttribute('data-state',watching&&linked&&auto.checked&&!stale?'active':needsReview?'review':'idle');
+  banner.setAttribute('data-state',watching&&linked&&auto.checked&&!stale&&!binding?.partialSave?'active':needsReview?'review':'idle');
   sourceStep.setAttribute('data-next',String(!obs||(!watching&&!linked)));importStep.setAttribute('data-next',String(obs&&(!linked||needsReview&&!auto.checked)));syncStep.setAttribute('data-next',String(watching&&linked&&!auto.checked&&!needsReview));
   const d=getDraft();const occupied=!!(d?.party?.some(p=>p.instanceId||p.name||p.nickname||p.image)||d?.pc?.length||d?.pendingCaptures?.length||d?.adventureEvents?.length||d?.archivedPokemon?.length||d?.linkEvidence||d?.hallOfFame?.length||d?.journal?.length||d?.encounterLog?.length||d?.adventureSessions?.length||d?.adventureMilestones?.length||d?.encounters||d?.shiny||d?.milestones||d?.catchEvent||d?.catchBatch?.length);
   importHint.textContent=!obs?'Choose your save above first.':linked?'Your adventure is paired. Review new or conflicting records only when needed.':occupied?'This adventure already contains records. Match them below, or create a separate empty adventure before importing.':'Import the observed party and PC into this empty adventure. No capture history will be invented.';
@@ -343,7 +363,7 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
   updateDebugState('link',{watching,paired:linked,automatic:auto.checked,review:!!needsReview,busy,native:!!nativeLink,observedSave:current?.saveCount,acceptedSave:binding?.saveCount,party:current?.party?.length,stored:current?.storage?.length,identityCollisions:current?current.party.length+current.storage.length-new Set([...current.party,...current.storage].map(p=>p.identity)).size:undefined,unresolvedHeld:binding?.held?.size,version:current?.version,result:debugResult(status.textContent)});
   onStatus(status.textContent,state);
  }
- function stopWatch(){watchRetry=false;disarmPreview();resetSummary();disarmEvolutionCatalog();auto.checked=false;auto.disabled=true;watchEpoch++;if(timer)clearInterval(timer);timer=null;handle=null;const wasNative=nativeActive||nativeSelecting;nativeActive=false;nativeSelecting=false;nativeTicket=null;nativeApplied=false;if(wasNative)void nativeLink.stop().catch(()=>{});stop.disabled=true}
+ function stopWatch(){if(auto.checked)traceNote('link.preference',{automatic:false,result:'stopped'});watchRetry=false;disarmPreview();resetSummary();disarmEvolutionCatalog();auto.checked=false;auto.disabled=true;watchEpoch++;if(timer)clearInterval(timer);timer=null;handle=null;const wasNative=nativeActive||nativeSelecting;nativeActive=false;nativeSelecting=false;nativeTicket=null;nativeApplied=false;if(wasNative)void nativeLink.stop().catch(()=>{});stop.disabled=true}
  function parse(bytes,kind){return new Promise((resolve,reject)=>{const w=new Worker(new URL('./rejuv-worker.mjs',import.meta.url),{type:'module'});worker=w;const finish=()=>{clearTimeout(timeout);w.terminate();if(worker===w){worker=null;workerCancel=null}};const timeout=setTimeout(()=>{finish();reject(Error('Parsing timed out; file was not imported.'))},20000);workerCancel=()=>{finish();reject(Error('Private read cancelled.'))};w.onerror=()=>{finish();reject(Error('Local parser failed to start.'))};w.onmessage=e=>{finish();e.data.ok?resolve(e.data.value):reject(Error(e.data.error))};w.postMessage({kind,bytes,key},[bytes])})}
  function acceptObservation(obs,digest,mode){resetSummary();if(evolutionCatalogVersion!==null&&evolutionCatalogVersion!==obs.version)disarmEvolutionCatalog();changes=compareObservations(current,obs);current=obs;choices.clear();lastSignature=digest;history.push({saveCount:obs.saveCount,mapId:obs.mapId,badges:obs.badges,party:obs.party.length,pc:obs.storage.length,frames:obs.progress?.playFrames});if(history.length>100)history.shift();render();setStatus('Observed save '+val(obs.saveCount)+' · private '+mode+' · '+changes.status+' · save-based, not live telemetry');}
  async function selectNative(){if(busy||nativeSelecting)return;stopWatch();auto.checked=false;const generation=watchEpoch;nativeSelecting=true;busy=true;stop.disabled=false;nativeWatch.disabled=true;try{const result=await nativeLink.select();if(generation!==watchEpoch)return;if(result?.status!=='selected'){setStatus(result?.status==='cancelled'?'Native file selection cancelled.':'Native save selection unavailable.');stopWatch();return}if(binding&&!confirm('Is this the same linked game save lineage? Cancel clears pairing; existing records are unchanged.'))resetBinding();current=null;changes=null;history=[];lastSignature='';nativeSelecting=false;nativeActive=true;render();setStatus('Native save selected · pair or review, then optionally enable automatic draft updates.');}catch{if(generation===watchEpoch){stopWatch();setStatus('Native selection failed. Use Select save copy instead.')}}finally{busy=false;nativeWatch.disabled=false}if(nativeActive&&generation===watchEpoch){await pollNative();if(nativeActive&&generation===watchEpoch)timer=setInterval(()=>void pollNative(),watchIntervalMs);}}

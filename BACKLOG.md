@@ -1,3 +1,7 @@
+## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
+
+Partial. Exercise an actual patched game and operator library, qualify ambiguous movements on real copies and evaluate direct event hooks. Continue to block trainer mismatches, stale drafts, missing known individuals and unsafe writes. Newly observed records require review. No cause inferred.
+
 ## 2026-12-16 ET — KD-LINK-02/03 · KappaLink live preview
 
 Partial. Qualify the loader, globals and game timing on a disposable playable 14.0.27 copy. Compare a map reorder, storage transfer, unsaved reset and save confirmation. Check Windows folder access and same-trainer slot ambiguity. Direct lifecycle events and provisional presentation remain unavailable.

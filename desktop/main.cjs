@@ -34,7 +34,16 @@ async function stopOwnedServer(){const p=server;if(!p)return;if(p.exitCode===nul
 async function startServer(){
  serverLog='';if(await health())throw Error('Close the existing KappaDex server on port '+port+' first. Studio will not take ownership of another process.');
  const env={...process.env,ELECTRON_RUN_AS_NODE:'1',PORT:String(port),KAPPADEX_INSTANCE:instance};
- if(test){const marker=process.env.KAPPADEX_STUDIO_TEST_MARKER;const parent=marker?path.dirname(path.resolve(marker)):os.tmpdir();sessionDir=await fsp.mkdtemp(path.join(parent,'kd-studio-test-'));env.KAPPADEX_DATA_DIR=sessionDir;env.KAPPADEX_LIBRARY_DIR=path.join(sessionDir,'no-library');if(dev)env.KAPPADEX_DEV_STARTUP_TEST='1'}
+ if(test){const marker=process.env.KAPPADEX_STUDIO_TEST_MARKER;const parent=marker?path.dirname(path.resolve(marker)):os.tmpdir();sessionDir=await fsp.mkdtemp(path.join(parent,'kd-studio-test-'));env.KAPPADEX_DATA_DIR=sessionDir;env.KAPPADEX_LIBRARY_DIR=path.join(sessionDir,'test-library');
+ const catalog={schema:1,species:[],sprites:[]};
+ for(const [id,png] of [['synthetic','iVBORw0KGgoAAAANSUhEUgAAABEAAAARCAYAAAA7bUf6AAAAJUlEQVR4nGM4wRX1X2TBr/+U0AyUGgCiGUZdMuqSUZeMuiTqPwAwvLvKQYyllQAAAABJRU5ErkJggg=='],['synthetic_pc','iVBORw0KGgoAAAANSUhEUgAAABMAAAATCAYAAAByUDbMAAAAJ0lEQVR4nGM4wRX1X2TBr//UoBmoZRCIZhh12ajLRl026rJRl2HSAKxLajn2HYfnAAAAAElFTkSuQmCC']]){
+  const rel='library/battle/'+id+'/0/front-normal.png',file=path.join(env.KAPPADEX_LIBRARY_DIR,rel);
+  await fsp.mkdir(path.dirname(file),{recursive:true});await fsp.writeFile(file,Buffer.from(png,'base64'));
+  catalog.species.push({id,display_name:id.toUpperCase()});
+  catalog.sprites.push({kind:'battle-sprite',species:id,form_index:0,pose:'front',palette:'normal',path:rel});
+ }
+ await fsp.writeFile(path.join(env.KAPPADEX_LIBRARY_DIR,'catalog.json'),JSON.stringify(catalog));
+ if(dev)env.KAPPADEX_DEV_STARTUP_TEST='1'}
  const args=dev?['dev.mjs','--no-browser']:['server.mjs'];
  server=spawn(process.execPath,args,{cwd:path.join(root,'standalone'),env,stdio:['ignore','pipe','pipe','ipc'],windowsHide:true});
  const collect=b=>{serverLog=(serverLog+b.toString()).slice(-12000)};server.stdout.on('data',b=>{collect(b);if(test)process.stdout.write(b)});server.stderr.on('data',b=>{collect(b);if(test)process.stderr.write(b)});
@@ -187,6 +196,17 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     await mainEval("document.querySelector('#kd-link-stop').click();true");
     await main.loadURL(origin+'/');
     await waitMain("document.querySelector('#connection')?.textContent==='Local server connected'&&document.body.dataset.draft==='dirty'&&document.querySelector('#quick-party')?.textContent.includes('SYNTHETIC')",'Native Link draft did not recover after reload');
+    // Verify decoded, visible renderer images after ordinary import and reload.
+    const checkArt=async(selector,width)=>{
+     await mainEval(`document.querySelector('${selector}')?.scrollIntoView({block:'center'});true`);
+     await waitMain(`(()=>{const i=document.querySelector('${selector}');return i?.complete&&i.naturalWidth===${width}&&i.naturalHeight===${width}&&i.dataset.artReady==='true'&&i.checkVisibility({opacityProperty:true,visibilityProperty:true})&&i.getBoundingClientRect().width>0})()`,'Missing automatic local sprite '+width);
+     await mainEval(`document.querySelector('${selector}').decode().then(()=>true)`);
+    };
+    await mainEval("document.querySelector('#workspace-nav [data-workspace=live]').click();true");
+    await checkArt('#quick-party .quick-art img',17);
+    await mainEval("document.querySelector('#workspace-nav [data-workspace=archive]').click();const box=document.querySelector('#kd-pc-box');box.value='0';box.dispatchEvent(new Event('change'));true");
+    await checkArt('#kd-trainer-cells .kd-pc-art img',19);
+    result.automaticSpritesVerified=true;trace('Automatic party and PC image decode and visibility verified');
     if(await mainEval("JSON.parse(localStorage.getItem('kappadex-draft-v1'))?.draft?.linkEvidence?.history?.length")!==2)throw Error('Native Link history was not retained');
     result.frontendBuild=await mainEval("import('/diagnostics.mjs').then(m=>m.FRONTEND_BUILD)");const packagedBuild=(await import(pathToFileURL(path.join(root,'standalone','public','diagnostics.mjs')).href)).FRONTEND_BUILD;if(!packagedBuild||result.frontendBuild!==packagedBuild)throw Error('Served frontend does not match packaged frontend');result.nativeLinkVerified=true;trace('Native Link private import, acknowledgement, unchanged read, publication isolation and reload verified');
    }finally{nativeLink.dispose();syntheticLinkFile=null}

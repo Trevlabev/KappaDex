@@ -102,7 +102,7 @@ test('reviewed transfer rejects expired, mismatched, duplicate or superseded rec
 for(const native of [true,false])test((native?'Native':'Browser')+' stages mixed new observation and transfer, then shows only committed transfer motion',async t=>{
  const calls=[];const h=await harness(t,{native,readPrivateMotion:async()=>null,queueReviewedTransfer:e=>{calls.push(e);return true}});await h.start();await h.apply();h.arm();const before=h.state();h.events.length=0;
  h.change(advanced,o=>{const member=o.party.shift();const newcomer={...member,identity:'f'.repeat(64),slot:0,box:null};member.box=0;member.slot=1;o.storage.push(member);o.party.unshift(newcomer);return o});await h.tick();
- assert.equal(h.el('auto').checked,false);assert.deepEqual(h.state(),before);assert.equal(h.el('stage-new').disabled,false);
+ assert.equal(h.el('auto').checked,true);assert.deepEqual(h.state(),before);assert.equal(h.el('stage-new').disabled,false);
  h.el('stage-new').onclick();assert.match(h.el('status').textContent,/1 new observations prepared/);assert.deepEqual(h.state(),before);assert.equal(h.el('stage-new').disabled,true);assert.equal(calls.length,0);
  globalThis.confirm=()=>false;await h.el('reconcile').onclick();assert.deepEqual(h.state(),before);assert.equal(calls.length,0);
  globalThis.confirm=()=>true;await h.el('reconcile').onclick();const accepted=h.state();assert.equal(accepted.linkEvidence.history.length,2);assert.equal(accepted.pc.find(p=>p.instanceId===before.party[0].instanceId).name,before.party[0].name);assert.notEqual(accepted.party[0].instanceId,before.party[0].instanceId);
@@ -131,4 +131,23 @@ test('native transient unavailable save does not disarm an already authorized wa
  assert.equal(h.el('auto').checked,true);assert.equal(h.state().party[0].level,'5');
  h.readStatus=null;h.change();await h.tick();
  assert.equal(h.state().party[0].level,'6');h.privateOnly();
+});
+test('Windows watch keeps 12 collisions and a newcomer pending through independent saves',async t=>{
+ const h=await harness(t);
+ const transform=(saveCount,total,level)=>o=>{
+  const rows=Array.from({length:total},(_,i)=>({...o.party[0],identity:(i>=939&&i<945?i-920:i+1).toString(16).padStart(64,'0'),slot:i<6?i:(i-6)%30,box:i<6?null:Math.floor((i-6)/30),level:i===0?level:5}));
+  return {...o,version:'14.0.27',saveCount,party:rows.slice(0,6),storage:rows.slice(6)};
+ };
+ h.change(first,transform(2975,945,5));await h.start();await h.apply();h.arm();
+ for(const n of [2976,2978]){
+  h.events.length=0;h.change(advanced,transform(n,946,n-2970));await h.tick();
+  assert.equal(h.el('auto').checked,true,h.el('status').textContent);
+  assert.equal(h.state().party[0].level,String(n-2970));
+  assert.equal(h.state().pc.length,939);assert.deepEqual(h.events,['preview','persist','install']);
+  assert.equal(h.state().linkEvidence.history.length,1);
+ }
+ h.el('stage-new').onclick();await h.el('reconcile').onclick();
+ assert.equal(h.state().pc.length,940);assert.equal(h.events.at(-1),'ack');
+ h.change(advanced,transform(2979,946,9));await h.tick();
+ assert.equal(h.state().party[0].level,'9');assert.equal(h.state().linkEvidence.history.length,3);h.privateOnly();
 });

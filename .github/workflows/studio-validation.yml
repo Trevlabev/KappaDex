@@ -119,7 +119,13 @@ jobs:
             $p=Start-Process -FilePath $setup -ArgumentList $Arguments -PassThru -Wait
             if ($p.ExitCode -ne 0) { throw "Setup returned $($p.ExitCode)" }
           }
+          New-Item -ItemType Directory -Force -Path $env:KAPPADEX_DATA_DIR | Out-Null
+          $sentinel=Join-Path $env:KAPPADEX_DATA_DIR 'live.json'
+          '{"revision":12,"state":{"schema":1,"title":"Synthetic retained adventure"}}' | Set-Content $sentinel
+          $prior=(Get-FileHash $sentinel -Algorithm SHA256).Hash
           Run-Setup -Arguments @('--verify-only','--silent')
+          Run-Setup -Arguments @('--silent','--no-shortcuts','--no-launch')
+          if ((Get-FileHash $sentinel -Algorithm SHA256).Hash -ne $prior) { throw 'Install changed existing adventure' }
           Run-Setup -Arguments @('--silent','--no-shortcuts','--no-launch')
           $target=Join-Path $env:LOCALAPPDATA ("GreenKappa Labs/KappaDex/versions/"+$manifest.version+"-"+$manifest.sha256.Substring(0,12))
           $exe=Join-Path $target 'KappaDex Studio.exe'
@@ -136,10 +142,11 @@ jobs:
           if (Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER) { Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER }
           if ($p.ExitCode -ne 0 -or !(Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER)) { throw "Native desktop self-test failed (exit $($p.ExitCode))" }
           $result=Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER -Raw | ConvertFrom-Json
-          if (!$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or !$result.encoderPreparedAtStartup -or !$result.mainWorkflowVerified -or !$result.nativeLinkVerified -or !$result.nativeWatchVerified -or !$result.recordingMarkersVerified -or !$result.creatorClipVerified -or $result.frontendBuild -ne 'kd-kappalink-live-20261216') { throw 'Native recording, recovery, transport or Link not verified' }
+          if (!$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or !$result.encoderPreparedAtStartup -or !$result.mainWorkflowVerified -or !$result.nativeLinkVerified -or !$result.nativeWatchVerified -or !$result.automaticSpritesVerified -or !$result.recordingMarkersVerified -or !$result.creatorClipVerified -or $result.frontendBuild -ne 'kd-selective-art-20261217') { throw 'Native recording, recovery, transport or Link not verified' }
           Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER
           Run-Setup -Arguments @('--uninstall','--silent')
           if (Test-Path $target) { throw 'Uninstall failed' }
+          if ((Get-FileHash $sentinel -Algorithm SHA256).Hash -ne $prior) { throw 'Reinstall or removal changed existing adventure' }
           Write-Host 'PASS native EXE installed, desktop window loaded, and uninstall verified'
       - uses: actions/upload-artifact@v4
         with:

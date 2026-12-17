@@ -1,3 +1,7 @@
+## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
+
+Preserve the full accepted save ticket while unrelated known placements and attributes advance privately. A new individual or disputed cell must stay visible for review. The current watch session owns automatic update consent. Local catalog images are private by default. Public species previews require separate, remembered opt-in.
+
 ## 2026-12-16 ET — KD-LINK-02/03 · KappaLink live preview
 
 The optional runtime adapter may display unsaved party, PC, map and badge observations against a paired save. Only persisted review or guarded save sync can update Adventure and feed previously authorized presentation. No runtime difference establishes an action cause.

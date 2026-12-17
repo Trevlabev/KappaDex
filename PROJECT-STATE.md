@@ -1,3 +1,7 @@
+## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
+
+Candidate against 3a01641f3c72810d790e4a74c6ded82c65154bd4. A whole-save exception previously disarmed sync and was classified as ignored. A newcomer can trigger this independently of held pairs. Exact historic exception unknown. Private previews previously depended on a session-only public toggle and base form eligibility. Local matching now runs automatically on linked private surfaces.
+
 ## 2026-12-16 ET — KD-LINK-02/03 · KappaLink live preview
 
 [CONFIRMED] Local candidate from dd355909ab58593688ed7b3f62945f3d656e8be0. KDL1 uses an opt-in Ruby observer and a private shared preview. Actual 14.0.27 execution and hosted promotion remain unverified. See adapters/rejuvenation/README.md.

@@ -1,3 +1,7 @@
+## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
+
+Candidate kd-selective-art-20261217 on 3a01641. Existing QA ref with exact tree parity required before direct main. Windows qualification now checks installed image decoding and visibility, and existing data preservation through install, reinstall and removal. Rollback by scoped forward revert. Public installer designation unchanged.
+
 ## 2026-12-16 ET — KD-LINK-02/03 · KappaLink live preview
 
 Private candidate kd-kappalink-live-20261216 against dd355909ab58593688ed7b3f62945f3d656e8be0. Local evidence in VALIDATION.md. Require exact hosted static, runtime, browser, Lite and Windows Studio checks through existing QA before main. No installer redesignation. Roll back with a scoped forward revert and remove the optional mod as documented.

@@ -1,3 +1,7 @@
+## 2026-12-17 UTC — KD-LINK-02/03 · Selective save updates and private artwork
+
+Known independent changes can advance while a newcomer awaits review. Held identity movements freeze dependent transfers. Stable held rows also work in the live projection. Added private sprite selection from a local catalog, public opt-in persistence, image decode and watch diagnostics, and an installed Windows sprite check.
+
 ## 2026-12-16 ET — KD-LINK-02/03 · KappaLink live preview
 
 Adds an experimental private gameplay preview to Connect your game. A separately installed map sampler supplies provisional observations. Disconnect discards them. Existing save synchronization and publication controls remain authoritative.
