@@ -3,7 +3,16 @@
 module KappaLink14
   class Row; end
   FIELDS = %w[personalID trainerID species form name level hp totalhp shinyflag eggsteps ballused status].freeze
-  PATH = 'KappaLink/live.kdl'.freeze
+  INSTALLED = File.basename(__dir__) == 'Mods' && File.basename(File.dirname(__dir__)) == 'patch'
+  SPOOL = File.expand_path('KappaLink', INSTALLED ? File.expand_path('../..', __dir__) : Dir.pwd).freeze
+  PATH = File.join(SPOOL,'live.kdl').freeze
+  def self.safe_spool?
+    return false unless File.directory?(SPOOL) && !File.symlink?(SPOOL)
+    real = File.realpath(SPOOL)
+    File::ALT_SEPARATOR ? real.casecmp?(SPOOL) : real == SPOOL
+  rescue SystemCallError
+    false
+  end
   def self.read(obj, field)
     obj.instance_variable_get("@#{field}")
   end
@@ -30,7 +39,7 @@ module KappaLink14
     @next = now + 1
     return unless $Trainer && $PokemonStorage && $game_system && $game_map && $scene.is_a?(Scene_Map)
     return unless read($game_system,'game_version').to_s == '14.0.27'
-    return unless File.directory?('KappaLink') && !File.symlink?('KappaLink')
+    return unless safe_spool?
     trainer = copy($Trainer,%w[id secretID])
     put(trainer,'party',members(read($Trainer,'party'),6))
     badges = read($Trainer,'badges')
@@ -88,6 +97,6 @@ module KappaLink14
     end
   end
 end
-if defined?(Graphics) && Graphics.respond_to?(:update) && File.directory?('KappaLink')
+if defined?(Graphics) && Graphics.respond_to?(:update) && KappaLink14.safe_spool?
   Graphics.singleton_class.prepend(KappaLink14::Hook) unless Graphics.singleton_class.ancestors.include?(KappaLink14::Hook)
 end

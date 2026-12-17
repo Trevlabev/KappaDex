@@ -19,11 +19,15 @@ party = [mon(1),mon(2)]
 $Trainer = Fixture.new(id: 555, party: party, badges: [false,true])
 boxes = (3..944).each_slice(30).map { |ids| Fixture.new(pokemon: ids.map { |i| mon(i) }) }
 $PokemonStorage = Fixture.new(boxes: boxes)
-Dir.mkdir('KappaLink')
-require_relative 'KappaLink'
+if ARGV[0]
+  load ARGV[0] # Installed adapter in a temporary synthetic game directory.
+else
+  Dir.mkdir('KappaLink')
+  require_relative 'KappaLink'
+end
 def take(n)
   raise unless Graphics.update == :untouched
-  File.binwrite("#{n}.bin", File.binread('KappaLink/live.kdl'))
+  File.binwrite("#{n}.bin", File.binread(KappaLink14::PATH))
 end
 take(1)
 party.reverse!

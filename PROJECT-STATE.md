@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Guided KappaLink live setup
+
+Draft Windows Studio convenience flow: native folder chooser and explicit approval, checksum-pinned bundled KappaLink mod only, no overwrite, and local automatic reconnect after supported pairing. The producer uses its installed location, not the launcher’s working folder. The old catch release and the new setup candidate have separate qualification.
+
 ## 2026-12-17 UTC · Linked artwork and direct Program audio
 
 Keep KappaLink artwork lookup bound to the private accepted source species/form, not a nickname or a friendly catalog label. Verify audible synthetic FLV through the native Program encoder. Per-window audio capture remains unqualified; no change to display-audio consent or automatic system loopback.

@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'desktop/**'
+      - 'adapters/rejuvenation/**'
       - 'standalone/**'
       - 'installer/**'
       - '.github/workflows/studio-validation.yml'
@@ -11,6 +12,7 @@ on:
     branches: [main]
     paths:
       - 'desktop/**'
+      - 'adapters/rejuvenation/**'
       - 'standalone/**'
       - 'installer/**'
       - '.github/workflows/studio-validation.yml'
@@ -30,7 +32,7 @@ jobs:
       - name: Native audio and save-source regression (synthetic)
         shell: pwsh
         run: |
-          node --test desktop/tests/av-encoder-failure.test.cjs desktop/tests/studio-self-test-failure.test.cjs desktop/tests/studio-self-test-cleanup.test.cjs desktop/tests/studio-watch-confirmation.test.cjs desktop/tests/link-native-observation.test.cjs desktop/tests/av-recovery-startup.test.cjs desktop/native-process-audio/pcm.test.cjs desktop/native-process-audio/probe.test.cjs desktop/tests/link-save-source.test.cjs desktop/tests/link-session.test.cjs desktop/tests/link-draft-transaction.test.mjs
+          node --test desktop/tests/av-encoder-failure.test.cjs desktop/tests/studio-self-test-failure.test.cjs desktop/tests/studio-self-test-cleanup.test.cjs desktop/tests/studio-watch-confirmation.test.cjs desktop/tests/link-native-observation.test.cjs desktop/tests/link-live-setup.test.cjs desktop/tests/av-recovery-startup.test.cjs desktop/native-process-audio/pcm.test.cjs desktop/native-process-audio/probe.test.cjs desktop/tests/link-save-source.test.cjs desktop/tests/link-session.test.cjs desktop/tests/link-draft-transaction.test.mjs
           if ($LASTEXITCODE -ne 0) { throw 'Native foundation regression failed' }
       - uses: actions/setup-go@v5
         with:
@@ -86,10 +88,13 @@ jobs:
           Remove-Item (Join-Path $resources 'default_app.asar') -ErrorAction SilentlyContinue
           $application = Join-Path $resources 'app'
           New-Item -ItemType Directory -Force -Path $application,(Join-Path $resources 'standalone') | Out-Null
-          Copy-Item desktop/main.cjs,desktop/preload.cjs,desktop/encoder.cjs,desktop/mux.cjs,desktop/native-output.cjs,desktop/link-save-source.cjs,desktop/link-session.cjs,desktop/link-native-observation.cjs,desktop/link-observation-worker.cjs,desktop/package.json $application
+          Copy-Item desktop/main.cjs,desktop/preload.cjs,desktop/encoder.cjs,desktop/mux.cjs,desktop/native-output.cjs,desktop/link-save-source.cjs,desktop/link-session.cjs,desktop/link-live-setup.cjs,desktop/link-native-observation.cjs,desktop/link-observation-worker.cjs,desktop/package.json $application
           Copy-Item standalone/public (Join-Path $resources 'standalone') -Recurse
           Copy-Item standalone/*.mjs,standalone/package.json (Join-Path $resources 'standalone')
           Copy-Item sprite-library.js $resources
+          $adapter = Join-Path $resources 'adapters/rejuvenation'
+          New-Item -ItemType Directory -Force -Path $adapter | Out-Null
+          Copy-Item adapters/rejuvenation/KappaLink.rb $adapter
           Copy-Item README.md,WINDOWS.md $stage
           $version = (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version
           New-Item -ItemType Directory -Force -Path dist | Out-Null
@@ -142,7 +147,7 @@ jobs:
           if (Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER) { Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER }
           if ($p.ExitCode -ne 0 -or !(Test-Path $env:KAPPADEX_STUDIO_TEST_MARKER)) { throw "Native desktop self-test failed (exit $($p.ExitCode))" }
           $result=Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER -Raw | ConvertFrom-Json
-          if (!$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or $null -eq $result.localStreamPeakDb -or $result.localStreamPeakDb -lt -50 -or !$result.encoderPreparedAtStartup -or !$result.mainWorkflowVerified -or !$result.nativeLinkVerified -or !$result.nativeWatchVerified -or !$result.automaticSpritesVerified -or !$result.recordingMarkersVerified -or !$result.creatorClipVerified -or $result.frontendBuild -ne 'kd-clear-save-additions-20261217') { throw 'Native recording, recovery, transport or Link not verified' }
+          if (!$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or $null -eq $result.localStreamPeakDb -or $result.localStreamPeakDb -lt -50 -or !$result.encoderPreparedAtStartup -or !$result.mainWorkflowVerified -or !$result.nativeLinkVerified -or !$result.nativeLiveSetupVerified -or !$result.nativeWatchVerified -or !$result.automaticSpritesVerified -or !$result.recordingMarkersVerified -or !$result.creatorClipVerified -or $result.frontendBuild -ne 'kd-managed-kappalink-20261217') { throw 'Native recording, recovery, transport or Link not verified' }
           Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER
           Run-Setup -Arguments @('--uninstall','--silent')
           if (Test-Path $target) { throw 'Uninstall failed' }

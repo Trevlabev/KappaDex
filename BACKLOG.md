@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Guided KappaLink live setup
+
+Run packaged native setup and synthetic reconnect checks, then check a private Windows Rejuvenation 14.0.27 copy for real game mod loading, unchanged original saves, map heartbeat, two unsaved changes and stop/restart. Window-only audio remains separate.
+
 ## 2026-12-17 UTC · Linked artwork and direct Program audio
 
 Confirm a real nickname with a matched source sprite, an unmatched custom form, and a short direct Windows Program local recording with explicit audio consent. Native FLV codec verification is local synthetic evidence only; do not equate it with actual Twitch ingest.

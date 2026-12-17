@@ -17,3 +17,9 @@ contextBridge.exposeInMainWorld('kdNativeLink',Object.freeze({
  acknowledge:ticket=>ipcRenderer.invoke('link:acknowledge',ticket),
  stop:()=>ipcRenderer.invoke('link:stop')
 }));
+
+if(process.platform==='win32')contextBridge.exposeInMainWorld('kdNativeLive',Object.freeze({
+ install:version=>ipcRenderer.invoke('link:live-install',version),
+ resume:()=>ipcRenderer.invoke('link:live-resume'),
+ read:()=>ipcRenderer.invoke('link:live-read')
+}));

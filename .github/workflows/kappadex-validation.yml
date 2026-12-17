@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'standalone/**'
+      - 'adapters/rejuvenation/**'
       - 'installer/**'
       - '.github/workflows/windows-setup.yml'
       - 'sprite-library.js'
@@ -12,6 +13,7 @@ on:
   pull_request:
     paths:
       - 'standalone/**'
+      - 'adapters/rejuvenation/**'
       - 'installer/**'
       - '.github/workflows/windows-setup.yml'
       - 'sprite-library.js'

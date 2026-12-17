@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Guided KappaLink live setup
+
+Windows Studio’s native adapter installation is not exposed to Lite. Lite remains able to connect to a manually installed private KappaLink folder in supported browsers.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Saved additions and assumed catch graphics
 
 The shared Sync On option privately adds clear next-save newcomers, with an assumption label. Live auto-publish remains separate and guarded. The unsaved Rejuvenation preview uses the optional game-side producer and a supported read-only directory picker.

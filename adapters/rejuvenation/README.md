@@ -2,10 +2,16 @@
 
 Experimental, disabled by default. Target Rejuvenation 14.0.27. Ruby 3.3 synthetic objects exercised the adapter. A real mod loader, runtime globals, version field, map transitions, frame cost, filesystem replacement on Windows and installed Studio folder permission remain unverified. Keep ordinary save watching available.
 
+## Windows Studio guided setup (development candidate)
+
+In a private test project pair the 14.0.27 save, then open **Adventure → Manage game connection → Set up unsaved live preview → Install KappaLink and connect**. Close Rejuvenation and select an extracted private test game folder, not the save folder. The native confirmation explains the two additions: one bundled, checksum-verified adapter in `patch/Mods`, and the new private `KappaLink` directory. It refuses a different existing mod, an already-used snapshot directory, unsupported installation layout, or linked filesystem path. Nothing edits or replaces the game’s saves, scripts, configuration or executable.
+
+Restart the game and load the same paired save. Status waits for a fresh snapshot. Studio remembers only the user-approved game folder locally; on a later launch it resumes after pairing the correct save again. Disconnect disables automatic reconnect until explicitly reconnected. No stream is started; unsaved observations remain a private preview. The manual directory picker stays available for an existing manual installation and in Lite. Windows Studio, real game compatibility and owner machine acceptance require qualification; synthetic producer success cannot establish them.
+
 ## Install in a disposable copy
 
 1. Exit the game. Verify the version independently. Use a separate test installation, a copied adventure and a private local working directory outside any synced folder. Do not proceed if the installation lacks the v14 patch/Mods loader, has an existing KappaLink directory or already has a KappaLink.rb mod.
-2. Create an empty KappaLink folder at the working directory used to launch the game. Copy **only KappaLink.rb** to patch/Mods. Never install fixture.rb. No game file needs replacement. Run only one game per folder.
+2. Create an empty KappaLink folder inside the game directory. The installed adapter resolves the game directory from its own location; the synthetic fixture can still use the working directory. Copy **only KappaLink.rb** to patch/Mods. Never install fixture.rb. No game file needs replacement. Run only one game per folder.
 3. Start the game from that directory and load the copied adventure. Walk onto a map. Look for KappaLink/live.kdl. Absence or stale time means no usable signal. Check working directory and version. Do not relax the version check.
 4. In KappaDex, import or restore the matching save in Connect your game. Enable ordinary save watching if desired. Expand Experimental, click Connect live folder and grant read access only to KappaLink. Verify a party change before saving. The private display should change while the editable roster and Program remain unchanged. Save normally and verify the existing watch or review workflow applies the change once.
 5. For a reset, trainer change, older save or new slot, disconnect and review the persisted source before pairing again. Same-trainer clones can be indistinguishable. Use one explicitly matched adventure. The preview cannot verify which disk slot is active.

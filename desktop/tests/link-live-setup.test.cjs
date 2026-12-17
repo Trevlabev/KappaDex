@@ -1,0 +1,80 @@
+const {test}=require('node:test'), assert=require('node:assert/strict');
+const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os');
+const {createLiveSetup}=require('../link-live-setup.cjs');
+async function fixture(t){
+ const base=await fs.mkdtemp(path.join(os.tmpdir(),'kd-live-install-'));t.after(()=>fs.rm(base,{recursive:true,force:true}));
+ const root=path.join(base,'game'),profile=path.join(base,'profile');
+ await fs.mkdir(path.join(root,'patch'),{recursive:true});await fs.mkdir(path.join(root,'Data'));await fs.mkdir(profile);
+ await fs.writeFile(path.join(root,'Rejuvenation.exe'),'MZ synthetic fixture');
+ await fs.writeFile(path.join(root,'Game.ini'),'[Game]\r\nTitle=Pokémon Rejuvenation\r\n');
+ await fs.writeFile(path.join(root,'Modding.txt'),'Scripts overriding works differently. Add extra scripts into patch/Mods directory.');
+ await fs.writeFile(path.join(root,'Game.rxdata'),'private save sentinel');
+ const adapter=path.resolve(__dirname,'../../adapters/rejuvenation/KappaLink.rb');
+ return {root,profile,adapter,setup:createLiveSetup({profile,adapter})};
+}
+test('setup is explicit, installs only the bundled adapter, and resumes without touching a save',async t=>{
+ const {root,profile,adapter,setup}=await fixture(t);
+ assert.equal((await setup.install(root,{version:'14.0.27',consent:false})).status,'denied');
+ assert.equal((await setup.install(root,{version:'14.0.24',consent:true})).status,'version');
+ assert.equal((await setup.install(root,{version:'14.0.27',consent:true})).status,'installed');
+ const mod=path.join(root,'patch','Mods','KappaLink.rb');
+ assert.deepEqual(await fs.readFile(mod),await fs.readFile(adapter));
+ assert.equal(await fs.readFile(path.join(root,'Game.rxdata'),'utf8'),'private save sentinel');
+ assert.equal((await createLiveSetup({profile,adapter}).resume()).status,'ready');
+ assert.equal((await setup.read()).status,'waiting');
+ const bytes=Buffer.from('KDL1 synthetic fixture');
+ await fs.writeFile(path.join(root,'KappaLink','live.kdl'),bytes);
+ assert.deepEqual(Buffer.from((await setup.read()).bytes),bytes);
+ assert.equal((await setup.forget()).status,'forgotten');
+ assert.equal((await createLiveSetup({profile,adapter}).resume()).status,'unconfigured');
+ assert.deepEqual(await fs.readFile(mod),await fs.readFile(adapter));
+});
+test('existing mods and existing unowned telemetry are never overwritten',async t=>{
+ const {root,setup}=await fixture(t);await fs.mkdir(path.join(root,'patch','Mods'));
+ const dest=path.join(root,'patch','Mods','KappaLink.rb');await fs.writeFile(dest,'owner version');
+ assert.equal((await setup.install(root,{version:'14.0.27',consent:true})).status,'conflict');
+ assert.equal(await fs.readFile(dest,'utf8'),'owner version');
+ await fs.unlink(dest);await fs.mkdir(path.join(root,'KappaLink'));await fs.writeFile(path.join(root,'KappaLink','private.txt'),'not ours');
+ assert.equal((await setup.install(root,{version:'14.0.27',consent:true})).status,'conflict');
+ assert.equal(await fs.readFile(path.join(root,'KappaLink','private.txt'),'utf8'),'not ours');
+});
+test('malformed or changed adapter or symlink does not produce a native snapshot',async t=>{
+ const {root,profile,adapter,setup}=await fixture(t);
+ const wrong=path.join(profile,'bad.rb');await fs.writeFile(wrong,'not the bundled adapter');
+ assert.equal((await createLiveSetup({profile,adapter:wrong}).install(root,{version:'14.0.27',consent:true})).status,'unsupported');
+ const st=await setup.install(root,{version:'14.0.27',consent:true});assert.equal(st.status,'installed');
+ const other=path.join(profile,'other');await fs.writeFile(other,'private');
+ const snap=path.join(root,'KappaLink','live.kdl');try{await fs.symlink(other,snap)}catch(e){if(e.code==='EPERM'||e.code==='EACCES'){t.diagnostic('Symlink fixture unavailable');return}throw e}
+ assert.equal((await setup.read()).status,'blocked');
+ await fs.writeFile(path.join(root,'patch','Mods','KappaLink.rb'),'changed');
+ assert.equal((await createLiveSetup({profile,adapter}).resume()).status,'conflict');
+});
+
+test('installed Ruby producer streams into the chosen game folder even with a different working directory',async t=>{
+ const {root,profile,setup}=await fixture(t);
+ const {spawnSync}=require('node:child_process');
+ const runner=path.resolve(__dirname,'../../adapters/rejuvenation/fixture.rb');
+ assert.equal((await setup.install(root,{version:'14.0.27',consent:true})).status,'installed');
+ const installed=path.join(root,'patch','Mods','KappaLink.rb');
+ const run=spawnSync('ruby',['--disable-gems',runner,installed],{cwd:profile,timeout:15000});
+ if(run.error?.code==='ENOENT')return t.skip('Ruby interpreter unavailable');
+ assert.equal(run.status,0,String(run.stderr));
+ assert.ok(await fs.stat(path.join(root,'KappaLink','live.kdl')));
+ await assert.rejects(fs.stat(path.join(profile,'KappaLink')),/ENOENT/);
+ const {unpackLive,liveSession}=await import('../../standalone/public/kappalink-live.mjs');
+ const {observeRejuvSave}=await import('../../standalone/public/rejuv-link.mjs');
+ const {bootstrapObservedRoster,bindObservedRoster}=await import('../../standalone/public/rejuv-intelligence.mjs');
+ const {defaults}=await import('../../standalone/public/model.mjs');
+ const raw1=await fs.readFile(path.join(profile,'1.bin')),raw2=await setup.read();
+ assert.equal(raw2.status,'frame');
+ const tim=b=>Number(Buffer.from(b).subarray(0,Buffer.from(b).indexOf(10)).toString().split(' ')[5]);
+ const first=unpackLive(raw1,tim(raw1)),second=unpackLive(raw2.bytes,tim(raw2.bytes));
+ const key=new Uint8Array(32),saved=await observeRejuvSave(first.payload,key),advanced=await observeRejuvSave(second.payload,key);
+ const draft=bootstrapObservedRoster(defaults(),saved),binding=bindObservedRoster(draft,saved);
+ const session=liveSession(),context={draft,binding,saved,now:first.time};
+ session.accept(first,saved,context);
+ const update=session.accept(second,advanced,{...context,now:second.time});
+ assert.equal(update.roster.party[0].hp,0);
+ assert.equal(draft.party[0].hp,40);
+ assert.equal(await fs.readFile(path.join(root,'Game.rxdata'),'utf8'),'private save sentinel');
+});

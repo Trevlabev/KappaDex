@@ -4,6 +4,7 @@ const {spawn}=require('node:child_process');const http=require('node:http');
 const fs=require('node:fs');const fsp=require('node:fs/promises');const path=require('node:path');const {pathToFileURL}=require('node:url');const os=require('node:os');const {randomUUID}=require('node:crypto');
 const {getEncoder}=require('./encoder.cjs');
 const {createNativeObservationBridge}=require('./link-native-observation.cjs');
+const {createLiveSetup}=require('./link-live-setup.cjs');
 const {createNativeOutput,recoverRecording,verifyRecording,verifyAudibleRecording,preflightCodec,exportRecordingClip}=require('./native-output.cjs');
 const prepareEncoder=process.argv.includes('--prepare-encoder'),dev=process.argv.includes('--dev'),startupTest=process.argv.includes('--startup-test'),test=startupTest||process.argv.includes('--self-test'),port=test?4298:dev?4181:4180,origin='http://127.0.0.1:'+port;
 const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
@@ -81,6 +82,31 @@ function validateOptions(o){
  return o.mode;
 }
 function requireEditor(event){const frame=event.senderFrame,top=event.sender.mainFrame;if(!frame||!top||frame.routingId!==top.routingId||frame.processId!==top.processId||!local(frame.url)||new URL(frame.url).pathname!=='/'||event.sender!==main?.webContents)throw Error('Studio controls are restricted to the main workspace.')}
+// Game path comes from an OS dialog, never from untrusted renderer arguments.
+let liveSetup=null, selectingLive=false;
+const liveManager=()=>liveSetup||(liveSetup=createLiveSetup({profile:app.getPath('userData'),adapter:path.join(root,'adapters','rejuvenation','KappaLink.rb')}));
+ipcMain.handle('link:live-install',async(event,version)=>{
+ requireEditor(event);
+ if(process.platform!=='win32'||test||dev)return {status:'unsupported'};
+ if(version!=='14.0.27')return {status:'version'};
+ if(selectingLive||starting||active)return {status:'busy'};
+ selectingLive=true;
+ try{
+  const chosen=await dialog.showOpenDialog(main,{title:'Select a private copy of the Rejuvenation 14.0.27 game folder',properties:['openDirectory']});
+  if(chosen.canceled||chosen.filePaths.length!==1)return {status:'cancelled'};
+  const answer=await dialog.showMessageBox(main,{type:'question',title:'Install local KappaLink adapter?',message:'Install the bundled KappaLink adapter into this game folder?',detail:'Close Rejuvenation before continuing. This adds one mod and a private snapshot folder. No original scripts or saves will be replaced. Use a private test copy outside cloud-sync folders. Restart the game after installation.',buttons:['Cancel','Install KappaLink'],defaultId:0,cancelId:0,noLink:true});
+  if(answer.response!==1)return {status:'cancelled'};
+  requireEditor(event);
+  if(starting||active)return {status:'busy'};
+  return await liveManager().install(chosen.filePaths[0],{version,consent:true});
+ }catch{return {status:'unavailable'}}finally{selectingLive=false}
+});
+ipcMain.handle('link:live-resume',event=>{
+ requireEditor(event);return process.platform==='win32'&&!test&&!dev?liveManager().resume():{status:'unsupported'};
+});
+ipcMain.handle('link:live-read',event=>{
+ requireEditor(event);return liveSetup?.read()??{status:'unconfigured'};
+});
 function getPreparation(){return {phase:encoderPhase,percent:encoderPercent,ready:!!preparedEncoder,error:encoderPreparationError}}
 async function acquireEncoder(win,allow){if(preparedEncoder)return preparedEncoder;if(encoderTask)return encoderTask;encoderPhase='checking';encoderPercent=0;encoderPreparationError='';encoderTask=(async()=>{try{const encoder=await getEncoder(app.getPath('userData'),allow,(bytes,total)=>{encoderPhase='downloading';encoderPercent=Math.round(bytes/total*100);if(win&&!win.isDestroyed())win.setProgressBar(bytes/total)});preparedEncoder=encoder;encoderPhase=encoder?'ready':'idle';return encoder}catch(e){encoderPhase='error';encoderPreparationError=String(e.message||e).slice(0,350);throw e}finally{if(win&&!win.isDestroyed())win.setProgressBar(-1);encoderTask=null}})();return encoderTask}
 async function prepareMediaEncoder(win){try{await acquireEncoder(win,async()=>true);trace('Encoder prepared during setup')}catch(e){trace('Encoder preparation failed: '+encoderPreparationError);if(test)throw e}}
@@ -194,6 +220,21 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     await waitMain("document.querySelector('#kd-link-status')?.textContent.includes('accepted save unchanged')",'Native watcher did not acknowledge second save');
     if(await mainEval("fetch('/api/state').then(r=>r.json()).then(d=>JSON.stringify({revision:d.revision,state:d.state}))")!==before)throw Error('Native watched update changed published state');
     if(!(await fsp.readFile(syntheticLinkFile)).equals(nextFixture))throw Error('Native watcher modified replacement save');
+    // Assert the installer contains the vetted Ruby asset and its real setup
+    // helper can install/reconnect in a synthetic root. Never open a real game.
+    const probeRoot=path.join(sessionDir,'synthetic-rejuvenation'),probeProfile=path.join(sessionDir,'synthetic-live-profile');
+    await fsp.mkdir(path.join(probeRoot,'patch'),{recursive:true});await fsp.mkdir(path.join(probeRoot,'Data'));await fsp.mkdir(probeProfile);
+    await fsp.writeFile(path.join(probeRoot,'Rejuvenation.exe'),'MZ synthetic');
+    await fsp.writeFile(path.join(probeRoot,'Game.ini'),'[Game]\r\nTitle=Rejuvenation\r\n');
+    await fsp.writeFile(path.join(probeRoot,'Modding.txt'),'Install new scripts in patch/Mods.');
+    const probe=createLiveSetup({profile:probeProfile,adapter:path.join(root,'adapters','rejuvenation','KappaLink.rb')});
+    if((await probe.install(probeRoot,{version:'14.0.27',consent:true})).status!=='installed')throw Error('Packaged KappaLink setup assets missing or invalid');
+    const now=Date.now(),marker=Buffer.from('KDL1 rejuv14 roster,map,badges '+now+'-1 1 '+now+' '+nextFixture.length+'\n');
+    const snap=Buffer.concat([marker,nextFixture]);await fsp.writeFile(path.join(probeRoot,'KappaLink','live.kdl'),snap);
+    const connected=createLiveSetup({profile:probeProfile,adapter:path.join(root,'adapters','rejuvenation','KappaLink.rb')});
+    if((await connected.resume()).status!=='ready')throw Error('Packaged KappaLink setup did not remember the test root');
+    const got=await connected.read();if(got.status!=='frame'||!Buffer.from(got.bytes).equals(snap))throw Error('Packaged KappaLink reader did not reconnect');
+    result.nativeLiveSetupVerified=true;trace('Bundled adapter setup and scoped reconnect verified in synthetic game folder');
     result.nativeWatchVerified=true;trace('Native watched next save, stable roster identities and unchanged publication verified');
     await mainEval("document.querySelector('#kd-link-stop').click();true");
     await main.loadURL(origin+'/');

@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Guided KappaLink live setup
+
+Local native-folder tests reject existing mods and symlink snapshots, verify exact adapter bytes and preserve save sentinel. Real Ruby on a synthetic paired roster writes snapshots from the installed adapter with an unrelated current working directory; scoped reconnect decodes an unsaved change and leaves the draft unchanged. Physical game remains unverified.
+
 ## 2026-12-17 UTC · Linked artwork and direct Program audio
 
 Run nickname/source-form fixture and the browser CORS/decode smoke after desktop initialization. Installed Windows workflow must decode an audible synthetic local FLV from the native Twitch encoder path. No external broadcast is started by qualification.

@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Guided KappaLink live setup
+
+Added Windows Studio Install KappaLink and connect in unsaved live preview setup. Installs one pinned adapter in a chosen private game copy and reconnects the preview after re-pairing. Does not auto-start Rejuvenation, publish unsaved changes or touch save files.
+
 ## 2026-12-17 UTC · Linked artwork and direct Program audio
 
 Keep KappaLink artwork lookup bound to the private accepted source species/form, not a nickname or a friendly catalog label. Verify audible synthetic FLV through the native Program encoder. Per-window audio capture remains unqualified; no change to display-audio consent or automatic system loopback.

@@ -113,9 +113,12 @@ function decode(payload,key,signal){
   worker.postMessage({kind:'save',bytes,key},[bytes]);
  });
 }
-export function mountLive(parent,context,trace){
+export function mountLive(parent,context,trace,native=null){
  const make=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node};
  const panel=make('details',''),connect=make('button','Connect live folder'),stop=make('button','Disconnect live');
+ const setup=make('button','Install KappaLink and connect'),reconnect=make('button','Reconnect installed KappaLink');
+ setup.type=reconnect.type='button';setup.hidden=reconnect.hidden=!native;
+ setup.setAttribute('id','kd-link-live-install');reconnect.setAttribute('id','kd-link-live-reconnect');
  const status=make('p','Save-only mode'),view=make('div',''),log=make('ol','');
  status.setAttribute('role','status');
  connect.type=stop.type='button';stop.disabled=true;
@@ -123,11 +126,12 @@ export function mountLive(parent,context,trace){
  panel.setAttribute('id','kd-link-runtime');
  panel.append(make('summary','Experimental · Unsaved gameplay (14.0.27)'),
   make('p','Save sync and this live preview are separate. Pair the exact save first. On a disposable copy of Rejuvenation 14.0.27, run the optional KappaLink Ruby adapter. When it creates KappaLink/live.kdl, select only that KappaLink folder. Unsaved changes appear here privately; save in game for Adventure and overlay updates.'),
-  connect,stop,status,view,log);
+  setup,reconnect,connect,stop,status,view,log);
  parent.append(panel);
- let active=null;
+ let active=null,attempted=false;
+ const pref=on=>{try{localStorage.setItem('kd-live-native-reconnect-v1',on?'yes':'no')}catch{}};
  function clear(message){
-  if(active)trace('runtime.connection',{result:'disconnected'});active?.abort();active=null;stop.disabled=true;connect.disabled=false;
+  if(active)trace('runtime.connection',{result:'disconnected'});active?.abort();active=null;stop.disabled=true;connect.disabled=setup.disabled=reconnect.disabled=false;
   view.replaceChildren();log.replaceChildren();status.textContent=message;
  }
  function show(result,o){
@@ -152,17 +156,48 @@ export function mountLive(parent,context,trace){
   if(status.textContent!==message)status.textContent=message;
   if(changes.length||missed)trace('link.state',{changedCount:changes.length,dropped:missed,party:o.party.length,stored:o.storage.length});
  }
- stop.onclick=()=>clear('Disconnected · save-only mode');
+ const paired=()=>context().binding&&context().saved?.version==='14.0.27';
+ const begin=message=>{
+  clear(message);const controller=active=new AbortController();
+  connect.disabled=setup.disabled=reconnect.disabled=true;stop.disabled=false;return controller;
+ };
+ stop.onclick=()=>{pref(false);attempted=true;clear('Disconnected · save-only mode');};
+ async function startNative(mode,quiet=false){
+  if(!native||!paired()){if(!quiet)clear('First pair a Rejuvenation 14.0.27 save.');return;}
+  const controller=begin(mode==='install'?'Choose a private copy of the game folder…':'Checking the installed adapter…');
+  try{
+   const r=mode==='install'?await native.install('14.0.27'):await native.resume();
+   if(controller.signal.aborted)return;
+   if(!['installed','ready'].includes(r?.status)){
+    if(quiet&&r?.status==='unconfigured')return clear('Save-only mode');
+    const messages={unsupported:'This game folder or Studio build does not support automatic setup.',conflict:'An existing adapter or folder was left unchanged. Use Connect live folder for a manual installation.',cancelled:'Installation canceled. No changes were requested.',version:'Pair a supported Rejuvenation 14.0.27 save.',busy:'Finish the active Program operation before installing.',unconfigured:'No saved setup. Choose Install KappaLink and connect.'};
+    return clear(messages[r?.status]||'Could not open KappaLink setup.');
+   }
+   pref(true);status.textContent='KappaLink ready. Start or restart Rejuvenation, load the paired adventure, and enter a map.';
+   receive(controller,async()=>{
+    const q=await native.read();if(q?.status==='frame'&&q.bytes instanceof Uint8Array)return q.bytes;
+    if(q?.status==='blocked')throw Error('Unsafe snapshot. Reconnect the game.');
+    throw Object.assign(Error('Waiting for the game'),{name:'NotFoundError'});
+   },true);
+  }catch{if(!controller.signal.aborted)clear('Could not open KappaLink setup. No game save was changed.')}
+ }
+ setup.onclick=()=>{attempted=true;void startNative('install')};
+ reconnect.onclick=()=>{attempted=true;void startNative('resume')};
  connect.onclick=async()=>{
   if(!context().binding)return clear('First import or restore a paired save.');
   if(typeof showDirectoryPicker!=='function')return clear('Live folder access unavailable here. Use a browser with a directory picker or continue with saves.');
-  clear('Choose the adapter folder…');
-  const controller=active=new AbortController(),{signal}=controller;
-  connect.disabled=true;stop.disabled=false;
-  let dir;
-  try{dir=await showDirectoryPicker({mode:'read'})}catch{if(!signal.aborted)clear('Folder selection cancelled.');return}
-  if(signal.aborted)return;
+  const controller=begin('Choose the adapter folder…');let dir;
+  try{dir=await showDirectoryPicker({mode:'read'})}catch{if(!controller.signal.aborted)clear('Folder selection cancelled.');return}
+  if(controller.signal.aborted)return;
   if(dir.name!=='KappaLink')return clear('Choose the KappaLink folder only.');
+  receive(controller,async()=>{
+   const file=await (await dir.getFileHandle('live.kdl')).getFile();
+   if(file.size>liveAdapter.maxBytes+129)throw Error('Oversized snapshot');
+   return new Uint8Array(await file.arrayBuffer());
+  },false);
+ };
+ function receive(controller,read,nativeSource){
+  const {signal}=controller;
   trace('runtime.connection',{result:'connected'});const session=liveSession();
   let last=null,expiry;
   signal.addEventListener('abort',()=>{clearTimeout(expiry);session.reset()},{once:true});
@@ -172,9 +207,7 @@ export function mountLive(parent,context,trace){
   };
   async function poll(){
    try{
-    const file=await (await dir.getFileHandle('live.kdl')).getFile();
-    if(file.size>liveAdapter.maxBytes+129)throw Error('Oversized snapshot');
-    const bytes=new Uint8Array(await file.arrayBuffer());
+    const bytes=await read();
     if(signal.aborted)return;
     const frame=unpackLive(bytes);
     if(last&&last.session===frame.session&&frame.seq===last.seq){
@@ -194,6 +227,7 @@ export function mountLive(parent,context,trace){
    }catch(e){
     if(signal.aborted)return;
     if(e.name==='NotFoundError'||e.name==='NotReadableError'||e.message==='Expired heartbeat')unavailable();
+    else if(nativeSource&&e.message==='Game reloaded'){clearTimeout(expiry);session.reset();last=null;unavailable();}
     else clear((['Game reloaded','Review saved baseline','Review edited roster','Resolve identity collisions','Unsupported version','Pair this trainer first','Ambiguous individual','Save counter reversed','Incompatible adapter'].includes(e.message)?e.message:'Live read stopped')+'. Verify the paired save and reconnect.');
    }finally{
     if(!signal.aborted)setTimeout(()=>{if(!signal.aborted)poll()},750);
@@ -201,7 +235,8 @@ export function mountLive(parent,context,trace){
   }
   poll();
  };
- const stopLive=()=>clear('Save-only mode');
+ const stopLive=()=>{attempted=false;clear('Save-only mode');};
+ stopLive.resumeIfPaired=()=>{if(attempted||active||!native||!paired())return;attempted=true;try{if(localStorage.getItem('kd-live-native-reconnect-v1')==='yes')void startNative('resume',true)}catch{}};
  stopLive.open=()=>{panel.open=true;panel.scrollIntoView?.({block:'nearest'});connect.focus?.();};
  return stopLive;
 }
