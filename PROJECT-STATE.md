@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Play controls and Studio media
+
+Play retains the existing workspace. Capture, Scenes, Effects and Media share the existing tool selector. Game status stays visible, with diagnostics under Details. Studio shows drag geometry privately. Paired idle clips use local checksum storage. No new public assets.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
 
 Based on c3dcf9c. Private save receipts now distinguish tracked clones across serialization. Live callbacks add battle and wild encounter boundaries, throws, results and confirmed in-place releases. No public effect grants or installer designation changes.

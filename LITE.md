@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Play controls and Studio media
+
+Generated Lite from the same Play, Studio, party and idle pair controllers. Four viewport pairs passed local browser parity. Custom media remains in browser storage. Hosted deployment requires separate verification.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
 
 Chrome-compatible manual live folder access allows a subsequent save read to consult an exact matching KDI1 receipt while the folder remains authorized. Missing permissions or receipt preserve conservative matching. No persistent directory grant. Browser and managed Desktop readers share the same verified digest and HMAC decoder.

@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Play controls and Studio media
+
+Reduced duplicated Play actions, moved save details and diagnostics into a disclosure, dismissed Inputs on game selection, expanded the selected party profile, and added roster transitions that respect reduced motion. Added paired local idle media and drag measurements.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
 
 Private clone labels survive supported save/reload cycles. The live panel shows encounter, throw and battle results and plays eligible private encounter motion. Successful throws are separate from ownership. Receipts suppress duplicate playback on reconnect within a mounted panel.

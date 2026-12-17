@@ -49,12 +49,15 @@ export function mountDesk(api){
   $('quick-party-count').textContent=roster.filter(p=>p.name||p.nickname||p.image).length+' / 6';
   const fingerprint=JSON.stringify([roster,selected,roster.map(p=>matchedVisualTypes(state,p))]);if(fingerprint===lastParty)return;lastParty=fingerprint;
   const root=$('quick-party'),context=$('kd-party-context'),focus=document.activeElement?.dataset?.quickKey;
+  const prior=Array.from(root.children,c=>c.dataset.member);
   root.replaceChildren();context.replaceChildren();
   roster.forEach((p,i)=>{
    const card=element('div',undefined,'quick-mon'+(p.status==='Fainted'?' fainted':''));
    const edit=button('',()=>api.editSlot(i));edit.className='quick-edit';edit.dataset.quickKey=i+':edit';
    edit.setAttribute('aria-label','Edit slot '+(i+1));edit.setAttribute('aria-pressed',String(i===selected));
    card.dataset.occupied=String(!!(p.name||p.nickname||p.image));card.dataset.selected=String(i===selected);
+   card.dataset.member=p.instanceId||'';
+   if(prior.length && p.instanceId && prior[i]!==p.instanceId)card.classList.add('kd-arrival');
    const art=element('span',undefined,'quick-art');const visual=matchedVisualTypes(state,p);if(visual.length){card.dataset.amObservedType=visual[0];art.title='Last accepted observed types: '+visual.join(' / ');edit.setAttribute('aria-description','Last accepted observed types: '+visual.join(' / '))}
    if(privateSpritePreview(p)){const im=privateSpriteElement(p);if(p.artFrames===2)im.className='strip';art.append(im)}else art.textContent=card.dataset.occupied==='true'?'◉':'+';
    const meta=element('span',undefined,'quick-meta');
@@ -64,6 +67,12 @@ export function mountDesk(api){
   });
   const p=roster[selected],occupied=!!(p.name||p.nickname),identity=element('div',undefined,'kd-context-identity');
   identity.append(element('strong',privateSpeciesLabel(p)),element('small',['Slot '+(selected+1),ballName(p)].filter(Boolean).join(' · ')));
+  if(occupied && privateSpritePreview(p)){
+   const portrait=element('span',undefined,'quick-art kd-portrait'),im=privateSpriteElement(p);
+   if(p.artFrames===2)im.className='strip';
+   portrait.append(im);context.append(portrait);
+  }
+  if(occupied)identity.append(element('small',[p.formLabel,p.shiny?'Shiny':'',p.status,p.hp==null?'':p.hp+'% HP'].filter(Boolean).join(' · ')));
   context.append(identity);
   const actions=element('div',undefined,'kd-context-actions');
   if(occupied){
@@ -168,8 +177,32 @@ export function mountDesk(api){
  void refreshQuickHealth();const quickHealthTimer=setInterval(refreshQuickHealth,20000);document.addEventListener('visibilitychange',refreshQuickHealth);window.addEventListener('pagehide',()=>{clearInterval(quickHealthTimer);document.removeEventListener('visibilitychange',refreshQuickHealth)},{once:true});
 
  const idlePanel=document.createElement('fieldset');idlePanel.className='kd-starting-settings';idlePanel.innerHTML='<legend>Idle screen animations</legend><p>Silent loops fill disconnected video regions in the composition and Program output. Live video takes priority. Publish to update viewers; graphics-only OBS overlays stay transparent.</p>'+['camera','game'].map(k=>'<div class="kd-idle-setting"><h4>'+(k==='camera'?'Camera · HARK Kat loops':'Gameplay · HARK Orbital Wordmark')+'</h4><p id="idle-'+k+'-status" role="status"></p><label>Replace with local MP4 or WebM (0.2–20 s, up to 16 MiB)<input id="idle-'+k+'-file" type="file" accept="video/mp4,video/webm,.mp4,.webm"></label><div class="actions"><button id="idle-'+k+'-import" type="button">Use selected video</button><button id="idle-'+k+'-default" type="button">Restore HARK default</button><button id="idle-'+k+'-off" type="button">Disable idle animation</button></div></div>').join('')+'<p>Custom clips remain on this device; saved designs reference their checksum. Restoring a default never deletes your media. Reduced-motion preference shows a still frame.</p>';document.querySelector('[data-desk=popups]').prepend(idlePanel);
+ const pair=button('Use both selected loops',async()=>{
+  if(idleBusy.size)return;
+  const regions=['camera','game'],files=regions.map(k=>$('idle-'+k+'-file').files[0]);
+  if(files.some(f=>!f||f.size<32||f.size>16*1024*1024))return notify('Choose a camera and a gameplay loop, each up to 16 MiB.');
+  const snapshot=JSON.stringify(get()),initial=get();
+  regions.forEach(k=>idleBusy.add(k));syncIdleSettings();
+  try{
+   const media={};
+   for(const [i,k] of regions.entries()){
+    const file=files[i],digest=await sha256(file),key=idleClipKey(k,digest);
+    const existing=await readMotionClip(key);
+    if(!existing)await saveMotionClip(key,file);
+    const stored=await readMotionClip(key);
+    if(!stored||await sha256(stored)!==digest)throw Error('Loop verification failed. Draft unchanged.');
+    media[k]=digest;
+   }
+   if(initial!==get()||JSON.stringify(get())!==snapshot)throw Error('Draft changed. Select the pair again.');
+   api.mutateDesign(s=>{s.decor.idleMedia=cleanIdleMedia(media)});
+   regions.forEach(k=>$('idle-'+k+'-file').value='');
+   notify('Camera and gameplay loops applied to draft.');
+  }catch(e){notify(e.message)}finally{idleBusy.clear();syncIdleSettings()}
+ });
+ pair.id='kd-idle-pair';
+ idlePanel.append(element('p','Field Unit or custom pair · Select one local loop above for each region.'),pair);
  const idleBusy=new Set();let idleStatusToken=0;
- function syncIdleSettings(){const token=++idleStatusToken,choices=cleanIdleMedia(get().decor.idleMedia);for(const k of ['camera','game']){const status=$('idle-'+k+'-status'),choice=choices[k];status.textContent=choice==='off'?'Disabled':choice==='default'?'Built-in HARK animation':'Checking local custom animation…';if(choice!=='off'&&choice!=='default')void motionClipStatus(idleClipKey(k,choice)).then(available=>{if(token===idleStatusToken)status.textContent=available?'Local custom animation selected':'Local clip missing; HARK default will be used'}).catch(()=>{if(token===idleStatusToken)status.textContent='Local clip unavailable; HARK default will be used'});for(const action of ['import','default','off'])$('idle-'+k+'-'+action).disabled=idleBusy.has(k)}}
+ function syncIdleSettings(){pair.disabled=!!idleBusy.size;const token=++idleStatusToken,choices=cleanIdleMedia(get().decor.idleMedia);for(const k of ['camera','game']){const status=$('idle-'+k+'-status'),choice=choices[k];status.textContent=choice==='off'?'Disabled':choice==='default'?'Built-in HARK animation':'Checking local custom animation…';if(choice!=='off'&&choice!=='default')void motionClipStatus(idleClipKey(k,choice)).then(available=>{if(token===idleStatusToken)status.textContent=available?'Local custom animation selected':'Local clip missing; HARK default will be used'}).catch(()=>{if(token===idleStatusToken)status.textContent='Local clip unavailable; HARK default will be used'});$('idle-'+k+'-file').disabled=idleBusy.has(k);for(const action of ['import','default','off'])$('idle-'+k+'-'+action).disabled=idleBusy.has(k)}}
  function setIdle(k,choice){api.mutateDesign(s=>{s.decor.idleMedia={...cleanIdleMedia(s.decor.idleMedia),[k]:choice}});syncIdleSettings();notify('Idle animation changed · Publish when ready.')}
  for(const k of ['camera','game']){ $('idle-'+k+'-default').onclick=()=>setIdle(k,'default');$('idle-'+k+'-off').onclick=()=>setIdle(k,'off');$('idle-'+k+'-import').onclick=async()=>{if(idleBusy.has(k))return;const file=$('idle-'+k+'-file').files[0];if(!file||file.size>16*1024*1024||file.size<32){notify('Choose an MP4 or WebM from 32 bytes to 16 MiB.');return}idleBusy.add(k);syncIdleSettings();try{const digest=await sha256(file),key=idleClipKey(k,digest);await saveMotionClip(key,file);const stored=await readMotionClip(key);if(!stored||await sha256(stored)!==digest)throw Error('Stored animation checksum did not match.');setIdle(k,digest);$('idle-'+k+'-file').value=''}catch(e){notify(e.message)}finally{idleBusy.delete(k);syncIdleSettings()}}}syncIdleSettings();
  const startingPanel=document.createElement('fieldset');startingPanel.className='kd-starting-settings';startingPanel.innerHTML='<legend>Holding scene media</legend><p>Both scenes include built-in studio media. Optionally import a personal WebM override; music and animation loop until scene exit.</p><label>Scene<select id="starting-settings-scene"><option value="starting">Starting Soon · Hark</option><option value="intermission">Be Right Back · Glyph</option></select></label><label><input id="starting-enable" type="checkbox"> Use custom scene animation and soundtrack</label><label>Scene WebM (up to 16 MiB / 180 s)<input id="starting-file" type="file" accept="video/webm,.webm"></label><div class="actions"><button id="starting-import" type="button">Import scene media</button><button id="starting-remove" type="button">Remove</button></div><p id="starting-status" role="status"></p>';document.querySelector('[data-desk=popups]').append(startingPanel);

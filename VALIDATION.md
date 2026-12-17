@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Play controls and Studio media
+
+Baseline d07703e. Desktop and Lite browser suites, private sprite tests and new-adventure diagnostics passed locally after correcting an Inputs menu obstruction. Node reported 347 passed, 7 skipped for absent Ruby. Sync reported zero drift across 95 files. Isolated Desktop trial verified drag readout, incomplete selection, two stored loops and unchanged publication. No game, hardware or creator acceptance.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
 
 Node 24 and Ruby 3.3 locally. Runtime 354/354, native Link 59/59, Lite state 8/8. Separate Ruby processes verified exact twins, party to PC, species/form change, clean adapter removal and old snapshot replay. Native worker and pairing restoration checked. Isolated original saveNew, makeSaveHash and pbTryLoadFile used synthetic dependencies. Sixteen front sheet selections and crops matched extracted game methods before custom bitmap effects. Battle fixture used synthetic scene boundaries. No full game or hardware acceptance.

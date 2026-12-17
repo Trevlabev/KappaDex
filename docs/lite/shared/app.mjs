@@ -69,6 +69,7 @@ document.addEventListener('pointerdown',e=>{if(compactHeader.matches&&!headerSec
 document.querySelector('header').addEventListener('keydown',e=>{if(e.key==='Escape'&&compactHeader.matches&&!headerSecondary.hidden&&!inputMenu.open){e.preventDefault();setHeaderMore(false,{restoreFocus:true})}});
 
 document.addEventListener('pointerdown',e=>{if(inputMenu.open&&!inputMenu.contains(e.target)&&!document.querySelector('dialog[open]'))inputMenu.open=false});
+$('game-capture').addEventListener('click',()=>{if(inputMenu.open){inputMenu.open=false;$('kd-input-menu-toggle').focus({preventScroll:true})}});
 inputMenu.addEventListener('keydown',e=>{if(e.key==='Escape'&&inputMenu.open){e.preventDefault();e.stopPropagation();inputMenu.open=false;$('kd-input-menu-toggle').focus()}});
 const focusPlay=$('kd-focus-play');
 function setFocusPlay(on){document.body.dataset.focusPlay=on?'true':'false';focusPlay.setAttribute('aria-pressed',String(on));focusPlay.textContent=on?'Exit focus':'Focus play';}
@@ -250,8 +251,13 @@ $('parts').onchange=e=>{const k=e.target.dataset.visible;if(k){rememberLayout();
 $('coords').onchange=e=>{const k=e.target.dataset.coordinate;if(k&&!layerLocked()){const r=draft.layouts[draft.scene][selected];rememberLayout();draft.layouts[draft.scene][selected]=editRect(r,{[k]:Number(e.target.value)},{lock:$('lock-ratio').checked});controls();changed()}};
 $('reset-layout').onclick=()=>{if(confirm('Reset this scene?')){rememberLayout();draft.layouts[draft.scene]=preset(draft.scene,draft.theme.style);draft.layers[draft.scene]=Object.keys(draft.layouts[draft.scene]);controls();changed()}};
 wrap.addEventListener('pointerdown',e=>{if(previewMode==='live'||document.body.dataset.workspace!=='design')return;const b=e.target.closest('[data-part]'),handle=e.target.closest('[data-drag]');if(!b)return;selected=b.dataset.part;controls();if(layerLocked()){preview();return}if(!handle){preview();return}e.preventDefault();rememberLayout();drag={id:e.pointerId,part:selected,scene:draft.scene,type:handle.dataset.drag,x:e.clientX,y:e.clientY,origin:{...draft.layouts[draft.scene][selected]},scale};wrap.setPointerCapture(e.pointerId)});
-wrap.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const a=drag.origin,dx=(e.clientX-drag.x)/drag.scale,dy=(e.clientY-drag.y)/drag.scale;draft.layouts[drag.scene][drag.part]=geometry(a,drag.type==='move'?{x:a.x+dx,y:a.y+dy}:{w:Math.min(1920-a.x,a.w+dx),h:Math.min(1080-a.y,a.h+dy)});preview()});
-for(const type of ['pointerup','pointercancel','lostpointercapture'])wrap.addEventListener(type,e=>{if(drag&&e.pointerId===drag.id){drag=null;controls();changed()}});
+const readout=document.createElement('output');
+readout.className='kd-geometry';readout.hidden=true;wrap.append(readout);
+wrap.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const a=drag.origin,dx=(e.clientX-drag.x)/drag.scale,dy=(e.clientY-drag.y)/drag.scale;draft.layouts[drag.scene][drag.part]=geometry(a,drag.type==='move'?{x:a.x+dx,y:a.y+dy}:{w:Math.min(1920-a.x,a.w+dx),h:Math.min(1080-a.y,a.h+dy)});
+ const r=draft.layouts[drag.scene][drag.part];
+ readout.textContent=drag.part+'   X '+r.x+'   Y '+r.y+'   ·   '+r.w+' × '+r.h;
+ readout.hidden=false;preview()});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])wrap.addEventListener(type,e=>{if(drag&&e.pointerId===drag.id){drag=null;readout.hidden=true;controls();changed()}});
 new ResizeObserver(()=>{scale=fitPreview();const state=previewMode==='live'?live:draft;positionCatch(wrap,state.layouts[state.scene])}).observe(wrap);
 for(const k of ['creator','title','game','episode','note'])$(k).oninput=e=>{draft[k]=k==='episode'?Math.min(999999,Math.max(0,Math.round(Number(e.target.value)||0))):e.target.value;changed()};
 $('spoiler').onchange=e=>{draft.spoiler=e.target.checked;$('reveal-variants').checked=false;clearSearch();changed()};
@@ -468,7 +474,7 @@ function initPC(){
  $('kd-capture-ball').value='Poké Ball';const recent=document.createElement('details');recent.id='kd-recent-capture-panel';recent.hidden=true;recent.className='kd-experience-group';recent.innerHTML='<summary>Recent recorded acquisitions</summary><p>Fill the name and recorded ball only. Review before recording.</p><div id="kd-recent-captures" class="actions"></div>';opts.after(recent);
  $('kd-pc-open').onclick=()=>desk.focusLiveTool('pc');
  $('kd-pc-return').onclick=()=>desk.focusLiveTool('capture');
- $('kd-pc-archive').onclick=()=>{desk.tab('adventure');section.scrollIntoView({block:'start'});$('kd-pc-slot').focus()};$('kd-fast-capture').onclick=()=>desk.focusLiveTool('capture');$('kd-fast-pc').onclick=()=>$('kd-pc-open').click();$('kd-fast-encounter').onclick=()=>$('quick-encounter').click();$('kd-fast-poll').onclick=()=>$('quick-poll').click();$('kd-fast-hdmi').onclick=()=>$('hdmi-open').click();$('kd-fast-popups').onclick=()=>desk.focusLiveTool('effects');$('kd-fast-scenes').onclick=()=>desk.focusLiveTool('scenes');$('kd-fast-media').onclick=()=>desk.focusLiveTool('media');$('kd-publish-now').onclick=()=>$('publish').click();$('kd-live-mode').onchange=status;$('kd-new-adventure').onclick=()=>$('new-adventure').click();$('kd-adventure-saves').onclick=()=>desk.tab('project');
+ $('kd-pc-archive').onclick=()=>{desk.tab('adventure');section.scrollIntoView({block:'start'});$('kd-pc-slot').focus()};$('kd-fast-pc').onclick=()=>$('kd-pc-open').click();$('kd-fast-encounter').onclick=()=>$('quick-encounter').click();$('kd-fast-poll').onclick=()=>$('quick-poll').click();$('kd-fast-hdmi').onclick=()=>$('hdmi-open').click();$('kd-publish-now').onclick=()=>$('publish').click();$('kd-live-mode').onchange=status;$('kd-new-adventure').onclick=()=>$('new-adventure').click();$('kd-adventure-saves').onclick=()=>desk.tab('project');
  $('kd-resume-pending').onclick=()=>{const p=draft.pendingCaptures[0];if(p)void resumePending(p.pokemon.instanceId)};$('kd-pending-grid').onclick=e=>{const b=e.target.closest('[data-pending-id]');if(!b)return;if(b.dataset.discard==='true'){if(confirm('Remove this unplaced Pokémon? Its recorded acquisition remains in history if already confirmed.')){snapshotParty();draft=discardPendingCapture(draft,b.dataset.pendingId);changed();persist()}}else void resumePending(b.dataset.pendingId)};
  const refreshPC=()=>{pcFingerprint='';renderPC()};
  for(const id of ['kd-pc-box','kd-pc-filter','kd-pc-sort'])$(id).onchange=refreshPC;
@@ -702,7 +708,12 @@ function renderMilestones(){const root=$('kd-milestone-list');root.replaceChildr
 $('kd-record-milestone').onclick=()=>{try{commitPrivateAdventure(recordAdventureMilestone(draft,$('kd-milestone-label').value,$('kd-milestone-kind').value),{rosterHistory:false});$('kd-milestone-label').value='';toast('Private milestone saved.')}catch(e){toast(e.message)}};
 $('kd-record-completion').onclick=async()=>{const name=await askLocalInput('Name the confirmed game completion or major milestone');if(name===null)return;if(!confirm('Save an immutable private snapshot of the current party as a confirmed completion? No broadcast will occur.'))return;try{commitPrivateAdventure(recordHallOfFame(draft,name),{rosterHistory:false});toast('Completion team saved privately.')}catch(e){toast(e.message)}};
 $('kd-export-completions').onclick=()=>downloadJson(draft.hallOfFame||[],'kappadex-private-hall-of-fame.json');
-$('kd-link-play-open').onclick=openLinkSetup;mountDebugExportButton($('kd-link-play-open').parentElement,'kd-play-debug-export');
+$('kd-link-play-open').onclick=openLinkSetup;const playInfo=$('kd-play-info');
+playInfo.append($('kd-link-play-summary'));
+mountDebugExportButton(playInfo,'kd-play-debug-export');
+playInfo.addEventListener('toggle',()=>{
+ playInfo.querySelector('summary').textContent=playInfo.open?'Close details':$('kd-play-debug-export-trace').getAttribute('aria-pressed')==='true'?'Tracing · Details':'Details';
+});
 $('kd-link-archive-open').onclick=openLinkSetup;
 $('kd-link-copy-footer').onclick=()=>{const config={enabled:$('kd-link-widget-enable').checked,badges:$('kd-link-widget-badges').checked,dex:$('kd-link-widget-dex').checked,location:$('kd-link-widget-location').checked};if(config.enabled&&!config.badges&&!config.dex&&!config.location){toast('Select at least one game field.');return;}if(!confirm('Apply these game-aware footer settings to the local draft? Only selected fields will be included when graphics are published; spoiler mode hides location.'))return;draft.linkWidget=config;changed();persist();toast('Game-aware footer configured. Preview and publish separately.')};
 window.addEventListener('kd-game-artwork-ready',refreshLinkedArtwork);

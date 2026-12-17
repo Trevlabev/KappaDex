@@ -26,7 +26,7 @@ try{
  const seeded=await page.evaluate(async()=>{const server=await(await fetch('/api/state')).json();const old=JSON.parse(localStorage.getItem('kappadex-draft-v1')||'null');const model=await import('/model.mjs');const draft=model.cleanState({...(old?.draft||server.state),title:'Ivern-shaped test',shiny:3,catchEvent:{id:'8eb407ff-7659-4fae-885c-c637f20bf928',name:'Synthetic capture',at:100,kind:'caught'},journal:[{text:'Preserve test journal',at:''}],party:[{name:'Pikachu',nickname:'Test only',level:'9',instanceId:'test001'}]});return {draft,dirty:true,baseRevision:server.revision,baseFingerprint:model.projectFingerprint(model.cleanState(server.state)),pendingCatchIds:[]};});
  await page.addInitScript(rec=>{if(!sessionStorage.getItem('seededTest')){sessionStorage.setItem('seededTest','1');localStorage.setItem('kappadex-draft-v1',JSON.stringify(rec));}},seeded);
  await page.reload();await page.waitForFunction(()=>document.querySelector('#connection')?.textContent==='Local server connected');
- const traceButton=page.locator('#kd-play-debug-export-trace');await traceButton.click();
+ await page.locator('#kd-play-info summary').click();const traceButton=page.locator('#kd-play-debug-export-trace');await traceButton.click();
  assert.equal(await traceButton.getAttribute('aria-pressed'),'true');
  const before=(await current()).draft;assert.equal(before.party[0].instanceId,'test001');assert.equal(before.shiny,3);assert.equal(before.catchEvent.name,'Synthetic capture');
  let failNext=true;await page.route(url+'/api/profiles',r=>r.request().method()==='POST'&&failNext?r.fulfill({status:503,json:{error:'Test backup is unavailable'}}):r.fallback());

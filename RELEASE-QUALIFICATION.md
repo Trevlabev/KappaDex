@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Play controls and Studio media
+
+Candidate from d07703e. Require hosted qualification on the existing QA reference before main. Local browser suites passed. No installer designation, private media distribution or hardware acceptance.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
 
 KD-LINK-02 candidate from c3dcf9c. Requires existing hosted qualification before advancing main. No public installer designation. Real mod interaction and game acceptance outstanding.

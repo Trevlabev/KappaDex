@@ -1730,3 +1730,23 @@ body:not(.overlay):has(> #workspace-nav) header .app-brand .gkl-lite-studio-home
 .studio-input-preflight{display:grid;gap:3px;min-width:180px;padding:4px 8px}
 .studio-input-preflight label{display:grid;grid-template-columns:minmax(90px,1fr) 60px auto;gap:6px;align-items:center}
 .studio-input-preflight meter{width:100%;height:10px}
+
+/* Private operator controls only. Keep the receiver and stage contents independent. */
+body[data-workspace=live] #live-party-panel .kd-link-play-context{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:3px 0 7px;padding:0;background:none;border:none}
+#live-party-panel .kd-link-play-state-stack{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+#live-party-panel #kd-link-play-open{padding:5px 12px;min-height:32px;flex:none}
+#kd-play-info{margin:0;padding:0;border:0;background:none;min-width:0}
+#kd-play-info[open]{flex-basis:100%}
+#kd-play-info summary{cursor:pointer;color:#195b47;padding:6px;font-weight:650}
+#kd-play-info small{display:block;margin:4px}
+body[data-workspace=live] #live-party-panel .quick-mon[data-occupied=true] .quick-art{width:48px;max-width:48px;flex-basis:48px;box-shadow:inset 0 2px 4px #142d3729,0 1px white}
+body[data-workspace=live] #live-party-panel .quick-mon[data-selected=true] .quick-edit{border-color:#438763;box-shadow:inset 0 -3px #438763;background:linear-gradient(#fff,#e1f3e7)}
+#kd-party-context .kd-portrait{width:56px;height:56px;flex:none;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,#79c99188,transparent 65%);border-bottom:3px solid #438763}
+#kd-party-context .kd-portrait img{height:100%;width:100%;object-fit:contain;image-rendering:pixelated}
+#kd-party-context .kd-portrait img.strip{width:200%;max-width:none;object-fit:fill}
+#preview .kd-geometry{position:absolute;z-index:110;bottom:10px;left:50%;transform:translateX(-50%);padding:7px 12px;color:#f4f1e4;background:#101a15;border:1px solid #79c991;border-radius:5px;font:600 13px monospace;white-space:nowrap;pointer-events:none}
+body[data-workspace=live] #preview{box-shadow:0 0 0 2px #425568,inset 0 0 0 5px #101a15,0 4px 6px #13233430}
+@media(prefers-reduced-motion:no-preference){
+ #quick-party .kd-arrival .quick-art{animation:kd-seat .32s ease-out}
+ @keyframes kd-seat{from{transform:translateY(-6px);opacity:.35}to{transform:none;opacity:1}}
+}

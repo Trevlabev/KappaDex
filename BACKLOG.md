@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Play controls and Studio media
+
+Continue KD-MOT-01 with the private Field Unit 02 and Relay loops after creator review. Remaining work includes Dock and Meridian placement, live game acceptance, and hardware performance. Keep public asset clearance separate.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
 
 Open: qualify in a disposable 14.0.27 game with the bundled Ruby digest library and filesystem, handle migration of pre-receipt held histories, verify fallback on disconnected storage, and qualify trades, badges and application-specific audio. Do not infer unobserved clone swaps.
