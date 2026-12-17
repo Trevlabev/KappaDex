@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Trainer motion and placement
+
+Trainer PC now supports validated party reordering, dual endpoint feedback and move previews. Play routes private KappaLink motion when the live panel is open. Studio snaps to visible neighbours with Alt bypass. No broadcast permissions changed.
+
 ## 2026-12-17 UTC · Private visual box
 
 Trainer box supports local Dock and Meridian plates, party destination artwork and keyboard navigation. Project, receiver and transfer boundaries unchanged.

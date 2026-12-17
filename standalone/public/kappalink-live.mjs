@@ -165,8 +165,20 @@ export function mountLive(parent,context,trace,native=null){
  motion.setAttribute('style','position:relative;overflow:hidden;pointer-events:none');
  stage.setAttribute('style','width:100%;aspect-ratio:16/9');
  motion.hidden=true;motion.append(stage);panel.append(motion);
+ const play=document.getElementById?.('live-party-panel');
+ const indicator=make('small','');indicator.id='kd-runtime-receipt';indicator.hidden=true;
+ play?.querySelector('.kd-link-play-context')?.append(indicator);
+ const notice=make('aside','');notice.className='kd-runtime-notice';notice.hidden=true;
+ const caption=make('strong','KappaLink · Private preview'),dismiss=make('button','Dismiss');
+ dismiss.type='button';dismiss.onclick=()=>cancelMotion();
+ notice.append(caption,dismiss);play?.append(notice);
  let queue=null,epoch=0;
- function cancelMotion(){epoch++;queue?.cancel();motion.hidden=true}
+ function hideMotion(){motion.hidden=true;notice.hidden=true}
+ function routeMotion(){
+  const inPlay=play?.isConnected&&document.body.dataset.workspace==='live';
+  if(inPlay){notice.append(motion);notice.hidden=false}else{panel.append(motion);notice.hidden=true}
+ }
+ function cancelMotion(){epoch++;queue?.cancel();hideMotion()}
  panel.addEventListener('toggle',()=>{if(!panel.open)cancelMotion()});
  async function present(actions,o){
   const token=epoch;
@@ -175,10 +187,10 @@ export function mountLive(parent,context,trace,native=null){
   if(token!==epoch||!panel.open||!motion.isConnected)return;
   const draft=context().draft;
   queue??=createPopupQueue(motion,{render(...args){
-   motion.hidden=false;
+   routeMotion();motion.hidden=false;
    try{if(showCatch(...args))return true}catch{}
-   motion.hidden=true;return false;
-  },remove(){motion.querySelector('.kd-catch')?.remove();motion.hidden=true}});
+   hideMotion();return false;
+  },remove(){motion.querySelector('.kd-catch')?.remove();hideMotion()}});
   queue.update({enabled:draft.decor.catchAlerts,scene:draft.scene,instance:'private-link',
    holding:['starting','intermission','ending'].includes(draft.scene),theme:draft.theme,
    layout:draft.layouts[draft.scene],settings:draft.decor.popups});
@@ -203,7 +215,7 @@ export function mountLive(parent,context,trace,native=null){
  function clear(message){
   authorizedFolder=null;
   if(active)trace('runtime.connection',{result:'disconnected'});active?.abort();active=null;stop.disabled=true;connect.disabled=setup.disabled=reconnect.disabled=false;
-  cancelMotion();view.replaceChildren();log.replaceChildren();status.textContent=message;
+  cancelMotion();view.replaceChildren();log.replaceChildren();indicator.hidden=true;status.textContent=message;
  }
  function show(result,o,actions=[]){
   const {changes,missed,aligned}=result;
@@ -252,6 +264,9 @@ export function mountLive(parent,context,trace,native=null){
   while(log.childElementCount>12)log.lastChild.remove();
   const message='Receiving · '+(result.held?result.held+' protected records excluded · ':'')+(result.limited?'Safe private preview · disputed slots unchanged':aligned?'Tracked fields match save':'Provisional · '+result.baselineChanges.length+' differences from save')+' · Last 12 differences';
   if(status.textContent!==message)status.textContent=message;
+  const receipt=result.limited||result.held?'Live · records held':aligned?'Live · matches save':'Live · unsaved changes';
+  if(indicator.textContent!==receipt)indicator.textContent=receipt;
+  indicator.hidden=false;
   if(changes.length||missed)trace('link.state',{changedCount:changes.length,dropped:missed,party:o.party.length,stored:o.storage.length});
  }
  const paired=()=>context().binding&&context().saved?.version==='14.0.27';
@@ -302,7 +317,7 @@ export function mountLive(parent,context,trace,native=null){
   signal.addEventListener('abort',()=>{clearTimeout(expiry);session.reset()},{once:true});
   const unavailable=()=>{if(!status.textContent.startsWith('No fresh'))trace('runtime.connection',{result:'waiting'});
    cancelMotion();view.replaceChildren();log.replaceChildren();
-   status.textContent='No fresh snapshot. Return to the map or check adapter version and folder. Retrying…';
+   indicator.textContent='Live feed stale · retrying';indicator.hidden=false;status.textContent='No fresh snapshot. Return to the map or check adapter version and folder. Retrying…';
   };
   async function poll(){
    try{

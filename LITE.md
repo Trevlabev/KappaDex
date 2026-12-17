@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Trainer motion and placement
+
+Canonical PC and Play changes generated downstream. Private event presentation uses existing event queue and operator UI. Desktop and Lite shared regressions passed locally. Verify served build independently.
+
 ## 2026-12-17 UTC · Private visual box
 
 Shared private visual box controls use device storage. Images are verified on import and restore, never bundled. Canonical sync reported zero drift.

@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Trainer motion and placement
+
+Candidate against 42f28a3. Require existing four hosted workflows before main. Studio installer requested privately with no public redesignation. Real Windows operator and game acceptance remain separate.
+
 ## 2026-12-17 UTC · Private visual box
 
 Candidate against 3343d42. Existing QA reference and hosted suites required before promotion. No redistribution or installer approval.

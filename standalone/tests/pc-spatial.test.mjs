@@ -17,3 +17,20 @@ test('old dirty-draft base fingerprint reconciles only against the same revision
 const obs=(slots=[2,29])=>({schema:'kappadex.rejuv-observation.v1',version:'14.0.24',trainerIdentity:'a'.repeat(64),saveCount:1,party:[],storage:slots.map((slot,i)=>({identity:(i+1).toString(16).padStart(64,'0'),box:3,slot,egg:false,species:'SYNTHETIC',nickname:'',form:0,level:5,shiny:false,ball:null,hp:15,totalHp:20,iv:[1,2,3,4,5,6],ev:[0,0,0,0,0,0],moves:[]})),dex:[],dexAvailable:false,mapId:null,badges:null,progress:{}});
 test('verified Link import and later explicit reconciliation retain source-slot gaps without creating captures',()=>{const o=obs(),s=bootstrapObservedRoster(m.defaults(),o),ids=s.pc.map(p=>p.instanceId);assert.equal(s.pcBoxes.cells[ids[0]],2);assert.equal(s.pcBoxes.cells[ids[1]],29);assert.equal(s.adventureEvents.length,0);const binding=bindObservedRoster(s,o),later={...obs([7,29]),saveCount:2},n=reconcileObservedRoster(s,later,{},new Map(),binding,{automatic:true}).next;assert.equal(n.pcBoxes.cells[ids[0]],7);assert.equal(n.pcBoxes.cells[ids[1]],29);assert.deepEqual(n.pc.map(p=>p.instanceId),ids);assert.deepEqual(m.onAir(n),m.onAir(s));assertUnique(n)});
 test('pre-cell saved private pairing restores only unchanged migrated geometry',async()=>{const o=obs([0,1]),s=bootstrapObservedRoster(m.defaults(),o),binding=bindObservedRoster(s,o),key=new Uint8Array(32).fill(17),checkpoint=await createRejuvCheckpoint(s,binding,key),legacy=m.legacyPCLayoutState(s);checkpoint.rosterDigest=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rejuvRosterFingerprint(legacy)))).toString('hex');const restored=await restoreRejuvCheckpoint(s,JSON.stringify(checkpoint));assert.deepEqual([...restored.binding.links],[...binding.links]);assert.equal(restored.binding.expected,rejuvRosterFingerprint(s));const changed=move(s,pc(s,3,0),pc(s,3,29));await assert.rejects(()=>restoreRejuvCheckpoint(changed,JSON.stringify(checkpoint)),/different or edited/)});
+
+test('party docking checks both identities, preserves history and works with vacancies',()=>{
+ let s=m.cleanState(raw());
+ s=m.acquirePokemon(s,{name:'Twin'},0);
+ s=m.acquirePokemon(s,{name:'Twin'},1);
+ const a=party(s,0),b=party(s,1),history=structuredClone(s.adventureEvents);
+ const swapped=move(s,a,b);
+ assert.equal(swapped.party[0].instanceId,b.id);
+ assert.equal(swapped.party[1].instanceId,a.id);
+ assert.deepEqual(swapped.adventureEvents,history);
+ assert.throws(()=>move(swapped,a,b),/changed/);
+ const moved=move(swapped,party(swapped,1),party(swapped,5));
+ assert.equal(moved.party[1].instanceId,'');
+ assert.equal(moved.party[5].instanceId,a.id);
+ assert.deepEqual(moved.pc,s.pc);
+ assertUnique(moved);
+});

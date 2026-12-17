@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Trainer motion and placement
+
+KD-MOT-01 adds directional tray travel, scan and pickup states. Rails remains a private 3D source. Hardware, real game and creator acceptance remain outstanding.
+
 ## 2026-12-17 UTC · Private visual box
 
 KD-MOT-01 partial. Private rendered plates supported. Full tray animation, real game and hardware acceptance remain open.

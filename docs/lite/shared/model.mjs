@@ -202,7 +202,12 @@ function putInBox(s,id,box,cell){if(!validBox(box))throw Error('Choose a valid P
 // Endpoints carry the observed identity; a stale or external gesture cannot target another individual.
 export function transferTrainerPokemon(s,{source,target}={}){
  const next=cleanState(s);function endpoint(e){if(!e||typeof e.id!=='string')throw Error('Invalid storage move.');let id;if(e.kind==='party'){if(!Number.isInteger(e.slot)||e.slot<0||e.slot>=6)throw Error('Choose a valid party slot.');id=occupiedPokemon(next.party[e.slot])?next.party[e.slot].instanceId:'';}else if(e.kind==='pc'){if(!validBox(e.box)||!validCell(e.cell))throw Error('Choose a valid PC cell.');id=pcBoxCells(next,e.box)[e.cell]||'';}else throw Error('Invalid storage endpoint.');if(id!==e.id)throw Error('Storage changed. Select the Pokémon and destination again.');return id;}
- const id=endpoint(source),other=endpoint(target);if(!id)throw Error('Source slot is empty.');if(source.kind==='party'&&target.kind==='party')throw Error('Use the PC or party controls to move party members.');if(id===other)return next;
+ const id=endpoint(source),other=endpoint(target);if(!id)throw Error('Source slot is empty.');if(id===other)return next;
+ if(source.kind==='party'&&target.kind==='party'){
+  const party=next.party.slice();
+  [party[source.slot],party[target.slot]]=[party[target.slot],party[source.slot]];
+  return commitAdventure(next,party,next.pc,[]);
+ }
  if(source.kind==='party')return transferPokemon(next,other?{slot:source.slot,pcId:other}:{slot:source.slot,box:target.box,cell:target.cell});
  if(target.kind==='party')return transferPokemon(next,{slot:target.slot,pcId:id});
  const events=[];if(source.box!==target.box){for(const [member,from,to] of [[id,source.box,target.box],[other,target.box,source.box]])if(member){const p=next.pc.find(p=>p.instanceId===member);events.push({...adventureEvent(p,'box-move'),fromBox:next.pcBoxes.names[from],toBox:next.pcBoxes.names[to]});}}

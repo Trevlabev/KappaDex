@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Trainer motion and placement
+
+Move party members by dragging or choosing pick up and a party destination. See the destination before committing. Large PC lists defer move choices. Play indicates stale and provisional KappaLink state. Hold Alt to move freely in Studio.
+
 ## 2026-12-17 UTC · Private visual box
 
 PC visual box now has directional keys, Home and End, party sprite previews, and a reversible private appearance setting.
