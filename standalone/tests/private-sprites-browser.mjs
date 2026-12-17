@@ -9,7 +9,7 @@ try{
  const page=await browser.newPage();page.setDefaultTimeout(10000);let attempts=0;
  await page.route('**/*',r=>{const u=r.request().url();if(u.startsWith(url+'/'))return r.continue();if(u.startsWith('https://raw.githubusercontent.com/PokeAPI/sprites/')){
   attempts++;if(attempts===1)return r.fulfill({status:404,headers:{'access-control-allow-origin':'*'}});
-  return r.fulfill({contentType:'image/png',headers:{'access-control-allow-origin':'*'},body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3SAAAAAASUVORK5CYII=','base64')});
+  return r.fulfill({contentType:'image/png',headers:{'access-control-allow-origin':'*'},body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNQb5z4HwAERQI5cRNBMgAAAABJRU5ErkJggg==','base64')});
  }return r.abort()});
  const result=await page.goto(url);assert.match(result.headers()['content-security-policy'],/img-src 'self' data:;/);
  await page.waitForFunction(()=>document.querySelector('#connection')?.textContent==='Local server connected');
