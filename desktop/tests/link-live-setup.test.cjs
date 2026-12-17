@@ -159,3 +159,17 @@ test('private game sprite read is scoped to the approved install and exact speci
  catch(e){if(['EACCES','EPERM'].includes(e.code))return;throw e;}
  assert.equal((await manager.sprite({...key,shiny:false})).status,'blocked');
 });
+test('lineage reads require managed adapter, bounded digest name and regular receipt',async t=>{
+ const {root,setup}=await fixture(t),digest='d'.repeat(64);
+ assert.equal(await setup.lineage(digest),null);
+ await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'installed');
+ const file=path.join(root,'KappaLink',digest+'.kdi');
+ await fs.writeFile(file,'receipt');
+ assert.equal(await setup.lineage(digest),'receipt');
+ assert.equal(await setup.lineage('../Game.rxdata'),null);
+ await fs.writeFile(file,Buffer.alloc(131073));
+ assert.equal(await setup.lineage(digest),null);
+ await fs.unlink(file);
+ try{await fs.symlink(path.join(root,'Game.rxdata'),file)}catch(e){if(e.code==='EPERM')return;throw e}
+ assert.equal(await setup.lineage(digest),null);
+});

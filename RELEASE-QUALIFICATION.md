@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
+
+KD-LINK-02 candidate from c3dcf9c. Requires existing hosted qualification before advancing main. No public installer designation. Real mod interaction and game acceptance outstanding.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
 
 Candidate only. Existing qualification reference and hosted checks required before main promotion. No change to production approval. Actual game coexistence, physical test and served deployment remain unverified.

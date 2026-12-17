@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
+
+Open: qualify in a disposable 14.0.27 game with the bundled Ruby digest library and filesystem, handle migration of pre-receipt held histories, verify fallback on disconnected storage, and qualify trades, badges and application-specific audio. Do not infer unobserved clone swaps.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
 
 Keep open for actual game launch, full reset/reload and trade checks, cloned identity continuity across serialization, broader encounter callbacks, full PC artwork comparison, missed receipt recovery across reconnect, process-specific audio and hardware acceptance.

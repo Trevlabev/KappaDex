@@ -11,7 +11,7 @@ const prepareEncoder=process.argv.includes('--prepare-encoder'),dev=process.argv
 const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
 let server,main,quitting=false,sessionDir,active=null,starting=false,exitCode=0,serverLog='',preparedEncoder=null,encoderPreparationError='',encoderTask=null,encoderPhase='idle',encoderPercent=0,lastRecording=null;
 let syntheticLinkFile=null,syntheticGameArt=null; // Only assigned inside the existing isolated self-test.
-const nativeLink=createNativeObservationBridge({origin,getEditor:()=>main?.webContents,chooseFile:async()=>{if(test&&syntheticLinkFile)return syntheticLinkFile;const selected=await dialog.showOpenDialog(main,{title:'Choose an active Rejuvenation save (read only)',defaultPath:fs.existsSync(path.join(os.homedir(),'Saved Games','Rejuv'))?path.join(os.homedir(),'Saved Games','Rejuv'):undefined,properties:['openFile'],filters:[{name:'Supported game save',extensions:['rxdata','dat','bin']}]});return selected.canceled||selected.filePaths.length!==1?null:selected.filePaths[0]}});
+const nativeLink=createNativeObservationBridge({origin,lineageForSave:digest=>liveManager().lineage(digest),getEditor:()=>main?.webContents,chooseFile:async()=>{if(test&&syntheticLinkFile)return syntheticLinkFile;const selected=await dialog.showOpenDialog(main,{title:'Choose an active Rejuvenation save (read only)',defaultPath:fs.existsSync(path.join(os.homedir(),'Saved Games','Rejuv'))?path.join(os.homedir(),'Saved Games','Rejuv'):undefined,properties:['openFile'],filters:[{name:'Supported game save',extensions:['rxdata','dat','bin']}]});return selected.canceled||selected.filePaths.length!==1?null:selected.filePaths[0]}});
 for(const method of ['select','preview','acknowledge','stop'])ipcMain.handle('link:'+method,(event,...args)=>nativeLink[method](event,...args));
 const testTrace=[];const trace=message=>{if(!test)return;testTrace.push(message);try{const marker=process.env.KAPPADEX_STUDIO_TEST_MARKER;if(marker)fs.appendFileSync(marker+'.trace',message+'\n')}catch{}};
 let testFailure='';
@@ -116,6 +116,13 @@ ipcMain.handle('link:game-sprite',async(event,key)=>{
  if(process.platform!=='win32'||dev||(test&&!syntheticGameArt))return {status:'unsupported'};
  const result=await (syntheticGameArt||liveManager()).sprite(key);
  try{requireEditor(event);return result}catch{return {status:'blocked'}}
+});
+ipcMain.handle('link:live-lineage',async(event,digest)=>{
+ requireEditor(event);
+ if(process.platform!=='win32'||dev||test)return null;
+ const labels=await liveManager().lineage(digest);
+ requireEditor(event);
+ return labels;
 });
 ipcMain.handle('link:live-read',event=>{
  requireEditor(event);return liveSetup?.read()??{status:'unconfigured'};

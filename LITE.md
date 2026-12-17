@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
+
+Chrome-compatible manual live folder access allows a subsequent save read to consult an exact matching KDI1 receipt while the folder remains authorized. Missing permissions or receipt preserve conservative matching. No persistent directory grant. Browser and managed Desktop readers share the same verified digest and HMAC decoder.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
 
 Both frontends use runtime worker decoding, session reservations and private motion in the open live panel. Browser file access still requires permission. Managed game-folder PNG lookup is native only. No deployment evidence for this candidate.

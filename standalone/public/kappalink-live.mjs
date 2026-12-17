@@ -42,7 +42,7 @@ function difference(a,b){
  for(const field of ['mapId','badges'])if(a[field]!==b[field])add(field+' changed');
  return events;
 }
-export function liveSession(){
+export function liveSession(receipts=new Map()){
  let release=null,last=null,ids=new Map(),cursor=0;
  // Bind only a unique runtime object and an uncontested Adventure link.
  // A callback remains private even when its individual cannot be resolved.
@@ -51,6 +51,7 @@ export function liveSession(){
   for(const p of rows(o))if(p.runtimeId)
    byRuntime.set(p.runtimeId,byRuntime.has(p.runtimeId)?null:links.get(p.identity)??null);
   const actions=[];
+  cursor=Math.max(cursor,receipts.get(frame.session)??0);
   for(const a of o.runtimeActions??[]){
    if(a.id<=cursor||a.time>frame.time+250)continue;
    cursor=a.id;
@@ -58,6 +59,8 @@ export function liveSession(){
    actions.push({...a,eventId:frame.session+':'+a.id,instanceId:byRuntime.get(a.individual)??null,
     provenance:'direct',confirmation:'observed',schema:1,gameVersion:o.version});
   }
+  receipts.set(frame.session,cursor);
+  if(receipts.size>8)receipts.delete(receipts.keys().next().value);
   return actions;
  }
  return {
@@ -180,6 +183,10 @@ export function mountLive(parent,context,trace,native=null){
    holding:['starting','intermission','ending'].includes(draft.scene),theme:draft.theme,
    layout:draft.layouts[draft.scene],settings:draft.decor.popups});
   for(const a of actions){
+   if(a.kind==='encounter'){
+    queue.push({id:a.eventId,kind:a.shiny?'shiny':'encountered',name:a.species,shiny:a.shiny===true,at:a.time});
+    continue;
+   }
    if(!a.instanceId)continue;
    const p=rows(o).find(p=>p.runtimeId===a.individual);
    if(!p||p.egg||p.species!==a.species)continue;
@@ -190,9 +197,11 @@ export function mountLive(parent,context,trace,native=null){
   }
  }
  parent.append(panel);
- let active=null,attempted=false;
+ const receipts=new Map();
+ let active=null,attempted=false,authorizedFolder=null;
  const pref=on=>{try{localStorage.setItem('kd-live-native-reconnect-v1',on?'yes':'no')}catch{}};
  function clear(message){
+  authorizedFolder=null;
   if(active)trace('runtime.connection',{result:'disconnected'});active?.abort();active=null;stop.disabled=true;connect.disabled=setup.disabled=reconnect.disabled=false;
   cancelMotion();view.replaceChildren();log.replaceChildren();status.textContent=message;
  }
@@ -230,8 +239,16 @@ export function mountLive(parent,context,trace,native=null){
   for(const event of changes.slice(-12))log.prepend(make('li',[event.name,event.kind].filter(Boolean).join(' · ')));
   const label={evolved:'Evolved into',hatched:'Hatched',caught:'Caught',snagged:'Snagged','battle-stored':'Stored after battle',obtained:'Obtained','storage-move':'Moved'};
   const place=([box,slot])=>box<0?'Party '+(slot+1):'Box '+(box+1)+' / '+(slot+1);
-  for(const action of actions)log.prepend(make('li',label[action.kind]+' '+action.species+' · '+(action.from&&action.from.some((v,i)=>v!==action.to[i])?place(action.from)+' → ':'')+place(action.to)+' · Game event'));
+  const sceneLabels={'battle-start':'Battle started','battle-end':'Battle ended',encounter:'Encountered','encounter-end':'Encounter ended',throw:'Ball thrown at',breakout:'Broke free','capture-success':'Successful throw',released:'Released'};
+  for(const action of actions){
+   if(!action.to){
+    const result=['Undecided','Win','Loss','Battle exited','Capture','Draw'][action.result];
+    log.prepend(make('li',[sceneLabels[action.kind],action.shiny?'★':'',action.species,result].filter(Boolean).join(' ')+' · Game event'));
+    continue;
+   }
+   log.prepend(make('li',label[action.kind]+' '+action.species+' · '+(action.from&&action.from.some((v,i)=>v!==action.to[i])?place(action.from)+' → ':'')+place(action.to)+' · Game event'));
 
+  }
   while(log.childElementCount>12)log.lastChild.remove();
   const message='Receiving · '+(result.held?result.held+' protected records excluded · ':'')+(result.limited?'Safe private preview · disputed slots unchanged':aligned?'Tracked fields match save':'Provisional · '+result.baselineChanges.length+' differences from save')+' · Last 12 differences';
   if(status.textContent!==message)status.textContent=message;
@@ -271,6 +288,7 @@ export function mountLive(parent,context,trace,native=null){
   try{dir=await showDirectoryPicker({mode:'read'})}catch{if(!controller.signal.aborted)clear('Folder selection cancelled.');return}
   if(controller.signal.aborted)return;
   if(dir.name!=='KappaLink')return clear('Choose the KappaLink folder only.');
+  authorizedFolder=dir;
   receive(controller,async()=>{
    const file=await (await dir.getFileHandle('live.kdl')).getFile();
    if(file.size>liveAdapter.maxBytes+129)throw Error('Oversized snapshot');
@@ -279,7 +297,7 @@ export function mountLive(parent,context,trace,native=null){
  };
  function receive(controller,read,nativeSource){
   const {signal}=controller;
-  trace('runtime.connection',{result:'connected'});const session=liveSession();
+  trace('runtime.connection',{result:'connected'});const session=liveSession(receipts);
   let last=null,expiry;
   signal.addEventListener('abort',()=>{clearTimeout(expiry);session.reset()},{once:true});
   const unavailable=()=>{if(!status.textContent.startsWith('No fresh'))trace('runtime.connection',{result:'waiting'});
@@ -319,6 +337,15 @@ export function mountLive(parent,context,trace,native=null){
  };
  const stopLive=()=>{attempted=false;clear('Save-only mode');};
  stopLive.resumeIfPaired=()=>{if(attempted||active||!native||!paired())return;attempted=true;try{if(localStorage.getItem('kd-live-native-reconnect-v1')==='yes')void startNative('resume',true)}catch{}};
+ stopLive.lineage=async digest=>{
+  if(!/^[0-9a-f]{64}$/.test(digest))return null;
+  const dir=authorizedFolder;
+  if(!dir)return native?.lineage?.(digest)??null;
+  const file=await (await dir.getFileHandle(digest+'.kdi')).getFile();
+  if(file.size>131072)return null;
+  const text=await file.text();
+  return authorizedFolder===dir?text:null;
+ };
  stopLive.setAvailable=on=>{panel.hidden=!on;if(!on)panel.open=false;};
  return stopLive;
 }

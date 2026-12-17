@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
+
+Node 24 and Ruby 3.3 locally. Runtime 354/354, native Link 59/59, Lite state 8/8. Separate Ruby processes verified exact twins, party to PC, species/form change, clean adapter removal and old snapshot replay. Native worker and pairing restoration checked. Isolated original saveNew, makeSaveHash and pbTryLoadFile used synthetic dependencies. Sixteen front sheet selections and crops matched extracted game methods before custom bitmap effects. Battle fixture used synthetic scene boundaries. No full game or hardware acceptance.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
 
 Local Node 24 and Ruby 3.3. Runtime 352/352, Desktop and helper units 89/89, Lite state 8/8, 95 synchronized files. Chromium isolated frontend test exercised a real worker and private evolution then hatch queue with synthetic art. Extracted game methods ran with stubbed dependencies. Private form 3 front sheet visually checked in normal and shiny columns independently. No full game, physical Windows or public ingest claim.

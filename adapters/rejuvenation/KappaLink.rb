@@ -35,6 +35,7 @@ module KappaLink14
       next nil if p.nil?
       row = copy(p,FIELDS)
       put(row,'kdRuntime',runtime_id(p))
+      put(row,'kdLineage',@labels[p]) if @labels.key?(p)
       # Ask the game's visual selectors. A modded accessor may be unavailable.
       begin
         put(row,'kdFemale',p.gender == :F) if p.respond_to?(:gender)
@@ -49,6 +50,8 @@ module KappaLink14
   def self.runtime_state
     unless @runtime_trainer.equal?($Trainer)
       @runtime_trainer = $Trainer
+      @labels = @pending && @pending.first.equal?($Trainer) ? @pending.last : {}.compare_by_identity
+      @pending=nil
       @objects = ObjectSpace::WeakMap.new
       @object_seq = @event_seq = @sent_action = 0
       @events = []
@@ -119,7 +122,170 @@ module KappaLink14
   rescue NameError,TypeError
     nil
   end
+  # KDI1 is a private, content-addressed receipt. It contains only coordinates
+  # and random labels for colliding objects. Never deserialize a sidecar.
+  def self.fingerprint(path)
+    begin; require 'digest/sha2'; rescue LoadError; return nil; end
+    return unless path.is_a?(String) && File.file?(path) && !File.symlink?(path)
+    return unless File.size(path).between?(1,67108864)
+    Digest::SHA256.file(path).hexdigest
+  end
+  def self.positions(trainer,storage)
+    out = {}.compare_by_identity
+    lists = [read(trainer,'party')] + read(storage,'boxes').map { |b| read(b,'pokemon') }
+    raise RangeError if lists.length > 101
+    lists.each_with_index do |list,i|
+      raise RangeError unless list.is_a?(Array) && list.length <= (i.zero? ? 6 : 30)
+      list.each_with_index do |p,j|
+        next unless p
+        raise ArgumentError if out.key?(p)
+        out[p] = "#{i}.#{j}"
+      end
+    end
+    out
+  end
+  def self.load_labels(hash,digest)
+    return unless digest && hash.is_a?(Hash) && read(hash[:system],'game_version')=='14.0.27'
+    file = File.join(SPOOL,digest+'.kdi')
+    return unless File.file?(file) && !File.symlink?(file) && File.size(file)<=131072
+    raw = File.binread(file,131073)
+    check,body = raw.split("\n",2)
+    return unless body && Digest::SHA256.hexdigest(body)==check
+    header,*lines = body.split("\n")
+    return unless header=="KDI1 #{digest}"
+    slots = positions(hash[:Trainer],hash[:PokemonStorage]).invert
+    labels = {}.compare_by_identity
+    lines.each do |line|
+      slot,id = line.split(':',2)
+      p = slots[slot]
+      return unless p && !labels.key?(p) && id&.match?(/\A[0-9a-f]{32}\z/)
+      labels[p] = id
+    end
+    return unless labels.values.uniq.size == labels.size
+    @pending = [hash[:Trainer],labels]
+  end
+  def self.save_labels(path)
+    return unless $Trainer && $PokemonStorage && read($game_system,'game_version')=='14.0.27'
+    runtime_state
+    slots = positions($Trainer,$PokemonStorage)
+    labels = {}.compare_by_identity
+    slots.keys.group_by { |p| [read(p,'personalID').to_s,read(p,'trainerID')] }.each_value do |group|
+      group.each do |p|
+        next unless group.size>1 || @labels.key?(p)
+        labels[p] = @labels[p] || Random.urandom(16).unpack1('H*')
+      end
+    end
+    return @labels=labels if labels.empty?
+    digest = fingerprint(path)
+    return unless digest
+    file = File.join(SPOOL,digest+'.kdi')
+    body = "KDI1 #{digest}\n"+labels.map { |p,id| "#{slots[p]}:#{id}\n" }.join
+    raw = Digest::SHA256.hexdigest(body)+"\n"+body
+    if File.exist?(file) || File.symlink?(file)
+      # Never overwrite conflicting evidence for byte-identical snapshots.
+      return @labels={}.compare_by_identity if File.symlink?(file) || !File.file?(file) || File.binread(file,131073)!=raw
+    else
+      tmp = file+'.'+Random.urandom(12).unpack1('H*')+'.tmp'
+      created=false
+      File.open(tmp,File::WRONLY|File::CREAT|File::EXCL|File::BINARY,0600) do |f|
+        created=true
+        f.write(raw)
+        f.flush
+        f.fsync
+      end
+      File.link(tmp,file)
+    end
+    @labels=labels
+  ensure
+    File.delete(tmp) rescue nil if tmp && created
+  end
+  # Scene receipts describe actions, never ownership. A successful throw
+  # and the later storage callback have different meanings.
+  def self.receipt(kind,p=nil,result=nil)
+    return unless $Trainer && $game_system && read($game_system,'game_version')=='14.0.27' && safe_spool?
+    runtime_state
+    name=p && read(p,'species').to_s
+    return if p && !name.match?(/\A[A-Za-z0-9_]{1,48}\z/)
+    form=p && read(p,'form')
+    form=nil unless form.is_a?(Integer) && form.between?(0,255)
+    shiny=p && p.respond_to?(:isShiny?) ? p.isShiny?.equal?(true) : nil
+    @event_seq+=1
+    @events << [@event_seq,(Time.now.to_f*1000).to_i,kind,name,p && runtime_id(p),nil,nil,form,shiny,result]
+    @events.shift while @events.size>32
+  rescue StandardError
+    nil
+  end
+  def self.scene_event(scene,method,args,target)
+    battle=read(scene,'battle')
+    case method
+    when :pbStartBattle
+      receipt('battle-start')
+      unless read(battle,'opponent')
+        read(battle,'party2').first.compact.first(2).each { |p| receipt('encounter',p) }
+      end
+    when :pbEndBattle
+      result=args.first
+      return unless result.is_a?(Integer) && result.between?(0,5)
+      receipt('battle-end',nil,result)
+      receipt('encounter-end',nil,result) unless read(battle,'opponent')
+    when :pbThrow
+      return unless target && args[1].is_a?(Integer) && args[1].between?(0,4)
+      success=args[2] ? args[3] : args[1]==4
+      receipt(success ? 'capture-success' : 'breakout',target)
+    when :pbRelease
+      receipt('released',target) if target && !place(target)
+    end
+  end
+  def self.lifecycle(owner,method)
+    previous=owner.instance_method(method)
+    return unless previous.owner.equal?(owner)
+    @wrapped ||= {}
+    return if @wrapped[[owner,method]]
+    visibility = owner.private_method_defined?(method) ? :private : (owner.protected_method_defined?(method) ? :protected : :public)
+    owner.define_method(method) do |*args, **kwargs, &block|
+      digest = (KappaLink14.fingerprint(args.first) if method==:pbTryLoadFile && KappaLink14.safe_spool?) rescue nil
+      trainer=$Trainer
+      target=nil
+      begin
+        if method==:pbThrow
+          battler=KappaLink14.read(@battle,'battlers')[args[4]]
+          target=KappaLink14.read(battler,'pokemon')
+          KappaLink14.receipt('throw',target) if target
+        elsif method==:pbRelease && !args[1] && @storage.equal?($PokemonStorage)
+          candidate=@storage[*args[0]]
+          target=candidate if candidate && KappaLink14.place(candidate)==args[0]
+        end
+      rescue StandardError
+        target=nil
+      end
+      result=previous.bind_call(self,*args,**kwargs,&block)
+      begin
+        if KappaLink14.safe_spool?
+          if method==:saveNew && result.equal?(true)
+            KappaLink14.save_labels(args.first)
+          elsif digest && digest==KappaLink14.fingerprint(args.first)
+            KappaLink14.load_labels(@currentsave,digest)
+          elsif trainer && trainer.equal?($Trainer) && method!=:pbTryLoadFile && method!=:saveNew
+            KappaLink14.scene_event(self,method,args,target)
+          end
+        end
+      rescue StandardError,LoadError
+        # Unsupported filesystem or missing digest library leaves native holds intact.
+      end
+      result
+    end
+    owner.send(visibility,method)
+    @wrapped[[owner,method]]=true
+  rescue NameError,TypeError
+    nil
+  end
   def self.install_actions
+    if defined?(PokeBattle_Scene)
+      [:pbStartBattle,:pbThrow,:pbEndBattle].each { |m| lifecycle(PokeBattle_Scene,m) }
+    end
+    lifecycle(PokemonStorageScreen,:pbRelease) if defined?(PokemonStorageScreen)
+    lifecycle(Object,:saveNew) if Object.private_method_defined?(:saveNew)
+    lifecycle(PokemonLoad,:pbTryLoadFile) if defined?(PokemonLoad)
     action_hook(Object,:pbCarryOutEvolution,'evolved') if Object.private_method_defined?(:pbCarryOutEvolution)
     action_hook(Object,:pbHatch,'hatched') if Object.private_method_defined?(:pbHatch)
     action_hook(PokeBattle_BattleCommon,:pbBattleStorePokemonCore,'battle-store') if defined?(PokeBattle_BattleCommon)

@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
+
+Based on c3dcf9c. Private save receipts now distinguish tracked clones across serialization. Live callbacks add battle and wild encounter boundaries, throws, results and confirmed in-place releases. No public effect grants or installer designation changes.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
 
 Candidate against 607ebb5. The live controller now requests runtime decoding. Direct evolution and hatching feed the private viewer. Clear save additions reuse active provisional IDs. Historical clones stay protected. No change to public consent or installer designation.

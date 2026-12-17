@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
+
+KDI1 receipts live beside live.kdl. For colliding objects, saveNew success records random 128-bit labels at coordinates bound to the SHA-256 of the serialized file. A SHA-256 checksum detects accidental corruption, not hostile modification. Keep this folder private and trusted. No code or game objects are deserialized from it. A matching load restores object associations before subsequent movement. Preserve receipts with backups. Removing the adapter leaves saves independently usable. Without compatible digest support, hard links, or accessible matching receipts, continuity may be unavailable. Exact historic clones cannot be retrospectively identified. Receipt files are immutable and accumulate for distinct saves containing tracked individuals. No automatic deletion. Battle events reflect scene callbacks. Game decision 3 is an exit, not proof of a particular escape action.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
 
 The 14.0.27 observer wraps already loaded pbCarryOutEvolution and pbHatch boundaries. It checks post-call state and placement. Runtime selectors supply female and shiny variants. Private actions retain the most recent 32 entries, filtered to 30 seconds for display. Use the managed upgrade with the game closed. No changes to Pokémon or saves.

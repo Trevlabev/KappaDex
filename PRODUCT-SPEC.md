@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
+
+Preserve tracked clone identity using private save-bound evidence. Positions locate objects only within the exact recorded serialization. Missing, inconsistent or unsupported evidence keeps native identity protections. Earlier held records require reconciliation before automatic adoption. No save mutation or private label in broadcast.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
 
 For a paired session, preserve the provisional instance on an unambiguous immediate-next-save automatic addition. Reserve no disputed identity. Direct callback receipts are private observations. Gameplay completion alone confers no graphic publication permission.

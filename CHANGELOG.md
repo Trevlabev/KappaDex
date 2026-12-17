@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Clone continuity and battle receipts
+
+Private clone labels survive supported save/reload cycles. The live panel shows encounter, throw and battle results and plays eligible private encounter motion. Successful throws are separate from ownership. Receipts suppress duplicate playback on reconnect within a mounted panel.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
 
 Fixed lost live callbacks and repeated partial-frame handling. Added evolution and hatch receipts, numeric hidden-ID matching, private party sprites, gender-specific front sheets and private event playback while the preview is open. Managed upgrade recognizes the prior bundled adapter.

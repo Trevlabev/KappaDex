@@ -3,8 +3,8 @@
 const fs=require('node:fs/promises'),path=require('node:path');
 const {constants}=require('node:fs'),{createHash,randomUUID}=require('node:crypto');
 const VERSION='14.0.27', MAX_FRAME=2*1024*1024+129;
-const SHA='2a49d7c4a79f8059ba6ef444999802e7bcc458ba88d73d019adcf9e96e6628e1';
-const PREVIOUS=new Set(['636181dbe21794d80898c3fa4b123542788b85ef5da16c63ae43172b68e964ea','26db80458524e1a7d71a68cf437bf3598de2ed8670017645752844ee7bc3af82','691704ce292ef8a60d849491012d4637d716b5b69fa16beb77e99882a55c4694']);
+const SHA='3df17a7edc8a453a41e6663d508db524b841d4e662f1fa5f3ee8647fe9c89b98';
+const PREVIOUS=new Set(['2a49d7c4a79f8059ba6ef444999802e7bcc458ba88d73d019adcf9e96e6628e1','636181dbe21794d80898c3fa4b123542788b85ef5da16c63ae43172b68e964ea','26db80458524e1a7d71a68cf437bf3598de2ed8670017645752844ee7bc3af82','691704ce292ef8a60d849491012d4637d716b5b69fa16beb77e99882a55c4694']);
 const opts={bigint:true},safe=constants.O_RDONLY|(constants.O_NOFOLLOW||0)|(constants.O_NONBLOCK||0);
 const sum=b=>createHash('sha256').update(b).digest('hex'),result=(status,stage)=>stage?{status,stage}:{status};
 function localPath(p){
@@ -61,7 +61,7 @@ function createLiveSetup({profile,adapter}){
  const readRegistry=async()=>{await selectRegistry();if(!await entry(registry))return null;const r=JSON.parse((await bytes(registry,8192)).toString('utf8'));if(r.version!==VERSION||r.sha!==SHA&&!PREVIOUS.has(r.sha))throw Error('unsupported record');return r};
  async function checked(root){
   const x=await inspected(root);await directory(x.mods);x.rootIdentity=await directory(x.root);x.spoolIdentity=await directory(x.spool);
-  if(sum(await bytes(x.dest,16384))!==SHA)throw Error('changed adapter');
+  if(sum(await bytes(x.dest,32768))!==SHA)throw Error('changed adapter');
   return x;
  }
  const resume=async()=>{
@@ -75,7 +75,7 @@ function createLiveSetup({profile,adapter}){
   try{
    // Windows source checkouts may translate line endings. Only normalize CRLF,
    // then independently pin and install the exact canonical source bytes.
-   const payload=Buffer.from((await bytes(adapter,16384)).toString('utf8').replace(/\r\n/g,'\n'));
+   const payload=Buffer.from((await bytes(adapter,32768)).toString('utf8').replace(/\r\n/g,'\n'));
    if(sum(payload)!==SHA)return result('unsupported','adapter-checksum');
    stage='game-layout';x=await inspected(root);stage='profile';const prior=await readRegistry();
    stage='prepare-install';
@@ -86,15 +86,15 @@ function createLiveSetup({profile,adapter}){
    await directory(x.mods);await directory(x.patch);await directory(x.root);
    if(await entry(x.dest)){
     if(!prior)return result('conflict');
-    const priorBytes=await bytes(x.dest,16384),oldSha=sum(priorBytes);
+    const priorBytes=await bytes(x.dest,32768),oldSha=sum(priorBytes);
     if(oldSha===SHA){try{active=await checked(x.root);return result('ready')}catch{return result('conflict')}}
     if(!PREVIOUS.has(oldSha))return result('conflict');
     // Explicitly authorized, byte-identified upgrade. A non-.rb backup is
     // retained so Rejuvenation cannot execute both versions.
     stage='back-up-adapter';backup=path.join(x.mods,'KappaLink-'+randomUUID()+'.bak');
-    if((await entry(x.dest))?.isSymbolicLink()||sum(await bytes(x.dest,16384))!==oldSha)return result('conflict');
+    if((await entry(x.dest))?.isSymbolicLink()||sum(await bytes(x.dest,32768))!==oldSha)return result('conflict');
     await fs.rename(x.dest,backup);
-    if(sum(await bytes(backup,16384))!==oldSha)throw Error('previous adapter changed');
+    if(sum(await bytes(backup,32768))!==oldSha)throw Error('previous adapter changed');
    }else if((prior||await entry(x.spool))&&!managedUpgrade)return result('conflict');
    if(!await entry(x.spool)){await fs.mkdir(x.spool,{mode:0o700});spoolDone=true;}
    await directory(x.spool);
@@ -105,8 +105,8 @@ function createLiveSetup({profile,adapter}){
    catch{throw Error('cannot remember setup')}
    stage='verify-install';active=await checked(x.root);return result('installed');
   }catch{
-   if(installDone&&x)try{await directory(x.mods);if(sum(await bytes(x.dest,16384))===SHA)await fs.unlink(x.dest)}catch{}
-   if(backup&&x)try{await directory(x.mods);if(!await entry(x.dest)&&PREVIOUS.has(sum(await bytes(backup,16384))))await fs.copyFile(backup,x.dest,constants.COPYFILE_EXCL)}catch{}
+   if(installDone&&x)try{await directory(x.mods);if(sum(await bytes(x.dest,32768))===SHA)await fs.unlink(x.dest)}catch{}
+   if(backup&&x)try{await directory(x.mods);if(!await entry(x.dest)&&PREVIOUS.has(sum(await bytes(backup,32768))))await fs.copyFile(backup,x.dest,constants.COPYFILE_EXCL)}catch{}
    if(spoolDone&&x)try{await directory(x.spool);await fs.rmdir(x.spool)}catch{}
    return result(installDone?'unavailable':'unsupported',stage);
   }finally{busy=false}
@@ -150,6 +150,16 @@ function createLiveSetup({profile,adapter}){
    return {status:'sprite',bytes:Uint8Array.from(data),crop:{x:key.shiny?width:0,y:0,width,height}};
   }catch{return result('blocked')}
  };
- return Object.freeze({install,resume,read,forget,sprite});
+ const lineage=async digest=>{
+  if(busy||typeof digest!=='string'||!/^[a-f0-9]{64}$/.test(digest))return null;
+  try{
+   const reg=await readRegistry();if(!reg)return null;
+   const x=await checked(reg.root);
+   const raw=await bytes(path.join(x.spool,digest+'.kdi'),131072);
+   if(!sameObject(x.spoolIdentity,await directory(x.spool)))return null;
+   return raw.toString('utf8');
+  }catch{return null}
+ };
+ return Object.freeze({install,resume,read,forget,sprite,lineage});
 }
 module.exports={createLiveSetup};

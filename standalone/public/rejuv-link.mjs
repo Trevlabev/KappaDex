@@ -76,6 +76,7 @@ function shiny(p){const flag=get(p,'@shinyflag');if(typeof flag==='boolean')retu
 function pokemon(p,slot,box=null,identify=null,runtime=false){
   if(!(p?.iv instanceof Map))throw Error('Unsupported Pokémon record');
   const g=k=>get(p,'@'+k);const egg=integer(g('eggsteps'));const placement={slot,box};const identity=identify?.(personal(g('personalID')),g('trainerID'))??null;if(identify)placement.identity=identity;const instance=runtime?integer(g('kdRuntime')):null;if(instance>0)placement.runtimeId=instance;
+  if(runtime&&typeof g('kdLineage')==='string')placement.lineage=g('kdLineage');
   if(runtime&&typeof g('kdFemale')==='boolean')placement.female=g('kdFemale');
   if(egg>0)return {...placement,egg:true,eggSteps:egg,species:'EGG'};
   const species=scalar(g('species'));if(typeof species!=='string'||!species)throw Error('Missing species');
@@ -96,14 +97,50 @@ function extractSnapshot(bytes,identify=null,runtime=false){
 }
 export function extractRejuvSnapshot(bytes){return extractSnapshot(bytes)}
 // Per-session HMAC identifiers; raw IDs never leave the decoder, and tokens are never persisted.
-export async function observeRejuvSave(bytes,key,{runtime=false}={}){
+async function lineageRows(bytes,text,rows){
+ const empty=new Map();
+ if(typeof text!=='string'||text.length>131072||!text.endsWith('\n'))return empty;
+ const sha=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
+ const body=text.slice(65);
+ if(text[64]!=='\n'||await sha(new TextEncoder().encode(body))!==text.slice(0,64))return empty;
+ const [header,...lines]=body.trimEnd().split('\n');
+ if(header!=='KDI1 '+await sha(bytes))return empty;
+ const slots=new Map(rows.map(p=>[(p.box===null?0:p.box+1)+'.'+p.slot,p]));
+ const labels=new Map();
+ for(const line of lines){
+  const [slot,id,...extra]=line.split(':'),p=slots.get(slot);
+  if(!p||extra.length||labels.has(p)||!id||!/^[a-f0-9]{32}$/.test(id))return empty;
+  labels.set(p,id);
+ }
+ return labels;
+}
+export async function observeRejuvSave(bytes,key,{runtime=false,lineage=null}={}){
   if(!(key instanceof Uint8Array)||key.length!==32)throw Error('Invalid session key');
   const identities=[];const identify=(a,b)=>{if(![a,b].every(v=>typeof v==='bigint'||Number.isSafeInteger(v)))return null;const i=identities.length;identities.push(`${bounded(a)}:${bounded(b)}`);return i};
   const observation=extractSnapshot(bytes,identify,runtime);
   const hmac=await crypto.subtle.importKey('raw',key,{name:'HMAC',hash:'SHA-256'},false,['sign']);
   const tokens=new Map();
   async function token(i,domain){if(i===null)return null;const v=domain+':'+identities[i];if(!tokens.has(v))tokens.set(v,Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',hmac,new TextEncoder().encode(v))),x=>x.toString(16).padStart(2,'0')).join(''));return tokens.get(v)}
-  for(const p of [...observation.party,...observation.storage])p.identity=await token(p.identity,'pokemon');
+  const rows=[...observation.party,...observation.storage];
+  const labels=observation.version!=='14.0.27'?new Map():runtime?
+   new Map(rows.filter(p=>p.lineage).map(p=>[p,p.lineage])):await lineageRows(bytes,lineage,rows);
+  const values=[...labels.values()];
+  if(values.some(v=>!/^[0-9a-f]{32}$/.test(v))||new Set(values).size!==values.length)labels.clear();
+  const groups=new Map();
+  for(const p of rows){
+   delete p.lineage;
+   if(p.identity===null)continue;
+   const id=identities[p.identity];
+   if(!groups.has(id))groups.set(id,[]);
+   groups.get(id).push(p);
+  }
+  for(const group of groups.values()){
+   const complete=group.every(p=>labels.has(p));
+   for(const p of group){
+    if(complete)identities[p.identity]+=':kdi1:'+labels.get(p);
+    p.identity=await token(p.identity,'pokemon');
+   }
+  }
   observation.trainerIdentity=await token(observation.trainerIdentity,'trainer');
   // Decode again is unnecessary for identity but keeps the original extraction contract separate.
   const root=decodeRejuvMarshal(bytes)[0],trainer=root.get('Trainer'),global=root.get('PokemonGlobal');
@@ -112,12 +149,25 @@ export async function observeRejuvSave(bytes,key,{runtime=false}={}){
    const allowed=new Set(['caught','snagged','battle-stored','obtained','storage-move','evolved','hatched']);
    const slot=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isSafeInteger)&&a[0]>=-1&&a[0]<50&&a[1]>=0&&a[1]<(a[0]===-1?6:30);
    if(Array.isArray(rows)&&rows.length<=32){
+    const scene=new Set(['battle-start','battle-end','encounter','encounter-end','throw','capture-success','breakout','released']);
     const events=[];let last=0;
     for(const row of rows){
-     if(!Array.isArray(row)||row.length!==7)continue;
+     if(!Array.isArray(row)||![7,10].includes(row.length))continue;
      const [id,rawTime,kind,species,individual,from,to]=row;
      const time=typeof rawTime==='bigint'&&rawTime>=0n&&rawTime<=BigInt(Number.MAX_SAFE_INTEGER)?Number(rawTime):rawTime;
-     if(!Number.isSafeInteger(id)||id<=last||!Number.isSafeInteger(time)||time<0||!allowed.has(kind)||typeof species!=='string'||!/^([A-Za-z0-9_]{1,48})$/.test(species)||!Number.isSafeInteger(individual)||individual<1||(from!==null&&!slot(from))||!slot(to))continue;
+     if(!Number.isSafeInteger(id)||id<=last||!Number.isSafeInteger(time)||time<0)continue;
+     if(row.length===10){
+      const [form,shiny,result]=row.slice(7);
+      if(!scene.has(kind)||from!==null||to!==null)continue;
+      const end=kind==='battle-end'||kind==='encounter-end';
+      if(end?(!Number.isInteger(result)||result<0||result>5):result!==null)continue;
+      if(end||kind==='battle-start'){
+       if([species,individual,form,shiny].some(x=>x!==null))continue;
+      }else if(typeof species!=='string'||!/^[A-Za-z0-9_]{1,48}$/.test(species)||!Number.isSafeInteger(individual)||individual<1||
+        (shiny!==null&&typeof shiny!=='boolean')||(form!==null&&(!Number.isInteger(form)||form<0||form>255)))continue;
+      last=id;events.push({id,time,kind,species,individual,from,to,form,shiny,result});continue;
+     }
+     if(!allowed.has(kind)||typeof species!=='string'||!/^([A-Za-z0-9_]{1,48})$/.test(species)||!Number.isSafeInteger(individual)||individual<1||(from!==null&&!slot(from))||!slot(to))continue;
      last=id;events.push({id,time,kind,species,individual,from,to});
     }
     observation.runtimeActions=events;
