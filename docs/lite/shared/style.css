@@ -1750,3 +1750,20 @@ body[data-workspace=live] #preview{box-shadow:0 0 0 2px #425568,inset 0 0 0 5px 
  #quick-party .kd-arrival .quick-art{animation:kd-seat .32s ease-out}
  @keyframes kd-seat{from{transform:translateY(-6px);opacity:.35}to{transform:none;opacity:1}}
 }
+
+/* Operator PC only. Artwork remains optional and local. */
+#kd-trainer-box .kd-trainer-hint details{margin:4px 0 0;background:transparent;border:0;padding:0}
+#kd-trainer-box .kd-trainer-hint summary{cursor:pointer;font-weight:700;padding:6px;color:#164637}
+#kd-trainer-box .kd-trainer-hint input{width:100%;min-width:0}
+#kd-trainer-box .kd-trainer-hint small{display:block;overflow-wrap:anywhere}
+#kd-trainer-party button .kd-pc-art{display:inline-block;width:32px;height:32px;vertical-align:middle;flex:none;pointer-events:none}
+body:not(.overlay):has(> #workspace-nav) #kd-trainer-box.kd-hardware #kd-trainer-box-title{background:var(--kd-meridian) 6px center/44px 44px no-repeat,linear-gradient(#163f38,#102b2b);padding:16px 48px;color:#f4f1e4;border:2px solid #b29c68;overflow-wrap:anywhere}
+@media(forced-colors:none){
+ body:not(.overlay):has(> #workspace-nav) #kd-trainer-box.kd-hardware #kd-trainer-cells .kd-trainer-cell{background:var(--kd-dock) center/100% 100% no-repeat,#153a37;border:1px solid #153a37;color:#173933;box-shadow:none}
+ #kd-trainer-box.kd-hardware .kd-trainer-cell .kd-trainer-name{max-width:82%;margin-bottom:6%;color:#142c24;background:#fffdf3e8;border-radius:3px}
+ body:not(.overlay):has(> #workspace-nav) #kd-trainer-box.kd-hardware #kd-trainer-cells button[aria-pressed=true]{outline:3px solid #ffdb72;outline-offset:-4px}
+ body:not(.overlay):has(> #workspace-nav) #kd-trainer-box #kd-trainer-cells button:focus-visible{outline:3px solid #3156cf;outline-offset:0;z-index:1}
+}
+@media(prefers-reduced-motion:no-preference){
+ #kd-trainer-box.kd-hardware #kd-trainer-cells button[aria-pressed=true] .kd-pc-art{animation:kd-seat .26s ease-out}
+}

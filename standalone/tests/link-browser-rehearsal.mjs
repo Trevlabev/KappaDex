@@ -86,6 +86,17 @@ export async function rehearseLink(browser,url,{lite=false}={}){
   const trainerBefore=await saved(),trainerPublic=await publicState(),stored=trainerBefore.draft.pc[0],storageBox=trainerBefore.draft.pcBoxes.placements[stored.instanceId],occupants=trainerBefore.draft.pc.filter(p=>trainerBefore.draft.pcBoxes.placements[p.instanceId]===storageBox);
   await page.locator('#kd-pc-box').selectOption(String(storageBox));await page.locator('#kd-trainer-box').waitFor({state:'visible'});
   assert.equal(await page.locator('#kd-trainer-cells > .kd-trainer-cell').count(),30);assert.equal(await page.locator('#kd-trainer-cells button').count(),30);assert.equal(await page.locator('#kd-trainer-cells button[data-trainer-cell]').count(),occupants.length);assert.equal(await page.locator('#kd-trainer-cells .kd-trainer-empty').count(),30-occupants.length);assert.equal(await page.locator('#kd-trainer-party button').count(),6);
+  const gridButtons=page.locator('#kd-trainer-cells button');
+  await gridButtons.first().focus();
+  for(const [key,position] of [['ArrowLeft',0],['ArrowRight',1],['ArrowDown',7],['ArrowUp',1],['End',29],['ArrowRight',29],['Home',0]]){
+   await page.keyboard.press(key);
+   assert.equal(await page.locator('#kd-trainer-cells button:focus').getAttribute('data-trainer-position'),String(position));
+  }
+  await page.locator('.kd-trainer-hint summary').click();
+  await page.locator('.kd-trainer-hint input').setInputFiles([{name:'Dock.webp',mimeType:'image/webp',buffer:Buffer.from('invalid')},{name:'Meridian.webp',mimeType:'image/webp',buffer:Buffer.from('invalid')}]);
+  await page.locator('.kd-trainer-hint [role=status]').filter({hasText:'unchanged'}).waitFor();
+  assert.equal(await page.locator('#kd-trainer-box.kd-hardware').count(),0);
+  await page.locator('.kd-trainer-hint summary').click();
   const trainerCell=page.locator('#kd-trainer-cells button').filter({hasText:stored.nickname||stored.name}).first();await trainerCell.focus();await page.keyboard.press('Enter');assert.equal(await trainerCell.getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#kd-pc-grid article:visible').count(),1);assert.equal(await page.locator('#kd-pc-grid article:visible [data-pc-id]').getAttribute('data-pc-id'),stored.instanceId);
   await page.locator('#kd-trainer-party [data-trainer-party="5"]').click();assert.equal(await page.locator('#kd-pc-slot').inputValue(),'5');await page.locator('#kd-trainer-party [data-trainer-party="0"]').click();assert.equal(await page.locator('#kd-pc-slot').inputValue(),'0');
   for(const [width,height] of [[390,844],[820,1180],[1366,768],[1920,1080]]){await page.setViewportSize({width,height});const geometry=await page.locator('#kd-trainer-cells').evaluate(e=>({cols:getComputedStyle(e).gridTemplateColumns.split(' ').length,scroll:e.scrollWidth,client:e.clientWidth,height:e.getBoundingClientRect().height,width:e.getBoundingClientRect().width}));assert.equal(geometry.cols,6,JSON.stringify(geometry));assert.ok(geometry.scroll<=geometry.client+1,JSON.stringify(geometry));assert.ok(geometry.width<=421&&geometry.height<=360,JSON.stringify(geometry));assert.ok(await page.locator('#kd-pc-grid article:visible [data-pc-id]').isVisible());}

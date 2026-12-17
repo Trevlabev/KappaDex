@@ -460,11 +460,21 @@ function initPC(){
  $('archive-metrics').after(section);
  const trainer=document.createElement('section');trainer.id='kd-trainer-box';trainer.hidden=true;trainer.setAttribute('aria-label','Visual storage box');
  const trainerTitle=document.createElement('h4');trainerTitle.id='kd-trainer-box-title';
- const trainerHint=document.createElement('p');trainerHint.className='kd-trainer-hint';trainerHint.textContent='Saved KappaDex positions. Drag a Pokémon or pick it up with the controls below. Party transfers follow your auto-publish setting.';
+ const trainerHint=document.createElement('div');trainerHint.className='kd-trainer-hint';trainerHint.textContent='Saved KappaDex positions. Drag a Pokémon or pick it up with the controls below. Party transfers follow your auto-publish setting.';
  const trainerParty=document.createElement('div');trainerParty.id='kd-trainer-party';trainerParty.setAttribute('role','group');trainerParty.setAttribute('aria-label','Party destination');
  const trainerCells=document.createElement('div');trainerCells.id='kd-trainer-cells';trainerCells.setAttribute('role','group');trainerCells.setAttribute('aria-label','30 storage cells');
  const trainerMoves=document.createElement('div');trainerMoves.id='kd-trainer-moves';
  trainerMoves.innerHTML='<button type="button" id="kd-trainer-pick-pc">Pick up selected</button><button type="button" id="kd-trainer-pick-party">Pick up party member</button><button type="button" id="kd-trainer-cancel" hidden>Cancel move</button><small id="kd-trainer-move-status" role="status"></small>';
+ trainerHint.append(' Use arrows to navigate, Enter to select and Escape to cancel a move.');
+ installTrainerPlates(trainer,trainerHint);
+ trainerCells.addEventListener('keydown',e=>{
+  const button=e.target.closest('[data-trainer-position]');
+  if(!button||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const i=Number(button.dataset.trainerPosition);
+  const next={ArrowLeft:i%6?i-1:i,ArrowRight:i%6===5?i:i+1,ArrowUp:i-6,ArrowDown:i+6,Home:0,End:PC_BOX_SIZE-1}[e.key];
+  if(!Number.isInteger(next))return;
+  e.preventDefault();trainerCells.children[next]?.focus();
+ });
  trainer.append(trainerTitle,trainerHint,trainerMoves,trainerParty,trainerCells);$('kd-pc-grid').before(trainer);
  const viewMode=document.createElement('button');viewMode.type='button';viewMode.id='kd-trainer-view';viewMode.textContent='Open visual box';$('kd-pc-results').before(viewMode);
  viewMode.onclick=()=>{const grid=$('kd-pc-grid');if(grid.querySelector('[data-pc-select]:checked')){toast('Complete or clear the bulk selection before changing views.');return}if($('kd-pc-search').value.trim()||$('kd-pc-filter').value!=='all'||$('kd-pc-sort').value!=='storage'){toast('Clear search, filters and sorting to view storage order.');return}if(selectedPCBox()===null){$('kd-pc-box').value='0';section.dataset.trainerList='false';pcFingerprint='';renderPC();return}section.dataset.trainerList=String(!trainer.hidden);renderTrainerPC(draft,selectedPCBox(),selectPCPokemon(draft,{box:selectedPCBox(),query:'',filter:'all',sort:'storage'}));};
@@ -540,7 +550,16 @@ function renderTrainerPC(state,box,visible){
  cancel.onclick=()=>{clearMove();(selected?pickPC:pickParty).focus()};trainer.onkeydown=e=>{if(e.key==='Escape'&&(picked||dragged)){e.preventDefault();e.stopPropagation();cancel.click()}};
  cells.replaceChildren();party.replaceChildren();
  for(const [i,p] of state.party.entries()){
-  const b=document.createElement('button'),target=partyEndpoint(i);b.type='button';b.dataset.trainerParty=String(i);b.setAttribute('aria-pressed',String($('kd-pc-slot').value===String(i)));b.textContent=(i+1)+' · '+privateSpeciesLabel(p);b.onclick=()=>{if(picked){complete(picked,target);return}const sel=$('kd-pc-slot');sel.value=String(i);sel.dispatchEvent(new Event('change',{bubbles:true}));};attachTarget(b,target);party.append(b);
+  const b=document.createElement('button'),target=partyEndpoint(i);b.type='button';b.dataset.trainerParty=String(i);b.setAttribute('aria-pressed',String($('kd-pc-slot').value===String(i)));b.textContent=(i+1)+' · '+privateSpeciesLabel(p);
+  if(p.instanceId){
+   const img=privateSpriteElement(linkArtworkMember(p));
+   if(img){
+    const art=document.createElement('span');art.className='kd-pc-art'+(p.artFrames===2?' strip':'');
+    art.setAttribute('aria-hidden','true');art.append(img);b.prepend(art);
+   }
+   b.title=[privateSpeciesLabel(p),p.level?'Lv. '+p.level:'',p.shiny?'Shiny':'',p.status].filter(Boolean).join(' · ');
+  }
+  b.onclick=()=>{if(picked){complete(picked,target);return}const sel=$('kd-pc-slot');sel.value=String(i);sel.dispatchEvent(new Event('change',{bubbles:true}));};attachTarget(b,target);party.append(b);
  }
  for(let i=0;i<PC_BOX_SIZE;i++){
   const target=pcEndpoint(i),p=byId.get(target.id),cell=document.createElement('button');cell.type='button';cell.className='kd-trainer-cell';cell.dataset.trainerPosition=String(i);
@@ -722,3 +741,48 @@ desk=mountDesk({applyWorkspaceDisplay,get:()=>draft,getActiveSlot:()=>activeSlot
 
 // Development checkout only: reload after supervisor restarts, preserving a recoverable draft.
 if(platform.desktop){let devInstance='';const checkDev=async()=>{try{const r=await platform.request('/api/dev-version');if(r.status===404)return false;if(!r.ok)return true;const d=await r.json();if(devInstance&&devInstance!==d.instance){if(!busy&&persist()){location.reload();return false}}else devInstance=d.instance;return true}catch{return true}};void (async()=>{if(!await checkDev())return;const timer=setInterval(async()=>{if(!await checkDev())clearInterval(timer)},2500);window.addEventListener('pagehide',()=>clearInterval(timer),{once:true})})()}
+
+// Private operator artwork. Only the reviewed WebP pair can reach CSS.
+// Keep these assets outside the project, export and broadcast renderers.
+function installTrainerPlates(box,host){
+ const key='kd-private-trainer-plates-v1';
+ const hashes=['4d75ac9527c6ba40219687400e7fbc11ec24040ca99ca288a1947da5dcfb20ae','2ed5a185458595b90770eaf2400d7cb9d4506d77bc2c1135065976f572637e8f'];
+ const details=document.createElement('details');
+ details.innerHTML='<summary>Box appearance</summary><label>Private Dock and Meridian · select both original WebP files<input type="file" multiple accept="image/webp"></label><button type="button">Restore standard box</button><small role="status"></small>';
+ host.append(details);
+ const input=details.querySelector('input'),status=details.querySelector('small');
+ let revision=0;
+ async function apply(files,save){
+  const token=++revision;
+  try{
+   if(files.length!==2)throw Error();
+   const pair=[];
+   for(const file of files){
+    if(!file.size||file.size>65536)throw Error();
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+    const i=hashes.indexOf(hash);
+    if(i<0||pair[i])throw Error();
+    pair[i]=btoa(Array.from(bytes,x=>String.fromCharCode(x)).join(''));
+   }
+   if(token!==revision)return;
+   ['dock','meridian'].forEach((name,i)=>box.style.setProperty('--kd-'+name,'url("data:image/webp;base64,'+pair[i]+'")'));
+   box.classList.add('kd-hardware');
+   status.textContent='Dock and Meridian active · private to this device';
+   if(save)try{localStorage.setItem(key,JSON.stringify(pair))}catch{status.textContent='Active for this session only. Storage unavailable.'}
+  }catch{if(token===revision)status.textContent='Select the original Dock.webp and Meridian.webp together. Appearance unchanged.'}
+ }
+ input.onchange=()=>{const files=Array.from(input.files);input.value='';if(files.length)void apply(files,true)};
+ details.querySelector('button').onclick=()=>{
+  revision++;box.classList.remove('kd-hardware');
+  for(const k of ['--kd-dock','--kd-meridian'])box.style.removeProperty(k);
+  try{localStorage.removeItem(key);status.textContent='Standard box restored.'}catch{status.textContent='Standard box for this session only.'}
+ };
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw&&raw.length<180000){
+   const pair=JSON.parse(raw);
+   if(Array.isArray(pair)&&pair.length===2)void apply(pair.map(s=>new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))])),false);
+  }
+ }catch{status.textContent='Private artwork unavailable. Using standard box.'}
+}

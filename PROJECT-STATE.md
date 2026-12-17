@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Private visual box
+
+Trainer box supports local Dock and Meridian plates, party destination artwork and keyboard navigation. Project, receiver and transfer boundaries unchanged.
+
 ## 2026-12-17 UTC · Play controls and Studio media
 
 Play retains the existing workspace. Capture, Scenes, Effects and Media share the existing tool selector. Game status stays visible, with diagnostics under Details. Studio shows drag geometry privately. Paired idle clips use local checksum storage. No new public assets.

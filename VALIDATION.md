@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Private visual box
+
+Local Node 347 passed, seven Ruby skips. Desktop and Lite exercised navigation, invalid media rejection, transfer and undo. Isolated Desktop trial verified the private WebP pair, rendered header and cells, reduced motion and reset. Final CSS contrast correction requires hosted regression.
+
 ## 2026-12-17 UTC · Play controls and Studio media
 
 Baseline d07703e. Desktop and Lite browser suites, private sprite tests and new-adventure diagnostics passed locally after correcting an Inputs menu obstruction. Node reported 347 passed, 7 skipped for absent Ruby. Sync reported zero drift across 95 files. Isolated Desktop trial verified drag readout, incomplete selection, two stored loops and unchanged publication. No game, hardware or creator acceptance.

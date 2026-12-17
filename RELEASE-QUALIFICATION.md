@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Private visual box
+
+Candidate against 3343d42. Existing QA reference and hosted suites required before promotion. No redistribution or installer approval.
+
 ## 2026-12-17 UTC · Play controls and Studio media
 
 Candidate from d07703e. Require hosted qualification on the existing QA reference before main. Local browser suites passed. No installer designation, private media distribution or hardware acceptance.

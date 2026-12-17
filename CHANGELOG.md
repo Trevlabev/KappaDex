@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Private visual box
+
+PC visual box now has directional keys, Home and End, party sprite previews, and a reversible private appearance setting.
+
 ## 2026-12-17 UTC · Play controls and Studio media
 
 Reduced duplicated Play actions, moved save details and diagnostics into a disclosure, dismissed Inputs on game selection, expanded the selected party profile, and added roster transitions that respect reduced motion. Added paired local idle media and drag measurements.

@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Private visual box
+
+KD-MOT-01 partial. Private rendered plates supported. Full tray animation, real game and hardware acceptance remain open.
+
 ## 2026-12-17 UTC · Play controls and Studio media
 
 Continue KD-MOT-01 with the private Field Unit 02 and Relay loops after creator review. Remaining work includes Dock and Meridian placement, live game acceptance, and hardware performance. Keep public asset clearance separate.

@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Private visual box
+
+Shared private visual box controls use device storage. Images are verified on import and restore, never bundled. Canonical sync reported zero drift.
+
 ## 2026-12-17 UTC · Play controls and Studio media
 
 Generated Lite from the same Play, Studio, party and idle pair controllers. Four viewport pairs passed local browser parity. Custom media remains in browser storage. Hosted deployment requires separate verification.
