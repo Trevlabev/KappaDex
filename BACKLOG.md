@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Linked artwork and direct Program audio
+
+Confirm a real nickname with a matched source sprite, an unmatched custom form, and a short direct Windows Program local recording with explicit audio consent. Native FLV codec verification is local synthetic evidence only; do not equate it with actual Twitch ingest.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Saved additions and assumed catch graphics
 
 Rehearse a saved catch at full party plus PC displacement on a real disposable Windows copy, and verify overlay effects only when Live auto-publish is on, the baseline is clean and the catch animation is enabled. Unsaved Rejuvenation preview and complete private custom sprite coverage are separate operator checks.

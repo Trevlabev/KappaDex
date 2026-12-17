@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Linked artwork and direct Program audio
+
+Keep KappaLink artwork lookup bound to the private accepted source species/form, not a nickname or a friendly catalog label. Verify audible synthetic FLV through the native Program encoder. Per-window audio capture remains unqualified; no change to display-audio consent or automatic system loopback.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Saved additions and assumed catch graphics
 
 Sync On handles clearly identified newcomers from the next saved roster. Assumed catch labels are explicitly sourced to the save, not counted as confirmed gameplay. With Live auto-publish also enabled, an eligible saved catch may publish through the existing revision-protected graphics path from a clean draft. Existing ambiguous, stale, skipped and missing-source guards remain. An explicit unsaved-preview setup control points to the separate, experimental adapter.

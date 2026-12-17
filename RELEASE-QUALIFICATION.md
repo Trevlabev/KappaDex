@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Linked artwork and direct Program audio
+
+Consolidated candidate also checks artwork identity and audible local FLV. Previous qualification reference failed the Desktop private sprite browser smoke before promotion. Do not waive the gate or claim real Twitch acceptance.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Saved additions and assumed catch graphics
 
 Development candidate kd-clear-save-additions-20261217. Require exact shared sources, static/runtime/Lite and packaged Windows qualification. Private sync, graphics publishing, and experimental unsaved preview are separate; passing synthetic checks is not real-device acceptance.

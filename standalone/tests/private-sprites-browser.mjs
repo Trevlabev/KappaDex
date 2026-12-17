@@ -12,13 +12,14 @@ try{
   return r.fulfill({contentType:'image/png',headers:{'access-control-allow-origin':'*'},body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3SAAAAAASUVORK5CYII=','base64')});
  }return r.abort()});
  const result=await page.goto(url);assert.match(result.headers()['content-security-policy'],/img-src 'self' data:;/);
+ await page.waitForFunction(()=>document.querySelector('#connection')?.textContent==='Local server connected');
  await page.evaluate(async()=>{
-  window.fixture=await import('/private-sprite-preview.mjs');const p={name:'PIKACHU',nickname:'Should not leave device',formLabel:'Source form 0',shiny:false};
+  window.fixture=await import('/private-sprite-preview.mjs');const p={name:'Pikachu',instanceId:'fixture',nickname:'Should not leave device',formLabel:'Regular',shiny:false};const source={id:'fixture',name:'Pikachu',form:'Regular',sourceSpecies:'PIKACHU',sourceForm:0,egg:false};
   window.baseFixture=p;const target=document.createElement('div');target.id='test-preview';target.style.cssText='position:fixed;top:10px;left:10px;z-index:1000;width:80px;height:80px';document.body.append(target);
   if(document.querySelector('#kd-link-base-previews').checked)throw Error('Remote preview was not opt-in');
   if(window.fixture.privateBaseVariant({...p,formLabel:'Source form 3'}))throw Error('Incorrect unknown form');
   window.fixture.setPrivateBasePreviews(true);
-  const img=window.fixture.privateSpriteElement(p);img.style.cssText='width:64px;height:64px';target.append(img);
+  const img=window.fixture.privateSpriteElement(window.fixture.privateArtworkIdentity(p,source));img.style.cssText='width:64px;height:64px';target.append(img);
  });
  await page.waitForFunction(()=>{const i=document.querySelector('#test-preview img');return i.alt==='Base species preview, not exact game artwork'&&i.src.startsWith('data:image/png')&&i.complete&&i.naturalWidth>0;});
  assert.equal(attempts,2);

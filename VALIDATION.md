@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Linked artwork and direct Program audio
+
+Run nickname/source-form fixture and the browser CORS/decode smoke after desktop initialization. Installed Windows workflow must decode an audible synthetic local FLV from the native Twitch encoder path. No external broadcast is started by qualification.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Saved additions and assumed catch graphics
 
 Synthetic coverage for adjacent saved addition through a full party, 12 held collision rows, guarded native persistence before source ACK, duplicate and stale rejection, semantic separation of assumed catches/eggs and received overlay packets. Advanced real-game live telemetry and custom artwork coverage remain unverified. Browser and installed Windows release qualification are separate gates.

@@ -11,6 +11,14 @@ export function setPrivateBasePreviews(on){const next=on===true;if(next===enable
 export function configureLocalSprites(resolve){local=resolve;resetPrivateSprites()}
 export function resetPrivateSprites(){generation++;cached.clear();for(const task of tasks.values())task.controller.abort();queue.splice(0).forEach(t=>t.resolve(''));tasks.clear();}
 export function privateSpeciesLabel(p){const name=p?.name||'';return name&&p.nickname&&p.nickname.toLowerCase()!==name.toLowerCase()?p.nickname+' ('+name+')':name||p?.nickname||'Empty';}
+// Source species/form come only from the matching private save observation.
+// A nickname is presentation, not a lookup key.
+export function privateArtworkIdentity(member,evidence){
+ if(!member||member.image||!evidence||evidence.egg||evidence.unresolvedIdentity||member.instanceId!==evidence.id||member.name!==evidence.name||!/^([a-z0-9_-]{1,48})$/i.test(evidence.sourceSpecies||'')||!Number.isInteger(evidence.sourceForm)||evidence.sourceForm<0||evidence.sourceForm>255)return member;
+ const formLabel='Source form '+evidence.sourceForm;
+ if(member.formLabel!==evidence.form&&member.formLabel!==formLabel)return member;
+ return {...member,name:evidence.sourceSpecies,formLabel};
+}
 export function privateBaseVariant(p){
  if(!p||p.image||!p.name||p.name==='Egg'||!['Source form 0','Base','Normal'].includes(p.formLabel))return null;
  const s=index.get(key(p.name));return s?.variants.find(v=>p.shiny?v.preferredShiny:v.preferred)??null;
