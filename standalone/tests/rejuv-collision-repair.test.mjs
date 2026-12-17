@@ -130,6 +130,8 @@ test('runtime freezes paired collisions while showing a trusted unsaved level',a
  assert.equal(limited.limited,true);assert.equal(limited.roster.party[1].level,'13');
  assert.equal(limited.roster.pc[14].instanceId,draft.pc[14].instanceId);assert.equal(limited.roster.pc[14].level,'5');
  assert.equal(limited.changes.length,0);
+ assert.equal(live.accept({...frame,seq:4},o,c).limited,true);
+ assert.equal(live.accept({...frame,seq:5},saved,c).aligned,true);
  assert.equal(draft.party[1].level,'5');
 });
 

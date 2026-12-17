@@ -287,7 +287,7 @@ async function localLinkedArtwork(p,signal){
  }catch{/* A catalog outage must not hide approved game artwork. */}
  const m=/^Source form (0|[1-9]\d*)$/.exec(p.formLabel);
  if(!platform.nativeLive?.sprite||!m||signal?.aborted)return null;
- const r=await platform.nativeLive.sprite({species:p.name,form:Number(m[1]),shiny:p.shiny===true});
+ const r=await platform.nativeLive.sprite({species:p.name,form:Number(m[1]),shiny:p.shiny===true,...(p.female===true?{female:true}:{})});
  if(r?.status!=='sprite'||signal?.aborted||!(r.bytes instanceof Uint8Array)||r.bytes.length>1048576)return null;
  const {x,y,width,height}=r.crop;
  if(![x,y,width,height].every(Number.isSafeInteger)||x<0||y!==0||width<1||height<1||width>2048||height>2048)return null;

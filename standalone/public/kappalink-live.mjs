@@ -1,5 +1,5 @@
 // Read-only private projection. There is deliberately no draft writer or effect sink.
-import {partitionObservation,bootstrapObservedRoster,bindObservedRoster,rejuvRosterFingerprint,planWatchedRoster} from './rejuv-intelligence.mjs';
+import {reserveLiveIds,partitionObservation,bootstrapObservedRoster,bindObservedRoster,rejuvRosterFingerprint,planWatchedRoster} from './rejuv-intelligence.mjs';
 import {defaults,cleanState} from './model.mjs';
 export const liveAdapter=Object.freeze({protocol:'KDL1',adapter:'rejuv14',version:'14.0.27',
  capabilities:'roster,map,badges',transport:'local snapshot',maxBytes:2097152,ttl:6000});
@@ -43,9 +43,25 @@ function difference(a,b){
  return events;
 }
 export function liveSession(){
- let last=null,ids=new Map();
+ let release=null,last=null,ids=new Map(),cursor=0;
+ // Bind only a unique runtime object and an uncontested Adventure link.
+ // A callback remains private even when its individual cannot be resolved.
+ function consume(frame,o,links){
+  const byRuntime=new Map();
+  for(const p of rows(o))if(p.runtimeId)
+   byRuntime.set(p.runtimeId,byRuntime.has(p.runtimeId)?null:links.get(p.identity)??null);
+  const actions=[];
+  for(const a of o.runtimeActions??[]){
+   if(a.id<=cursor||a.time>frame.time+250)continue;
+   cursor=a.id;
+   if(frame.time-a.time>30000)continue;
+   actions.push({...a,eventId:frame.session+':'+a.id,instanceId:byRuntime.get(a.individual)??null,
+    provenance:'direct',confirmation:'observed',schema:1,gameVersion:o.version});
+  }
+  return actions;
+ }
  return {
-  reset(){last=null;ids.clear()},
+  reset(){release?.();release=null;last=null;ids.clear();cursor=0},
   accept(frame,o,{saved,binding,draft,catalog,now=Date.now()}){
    assert(Math.abs(now-frame.time)<=liveAdapter.ttl,'Expired heartbeat');
    assert(saved&&binding&&binding.source===o.trainerIdentity&&saved.trainerIdentity===binding.source,'Pair this trainer first');
@@ -59,7 +75,7 @@ export function liveSession(){
    if(last){
     assert(last.session===frame.session,'Game reloaded');
     assert(frame.seq>last.seq&&frame.time>=last.time,'Duplicate or delayed frame');
-    assert(o.saveCount>=last.o.saveCount,'Save counter reversed');
+    assert(o.saveCount>=last.saveCount,'Save counter reversed');
    }
    if(savedPartially||!compatible(after.held)){
     // A partial saved baseline or live collision drift may still have safe
@@ -68,8 +84,9 @@ export function liveSession(){
     const plan=planWatchedRoster(draft,{...o,saveCount:Math.max(o.saveCount,binding.saveCount+1)},catalog,binding);
     const roster=cleanState({...plan.next,adventureEvents:draft.adventureEvents});
     const missed=last?frame.seq-last.seq-1:0;
-    last={session:frame.session,seq:frame.seq,time:frame.time,o:null};ids.clear();
-    return {roster,held:Math.max(pairedHeld.size,plan.frozen??0),changes:[],missed,baselineChanges:[],aligned:false,limited:true};
+    release?.();release=null;
+    last={session:frame.session,seq:frame.seq,time:frame.time,saveCount:o.saveCount,o:null};ids.clear();
+    return {roster,actions:consume(frame,o,ids),held:Math.max(pairedHeld.size,plan.frozen??0),changes:[],missed,baselineChanges:[],aligned:false,limited:true};
    }
    assert(compatible(before.held),'Resolve identity collisions');
    const projected=after.observation,persisted=before.observation;
@@ -103,13 +120,14 @@ export function liveSession(){
    const current=trusted(projected);
    const changes=last?.o&&!missed&&frame.time-last.time<=liveAdapter.ttl?difference(last.o,current):[];
    const baselineChanges=difference(trusted(persisted),current);
-   last={session:frame.session,seq:frame.seq,time:frame.time,o:current};ids=nextIds;
-   return {roster,held:pairedHeld.size,changes,missed,baselineChanges,aligned:!baselineChanges.length&&saved.saveCount===o.saveCount};
+   last={session:frame.session,seq:frame.seq,time:frame.time,saveCount:o.saveCount,o:current};ids=nextIds;
+   release?.();release=reserveLiveIds(binding,ids,o.saveCount);
+   return {roster,actions:consume(frame,o,ids),held:pairedHeld.size,changes,missed,baselineChanges,aligned:!baselineChanges.length&&saved.saveCount===o.saveCount};
   }
  };
 }
 
-function decode(payload,key,signal){
+export function decodeLive(payload,key,signal){
  return new Promise((resolve,reject)=>{
   const worker=new Worker(new URL('./rejuv-worker.mjs',import.meta.url),{type:'module'});
   const stop=()=>{clearTimeout(timeout);worker.terminate();signal.removeEventListener('abort',cancel)};
@@ -118,8 +136,8 @@ function decode(payload,key,signal){
   signal.addEventListener('abort',cancel,{once:true});
   worker.onerror=cancel;
   worker.onmessage=({data})=>{stop();if(data.ok)resolve(data.value);else reject(Error('Adapter data rejected'))};
-  const bytes=payload.slice().buffer;
-  worker.postMessage({kind:'save',bytes,key},[bytes]);
+  const bytes=new Uint8Array(payload).buffer;
+  worker.postMessage({kind:'runtime',bytes,key},[bytes]);
  });
 }
 export function mountLive(parent,context,trace,native=null){
@@ -139,12 +157,44 @@ export function mountLive(parent,context,trace,native=null){
  const heading=make('summary','Live preview without saving');heading.id='kd-link-live-setup';
  panel.append(heading,
   make('p','Private preview for Rejuvenation 14.0.27. Pair a save first. Save in-game to update Adventure or overlay.'),controls,status,manual,view,log);
+ const motion=make('div',''),stage=make('div','');
+ motion.setAttribute('data-private-motion','');stage.setAttribute('data-private-motion-stage','');
+ motion.setAttribute('style','position:relative;overflow:hidden;pointer-events:none');
+ stage.setAttribute('style','width:100%;aspect-ratio:16/9');
+ motion.hidden=true;motion.append(stage);panel.append(motion);
+ let queue=null,epoch=0;
+ function cancelMotion(){epoch++;queue?.cancel();motion.hidden=true}
+ panel.addEventListener('toggle',()=>{if(!panel.open)cancelMotion()});
+ async function present(actions,o){
+  const token=epoch;
+  if(!panel.open||!actions.length)return;
+  const {createPopupQueue,showCatch}=await import('./effects.mjs');
+  if(token!==epoch||!panel.open||!motion.isConnected)return;
+  const draft=context().draft;
+  queue??=createPopupQueue(motion,{render(...args){
+   motion.hidden=false;
+   try{if(showCatch(...args))return true}catch{}
+   motion.hidden=true;return false;
+  },remove(){motion.querySelector('.kd-catch')?.remove();motion.hidden=true}});
+  queue.update({enabled:draft.decor.catchAlerts,scene:draft.scene,instance:'private-link',
+   holding:['starting','intermission','ending'].includes(draft.scene),theme:draft.theme,
+   layout:draft.layouts[draft.scene],settings:draft.decor.popups});
+  for(const a of actions){
+   if(!a.instanceId)continue;
+   const p=rows(o).find(p=>p.runtimeId===a.individual);
+   if(!p||p.egg||p.species!==a.species)continue;
+   const kind=a.kind==='storage-move'&&a.from?
+    (a.from[0]===-1&&a.to[0]>=0?'deposited':a.from[0]>=0&&a.to[0]===-1?'withdrawn':null):a.kind;
+   if(['caught','hatched','evolved','deposited','withdrawn'].includes(kind))
+    queue.push({id:a.eventId,kind,name:p.species,shiny:p.shiny,ball:p.ball,at:a.time});
+  }
+ }
  parent.append(panel);
  let active=null,attempted=false;
  const pref=on=>{try{localStorage.setItem('kd-live-native-reconnect-v1',on?'yes':'no')}catch{}};
  function clear(message){
   if(active)trace('runtime.connection',{result:'disconnected'});active?.abort();active=null;stop.disabled=true;connect.disabled=setup.disabled=reconnect.disabled=false;
-  view.replaceChildren();log.replaceChildren();status.textContent=message;
+  cancelMotion();view.replaceChildren();log.replaceChildren();status.textContent=message;
  }
  function show(result,o,actions=[]){
   const {changes,missed,aligned}=result;
@@ -165,11 +215,22 @@ export function mountLive(parent,context,trace,native=null){
   };
   pc.ontoggle=populate;populate();
   view.replaceChildren(summary,list,pc);
+  if(panel.open){
+   void import('./private-sprite-preview.mjs').then(({privateSpriteElement})=>{
+    if(!list.isConnected)return;
+    for(const [i,p] of slots){
+     if(p.egg||!Number.isInteger(p.form)||typeof p.shiny!=='boolean')continue;
+     const img=privateSpriteElement({name:p.species,formLabel:'Source form '+p.form,shiny:p.shiny,female:p.female});
+     if(img){img.width=48;img.height=48;img.style.objectFit='contain';list.children[i]?.prepend(img)}
+    }
+   }).catch(()=>{});
+   void present(actions,o).catch(cancelMotion);
+  }
   if(missed)log.replaceChildren(make('li','Skipped '+missed+' snapshots. Baseline refreshed.'));
   for(const event of changes.slice(-12))log.prepend(make('li',[event.name,event.kind].filter(Boolean).join(' · ')));
-  const label={caught:'Caught',snagged:'Snagged','battle-stored':'Stored after battle',obtained:'Obtained','storage-move':'Moved'};
+  const label={evolved:'Evolved into',hatched:'Hatched',caught:'Caught',snagged:'Snagged','battle-stored':'Stored after battle',obtained:'Obtained','storage-move':'Moved'};
   const place=([box,slot])=>box<0?'Party '+(slot+1):'Box '+(box+1)+' / '+(slot+1);
-  for(const action of actions)log.prepend(make('li',label[action.kind]+' '+action.species+' · '+(action.from?place(action.from)+' → ':'')+place(action.to)+' · Game event'));
+  for(const action of actions)log.prepend(make('li',label[action.kind]+' '+action.species+' · '+(action.from&&action.from.some((v,i)=>v!==action.to[i])?place(action.from)+' → ':'')+place(action.to)+' · Game event'));
 
   while(log.childElementCount>12)log.lastChild.remove();
   const message='Receiving · '+(result.held?result.held+' protected records excluded · ':'')+(result.limited?'Safe private preview · disputed slots unchanged':aligned?'Tracked fields match save':'Provisional · '+result.baselineChanges.length+' differences from save')+' · Last 12 differences';
@@ -219,10 +280,10 @@ export function mountLive(parent,context,trace,native=null){
  function receive(controller,read,nativeSource){
   const {signal}=controller;
   trace('runtime.connection',{result:'connected'});const session=liveSession();
-  let last=null,expiry,actionSession=null,actionCursor=0;
+  let last=null,expiry;
   signal.addEventListener('abort',()=>{clearTimeout(expiry);session.reset()},{once:true});
   const unavailable=()=>{if(!status.textContent.startsWith('No fresh'))trace('runtime.connection',{result:'waiting'});
-   view.replaceChildren();log.replaceChildren();
+   cancelMotion();view.replaceChildren();log.replaceChildren();
    status.textContent='No fresh snapshot. Return to the map or check adapter version and folder. Retrying…';
   };
   async function poll(){
@@ -235,7 +296,7 @@ export function mountLive(parent,context,trace,native=null){
      return;
     }
     const source=context();
-    const o=await decode(frame.payload,source.key,signal);
+    const o=await decodeLive(frame.payload,source.key,signal);
     if(signal.aborted)return;
     const current=context();
     if(source.binding!==current.binding||source.saved!==current.saved)return;
@@ -243,9 +304,7 @@ export function mountLive(parent,context,trace,native=null){
     last={session:frame.session,seq:frame.seq,saved:current.saved};
     clearTimeout(expiry);
     expiry=setTimeout(unavailable,Math.max(0,frame.time+liveAdapter.ttl-Date.now()));
-    if(actionSession!==frame.session){actionSession=frame.session;actionCursor=0;}
-   const actions=(o.runtimeActions||[]).filter(x=>x.id>actionCursor&&x.time<=frame.time+250&&frame.time-x.time<=30000);
-   if(o.runtimeActions?.length)actionCursor=Math.max(actionCursor,o.runtimeActions.at(-1).id);
+    const actions=result.actions;
    trace('runtime.heartbeat',{result:'ok',received:frame.seq,dropped:result.missed,stored:o.storage.length,party:o.party.length});show(result,o,actions);
    }catch(e){
     if(signal.aborted)return;

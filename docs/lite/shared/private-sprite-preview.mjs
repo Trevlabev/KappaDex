@@ -76,14 +76,14 @@ function drain(){
  }
 }
 function preview(p){
- const path=JSON.stringify([p.name,p.formLabel,p.shiny]);
+ const path=JSON.stringify([p.name,p.formLabel,p.shiny,p.female===true]);
  const remote=privateBaseVariant(p)?.path;
  const prior=cached.get(path);
  if(prior&&prior.until>Date.now())return Promise.resolve(prior.data);
  if(tasks.has(path))return tasks.get(path).promise;
  if(queue.length>=96){note('fallback','fallback','waiting');return Promise.resolve('')}
  let resolve;const promise=new Promise(r=>{resolve=r});
- const t={p:{name:p.name,formLabel:p.formLabel,shiny:p.shiny},remote,path,promise,resolve,generation,controller:new AbortController(),attempt:0};tasks.set(path,t);queue.push(t);drain();return promise;
+ const t={p:{name:p.name,formLabel:p.formLabel,shiny:p.shiny,female:p.female===true},remote,path,promise,resolve,generation,controller:new AbortController(),attempt:0};tasks.set(path,t);queue.push(t);drain();return promise;
 }
 export function privateSpriteElement(p){
  const image=p?.image||'';
@@ -103,7 +103,7 @@ export function privateSpriteElement(p){
   // already fired, so explicitly retry this still-mounted tile, at most twice.
   if(generation!==current){if(attempt<2)await load(attempt+1);return;}
   if(data){
-   img.alt=cached.get(JSON.stringify([p.name,p.formLabel,p.shiny]))?.local?'Private local artwork':'Base species preview, not exact game artwork';
+   img.alt=cached.get(JSON.stringify([p.name,p.formLabel,p.shiny,p.female===true]))?.local?'Private local artwork':'Base species preview, not exact game artwork';
    img.src=data;
   }else{
    img.alt=img.title=privateBaseVariant(p)?'No matching local sprite. Check the public preview option or reload artwork.':'No verified artwork for this species and form.';

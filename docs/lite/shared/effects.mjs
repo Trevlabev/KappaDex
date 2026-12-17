@@ -70,7 +70,7 @@ export function catchPlacement(layout,options={}){
 }
 export function positionCatch(container,layout){
  const popup=container?.querySelector(':scope > .kd-catch');if(!popup)return false;
- const rect=catchPlacement(layout,{size:Number(popup.dataset.size),anchor:popup.dataset.anchor}),stage=container.querySelector('#stage');
+ const rect=catchPlacement(layout,{size:Number(popup.dataset.size),anchor:popup.dataset.anchor}),stage=container.querySelector('#stage,[data-private-motion-stage]');
  if(!rect||!stage){popup.remove();return false}
  const a=stage.getBoundingClientRect(),b=container.getBoundingClientRect(),scale=a.width/1920;
  if(!(scale>0)){popup.remove();return false}
@@ -129,7 +129,7 @@ export function showCatch(container,event,theme,layout,settings){
  identity.append(copy);popup.append(icon,identity);container.append(popup);
  if(!positionCatch(container,layout))return false;
  playProductionClip(popup,icon,kind,cfg.duration,started);
- container.dispatchEvent(new CustomEvent('kd-motion-play',{bubbles:true,detail:{kind,duration:cfg.duration,started,popup,shiny:event.shiny===true}}));
+ if(!container.hasAttribute('data-private-motion'))container.dispatchEvent(new CustomEvent('kd-motion-play',{bubbles:true,detail:{kind,duration:cfg.duration,started,popup,shiny:event.shiny===true}}));
  setTimeout(()=>popup.remove(),cfg.duration);return true;
 }
 

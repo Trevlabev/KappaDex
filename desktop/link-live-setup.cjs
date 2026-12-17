@@ -3,8 +3,8 @@
 const fs=require('node:fs/promises'),path=require('node:path');
 const {constants}=require('node:fs'),{createHash,randomUUID}=require('node:crypto');
 const VERSION='14.0.27', MAX_FRAME=2*1024*1024+129;
-const SHA='636181dbe21794d80898c3fa4b123542788b85ef5da16c63ae43172b68e964ea';
-const PREVIOUS=new Set(['26db80458524e1a7d71a68cf437bf3598de2ed8670017645752844ee7bc3af82','691704ce292ef8a60d849491012d4637d716b5b69fa16beb77e99882a55c4694']);
+const SHA='2a49d7c4a79f8059ba6ef444999802e7bcc458ba88d73d019adcf9e96e6628e1';
+const PREVIOUS=new Set(['636181dbe21794d80898c3fa4b123542788b85ef5da16c63ae43172b68e964ea','26db80458524e1a7d71a68cf437bf3598de2ed8670017645752844ee7bc3af82','691704ce292ef8a60d849491012d4637d716b5b69fa16beb77e99882a55c4694']);
 const opts={bigint:true},safe=constants.O_RDONLY|(constants.O_NOFOLLOW||0)|(constants.O_NONBLOCK||0);
 const sum=b=>createHash('sha256').update(b).digest('hex'),result=(status,stage)=>stage?{status,stage}:{status};
 function localPath(p){
@@ -124,7 +124,7 @@ function createLiveSetup({profile,adapter}){
  // Front battlers from the v14 species/form layout. Read only from the
  // owner-selected managed installation, without loading any game code.
  const sprite=async key=>{
-  if(!key||typeof key.species!=='string'||!/^[a-zA-Z0-9_]{1,48}$/.test(key.species)||!Number.isInteger(key.form)||key.form<0||key.form>255||typeof key.shiny!=='boolean'||Object.keys(key).length!==3)return result('unsupported');
+  if(!key||typeof key.species!=='string'||!/^[a-zA-Z0-9_]{1,48}$/.test(key.species)||!Number.isInteger(key.form)||key.form<0||key.form>255||typeof key.shiny!=='boolean'||Object.keys(key).some(k=>!['species','form','shiny','female'].includes(k))||('female' in key&&typeof key.female!=='boolean'))return result('unsupported');
   if(busy)return result('waiting');
   try{
    const reg=await readRegistry();if(!reg)return result('unconfigured');
@@ -134,7 +134,9 @@ function createLiveSetup({profile,adapter}){
     if(!await entry(dir))return result('missing');
     await directory(dir);
    }
-   const folderId=await directory(species),file=path.join(species,key.form+'.png');
+   const folderId=await directory(species);
+   const variant=path.join(species,key.form+'f.png');
+   const file=key.female===true&&await entry(variant)?variant:path.join(species,key.form+'.png');
    if(!await entry(file))return result('missing');
    const data=await bytes(file,1048576);
    if(!sameObject(rootId,await directory(x.root))||!sameObject(folderId,await directory(species)))return result('blocked');

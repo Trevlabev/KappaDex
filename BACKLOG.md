@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
+
+Keep open for actual game launch, full reset/reload and trade checks, cloned identity continuity across serialization, broader encounter callbacks, full PC artwork comparison, missed receipt recovery across reconnect, process-specific audio and hardware acceptance.
+
 ## 2026-12-17 UTC · Windows playback and nonblocking private sync
 
 On a real Windows device, select a game window, choose Include Windows playback, play game audio while the microphone is muted, and decode a short local recording. Verify video stays window-only, Windows playback is audible, and Game/Mic indicators agree. Separately verify direct Twitch ingest with appropriate permission. Per-process-only capture is not delivered by system playback.

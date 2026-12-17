@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
+
+Both frontends use runtime worker decoding, session reservations and private motion in the open live panel. Browser file access still requires permission. Managed game-folder PNG lookup is native only. No deployment evidence for this candidate.
+
 ## 2026-12-17 UTC · Windows playback and nonblocking private sync
 
 The shared Link draft transaction can preserve an existing, exact queue without publishing it. The new Windows Playback chooser and Studio Program input preflight are native Windows controls; Lite still uses browser capture permissions.

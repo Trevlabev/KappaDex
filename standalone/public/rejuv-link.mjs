@@ -67,10 +67,16 @@ function bounded(v){
 const scalar=v=>typeof v==='string'?v.slice(0,256):typeof v==='boolean'?v:typeof v==='number'&&Number.isFinite(v)?v:typeof v==='bigint'?bounded(v).toString():null;
 const integer=v=>Number.isSafeInteger(v)?v:null;
 const numericArray=v=>Array.isArray(v)?v.slice(0,6).map(integer):null;
-function shiny(p){const flag=get(p,'@shinyflag');if(typeof flag==='boolean')return flag;const a=get(p,'@personalID'),b=get(p,'@trainerID');if(![a,b].every(v=>typeof v==='bigint'||Number.isSafeInteger(v)))return null;const x=BigInt.asUintN(32,BigInt(bounded(a))^BigInt(bounded(b)));return Number((x&65535n)^(x>>16n))<656;}
+// Rejuvenation stores hidden personal IDs as decimal strings. Its normal
+// accessor converts these back to integers. Never coerce arbitrary labels.
+function personal(v){
+ return typeof v==='string'&&/^(0|[1-9][0-9]{0,9})$/.test(v)&&Number(v)<=0xffffffff?Number(v):v;
+}
+function shiny(p){const flag=get(p,'@shinyflag');if(typeof flag==='boolean')return flag;const a=personal(get(p,'@personalID')),b=get(p,'@trainerID');if(![a,b].every(v=>typeof v==='bigint'||Number.isSafeInteger(v)))return null;const x=BigInt.asUintN(32,BigInt(bounded(a))^BigInt(bounded(b)));return Number((x&65535n)^(x>>16n))<656;}
 function pokemon(p,slot,box=null,identify=null,runtime=false){
   if(!(p?.iv instanceof Map))throw Error('Unsupported Pokémon record');
-  const g=k=>get(p,'@'+k);const egg=integer(g('eggsteps'));const placement={slot,box};const identity=identify?.(g('personalID'),g('trainerID'))??null;if(identify)placement.identity=identity;const instance=runtime?integer(g('kdRuntime')):null;if(instance>0)placement.runtimeId=instance;
+  const g=k=>get(p,'@'+k);const egg=integer(g('eggsteps'));const placement={slot,box};const identity=identify?.(personal(g('personalID')),g('trainerID'))??null;if(identify)placement.identity=identity;const instance=runtime?integer(g('kdRuntime')):null;if(instance>0)placement.runtimeId=instance;
+  if(runtime&&typeof g('kdFemale')==='boolean')placement.female=g('kdFemale');
   if(egg>0)return {...placement,egg:true,eggSteps:egg,species:'EGG'};
   const species=scalar(g('species'));if(typeof species!=='string'||!species)throw Error('Missing species');
   return {...placement,egg:false,species,form:scalar(g('form')),nickname:scalar(g('name')),level:integer(g('level')),shiny:shiny(p),ball:scalar(g('ballused')),nature:scalar(g('nature')),ability:scalar(g('ability')),item:scalar(g('item')),status:scalar(g('status')),hp:integer(g('hp')),totalHp:integer(g('totalhp')),iv:numericArray(g('iv')),ev:numericArray(g('ev')),stats:['totalhp','attack','defense','spatk','spdef','speed'].map(k=>integer(g(k))),moves:array(g('moves')).slice(0,4).map(m=>({id:scalar(get(m,'@move')),pp:integer(get(m,'@pp'))})),obtainMap:scalar(g('obtainMap')),obtainLevel:integer(g('obtainLevel'))};
@@ -103,7 +109,7 @@ export async function observeRejuvSave(bytes,key,{runtime=false}={}){
   const root=decodeRejuvMarshal(bytes)[0],trainer=root.get('Trainer'),global=root.get('PokemonGlobal');
   if(runtime){
    const rows=root.get('KappaLinkActions');
-   const allowed=new Set(['caught','snagged','battle-stored','obtained','storage-move']);
+   const allowed=new Set(['caught','snagged','battle-stored','obtained','storage-move','evolved','hatched']);
    const slot=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isSafeInteger)&&a[0]>=-1&&a[0]<50&&a[1]>=0&&a[1]<(a[0]===-1?6:30);
    if(Array.isArray(rows)&&rows.length<=32){
     const events=[];let last=0;

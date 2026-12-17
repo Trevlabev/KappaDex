@@ -141,6 +141,13 @@ test('private game sprite read is scoped to the approved install and exact speci
  assert.equal(art.status,'sprite');
  assert.deepEqual(art.crop,{x:192,y:0,width:192,height:192});
  assert.deepEqual(Buffer.from(art.bytes),png);
+ const female=Buffer.from(png);female.writeUInt32BE(512,16);
+ await fs.writeFile(path.join(folder,'2f.png'),female);
+ assert.equal((await manager.sprite({...key,female:true})).crop.x,256);
+ assert.equal((await manager.sprite({...key,female:false})).crop.x,192);
+ assert.equal((await manager.sprite({...key,female:'../'})).status,'unsupported');
+ await fs.unlink(path.join(folder,'2f.png'));
+ assert.equal((await manager.sprite({...key,female:true})).crop.x,192);
  assert.equal((await manager.sprite({...key,form:0})).status,'missing');
  assert.equal((await manager.sprite({...key,species:'../Ogerpon'})).status,'unsupported');
  assert.equal((await manager.sprite({...key,path:'Game.rxdata'})).status,'unsupported');

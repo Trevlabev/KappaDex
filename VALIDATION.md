@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
+
+Local Node 24 and Ruby 3.3. Runtime 352/352, Desktop and helper units 89/89, Lite state 8/8, 95 synchronized files. Chromium isolated frontend test exercised a real worker and private evolution then hatch queue with synthetic art. Extracted game methods ran with stubbed dependencies. Private form 3 front sheet visually checked in normal and shiny columns independently. No full game, physical Windows or public ingest claim.
+
 ## 2026-12-17 UTC · Windows playback and nonblocking private sync
 
 Native permission tests cover window and display, explicit system playback, safe default and cancellation; Program preflight distinguishes sources using existing input meters. Installed Windows checks require a synthetic HDMI signal and absent mic to be visible in their separate Program indicators. A runtime test advances a save with a queued graphic and verifies persist-before-ACK, unchanged effect and ordered IDs, no replay and no publish. Physical Windows loopback/Twitch ingest is outside the synthetic fixture.

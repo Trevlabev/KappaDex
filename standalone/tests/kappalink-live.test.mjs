@@ -115,3 +115,51 @@ test('native game action hooks report successful commits and distinguish collidi
  assert.equal(saved.runtimeActions,undefined);
  assert.equal(saved.party[0].runtimeId,undefined);
 });
+
+test('live worker keeps direct lifecycle actions, private identity and save isolation',async t=>{
+ const dir=fs.mkdtempSync(join(tmpdir(),'kd-cycle-'));
+ t.after(()=>fs.rmSync(dir,{force:true,recursive:true}));
+ const path=fileURLToPath(new URL('../../adapters/rejuvenation/lifecycle-fixture.rb',import.meta.url));
+ const p=spawnSync('ruby',['--disable-gems',path],{cwd:dir,timeout:5000});
+ if(p.error?.code==='ENOENT')return t.skip('Ruby unavailable');
+ assert.equal(p.status,0,String(p.stderr));
+ const bytes=fs.readFileSync(join(dir,'cycle.bin')),key=new Uint8Array(32);
+ const frame=unpackLive(bytes,Date.now());
+ const {decodeLive}=await import('../public/kappalink-live.mjs');
+ const old=[globalThis.Worker,globalThis.self];
+ try{
+  globalThis.self={};
+  await import('../public/rejuv-worker.mjs');
+  globalThis.Worker=class{
+   postMessage(data){self.postMessage=value=>this.onmessage({data:value});self.onmessage({data})}
+   terminate(){}
+  };
+  const o=await decodeLive(frame.payload,key,new AbortController().signal);
+  assert.deepEqual(o.runtimeActions.map(a=>a.kind),['evolved','hatched']);
+  assert.equal(o.runtimeActions[0].individual,o.party[0].runtimeId);
+  assert.match(o.party[0].identity,/^[a-f0-9]{64}$/);
+  const save=await observeRejuvSave(frame.payload,key);
+  assert.equal(save.party[0].identity,o.party[0].identity);
+  assert.equal(save.runtimeActions,undefined);
+  const c=context(save),s=liveSession();
+  const first=s.accept(frame,o,{...c,now:frame.time});
+  assert.equal(first.actions[0].instanceId,c.draft.party[0].instanceId);
+  assert.equal(s.accept({...frame,seq:frame.seq+1},o,{...c,now:frame.time}).actions.length,0);
+ }finally{[globalThis.Worker,globalThis.self]=old}
+});
+
+test('the next unambiguous save confirms the same provisional instance after PC transfer',async()=>{
+ const {planWatchedRoster}=await import('../public/rejuv-intelligence.mjs');
+ const saved=sample(),c=context(saved),s=liveSession();
+ const newcomer={...saved.party[0],identity:'d'.repeat(64),runtimeId:2,slot:1};
+ const live={...saved,party:[...saved.party,newcomer]};
+ const id=s.accept(frame,live,c).roster.party[1].instanceId;
+ const next={...saved,saveCount:2,storage:[{...newcomer,box:0,slot:4}]};
+ const confirm=()=>planWatchedRoster(c.draft,next,{},c.binding,null,{addClearNew:true});
+ const plan=confirm();
+ assert.equal(plan.next.pc[0].instanceId,id);
+ assert.equal(plan.assumedCatchIds.length,1);
+ assert.equal(plan.next.adventureEvents.length,1);
+ s.reset();
+ assert.notEqual(confirm().next.pc[0].instanceId,id);
+});

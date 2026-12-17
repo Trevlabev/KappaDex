@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
+
+The 14.0.27 observer wraps already loaded pbCarryOutEvolution and pbHatch boundaries. It checks post-call state and placement. Runtime selectors supply female and shiny variants. Private actions retain the most recent 32 entries, filtered to 30 seconds for display. Use the managed upgrade with the game closed. No changes to Pokémon or saves.
+
 # KappaLink runtime preview · KD-LINK-02/03
 
 ## Native artwork and private game actions

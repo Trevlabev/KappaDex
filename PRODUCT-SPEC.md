@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
+
+For a paired session, preserve the provisional instance on an unambiguous immediate-next-save automatic addition. Reserve no disputed identity. Direct callback receipts are private observations. Gameplay completion alone confers no graphic publication permission.
+
 ## 2026-12-17 UTC · KD-LINK-02 · Saved additions and assumed catch graphics
 
 Sync On is explicit per-watch consent for safely adding clearly identified newcomers from the next saved roster. A non-egg is marked caught (assumed from save), not as a confirmed acquisition or gameplay timestamp. Live auto-publish plus a clean, non-holding scene and enabled catch animation allow guarded graphics publication only, not streaming/recording control. Ambiguity stays in review; no unsaved preview is committed or broadcast.

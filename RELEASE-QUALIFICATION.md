@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
+
+Candidate only. Existing qualification reference and hosted checks required before main promotion. No change to production approval. Actual game coexistence, physical test and served deployment remain unverified.
+
 ## 2026-12-17 UTC · Linked artwork and direct Program audio
 
 Consolidated candidate also checks artwork identity and audible local FLV. Previous qualification reference failed the Desktop private sprite browser smoke before promotion. Do not waive the gate or claim real Twitch acceptance.

@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
+
+Fixed lost live callbacks and repeated partial-frame handling. Added evolution and hatch receipts, numeric hidden-ID matching, private party sprites, gender-specific front sheets and private event playback while the preview is open. Managed upgrade recognizes the prior bundled adapter.
+
 ## 2026-12-17 UTC · Windows playback and nonblocking private sync
 
 Separated Windows playback consent from picture selection, added per-input Program preflight, and let save sync preserve queued graphic IDs and payloads without publishing or dropping them.

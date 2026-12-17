@@ -35,6 +35,14 @@ module KappaLink14
       next nil if p.nil?
       row = copy(p,FIELDS)
       put(row,'kdRuntime',runtime_id(p))
+      # Ask the game's visual selectors. A modded accessor may be unavailable.
+      begin
+        put(row,'kdFemale',p.gender == :F) if p.respond_to?(:gender)
+        shiny = p.isShiny? if p.respond_to?(:isShiny?)
+        put(row,'shinyflag',shiny) if shiny.equal?(true) || shiny.equal?(false)
+      rescue StandardError
+        # Retain the original primitive fields.
+      end
       row
     end
   end
@@ -62,7 +70,7 @@ module KappaLink14
     nil
   end
   def self.record_action(kind,pokemon,from,to)
-    return if !to || from == to || !safe_spool? || !$game_system ||
+    return if !to || (from == to && !%w[evolved hatched].include?(kind)) || !safe_spool? || !$game_system ||
       read($game_system,'game_version').to_s != '14.0.27'
     species = read(pokemon,'species').to_s
     return unless species.match?(/\A[A-Za-z0-9_]{1,48}\z/)
@@ -84,13 +92,20 @@ module KappaLink14
       pokemon = (kind == 'storage-move' ? self[args[2],args[3]] : args.first) rescue nil
       trainer = $Trainer
       from = KappaLink14.place(pokemon) rescue nil
+      before = (KappaLink14.read(pokemon,'species') if kind == 'evolved') rescue nil
+      hatched = (KappaLink14.read(pokemon,'obtainMode') if kind == 'hatched') rescue nil
       result = previous.bind_call(self,*args,**kwargs,&block)
       begin
         if pokemon && trainer && trainer.equal?($Trainer)
           to = KappaLink14.place(pokemon)
           mode = KappaLink14.read(pokemon,'obtainMode')
           action = kind == 'battle-store' ? (mode == 3 ? 'caught' : mode == 5 ? 'snagged' : 'battle-stored') : kind
-          eligible = kind == 'storage-move' ? (!!result && !!from) : from.nil?
+          eligible = case kind
+          when 'storage-move' then result && from
+          when 'evolved' then from && before && before != KappaLink14.read(pokemon,'species')
+          when 'hatched' then from && hatched != 1 && mode == 1 && KappaLink14.read(pokemon,'timeEggHatched')
+          else from.nil?
+          end
           KappaLink14.record_action(action,pokemon,from,to) if eligible
         end
       rescue StandardError
@@ -105,6 +120,8 @@ module KappaLink14
     nil
   end
   def self.install_actions
+    action_hook(Object,:pbCarryOutEvolution,'evolved') if Object.private_method_defined?(:pbCarryOutEvolution)
+    action_hook(Object,:pbHatch,'hatched') if Object.private_method_defined?(:pbHatch)
     action_hook(PokeBattle_BattleCommon,:pbBattleStorePokemonCore,'battle-store') if defined?(PokeBattle_BattleCommon)
     action_hook(PokemonStorage,:pbMove,'storage-move') if defined?(PokemonStorage)
     action_hook(Object,:pbStorePokemon,'obtained') if Object.private_method_defined?(:pbStorePokemon)

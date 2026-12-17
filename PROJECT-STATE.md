@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KD-LINK-02 · Private lifecycle events
+
+Candidate against 607ebb5. The live controller now requests runtime decoding. Direct evolution and hatching feed the private viewer. Clear save additions reuse active provisional IDs. Historical clones stay protected. No change to public consent or installer designation.
+
 ## 2026-12-17 UTC · Windows playback and nonblocking private sync
 
 Windows Studio offers an explicit, session-only choice of video-only or whole-system Windows playback for the selected game window or display. Program shows separate game/Windows and microphone status. Sync can privately retain an exact queued graphic and continue updating against the same guarded draft revision.

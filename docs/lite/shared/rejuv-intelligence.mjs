@@ -105,7 +105,15 @@ export function catalogEvolutionCandidate(binding,o,p,catalog,attestedVersion){
 }
 export function bindObservedRoster(state,o){verifyLinkObservation(o);const {observation,held}=partitionObservation(o);o=observation;const links=new Map();for(const p of observedRows(o)){const member=p.box===null?state.party[p.slot]:null;if(p.box===null){if(!occupiedPokemon(member))throw Error('Missing imported party slot');links.set(p.identity,member.instanceId)}}
  const boxRows=o.storage; if(boxRows.length!==state.pc.length)throw Error('Imported PC no longer matches');boxRows.forEach((p,i)=>links.set(p.identity,state.pc[i].instanceId));if(links.size!==observedRows(o).length)throw Error('Duplicate source identity');return {links,source:o.trainerIdentity,saveCount:o.saveCount,expected:rejuvRosterFingerprint(state),held,...observationBaseline(o)};}
-export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),binding=null,{automatic=false,at=new Date().toISOString(),evolutionCatalogVersion=null}={}){
+// Session-only reservations are never serialized, published or used to
+// decide admission. Only the existing immediate-next-save gate can claim one.
+const reservations=new WeakMap();
+export function reserveLiveIds(binding,links,saveCount){
+ const entry={links,saveCount};
+ reservations.set(binding,entry);
+ return ()=>{if(reservations.get(binding)===entry)reservations.delete(binding)};
+}
+export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),binding=null,{reservation=null,automatic=false,at=new Date().toISOString(),evolutionCatalogVersion=null}={}){
  verifyLinkObservation(o);const {observation,held}=partitionObservation(o);o=observation;const s=cleanState(state);if(s.pendingCaptures.length)throw Error('Resolve pending captures before linking.');
  if(binding){const prior=binding.held??new Map();if(prior.size!==held.size||[...held].some(([k,id])=>!prior.has(k)||prior.get(k)!==id))throw Error('Unresolved identities changed position, appeared, or disappeared. Existing records were preserved; review the source before continuing.');if(binding.observationVersion&&binding.observationVersion!==o.version)throw Error('Source version changed; review before continuing.');if(binding.source!==o.trainerIdentity)throw Error('Different source; clear the link and pair manually.');if(o.saveCount<=binding.saveCount||o.saveCount<(binding.partialSave??0))throw Error('Save count has not advanced.');if(binding.expected!==rejuvRosterFingerprint(s))throw Error('Draft roster or history changed since last link; clear link and review pairing.');}
  else if(automatic)throw Error('Manual pairing required.');
@@ -130,7 +138,9 @@ export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),bin
   const candidate=old&&priorId&&!archived.has(old.instanceId)?catalogEvolutionCandidate(binding,o,p,catalog,evolutionCatalogVersion):null;
   const manual=old?.image&&old.artSource==='Local file';
   const sameArt=manual||old&&!p.egg&&!sourceLabelChanged&&old.name===fresh.name&&old.formLabel===fresh.formLabel&&old.shiny===fresh.shiny;
-  const member=cleanPokemon({...fresh,instanceId:old?.instanceId??fresh.instanceId,...(sameArt?{image:old.image,artSource:old.artSource,artFrames:old.artFrames}:{}),...(old&&!p.egg&&p.nickname==null?{nickname:old.nickname}:{}),...(old&&p.level==null&&!p.egg?{level:old.level}:{}),...(old&&!p.egg&&p.ball==null?{ball:old.ball,ballLabel:old.ballLabel}:{})});
+  const reserved=!old&&!isHeld&&reservation===reservations.get(binding)&&reservation?.saveCount<=o.saveCount?
+   reservation.links.get(p.identity):null;
+  const member=cleanPokemon({...fresh,instanceId:old?.instanceId??(reserved&&!byId.has(reserved)?reserved:fresh.instanceId),...(sameArt?{image:old.image,artSource:old.artSource,artFrames:old.artFrames}:{}),...(old&&!p.egg&&p.nickname==null?{nickname:old.nickname}:{}),...(old&&p.level==null&&!p.egg?{level:old.level}:{}),...(old&&!p.egg&&p.ball==null?{ball:old.ball,ballLabel:old.ballLabel}:{})});
   const previousPlace=old?(archived.has(old.instanceId)?'Archived record':s.party.some(x=>x.instanceId===old.instanceId)?'Party '+(s.party.findIndex(x=>x.instanceId===old.instanceId)+1):'Box '+(s.pcBoxes.placements[old.instanceId]+1)+' · slot '+(s.pcBoxes.cells[old.instanceId]+1)):null;
   links.set(p.identity,member.instanceId);
   if(!isHeld&&(!old||sourceLabelChanged||candidate||JSON.stringify(old)!==JSON.stringify(member)||where!==previousPlace))events.push({id:crypto.randomUUID(),kind:'link-observed',pokemonId:member.instanceId,name:member.name,shiny:member.shiny,ball:member.ball,at,level:member.level,hp:member.hp,status:member.status,previousName:old?.name||'',previousLevel:old?.level||'',observedPlacement:where,previousPlacement:previousPlace||'',...(candidate?{evolutionCandidate:candidate}:{})});
@@ -322,7 +332,7 @@ export function planWatchedRoster(state,o,catalog,binding,evolutionCatalogVersio
   const review=reviewNewObservations(state,o,binding);
   if(review.status==='ready-for-review'&&review.rows.length===added.length){
    const selected=new Map(review.rows.map(row=>[row.identity,'@new']));
-   const trial=reconcileObservedRoster(state,o,catalog,selected,binding);
+   const trial=reconcileObservedRoster(state,o,catalog,selected,binding,{reservation:reservations.get(binding)});
    const assumedIds=new Set(review.rows.filter(row=>!row.egg).map(row=>trial.binding.links.get(row.identity)));
    const captures=[];
    const next=cleanState({...trial.next,adventureEvents:trial.next.adventureEvents.map((e,i)=>{
