@@ -89,3 +89,23 @@ test('a Windows CRLF checkout still pins the same adapter and installs canonical
  await expectSetup(manager.install(root,{version:'14.0.27',consent:true}),'installed');
  assert.equal(await fs.readFile(path.join(root,'patch','Mods','KappaLink.rb'),'utf8'),original);
 });
+
+test('previously managed folder reconnects after owner removes the old mod; no existing file is replaced',async t=>{
+ const {root,profile,adapter,setup}=await fixture(t);
+ const mod=path.join(root,'patch','Mods','KappaLink.rb'),spool=path.join(root,'KappaLink');
+ await fs.mkdir(path.dirname(mod));await fs.mkdir(spool);
+ await fs.writeFile(mod,'pretend existing mod, must not be replaced');
+ await fs.writeFile(path.join(spool,'sentinel'),'existing spool');
+ await fs.writeFile(path.join(profile,'kappalink-live-setup-v1.json'),JSON.stringify({
+  version:'14.0.27',sha:'26db80458524e1a7d71a68cf437bf3598de2ed8670017645752844ee7bc3af82',root
+ }));
+ assert.equal((await setup.resume()).status,'conflict');
+ await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'conflict');
+ assert.equal(await fs.readFile(mod,'utf8'),'pretend existing mod, must not be replaced');
+ await fs.rename(mod,path.join(root,'previous-kappalink.txt'));
+ await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'installed');
+ assert.equal(await fs.readFile(mod,'utf8'),(await fs.readFile(adapter,'utf8')).replace(/\r\n/g,'\n'));
+ assert.equal(await fs.readFile(path.join(spool,'sentinel'),'utf8'),'existing spool');
+ assert.equal(await fs.readFile(path.join(root,'Game.rxdata'),'utf8'),'private save sentinel');
+ assert.equal((await createLiveSetup({profile,adapter}).resume()).status,'ready');
+});

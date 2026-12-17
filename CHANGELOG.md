@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KappaLink startup compatibility
+
+Fixed a Rejuvenation startup crash where KappaLink and Discord Rich Presence could recursively call Graphics.update. Guided setup can reuse a previously approved folder after the old mod is removed; it still never overwrites a mod.
+
 ## 2026-12-17 UTC · Guided KappaLink live setup
 
 Added Windows Studio Install KappaLink and connect in unsaved live preview setup. Installs one pinned adapter in a chosen private game copy and reconnects the preview after re-pairing. Does not auto-start Rejuvenation, publish unsaved changes or touch save files.

@@ -85,9 +85,16 @@ module KappaLink14
       File.delete(tmp) rescue nil
     end
   end
-  module Hook
-    def update(*args, &block)
-      result = super
+  def self.install_hook(graphics)
+    return if @hook_installed || !graphics.respond_to?(:update) || !safe_spool?
+    singleton = graphics.singleton_class
+    previous = graphics.method(:update)
+    # A prepend + super can call back into itself when a later observer aliases
+    # Graphics.update (as Discord Rich Presence does). Capture the current
+    # implementation instead. Leave unfamiliar prepend chains unmodified.
+    return unless previous.owner.equal?(singleton)
+    singleton.define_method(:update) do |*args, **kwargs, &block|
+      result = previous.call(*args, **kwargs, &block)
       begin
         KappaLink14.sample
       rescue StandardError
@@ -95,8 +102,7 @@ module KappaLink14
       end
       result
     end
+    @hook_installed = true
   end
 end
-if defined?(Graphics) && Graphics.respond_to?(:update) && KappaLink14.safe_spool?
-  Graphics.singleton_class.prepend(KappaLink14::Hook) unless Graphics.singleton_class.ancestors.include?(KappaLink14::Hook)
-end
+KappaLink14.install_hook(Graphics) if defined?(Graphics)

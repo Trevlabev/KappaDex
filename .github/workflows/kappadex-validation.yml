@@ -49,7 +49,9 @@ jobs:
           ffmpeg -version
       - name: Model and HTTP integration
         working-directory: standalone
-        run: npm test
+        run: |
+          ruby --disable-gems -v
+          npm test
 
   relay-https-acceptance:
     runs-on: ubuntu-24.04

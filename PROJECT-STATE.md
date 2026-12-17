@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KappaLink startup compatibility
+
+Windows startup hotfix for the KappaLink frame wrapper. A real Windows 14.0.27 error log showed recursion against Discord Rich Presence. The wrapper now calls the captured frame implementation. New Windows Studio builds recognize the existing managed folder after the owner has moved the previous mod out of Mods, without overwriting any installed mod or save. Real game acceptance is still open.
+
 ## 2026-12-17 UTC · Guided KappaLink live setup
 
 Draft Windows Studio convenience flow: native folder chooser and explicit approval, checksum-pinned bundled KappaLink mod only, no overwrite, and local automatic reconnect after supported pairing. The producer uses its installed location, not the launcher’s working folder. The old catch release and the new setup candidate have separate qualification.

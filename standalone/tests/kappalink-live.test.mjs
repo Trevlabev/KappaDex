@@ -67,6 +67,14 @@ test('real Ruby adapter output on synthetic game objects',async t=>{
  assert.equal(old.roster.party[0].instanceId,next.roster.party[1].instanceId);
  assert.equal(next.changes.length,4);
 });
+for(const order of ['before','after'])test(`Ruby Graphics alias observer loaded ${order} KappaLink preserves the frame`,t=>{
+ const dir=fs.mkdtempSync(join(tmpdir(),'kd-hook-'));
+ t.after(()=>fs.rmSync(dir,{force:true,recursive:true}));
+ const fixture=fileURLToPath(new URL('../../adapters/rejuvenation/hook-fixture.rb',import.meta.url));
+ const run=spawnSync('ruby',['--disable-gems',fixture,order],{cwd:dir,timeout:5000});
+ if(run.error?.code==='ENOENT')return t.skip('Ruby interpreter unavailable');
+ assert.equal(run.status,0,String(run.stderr).split('\n').slice(0,8).join('\n'));
+});
 test('persisted transfer confirms once and supersedes provisional state',()=>{
  const o=sample(),c=context(o),s=liveSession();
  const moved={...o,storage:[{...o.party[0],box:2,slot:4}],party:[]};

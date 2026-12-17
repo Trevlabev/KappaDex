@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KappaLink startup compatibility
+
+After replacing the old managed mod in a disposable game folder, launch Windows Rejuvenation 14.0.27 with Discord Rich Presence enabled. Load the copied save, check a fresh heartbeat and an unsaved change, then verify save-watch continuity. If anything fails, close the game and move only the KappaLink mod out of Mods.
+
 ## 2026-12-17 UTC · Guided KappaLink live setup
 
 Run packaged native setup and synthetic reconnect checks, then check a private Windows Rejuvenation 14.0.27 copy for real game mod loading, unchanged original saves, map heartbeat, two unsaved changes and stop/restart. Window-only audio remains separate.

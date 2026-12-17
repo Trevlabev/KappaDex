@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · KappaLink startup compatibility
+
+With Ruby 3.3.8, a synthetic alias/redefine fixture reproduced the alternating wrapper stack overflow. The fix passed both load orders, including frame results, observer failures, and upstream error propagation. Local runtime and desktop suite: 416 passed, zero skipped. Legacy-folder recovery preserves existing spool and save sentinels. This is not an actual Rejuvenation launch or Windows installer result.
+
 ## Windows folder aliases and bounded setup diagnostics
 
 Windows CI still could not open setup after the CRLF fix. Canonicalize explicitly selected physical roots and the internal profile once, allowing normal case and path aliases while still rejecting symlinked selected roots and enforcing strict descendant checks. The setup returns a bounded stage code without exposing paths, so failures can be diagnosed rather than guessed.

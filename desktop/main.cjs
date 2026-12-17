@@ -94,7 +94,7 @@ ipcMain.handle('link:live-install',async(event,version)=>{
  try{
   const chosen=await dialog.showOpenDialog(main,{title:'Select a private copy of the Rejuvenation 14.0.27 game folder',properties:['openDirectory']});
   if(chosen.canceled||chosen.filePaths.length!==1)return {status:'cancelled'};
-  const answer=await dialog.showMessageBox(main,{type:'question',title:'Install local KappaLink adapter?',message:'Install the bundled KappaLink adapter into this game folder?',detail:'Close Rejuvenation before continuing. This adds one mod and a private snapshot folder. No original scripts or saves will be replaced. Use a private test copy outside cloud-sync folders. Restart the game after installation.',buttons:['Cancel','Install KappaLink'],defaultId:0,cancelId:0,noLink:true});
+  const answer=await dialog.showMessageBox(main,{type:'question',title:'Install local KappaLink adapter?',message:'Install the bundled KappaLink adapter into this game folder?',detail:'Close Rejuvenation before continuing. This adds one mod and a private snapshot folder. If updating an existing KappaLink install, first move the old KappaLink.rb out of patch/Mods and leave the KappaLink folder in place. No original scripts or saves will be replaced. Use a private test copy outside cloud-sync folders. Restart the game after installation.',buttons:['Cancel','Install KappaLink'],defaultId:0,cancelId:0,noLink:true});
   if(answer.response!==1)return {status:'cancelled'};
   requireEditor(event);
   if(starting||active)return {status:'busy'};
