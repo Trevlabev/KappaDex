@@ -57,7 +57,10 @@ function createLiveSetup({profile,adapter}){
   if(consent!==true)return result('denied');if(version!==VERSION)return result('version');if(busy)return result('busy');busy=true;
   let x,installDone=false,spoolDone=false;
   try{
-   const payload=await bytes(adapter,16384);if(sum(payload)!==SHA)return result('unsupported');
+   // Windows source checkouts may translate line endings. Only normalize CRLF,
+   // then independently pin and install the exact canonical source bytes.
+   const payload=Buffer.from((await bytes(adapter,16384)).toString('utf8').replace(/\r\n/g,'\n'));
+   if(sum(payload)!==SHA)return result('unsupported');
    x=await inspected(root);const prior=await readRegistry();
    if(prior){if(canonical(prior.root,x.root)){active=await checked(x.root);return result('ready')}return result('conflict')}
    if(await entry(x.dest)||await entry(x.spool))return result('conflict');

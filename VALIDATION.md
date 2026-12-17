@@ -1,3 +1,7 @@
+## Windows adapter checksum portability
+
+The packaged Windows candidate rejected the adapter during native setup tests before it could inspect the target game. Reproduced the same rejection by materializing the pinned Ruby source with CRLF. Normalize only CRLF before checking the unchanged canonical SHA-256 and write canonical bytes. A test exercises both representations and altered bytes are still rejected.
+
 ## 2026-12-17 UTC · Sprite refresh regression
 
 A locally reproduced failure showed a mounted sprite stopped after a library refresh aborted a pending lookup. The renderer now retries the still-mounted image against the current catalog. Browser smoke still requires retry, valid CSP-respecting decode, and no assignment; failure includes artwork diagnostics. Both prior main Windows and Desktop browser sprite gates failed, so the installer is not ready until they pass for this combined candidate.

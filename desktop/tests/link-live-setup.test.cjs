@@ -18,7 +18,7 @@ test('setup is explicit, installs only the bundled adapter, and resumes without 
  assert.equal((await setup.install(root,{version:'14.0.24',consent:true})).status,'version');
  assert.equal((await setup.install(root,{version:'14.0.27',consent:true})).status,'installed');
  const mod=path.join(root,'patch','Mods','KappaLink.rb');
- assert.deepEqual(await fs.readFile(mod),await fs.readFile(adapter));
+ assert.deepEqual(await fs.readFile(mod),Buffer.from((await fs.readFile(adapter,'utf8')).replace(/\r\n/g,'\n')));
  assert.equal(await fs.readFile(path.join(root,'Game.rxdata'),'utf8'),'private save sentinel');
  assert.equal((await createLiveSetup({profile,adapter}).resume()).status,'ready');
  assert.equal((await setup.read()).status,'waiting');
@@ -27,7 +27,7 @@ test('setup is explicit, installs only the bundled adapter, and resumes without 
  assert.deepEqual(Buffer.from((await setup.read()).bytes),bytes);
  assert.equal((await setup.forget()).status,'forgotten');
  assert.equal((await createLiveSetup({profile,adapter}).resume()).status,'unconfigured');
- assert.deepEqual(await fs.readFile(mod),await fs.readFile(adapter));
+ assert.deepEqual(await fs.readFile(mod),Buffer.from((await fs.readFile(adapter,'utf8')).replace(/\r\n/g,'\n')));
 });
 test('existing mods and existing unowned telemetry are never overwritten',async t=>{
  const {root,setup}=await fixture(t);await fs.mkdir(path.join(root,'patch','Mods'));
@@ -77,4 +77,14 @@ test('installed Ruby producer streams into the chosen game folder even with a di
  assert.equal(update.roster.party[0].hp,0);
  assert.equal(draft.party[0].hp,40);
  assert.equal(await fs.readFile(path.join(root,'Game.rxdata'),'utf8'),'private save sentinel');
+});
+
+test('a Windows CRLF checkout still pins the same adapter and installs canonical LF',async t=>{
+ const {root,profile,adapter}=await fixture(t);
+ const original=(await fs.readFile(adapter,'utf8')).replace(/\r\n/g,'\n');
+ const checkout=path.join(profile,'windows-checkout.rb');
+ await fs.writeFile(checkout,original.replace(/\n/g,'\r\n'));
+ const manager=createLiveSetup({profile,adapter:checkout});
+ assert.equal((await manager.install(root,{version:'14.0.27',consent:true})).status,'installed');
+ assert.equal(await fs.readFile(path.join(root,'patch','Mods','KappaLink.rb'),'utf8'),original);
 });
