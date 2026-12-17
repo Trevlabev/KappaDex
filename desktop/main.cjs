@@ -240,15 +240,26 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
     await main.loadURL(origin+'/');
     await waitMain("document.querySelector('#connection')?.textContent==='Local server connected'&&document.body.dataset.draft==='dirty'&&document.querySelector('#quick-party')?.textContent.includes('SYNTHETIC')",'Native Link draft did not recover after reload');
     // Verify decoded, visible renderer images after ordinary import and reload.
+    // Use the shipped view controls and wait for the requested cell to mount;
+    // an off-screen, lazy-loaded image cannot be qualified by an existence check.
+    main.show();main.focus();
     const checkArt=async(selector,width)=>{
-     await mainEval(`document.querySelector('${selector}')?.scrollIntoView({block:'center'});true`);
-     await waitMain(`(()=>{const i=document.querySelector('${selector}');return i?.complete&&i.naturalWidth===${width}&&i.naturalHeight===${width}&&i.dataset.artReady==='true'&&i.checkVisibility({opacityProperty:true,visibilityProperty:true})&&i.getBoundingClientRect().width>0})()`,'Missing automatic local sprite '+width);
-     await mainEval(`document.querySelector('${selector}').decode().then(()=>true)`);
+     await waitMain(`!!document.querySelector(${JSON.stringify(selector)})`,'Missing sprite tile '+width);
+     try{
+      await waitMain(`(()=>{const i=document.querySelector(${JSON.stringify(selector)});if(!i)return false;const r=i.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight||r.left<0||r.right>innerWidth)i.scrollIntoView({block:'center',inline:'nearest'});return i.complete&&i.naturalWidth===${width}&&i.naturalHeight===${width}&&i.dataset.artReady==='true'&&i.checkVisibility({opacityProperty:true,visibilityProperty:true})&&i.getBoundingClientRect().width>0})()`,'Missing automatic local sprite '+width);
+     }catch(e){
+      const detail=await mainEval(`(()=>{const i=document.querySelector(${JSON.stringify(selector)}),b=document.querySelector('#kd-trainer-box');return {workspace:document.body.dataset.workspace,visualHidden:b?.hidden,box:document.querySelector('#kd-pc-box')?.value,alt:i?.alt,mime:i?.src?.slice(0,26),natural:i?.naturalWidth,width:i?.getBoundingClientRect().width,ready:i?.dataset.artReady,visible:i?.checkVisibility({opacityProperty:true,visibilityProperty:true})}})()`);
+      trace('Synthetic sprite diagnostic '+JSON.stringify(detail));throw e;
+     }
+     await mainEval(`document.querySelector(${JSON.stringify(selector)}).decode().then(()=>true)`);
     };
     await mainEval("document.querySelector('#workspace-nav [data-workspace=live]').click();true");
     await checkArt('#quick-party .quick-art img',17);
-    await mainEval("document.querySelector('#workspace-nav [data-workspace=archive]').click();const box=document.querySelector('#kd-pc-box');box.value='0';box.dispatchEvent(new Event('change'));true");
-    await checkArt('#kd-trainer-cells .kd-pc-art img',19);
+    await mainEval("document.querySelector('#workspace-nav [data-workspace=archive]').click();true");
+    await waitMain("document.body.dataset.workspace==='archive'&&document.querySelector('#kd-trainer-view')?.getBoundingClientRect().width>0",'Adventure PC controls unavailable');
+    await mainEval("(()=>{const box=document.querySelector('#kd-pc-box'),view=document.querySelector('#kd-trainer-view');if(box.value!=='0'){box.value='0';box.dispatchEvent(new Event('change',{bubbles:true}));}if(document.querySelector('#kd-trainer-box').hidden&&!view.disabled)view.click();return true})()");
+    await waitMain("!document.querySelector('#kd-trainer-box')?.hidden&&document.querySelector('#kd-trainer-cells [data-trainer-position=\"0\"]')?.getAttribute('aria-label')?.includes('SYNTHETIC_PC')",'Synthetic visual PC cell unavailable');
+    await checkArt('#kd-trainer-cells [data-trainer-position="0"] .kd-pc-art img',19);
     result.automaticSpritesVerified=true;trace('Automatic party and PC image decode and visibility verified');
     if(await mainEval("JSON.parse(localStorage.getItem('kappadex-draft-v1'))?.draft?.linkEvidence?.history?.length")!==2)throw Error('Native Link history was not retained');
     result.frontendBuild=await mainEval("import('/diagnostics.mjs').then(m=>m.FRONTEND_BUILD)");const packagedBuild=(await import(pathToFileURL(path.join(root,'standalone','public','diagnostics.mjs')).href)).FRONTEND_BUILD;if(!packagedBuild||result.frontendBuild!==packagedBuild)throw Error('Served frontend does not match packaged frontend');result.nativeLinkVerified=true;trace('Native Link private import, acknowledgement, unchanged read, publication isolation and reload verified');
