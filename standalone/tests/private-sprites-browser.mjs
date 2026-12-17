@@ -21,7 +21,8 @@ try{
   window.fixture.setPrivateBasePreviews(true);
   const img=window.fixture.privateSpriteElement(window.fixture.privateArtworkIdentity(p,source));img.style.cssText='width:64px;height:64px';target.append(img);
  });
- await page.waitForFunction(()=>{const i=document.querySelector('#test-preview img');return i.alt==='Base species preview, not exact game artwork'&&i.src.startsWith('data:image/png')&&i.complete&&i.naturalWidth>0;});
+ try{await page.waitForFunction(()=>{const i=document.querySelector('#test-preview img');return i?.alt==='Base species preview, not exact game artwork'&&i.src.startsWith('data:image/png')&&i.complete&&i.naturalWidth>0;});}
+ catch(e){const sprite=await page.locator('#test-preview img').evaluate(i=>({alt:i.alt,mime:i.src.slice(0,30),width:i.naturalWidth,ready:i.dataset.artReady||''}));throw Error('Private sprite did not render (fetch attempts='+attempts+'): '+JSON.stringify(sprite),{cause:e})}
  assert.equal(attempts,2);
  assert.equal(await page.evaluate(()=>!!window.baseFixture.image),false);
  console.log('PASS opt-in sprite preview retries allowed CORS fetch, decodes under existing CSP, and never assigns artwork or infers custom forms.');

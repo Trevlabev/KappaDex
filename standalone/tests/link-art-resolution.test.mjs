@@ -26,3 +26,24 @@ test('a nickname and friendly catalog form do not replace accepted source specie
  const existing={...member,image:'do not change'};
  assert.equal(privateArtworkIdentity(existing,evidence),existing);
 });
+
+test('mounted preview retries when a library refresh invalidates a pending sprite',async t=>{
+ const lib=await import('../public/private-sprite-preview.mjs?refresh-regression');
+ const restore={document:globalThis.document,IntersectionObserver:globalThis.IntersectionObserver,Image:globalThis.Image,FileReader:globalThis.FileReader};
+ t.after(()=>{Object.assign(globalThis,restore)});
+ let callback,release,calls=0;
+ globalThis.document={createElement:()=>({isConnected:true,src:'',alt:'',dataset:{},addEventListener(){}})};
+ globalThis.IntersectionObserver=class{constructor(cb){callback=cb}observe(){}disconnect(){}};
+ globalThis.Image=class{naturalWidth=1;naturalHeight=1;async decode(){}};
+ globalThis.FileReader=class{readAsDataURL(){this.result='data:image/png;base64,AA==';this.onload()}};
+ const sprite=new Blob(['fixture'],{type:'image/png'});
+ lib.configureLocalSprites(async()=>{calls++;if(calls===1)await new Promise(r=>{release=r});return sprite});
+ const img=lib.privateSpriteElement({name:'Pikachu',formLabel:'Source form 0'});
+ callback([{isIntersecting:true}]);
+ assert.equal(calls,1);
+ lib.resetPrivateSprites();release();
+ for(let i=0;i<15&&calls<2;i++)await new Promise(r=>setImmediate(r));
+ for(let i=0;i<6&&!img.src.startsWith('data:image/png');i++)await new Promise(r=>setImmediate(r));
+ assert.equal(calls,2);
+ assert.equal(img.src,'data:image/png;base64,AA==');
+});

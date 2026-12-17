@@ -1,3 +1,7 @@
+## 2026-12-17 UTC · Sprite refresh regression
+
+A locally reproduced failure showed a mounted sprite stopped after a library refresh aborted a pending lookup. The renderer now retries the still-mounted image against the current catalog. Browser smoke still requires retry, valid CSP-respecting decode, and no assignment; failure includes artwork diagnostics. Both prior main Windows and Desktop browser sprite gates failed, so the installer is not ready until they pass for this combined candidate.
+
 ## 2026-12-17 UTC · Guided KappaLink live setup
 
 Local native-folder tests reject existing mods and symlink snapshots, verify exact adapter bytes and preserve save sentinel. Real Ruby on a synthetic paired roster writes snapshots from the installed adapter with an unrelated current working directory; scoped reconnect decodes an unsaved change and leaves the draft unchanged. Physical game remains unverified.

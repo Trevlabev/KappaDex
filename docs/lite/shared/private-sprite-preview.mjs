@@ -90,11 +90,14 @@ export function privateSpriteElement(p){
  img.addEventListener('load',()=>{if(img.src!==fallback&&img.isConnected){img.dataset.artReady='true';note('render','rendered')}});
  img.src=image||fallback;
  if(image)return img;
- const current=generation;
- const load=async()=>{
-  if(!img.isConnected||generation!==current)return;
+ const load=async(attempt=0)=>{
+  if(!img.isConnected)return;
+  const current=generation;
   const data=await preview(p);
-  if(!img.isConnected||generation!==current)return;
+  if(!img.isConnected)return;
+  // A library refresh aborts old resolver work. The intersection observer has
+  // already fired, so explicitly retry this still-mounted tile, at most twice.
+  if(generation!==current){if(attempt<2)await load(attempt+1);return;}
   if(data){
    img.alt=cached.get(JSON.stringify([p.name,p.formLabel,p.shiny]))?.local?'Private local artwork':'Base species preview, not exact game artwork';
    img.src=data;
@@ -105,6 +108,6 @@ export function privateSpriteElement(p){
  if(typeof IntersectionObserver==='function'){
   const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting||!img.isConnected){observer.disconnect();if(entry.isIntersecting)void load()}},{rootMargin:'100px'});
   observer.observe(img);
- }else queueMicrotask(load);
+ }else queueMicrotask(()=>void load());
  return img;
 }
