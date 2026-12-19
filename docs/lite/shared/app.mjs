@@ -155,37 +155,54 @@ function applyRuntimeParty(frame){
  const hadRuntime=!!runtimeParty;
  runtimeParty=frame;
  if((frame||hadRuntime)&&document.body.dataset.workspace==='live'){desk?.quick();preview()}
-
- const now=Date.now(),scope=serverInstance+':'+rev;
- const paired=new Set([...draft.party,...draft.pc].map(p=>p.instanceId).filter(Boolean));
- const associated=frame&&live.party.some(p=>paired.has(p.instanceId));
- const active=associated&&!frame.limited&&frame.freshUntil>now&&online&&$('kd-live-mode')?.checked&&!linkWriteUncertain&&!platform.recoveryBlocked?.()&&!holdingScenes.includes(live.scene);
- if(!active){
-  if(programParty){runtimeSerial++;programParty=null;programSignature='';programScope='';sendRuntimeParty(null);preview()}
+ syncProgramParty();
+}
+let programRetryAt=0;
+function syncProgramParty(){
+ if(!platform.desktop)return;
+ const now=Date.now(),frame=runtimeParty,scope=serverInstance+':'+rev;
+ const eligible=online&&rev>0&&!linkWriteUncertain&&!platform.recoveryBlocked?.()&&!holdingScenes.includes(live.scene);
+ if(!eligible){
+  if(programSignature||programParty){runtimeSerial++;programParty=null;programSignature='';programScope='';sendRuntimeParty(null);preview()}
   return;
  }
+ const paired=new Set([...draft.party,...draft.pc].map(p=>p.instanceId).filter(Boolean));
+ const useLive=frame&&!frame.limited&&frame.freshUntil>now&&$('kd-live-mode')?.checked&&live.party.some(p=>paired.has(p.instanceId));
+ // A published party can use exact local art without granting permission
+ // to send an unsaved roster. Use its published identity/evidence only.
  const byId=new Map(live.party.filter(p=>p.instanceId).map(p=>[p.instanceId,p]));
- const party=frame.party.map(p=>{
-  const old=byId.get(p.instanceId);
-  const same=old&&old.name===p.name&&old.formLabel===p.formLabel&&old.shiny===p.shiny;
+ const party=useLive?frame.party.map(p=>{
+  const old=byId.get(p.instanceId),same=old&&old.name===p.name&&old.formLabel===p.formLabel&&old.shiny===p.shiny;
   return {...p,image:same?old.image:'',artFrames:same?old.artFrames:1,artSource:''};
+ }):live.party;
+ const artwork=party.map((p,i)=>{
+  if(p.image||!p.instanceId||!occupiedPokemon(p))return null;
+  const observed=useLive?frame.slots.find(s=>s.slot===i):null;
+  if(observed&&!observed.egg&&Number.isInteger(observed.form))return {...p,name:observed.species,formLabel:'Source form '+observed.form,shiny:observed.shiny===true,female:observed.female===true,presentation:'party'};
+  const evidence=linkMember(live,p.instanceId),art=privateArtworkIdentity(p,evidence);
+  return art!==p?{...art,presentation:'party'}:null;
  });
- const signature=JSON.stringify([party,frame.slots.map(s=>[s.slot,s.female===true])]);
+ const signature=JSON.stringify([!!useLive,party,artwork]);
  const updated=signature!==programSignature||scope!==programScope;
- if(updated){programSignature=signature;programScope=scope;programParty=party;preview()}
- if(updated||now-programSent>=2000){sendRuntimeParty(programParty);programSent=now;}
- if(!updated)return;
- // Distribute the roster immediately; artwork IO must not delay a swap.
+ if(updated){
+  programSignature=signature;programScope=scope;programRetryAt=0;
+  const next=useLive?party:null;
+  if(programParty||next){programParty=next;sendRuntimeParty(next);programSent=now;preview()}
+ }
+ if(!updated&&programParty&&now-programSent>=2000){sendRuntimeParty(programParty);programSent=now}
+ if(!artwork.some(Boolean)||(!updated&&now<programRetryAt))return;
+ programRetryAt=now+50000;
  const ticket=++runtimeSerial;
  void Promise.all(party.map(async(p,i)=>{
-  const observed=frame.slots.find(s=>s.slot===i);
-  const art=observed&&!observed.egg&&Number.isInteger(observed.form)?{...p,name:observed.species,formLabel:'Source form '+observed.form,shiny:observed.shiny===true,female:observed.female===true,presentation:'party'}:p;
-  const image=p.image||await localPartySprite(art);
-  return image===p.image?p:{...p,image};
+  const image=artwork[i]?await localPartySprite(artwork[i]):'';
+  return image?{...p,image,artFrames:1,artSource:''}:p;
  })).then(enriched=>{
-  if(ticket!==runtimeSerial||scope!==serverInstance+':'+rev||!programParty||!runtimeParty||runtimeParty.freshUntil<=Date.now()||!$('kd-live-mode')?.checked)return;
-  if(JSON.stringify(programParty)!==JSON.stringify(enriched)){programParty=enriched;sendRuntimeParty(programParty);programSent=Date.now();preview()}
- }).catch(()=>{});
+  if(ticket!==runtimeSerial||scope!==serverInstance+':'+rev||signature!==programSignature||!online||linkWriteUncertain||platform.recoveryBlocked?.()||holdingScenes.includes(live.scene))return;
+  if(useLive&&(!runtimeParty||runtimeParty.freshUntil<=Date.now()||!$('kd-live-mode')?.checked))return;
+  const found=enriched.filter((p,i)=>p.image&&!party[i].image).length;
+  traceNote('output.party-art',{result:found?'ready':'unknown',received:found});
+  if((useLive||found)&&JSON.stringify(programParty)!==JSON.stringify(enriched)){programParty=enriched;sendRuntimeParty(enriched);programSent=Date.now();preview()}
+ }).catch(()=>traceNote('output.party-art',{result:'error'}));
 }
 
 function preview(){
@@ -251,7 +268,7 @@ function syncVitals(row,p,source){for(const el of row.querySelectorAll('[data-fi
 function party(open=[]){if(open.length)activeSlot=open[0];$('edit-slot').value=String(activeSlot);$('party').innerHTML=draft.party.map((p,i)=>'<details class="party-card" data-slot="'+i+'" '+(i===activeSlot?'open':'hidden')+'><summary>'+'<span data-summary="'+i+'">'+(i+1)+' · '+safe(privateSpeciesLabel(p))+'</span></summary><div class="fields">'+['name','nickname','level'].map(k=>'<label>'+k+'<input data-field="'+k+'" value="'+safe(p[k])+'" maxlength="'+({name:48,nickname:40,level:12}[k])+'"></label>').join('')+'<label>Status<select data-field="status">'+statuses.map(s=>'<option '+(s===p.status?'selected':'')+'>'+s+'</option>').join('')+'</select></label></div>'+vitalFields(p)+'<p>'+safe(p.artSource||'No artwork selected')+'</p><label><input type="checkbox" data-shiny '+(p.shiny?'checked':'')+'> Shiny Pokémon (manual label)</label><label>Form label<input data-form-label maxlength="60" value="'+safe(p.formLabel)+'"></label><label>Import local image / two-frame strip<input type="file" data-image accept="image/png,image/jpeg,image/webp,image/gif"></label><label><input type="checkbox" data-frames '+(p.artFrames===2?'checked':'')+'> Two equal horizontal animation frames</label><div class="actions"><button data-action="pick">Search Pokémon</button><button data-action="level-up" aria-label="Increase level">Lv +</button><button data-action="level-down" aria-label="Decrease level">Lv −</button><button data-action="faint">'+(p.status==='Fainted'?'Revive':'Faint')+'</button><button data-action="up" '+(i===0?'disabled':'')+'>↑</button><button data-action="down" '+(i===5?'disabled':'')+'>↓</button><button data-action="remove">Remove art</button><button data-action="clear">Clear</button></div></details>').join('');[...$('party').querySelectorAll('details > summary')].forEach((node,i)=>{const img=privateSpriteElement(linkArtworkMember(draft.party[i]));if(img)node.prepend(img)});desk?.quick()}
 $('edit-slot').onchange=e=>{activeSlot=Number(e.target.value);$('slot').value=e.target.value;assignmentToken++;party([activeSlot])};
 function all(preserveHistory=false){if(!preserveHistory){positionLocks.clear();resetUndo();layoutHistory.clear();layoutButtons()}assignmentToken++;controls();identity();counters();journal();party();preview();status();desk?.sync();renderPC();$("challenge-rules").value=draft.challengeRules;archive()}
-function apply(data,force=false){live=cleanState(data.state);pendingCatchEvents=restorePendingCatches(draft,pendingCatchEvents.map(e=>e.id),live);serverInstance=data.instance||'';liveFingerprint=fingerprint(live);rev=data.revision;if(dirty)baseFingerprint=reconcilePCBaseFingerprint(live,{base,revision:rev,baseFingerprint});online=true;if(force||!dirty){pendingCatchEvents=[];draft=clone(live);base=rev;baseFingerprint=liveFingerprint;dirty=false;all();persist()}else{if(JSON.stringify(draft)===JSON.stringify(live)){base=rev;baseFingerprint=liveFingerprint;dirty=false}status();preview();persist()}mirrorPublished()}
+function apply(data,force=false){live=cleanState(data.state);pendingCatchEvents=restorePendingCatches(draft,pendingCatchEvents.map(e=>e.id),live);serverInstance=data.instance||'';liveFingerprint=fingerprint(live);rev=data.revision;if(dirty)baseFingerprint=reconcilePCBaseFingerprint(live,{base,revision:rev,baseFingerprint});online=true;if(force||!dirty){pendingCatchEvents=[];draft=clone(live);base=rev;baseFingerprint=liveFingerprint;dirty=false;all();persist()}else{if(JSON.stringify(draft)===JSON.stringify(live)){base=rev;baseFingerprint=liveFingerprint;dirty=false}status();preview();persist()}mirrorPublished();syncProgramParty()}
 async function fetchState(){const r=await platform.request('/api/state',{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('Local server unavailable');return r.json()}
 async function init(){
  try{const saved=platform.loadDraft(fingerprint);if(saved?.dirty){draft=cleanState(saved.draft);pendingCatchEvents=restorePendingCatches(draft,saved.pendingCatchIds);base=Number.isSafeInteger(saved.baseRevision)?saved.baseRevision:-1;baseFingerprint=typeof saved.baseFingerprint==='string'?saved.baseFingerprint:'';dirty=true}}catch(e){storageFailed=true;toast(e.message)}
@@ -276,7 +293,7 @@ async function publishGraphics(automatic=null){if(linkWriteUncertain||platform.r
   if(!persist())throw Error('Draft backup required before resolving conflict. Export your project first.');
   base=rev;baseFingerprint=liveFingerprint;
  }
- const submitted=clone(draft),normalized=cleanState(submitted),pendingAtPublish=[...pendingCatchEvents],authorized=normalized.decor.catchAlerts&&!holdingScenes.includes(normalized.scene)?cleanCatchBatch(pendingAtPublish).filter(e=>normalized.decor.popups[popupKind(e)].enabled).map(e=>({...e,at:Date.now()})):[];normalized.catchBatch=normalized.decor.catchAlerts?(authorized.length?authorized:live.catchBatch):[];normalized.catchEvent=normalized.decor.catchAlerts?(authorized.at(-1)||live.catchEvent):null;const r=await platform.request('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:normalized,revision:base})});const d=await r.json();if(!r.ok)throw Error(d.error);live=cleanState(d.state);if(adventureHistoryDirty)resetUndo();const sentIds=new Set(pendingAtPublish.map(e=>e.id));pendingCatchEvents=pendingCatchEvents.filter(e=>!sentIds.has(e.id));serverInstance=d.instance||'';liveFingerprint=fingerprint(live);rev=base=d.revision;baseFingerprint=liveFingerprint;if(JSON.stringify(draft)===JSON.stringify(submitted)){draft=clone(live);all(true)}dirty=JSON.stringify(draft)!==JSON.stringify(live);preview();mirrorPublished();persist();desk?.profiles();toast(platform.publishedLabel);return automatic?(automatic.ids||[automatic.id]).every(id=>authorized.some(e=>e.id===id)&&[live.catchEvent,...live.catchBatch].some(e=>e?.id===id)):true}catch(e){toast(e.message);try{apply(await fetchState())}catch{online=false}}finally{busy=false;if(pendingLive&&(pendingLive.instance!==serverInstance||pendingLive.revision>rev||!online))apply(pendingLive);pendingLive=null;status();preview()}}
+ const submitted=clone(draft),normalized=cleanState(submitted),pendingAtPublish=[...pendingCatchEvents],authorized=normalized.decor.catchAlerts&&!holdingScenes.includes(normalized.scene)?cleanCatchBatch(pendingAtPublish).filter(e=>normalized.decor.popups[popupKind(e)].enabled).map(e=>({...e,at:Date.now()})):[];normalized.catchBatch=normalized.decor.catchAlerts?(authorized.length?authorized:live.catchBatch):[];normalized.catchEvent=normalized.decor.catchAlerts?(authorized.at(-1)||live.catchEvent):null;const r=await platform.request('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:normalized,revision:base})});const d=await r.json();if(!r.ok)throw Error(d.error);live=cleanState(d.state);if(adventureHistoryDirty)resetUndo();const sentIds=new Set(pendingAtPublish.map(e=>e.id));pendingCatchEvents=pendingCatchEvents.filter(e=>!sentIds.has(e.id));serverInstance=d.instance||'';liveFingerprint=fingerprint(live);rev=base=d.revision;baseFingerprint=liveFingerprint;if(JSON.stringify(draft)===JSON.stringify(submitted)){draft=clone(live);all(true)}dirty=JSON.stringify(draft)!==JSON.stringify(live);preview();mirrorPublished();syncProgramParty();persist();desk?.profiles();toast(platform.publishedLabel);return automatic?(automatic.ids||[automatic.id]).every(id=>authorized.some(e=>e.id===id)&&[live.catchEvent,...live.catchBatch].some(e=>e?.id===id)):true}catch(e){toast(e.message);try{apply(await fetchState())}catch{online=false}}finally{busy=false;if(pendingLive&&(pendingLive.instance!==serverInstance||pendingLive.revision>rev||!online))apply(pendingLive);pendingLive=null;status();preview()}}
 $('publish').onclick=()=>publishGraphics();
 function syncStartingControls(){
  const panel=$('starting-media-quick');panel.hidden=!['starting','intermission'].includes(draft.scene);const brb=draft.scene==='intermission';$('starting-media-legend').textContent=(brb?'Be Right Back':'Starting Soon')+' animation & music';$('starting-media-file-label').textContent=brb?'Install the Glyph scene WebM':'Install the Hark scene WebM';
@@ -393,7 +410,7 @@ async function localLinkedArtwork(p,signal){
  return null;
 }
 function refreshLinkedArtwork(){
- resetPrivateSprites();programSignature='';if(runtimeParty)applyRuntimeParty(runtimeParty);previewKey='';pcFingerprint='';party();renderPC();preview();
+ resetPrivateSprites();programSignature='';syncProgramParty();previewKey='';pcFingerprint='';party();renderPC();preview();
 }
 async function libraryQuery(q,blind,reveal,palette,signal){if(platform.desktop){const r=await platform.request('/api/library?q='+encodeURIComponent(q)+'&blind='+(blind?'1':'0')+'&reveal='+(reveal?'1':'0')+'&palette='+encodeURIComponent(palette),{signal});if(!r.ok)throw Error('Library unavailable');return r.json()}const index=mergeIndexes(browserIndex);return {ready:true,generation:browserGeneration,speciesCount:index.species.length,variantCount:index.variantCount,source:browserIndex?'Local override + default online sprites':'Default online sprites via PokéAPI',error:'',results:safeVariants(exactQuery(index,q,blind,searchIndex),blind,reveal,palette)}}
 function clearSearch(){clearSpriteUrls();clearTimeout(searchTimer);$('filter-palette').value='';$('filter-pose').value='';searchToken++;assignmentToken++;results=[];options($('species'),[],'Search a discovered species');showSpecies()}
@@ -861,6 +878,7 @@ $('kd-link-copy-footer').onclick=()=>{const config={enabled:$('kd-link-widget-en
 window.addEventListener('kd-game-artwork-ready',refreshLinkedArtwork);
 configureLocalSprites(localLinkedArtwork);try{setPrivateBasePreviews(localStorage.getItem('kd-private-base-preview-v1')==='yes')}catch{}
 desk=mountDesk({applyWorkspaceDisplay,get:()=>draft,artMember:p=>({...linkArtworkMember(p),presentation:'party'}),playParty:activePlayParty,playArtwork:playArtworkMember,getActiveSlot:()=>activeSlot,quickAdd,artUrl,queueCatch,previewPopup:localPopupPreview,stopPopup:stopLocalPopup,refreshStartingMedia:()=>{previewMode='draft';preview();refreshStartingMedia(stage,true)},publishNow:()=>$('publish').click(),pendingPopup:()=>pendingCatchEvents.length?{...pendingCatchEvents.at(-1),count:pendingCatchEvents.length}:null,cancelPopup:()=>{pendingCatchEvents=[];draft.catchEvent=clone(live.catchEvent);draft.catchBatch=clone(live.catchBatch);changed();persist()},commitNewAdventure:next=>{commitPrivateAdventure(next,{rosterHistory:false,resetAfterBackup:true});$('kd-rejuv-link')?.dispatchEvent(new Event('kd-link-adventure-changed'));all();clearSearch()},newAdventure:title=>{const next=defaults();next.creator=draft.creator;next.game=draft.game;next.title=title;next.scene=draft.scene;const design=exportDesign(draft);Object.assign(next,{layouts:design.layouts,layers:design.layers,theme:design.theme,decor:design.decor});return next},incrementShiny:()=>{const cleanBefore=!dirty;if(draft.shiny>=999999)return;draft.shiny++;counters();changed();publishQuick(cleanBefore);toast('Shiny counter updated; check publication status')},applyDesign:designOnly,applyDefaultDesign:()=>designOnly(defaults()),workspaceChanged:()=>{desk?.quick();syncPCHost();if(document.body.dataset.workspace!=='live'){operatorMonitor='composition';setFocusPlay(false)}if(document.body.dataset.workspace==='design')previewMode='draft';preview();filterArchive()},mutate:fn=>{fn(draft);changed()},mutateDesign:fn=>{rememberLayout();fn(draft);changed()},replace:next=>{pendingCatchEvents=[];draft=cleanState(next);base=rev;baseFingerprint=liveFingerprint;all();clearSearch();changed();persist()},editSlot:i=>{desk.tab('party',true,'detail');party([i]);$('slot').value=String(i);$('party').querySelector('[data-slot="'+i+'"] summary')?.focus({preventScroll:true});},findSlot:i=>openPicker(i,draft.party[i].name),quickAction:runProgress,notify:toast,chooseVariant:path=>{$('variant').value=path;showVariant()}});mountRejuvPanel({onRuntimeParty:applyRuntimeParty,nativeLink:platform.nativeLink,nativeLive:platform.nativeLive,readPrivateMotion:readMotionClip,queueReviewedTransfer:queueReviewedLinkTransfer,previewEvolution:localPopupPreview,beginAutoEvolution,publishAutoEvolution,beginAutoCatch,publishAutoCatch,root:document.getElementById('kd-link-host'),onCapture:()=>{desk.tab('party',true,'capture');$('game-capture').click()},onNewAdventure:()=>$('new-adventure').click(),onBasePreviews:enabled=>{setPrivateBasePreviews(enabled);refreshLinkedArtwork();},onStatus:(t,connection)=>{$('kd-link-connection-state').textContent=t;if(connection){$('kd-link-play-state').textContent=connection;$('kd-link-play-open').textContent=connection.startsWith('Not connected')?'Connect game':'Game connection'}},getDraft:()=>draft,canWrite:canCommitLinkDraft,getReviewContext:()=>linkAdventureTransaction.getContext(),onBootstrap:(next,opts)=>commitPrivateAdventure(next,{...opts,linkWrite:true})});window.addEventListener('pagehide',persist);if(platform.desktop)(await import('./obs-panel.mjs')).mountObsPanel(()=>({scene:draft.scene,layout:clone(draft.layouts[draft.scene]),published:JSON.stringify(draft.layouts[draft.scene])===JSON.stringify(live.layouts[draft.scene]),overlayUrl:platform.outputUrl(draft.scene)}),{releaseMedia:()=>{media.stop();capture.stop()}});init();
+if(platform.desktop){const programPartyTimer=setInterval(syncProgramParty,1100);window.addEventListener('pagehide',()=>clearInterval(programPartyTimer),{once:true})}
 
 // Development checkout only: reload after supervisor restarts, preserving a recoverable draft.
 if(platform.desktop){let devInstance='';const checkDev=async()=>{try{const r=await platform.request('/api/dev-version');if(r.status===404)return false;if(!r.ok)return true;const d=await r.json();if(devInstance&&devInstance!==d.instance){if(!busy&&persist()){location.reload();return false}}else devInstance=d.instance;return true}catch{return true}};void (async()=>{if(!await checkDev())return;const timer=setInterval(async()=>{if(!await checkDev())clearInterval(timer)},2500);window.addEventListener('pagehide',()=>clearInterval(timer),{once:true})})()}

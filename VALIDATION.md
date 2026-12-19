@@ -677,3 +677,6 @@ New HTTP and Chromium regression fixtures are synthetic and exercise revision-bo
 
 ### Play-strip correction qualification
 Chromium exercises the actual Play card order before publication permission, the untouched Program in manual mode, native-icon frame changes on the rendered Play card, and save convergence. The native loader is tested independently with a synthetic exact local catalog, shiny form row, and a missing-form negative control. Actual Windows and Twitch acceptance are separate.
+
+### Program output sprite correction — local
+The unmodified candidate failed to show a decoded native sprite in the independent receiver with live auto-publish off. The corrected browser harness opened actual Program output, checked decoded sprites in both receivers and sampled both distinct sprite colors from Program screenshots. It also checked authorized live transfers, published fallback on opt-out, and unchanged saved Adventure. No actual Twitch or media capture was started; hardware and real sprite library coverage remain separate.

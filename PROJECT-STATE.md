@@ -670,3 +670,6 @@ Canonical base `240d9588be93ab740b3249ba12e9c1cc4ae80a01`; frontend `kd-live-par
 
 ### Play-strip correction
 The original local candidate updated the authorized Program composition but left the Play cards reading the saved roster. The corrected candidate follows trusted telemetry in the actual Play cards. Broadcasting still requires explicit permission. Read-only expected behavior also applies to safe partial projections; an uncertain frame cannot publish.
+
+### Program sprite correction
+The earlier Play repair did not populate the real Program receiver with linked art for the published roster when live auto-publish was off. Desktop now keeps the published roster and derives only its verified local artwork. Images are transient and not persisted; live movement remains opt-in. Program popup and independent overlay passed synthetic Chromium coverage. Actual Twitch and operator retest are unverified.

@@ -564,3 +564,6 @@ CI for 08be229: static passed (49078107287); runtime 49078107302 failed on Windo
 ### Play-strip correctness and game icon animation (2026-12-19)
 - Play's actual party cards and private composition follow KappaLink without requiring broadcast permission. Live card actions are read-only; the saved roster and published layout remain separate.
 - Game icons use the locally installed game's exact species/form mapping and both native frames where verified. Occupied Play cards reserve more room for art. Missing or unsupported icons still use the exact game battler, not guessed animation.
+
+### Windows Studio Program artwork
+Program now shows verified local sprites for the already-published linked party with or without live roster auto-publish. Enabling live updates still requires consent. Disabling live updates restores the published roster and its artwork without changing Adventure data.

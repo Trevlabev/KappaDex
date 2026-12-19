@@ -566,3 +566,6 @@ Validate on Trevor's Windows Studio with the paired Barrage save copy: publish t
 
 ### Play-strip candidate physical confirmation
 On the installed Windows candidate, reorder in Play before a save with auto-publish off. Confirm the card order and icon changes; then enable it to confirm the actual Program output independently. Report missing native icon species/form and confirm the local folder contains the exact game catalog and icon sheet before changing mappings.
+
+### Program party artwork operator check
+In Windows Studio, publish the paired roster, leave auto-publish off, and open Program. Check the published sprites, then opt in and verify that a live transfer appears; opt out and verify that the published roster and its art return. Twitch ingest, unsupported art forms, and hardware remain separate checks.

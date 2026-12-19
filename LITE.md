@@ -453,3 +453,6 @@ KD-10A/B/C is P0 alongside A/V reliability. Share normalized observation, reconc
 Shared art normalization and stable-identity party rendering are synchronized from the canonical frontend. Volatile live Program party publication currently uses the desktop loopback server; browser Lite retains the private manual-folder live view and explicit published graphics. This candidate was not deployed.
 
 The shared private Play party strip now follows valid configured browser Link telemetry without publishing. Installed-game sprite reads and live local-server Program publishing remain desktop capabilities; no browser access to the installed game is implied.
+
+### Desktop Program linked artwork
+The shared controller only projects verified local sprites from the Windows/Desktop publisher. Browser Lite does not read installed-game files through the native adapter. Generated shared files stay synchronized.
