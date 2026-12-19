@@ -448,3 +448,8 @@ Candidate d7b2f77 uploaded by owner; public derivative authorization recorded in
 
 ## Rejuvenation Link parity — 2026-12-13 ET (planned)
 KD-10A/B/C is P0 alongside A/V reliability. Share normalized observation, reconciliation, import preview and conflict UI with Desktop; browser adapter uses explicit local file selection, optional browser-supported file permission and manual refresh/reselection fallback. Do not claim background filesystem access or real-time native process telemetry in Lite without a verified secure browser mechanism. Preserve private local data and manual play; imports and re-observation remain silent. No new source code, dependency, relay or deployment in this planning increment. See BACKLOG.md.
+
+### 2026-12-19 live party candidate
+Shared art normalization and stable-identity party rendering are synchronized from the canonical frontend. Volatile live Program party publication currently uses the desktop loopback server; browser Lite retains the private manual-folder live view and explicit published graphics. This candidate was not deployed.
+
+The shared private Play party strip now follows valid configured browser Link telemetry without publishing. Installed-game sprite reads and live local-server Program publishing remain desktop capabilities; no browser access to the installed game is implied.

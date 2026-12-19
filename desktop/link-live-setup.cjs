@@ -1,6 +1,7 @@
 // Private Windows Studio setup. Do not accept a renderer-controlled path,
 // game executable, adapter bytes, transport URL, or arbitrary filename.
 const fs=require('node:fs/promises'),path=require('node:path');
+const {Worker}=require('node:worker_threads');
 const {constants}=require('node:fs'),{createHash,randomUUID}=require('node:crypto');
 const VERSION='14.0.27', MAX_FRAME=2*1024*1024+129;
 const SHA='3df17a7edc8a453a41e6663d508db524b841d4e662f1fa5f3ee8647fe9c89b98';
@@ -52,7 +53,7 @@ async function inspected(root){
 }
 function createLiveSetup({profile,adapter}){
  const profilePath=localPath(profile);
- let active=null,busy=false,reading=false,registry=null;
+ let active=null,busy=false,reading=false,registry=null,iconCatalog=null;
  const selectRegistry=async()=>{
   const dir=await selectedDirectory(profilePath),file=path.join(dir,'kappalink-live-setup-v1.json');
   if(registry&&!canonical(registry,file))throw Error('profile directory changed');
@@ -121,14 +122,45 @@ function createLiveSetup({profile,adapter}){
    if(!sameObject(await directory(x.spool),x.spoolIdentity))return result('blocked');return active===x?{status:'frame',bytes:Uint8Array.from(frame)}:result('unconfigured');
   }catch{return result('blocked')}finally{reading=false}
  };
+ const pngSize=data=>data.length>=33&&data.subarray(0,8).toString('hex')==='89504e470d0a1a0a'&&data.readUInt32BE(8)===13&&data.toString('ascii',12,16)==='IHDR'?[data.readUInt32BE(16),data.readUInt32BE(20)]:[];
+ async function iconRows(root){
+  const data=path.join(root,'Data'),file=path.join(data,'mons.dat');
+  await directory(data);const st=await entry(file);
+  if(!st?.isFile()||st.isSymbolicLink())return [];
+  if(iconCatalog?.root===root&&same(st,iconCatalog.stat))return iconCatalog.rows;
+  const rows=(async()=>{
+   const raw=await bytes(file,8*1024*1024);
+   return new Promise(resolve=>{
+    const w=new Worker(path.join(__dirname,'link-observation-worker.cjs'),{workerData:{kind:'sprite-catalog',bytes:Uint8Array.from(raw)},resourceLimits:{maxOldGenerationSizeMb:96}});
+    let done=false;
+    const finish=value=>{if(done)return;done=true;clearTimeout(timeout);void w.terminate();resolve(value)};
+    const timeout=setTimeout(()=>finish([]),4000);
+    w.once('message',m=>finish(Array.isArray(m?.rows)?m.rows:[]));w.once('error',()=>finish([]));w.once('exit',()=>finish([]));
+   });
+  })().catch(()=>[]);
+  iconCatalog={root,stat:st,rows};return rows;
+ }
  // Front battlers from the v14 species/form layout. Read only from the
  // owner-selected managed installation, without loading any game code.
  const sprite=async key=>{
-  if(!key||typeof key.species!=='string'||!/^[a-zA-Z0-9_]{1,48}$/.test(key.species)||!Number.isInteger(key.form)||key.form<0||key.form>255||typeof key.shiny!=='boolean'||Object.keys(key).some(k=>!['species','form','shiny','female'].includes(k))||('female' in key&&typeof key.female!=='boolean'))return result('unsupported');
+  if(!key||typeof key.species!=='string'||!/^[a-zA-Z0-9_]{1,48}$/.test(key.species)||!Number.isInteger(key.form)||key.form<0||key.form>255||typeof key.shiny!=='boolean'||Object.keys(key).some(k=>!['species','form','shiny','female','presentation'].includes(k))||('female' in key&&typeof key.female!=='boolean')||('presentation' in key&&key.presentation!=='party'))return result('unsupported');
   if(busy)return result('waiting');
   try{
    const reg=await readRegistry();if(!reg)return result('unconfigured');
    const x=await inspected(reg.root),rootId=await directory(x.root);
+   if(key.presentation==='party'){
+    if(key.female===true)return result('missing'); // Sheet has no attested gender axis.
+    const rows=(await iconRows(x.root)).filter(r=>r.species===key.species.toUpperCase()&&r.formIndex===key.form);
+    if(rows.length!==1)return result('missing');
+    const dirs=['Graphics','Icons','Pokemon'].map((_,i,a)=>path.join(x.root,...a.slice(0,i+1)));
+    for(const dir of dirs){if(!await entry(dir))return result('missing');await directory(dir)}
+    const folder=dirs.at(-1),folderId=await directory(folder),file=path.join(folder,'icon'+String(rows[0].dex).padStart(3,'0')+'.png');
+    if(!await entry(file))return result('missing');
+    const data=await bytes(file,1048576),[width,height]=pngSize(data);
+    if(!sameObject(rootId,await directory(x.root))||!sameObject(folderId,await directory(folder)))return result('blocked');
+    if(width!==256||height>16384||height%64!==0||key.form>=height/64)return result('unsupported');
+    return {status:'sprite',bytes:Uint8Array.from(data),frames:2,crop:{x:key.shiny?128:0,y:key.form*64,width:128,height:64}};
+   }
    const graphics=path.join(x.root,'Graphics'),battlers=path.join(graphics,'Battlers'),species=path.join(battlers,key.species.toLowerCase());
    for(const dir of [graphics,battlers,species]){
     if(!await entry(dir))return result('missing');
@@ -147,7 +179,16 @@ function createLiveSetup({profile,adapter}){
    // Refuse an unrepresented shiny column rather than showing a normal sprite.
    const width=w>=384?Math.floor(w/2):w,height=h>=384?Math.floor(h/2):h;
    if(key.shiny&&width===w)return result('missing');
-   return {status:'sprite',bytes:Uint8Array.from(data),crop:{x:key.shiny?width:0,y:0,width,height}};
+   // Preserve native APNG timing only when the requested image is the
+   // entire canvas. A cropped sheet has no verified frame mapping.
+   let animated=false;
+   if(width===w&&height===h)for(let i=8;i+12<=data.length;){
+    const n=data.readUInt32BE(i),kind=data.toString('ascii',i+4,i+8);
+    if(n>data.length-i-12||kind==='IDAT')break;
+    if(kind==='acTL'&&n===8){const count=data.readUInt32BE(i+8);animated=count>1&&count<=120;break}
+    i+=n+12;
+   }
+   return {status:'sprite',bytes:Uint8Array.from(data),crop:{x:key.shiny?width:0,y:0,width,height},...(animated?{animated:true}:{})};
   }catch{return result('blocked')}
  };
  const lineage=async digest=>{

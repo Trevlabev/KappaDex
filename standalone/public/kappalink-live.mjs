@@ -1,4 +1,4 @@
-// Read-only private projection. There is deliberately no draft writer or effect sink.
+// Read-only game observation. The host may present the trusted party without changing draft or effects.
 import {reserveLiveIds,partitionObservation,bootstrapObservedRoster,bindObservedRoster,rejuvRosterFingerprint,planWatchedRoster} from './rejuv-intelligence.mjs';
 import {defaults,cleanState} from './model.mjs';
 export const liveAdapter=Object.freeze({protocol:'KDL1',adapter:'rejuv14',version:'14.0.27',
@@ -143,7 +143,7 @@ export function decodeLive(payload,key,signal){
   worker.postMessage({kind:'runtime',bytes,key},[bytes]);
  });
 }
-export function mountLive(parent,context,trace,native=null){
+export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}){
  const make=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node};
  const panel=make('details',''),connect=make('button','Connect live folder'),stop=make('button','Disconnect live');
  const setup=make('button','Install KappaLink and connect'),reconnect=make('button','Reconnect installed KappaLink');
@@ -159,7 +159,7 @@ export function mountLive(parent,context,trace,native=null){
  if(!native)manual.open=true;
  const heading=make('summary','Live preview without saving');heading.id='kd-link-live-setup';
  panel.append(heading,
-  make('p','Private preview for Rejuvenation 14.0.27. Pair a save first. Save in-game to update Adventure or overlay.'),controls,status,manual,view,log);
+  make('p','Play follows the paired game’s live party. Enable Auto-publish eligible actions to send trusted changes to Program. Save in-game to commit Adventure history.'),controls,status,manual,view,log);
  const motion=make('div',''),stage=make('div','');
  motion.setAttribute('data-private-motion','');stage.setAttribute('data-private-motion-stage','');
  motion.setAttribute('style','position:relative;overflow:hidden;pointer-events:none');
@@ -213,7 +213,7 @@ export function mountLive(parent,context,trace,native=null){
  let active=null,attempted=false,authorizedFolder=null;
  const pref=on=>{try{localStorage.setItem('kd-live-native-reconnect-v1',on?'yes':'no')}catch{}};
  function clear(message){
-  authorizedFolder=null;
+  authorizedFolder=null;onRuntimeParty(null);
   if(active)trace('runtime.connection',{result:'disconnected'});active?.abort();active=null;stop.disabled=true;connect.disabled=setup.disabled=reconnect.disabled=false;
   cancelMotion();view.replaceChildren();log.replaceChildren();indicator.hidden=true;status.textContent=message;
  }
@@ -315,7 +315,7 @@ export function mountLive(parent,context,trace,native=null){
   trace('runtime.connection',{result:'connected'});const session=liveSession(receipts);
   let last=null,expiry;
   signal.addEventListener('abort',()=>{clearTimeout(expiry);session.reset()},{once:true});
-  const unavailable=()=>{if(!status.textContent.startsWith('No fresh'))trace('runtime.connection',{result:'waiting'});
+  const unavailable=()=>{onRuntimeParty(null);if(!status.textContent.startsWith('No fresh'))trace('runtime.connection',{result:'waiting'});
    cancelMotion();view.replaceChildren();log.replaceChildren();
    indicator.textContent='Live feed stale · retrying';indicator.hidden=false;status.textContent='No fresh snapshot. Return to the map or check adapter version and folder. Retrying…';
   };
@@ -325,7 +325,11 @@ export function mountLive(parent,context,trace,native=null){
     if(signal.aborted)return;
     const frame=unpackLive(bytes);
     if(last&&last.session===frame.session&&frame.seq===last.seq){
-     if(context().saved!==last.saved)unavailable();
+     const c=context();
+     // A save acknowledgement can arrive before the next game heartbeat.
+     // Keep the last validated projection until its original expiry; do
+     // not flash the old published party or renew stale telemetry.
+     if(!c.binding||c.binding.source!==last.source||c.saved?.trainerIdentity!==last.source)unavailable();
      return;
     }
     const source=context();
@@ -334,9 +338,10 @@ export function mountLive(parent,context,trace,native=null){
     const current=context();
     if(source.binding!==current.binding||source.saved!==current.saved)return;
     const result=session.accept(frame,o,current);
-    last={session:frame.session,seq:frame.seq,saved:current.saved};
+    last={session:frame.session,seq:frame.seq,source:current.binding.source};
     clearTimeout(expiry);
     expiry=setTimeout(unavailable,Math.max(0,frame.time+liveAdapter.ttl-Date.now()));
+    onRuntimeParty({party:result.roster.party,slots:o.party,limited:result.limited===true,freshUntil:frame.time+liveAdapter.ttl});
     const actions=result.actions;
    trace('runtime.heartbeat',{result:'ok',received:frame.seq,dropped:result.missed,stored:o.storage.length,party:o.party.length});show(result,o,actions);
    }catch(e){
@@ -345,7 +350,7 @@ export function mountLive(parent,context,trace,native=null){
     else if(nativeSource&&e.message==='Game reloaded'){clearTimeout(expiry);session.reset();last=null;unavailable();}
     else clear((['Game reloaded','Review saved baseline','Review edited roster','Resolve identity collisions','Unsupported version','Pair this trainer first','Ambiguous individual','Save counter reversed','Incompatible adapter'].includes(e.message)?e.message:'Live read stopped')+'. Verify the paired save and reconnect.');
    }finally{
-    if(!signal.aborted)setTimeout(()=>{if(!signal.aborted)poll()},750);
+    if(!signal.aborted)setTimeout(()=>{if(!signal.aborted)poll()},400);
    }
   }
   poll();

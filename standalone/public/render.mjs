@@ -44,31 +44,35 @@ function patchParty(old,next){
  if(!a||!b){old.replaceWith(next);return}
  for(const name of ['class','style'])if(old.getAttribute(name)!==next.getAttribute(name))old.setAttribute(name,next.getAttribute(name)||"");
  for(const attr of Array.from(b.attributes))if(a.getAttribute(attr.name)!==attr.value)a.setAttribute(attr.name,attr.value);
- const slots=new Map(Array.from(a.children,x=>[x.dataset.partySlot,x]));
+ const all=Array.from(a.children),motion=!!old.closest('.stage.animate-party')&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const existing=new Map(all.map(node=>[node.dataset.pokemonId?'id:'+node.dataset.pokemonId:'slot:'+node.dataset.partySlot,node]));
+ const before=new Map(motion?all.map(node=>[node,{x:node.offsetLeft,y:node.offsetTop}]):[]);
+ const moved=[];
  for(const [i,fresh] of Array.from(b.children).entries()){
-  const current=slots.get(fresh.dataset.partySlot);
+  const key=fresh.dataset.pokemonId?'id:'+fresh.dataset.pokemonId:'slot:'+fresh.dataset.partySlot;
+  const current=existing.get(key);
   if(current){
-   const oldId=current.dataset.pokemonId,newId=fresh.dataset.pokemonId,oldHP=current.querySelector('[role=meter]')?.getAttribute('aria-valuenow'),newHP=fresh.querySelector('[role=meter]')?.getAttribute('aria-valuenow');
-   const motion=!!old.closest('.stage.animate-party')&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-   if(oldId!==newId){
-    // Replace the roster node for a different individual; keep media and other slots intact.
-    current.replaceWith(fresh);if(a.children[i]!==fresh)a.insertBefore(fresh,a.children[i]||null);
-    if(motion)fresh.animate?.(newId?[{opacity:0,transform:'translateY(8px) scale(.96)'},{opacity:1,transform:'none'}]:[{opacity:.35,transform:'scale(.98)'},{opacity:1,transform:'none'}],{duration:newId?340:180,easing:'ease-out'});
-   }else{
-    patchNode(current,fresh);if(a.children[i]!==current)a.insertBefore(current,a.children[i]||null);
-    if(motion&&oldId&&oldId===newId&&oldHP!==null&&oldHP!==undefined&&newHP!==null&&newHP!==undefined&&Number(oldHP)!==Number(newHP)){
-     const figure=current.querySelector('.projected-figure');
-     if(Number(newHP)<Number(oldHP))figure?.animate?.([{transform:'none'},{transform:'translateX(-4px)',filter:'brightness(1.25)'},{transform:'translateX(3px)'},{transform:'none'}],{duration:260,easing:'ease-out'});
-     else figure?.animate?.([{filter:'brightness(1)'},{filter:'brightness(1.35)'},{filter:'brightness(1)'}],{duration:400,easing:'ease-out'});
-    }
+   const oldHP=current.querySelector('[role=meter]')?.getAttribute('aria-valuenow'),newHP=fresh.querySelector('[role=meter]')?.getAttribute('aria-valuenow');
+   const reordered=current.dataset.partySlot!==fresh.dataset.partySlot;
+   patchNode(current,fresh);
+   if(a.children[i]!==current)a.insertBefore(current,a.children[i]||null);
+   if(motion&&reordered&&current.dataset.pokemonId)moved.push(current);
+   if(motion&&current.dataset.pokemonId&&oldHP!=null&&newHP!=null&&Number(oldHP)!==Number(newHP)){
+    const figure=current.querySelector('.projected-figure');
+    if(Number(newHP)<Number(oldHP))figure?.animate?.([{transform:'none'},{transform:'translateX(-4px)',filter:'brightness(1.25)'},{transform:'translateX(3px)'},{transform:'none'}],{duration:260,easing:'ease-out'});
+    else figure?.animate?.([{filter:'brightness(1)'},{filter:'brightness(1.35)'},{filter:'brightness(1)'}],{duration:400,easing:'ease-out'});
    }
-   slots.delete(fresh.dataset.partySlot);
+   existing.delete(key);
   }else{
    a.insertBefore(fresh,a.children[i]||null);
-   if(old.closest('.stage.animate-party')&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)fresh.animate?.([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+   if(motion&&fresh.dataset.pokemonId)fresh.animate?.([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
   }
  }
- for(const node of slots.values())node.remove();
+ for(const node of existing.values())node.remove();
+ for(const node of moved){
+  const prior=before.get(node),dx=prior.x-node.offsetLeft,dy=prior.y-node.offsetTop;
+  if(dx||dy)node.animate?.([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],{duration:240,easing:'ease-out',id:'kd-party-reorder'});
+ }
  // Retain handles when unchanged; do not disrupt pointer capture.
  const handles=Array.from(old.children).filter(x=>x!==a),newHandles=Array.from(next.children).filter(x=>x!==b);
  if(handles.length===newHandles.length)for(let i=0;i<handles.length;i++)patchNode(handles[i],newHandles[i]);else{for(const h of handles)h.remove();for(const h of newHandles)old.append(h)}

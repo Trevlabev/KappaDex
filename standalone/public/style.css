@@ -1785,3 +1785,16 @@ body:not(.overlay):has(> #workspace-nav) #kd-trainer-box.kd-hardware #kd-trainer
  #kd-trainer-box button .kd-pc-art{transition:transform .14s ease-out}
  #kd-trainer-box button[data-lifted=true] .kd-pc-art{transform:translateY(-3px) scale(.92)}
 }
+
+
+/* Imported game sprites are normalized to a grounded, pixel-aligned canvas. */
+.projected-art img,.quick-art img,.kd-pc-art img{image-rendering:pixelated;object-position:center bottom}
+body[data-workspace=live] #live-party-panel .quick-mon[data-occupied=true] .quick-art{width:56px;max-width:56px;flex-basis:56px}
+
+
+/* Let the actual artwork, not incidental source padding, fill the Play card. */
+body[data-workspace=live] #live-party-panel #quick-party .quick-mon[data-occupied=true] .quick-art{width:50px;height:50px;max-width:none;flex:0 0 50px}
+body[data-workspace=live] #live-party-panel #quick-party .quick-mon[data-occupied=true] .quick-art img:not(.strip){width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+@media(min-width:1100px){
+ body[data-workspace=live] #live-party-panel #quick-party .quick-mon[data-occupied=true] .quick-art{width:68px;height:68px;flex-basis:68px}
+}

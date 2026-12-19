@@ -664,3 +664,9 @@ Owner reported repeated setup data-lock dialog. Inspection of artifact 166573979
 
 ## Desktop media route qualification correction — 2026-12-13 ET
 CI for 08be229: static passed (49078107287); runtime 49078107302 failed on Windows and Linux HTTP idle-media fixture because the new VP9 file was missing from the Desktop server's explicit route allowlist. Add that exact route, no broader static access. Local test rerun 205/205; Lite sync 73 files zero drift. Reconcile the entire changed source/installer hash set against the tested candidate, rather than only the shared module subset. No qualification bypass. Await hosted checks.
+
+### 2026-12-19 — private local Windows candidate
+Canonical base `240d9588be93ab740b3249ba12e9c1cc4ae80a01`; frontend `kd-live-party-native-art-20261219`. The volatile Program party follows a trusted fresh KappaLink observation when authorized by Auto-publish eligible actions. Ordinary save reconciliation remains the only path here for Adventure history. No hosted workflow or promotion of this candidate.
+
+### Play-strip correction
+The original local candidate updated the authorized Program composition but left the Play cards reading the saved roster. The corrected candidate follows trusted telemetry in the actual Play cards. Broadcasting still requires explicit permission. Read-only expected behavior also applies to safe partial projections; an uncertain frame cannot publish.

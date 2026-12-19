@@ -556,3 +556,11 @@ Owner reported repeated setup data-lock dialog. Inspection of artifact 166573979
 
 ## Desktop media route qualification correction — 2026-12-13 ET
 CI for 08be229: static passed (49078107287); runtime 49078107302 failed on Windows and Linux HTTP idle-media fixture because the new VP9 file was missing from the Desktop server's explicit route allowlist. Add that exact route, no broader static access. Local test rerun 205/205; Lite sync 73 files zero drift. Reconcile the entire changed source/installer hash set against the tested candidate, rather than only the shared module subset. No qualification bypass. Await hosted checks.
+
+### Private Windows candidate — live game party and native artwork (2026-12-19)
+- With Auto-publish eligible actions on and a paired party already published, KappaLink can update the Play composition and Program without an in-game save. This changes only the transient party presentation, never the saved Adventure, published layout revision or queued popups.
+- Exact connected-game artwork wins over automatic catalog fallbacks. Static single-image art uses visible-pixel bounds with a common minimum canvas and grounded alignment. Verified standalone APNGs can retain their own animation; unknown sheets are not assigned guessed timings. Projected party moves retain node identity.
+
+### Play-strip correctness and game icon animation (2026-12-19)
+- Play's actual party cards and private composition follow KappaLink without requiring broadcast permission. Live card actions are read-only; the saved roster and published layout remain separate.
+- Game icons use the locally installed game's exact species/form mapping and both native frames where verified. Occupied Play cards reserve more room for art. Missing or unsupported icons still use the exact game battler, not guessed animation.

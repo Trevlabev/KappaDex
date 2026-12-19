@@ -173,3 +173,23 @@ test('lineage reads require managed adapter, bounded digest name and regular rec
  try{await fs.symlink(path.join(root,'Game.rxdata'),file)}catch(e){if(e.code==='EPERM')return;throw e}
  assert.equal(await setup.lineage(digest),null);
 });
+
+test('compact game sprites use the exact local icon form and shiny pair',async t=>{
+ const {root,setup}=await fixture(t);
+ await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'installed');
+ const concat=(...p)=>Buffer.concat(p.map(x=>Buffer.isBuffer(x)?x:Buffer.from(x)));
+ const n=x=>Buffer.from([x===0?0:x+5]), txt=x=>concat('"',n(x.length),x), sym=x=>concat(':',n(x.length),x), i=x=>concat('i',n(x));
+ const hash=(...pairs)=>concat('{',n(pairs.length),...pairs.flat());
+ const obj=(...pairs)=>concat('o',sym('S'),n(pairs.length),...pairs.flatMap(([k,v])=>[sym(k),v]));
+ const form='Exact';
+ const cat=concat(Buffer.from([4,8]),hash([sym('TESTMON'),obj(['@forms',hash([i(2),txt(form)])],['@pokemonData',hash([txt(form),obj(['@dexnum',i(84)])])])]));
+ await fs.writeFile(path.join(root,'Data','mons.dat'),cat);
+ const folder=path.join(root,'Graphics','Icons','Pokemon');await fs.mkdir(folder,{recursive:true});
+ const png=Buffer.alloc(45);Buffer.from('89504e470d0a1a0a0000000d49484452','hex').copy(png);png.writeUInt32BE(256,16);png.writeUInt32BE(192,20);
+ await fs.writeFile(path.join(folder,'icon084.png'),png);
+ const art=await setup.sprite({species:'TESTMON',form:2,shiny:true,presentation:'party'});
+ assert.equal(art.status,'sprite');
+ assert.equal(art.frames,2);
+ assert.deepEqual(art.crop,{x:128,y:128,width:128,height:64});
+ assert.equal((await setup.sprite({species:'TESTMON',form:1,shiny:true,presentation:'party'})).status,'missing');
+});

@@ -43,23 +43,29 @@ export function mountDesk(api){
  $('setup-twitch')?.addEventListener('click',openTwitchSetup);$('twitch-setup').hidden=!platform.twitch;$('twitch-setup').onclick=openTwitchSetup;$('twitch-video-setup').onclick=()=>{if(!$('local-output-open').hidden)$('local-output-open').click();else $('quick-stream').click()};
  function element(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
  function button(text,fn){const b=element('button',text);b.type='button';b.onclick=fn;return b}
+ let observedSelected=null;
  function quick(){
   syncPopupComposer();
-  const state=get(),roster=state.party,selected=Math.max(0,Math.min(5,api.getActiveSlot()));
-  $('quick-party-count').textContent=roster.filter(p=>p.name||p.nickname||p.image).length+' / 6';
-  const fingerprint=JSON.stringify([roster,selected,roster.map(p=>matchedVisualTypes(state,p))]);if(fingerprint===lastParty)return;lastParty=fingerprint;
+  const state=get(),observed=document.body.dataset.workspace==='live'?api.playParty?.():null,roster=observed||state.party;
+  const found=observed&&observedSelected?roster.findIndex(p=>p.instanceId===observedSelected):-1;
+  const selected=found>=0?found:Math.max(0,Math.min(5,api.getActiveSlot()));
+  const artFor=(p,i)=>observed?(api.playArtwork?.(p,i)||p):(api.artMember?.(p)||p);
+  $('quick-party-count').textContent=roster.filter(p=>p.name||p.nickname||p.image).length+' / 6'+(observed?' · Live game':'');
+  const fingerprint=JSON.stringify([!!observed,roster,selected,roster.map((p,i)=>[matchedVisualTypes(state,p),artFor(p,i)?.female===true])]);if(fingerprint===lastParty)return;lastParty=fingerprint;
   const root=$('quick-party'),context=$('kd-party-context'),focus=document.activeElement?.dataset?.quickKey;
   const prior=Array.from(root.children,c=>c.dataset.member);
   root.replaceChildren();context.replaceChildren();
   roster.forEach((p,i)=>{
    const card=element('div',undefined,'quick-mon'+(p.status==='Fainted'?' fainted':''));
-   const edit=button('',()=>api.editSlot(i));edit.className='quick-edit';edit.dataset.quickKey=i+':edit';
-   edit.setAttribute('aria-label','Edit slot '+(i+1));edit.setAttribute('aria-pressed',String(i===selected));
+   const edit=button('',()=>{if(observed){observedSelected=p.instanceId;quick()}else api.editSlot(i)});edit.className='quick-edit';edit.dataset.quickKey=i+':edit';
+   edit.setAttribute('aria-label',(observed?'Inspect live slot ':'Edit slot ')+(i+1));
+   if(observed&&!p.instanceId)edit.disabled=true;edit.setAttribute('aria-pressed',String(i===selected));
    card.dataset.occupied=String(!!(p.name||p.nickname||p.image));card.dataset.selected=String(i===selected);
    card.dataset.member=p.instanceId||'';
    if(prior.length && p.instanceId && prior[i]!==p.instanceId)card.classList.add('kd-arrival');
    const art=element('span',undefined,'quick-art');const visual=matchedVisualTypes(state,p);if(visual.length){card.dataset.amObservedType=visual[0];art.title='Last accepted observed types: '+visual.join(' / ');edit.setAttribute('aria-description','Last accepted observed types: '+visual.join(' / '))}
-   if(privateSpritePreview(p)){const im=privateSpriteElement(p);if(p.artFrames===2)im.className='strip';art.append(im)}else art.textContent=card.dataset.occupied==='true'?'◉':'+';
+   const artwork=artFor(p,i);
+   if(privateSpritePreview(artwork)){const im=privateSpriteElement(artwork);if(p.artFrames===2)im.className='strip';art.append(im)}else art.textContent=card.dataset.occupied==='true'?'◉':'+';
    const meta=element('span',undefined,'quick-meta');
    meta.append(element('strong',privateSpeciesLabel(p)),element('small',[p.shiny?'Shiny':'',p.level?'Lv. '+p.level:'Slot '+(i+1),p.name&&p.status!=='Healthy'?p.status:''].filter(Boolean).join(' · ')));
    if(p.name||p.nickname){const line=element('small',undefined,'quick-vitals'),bar=element('span',undefined,'quick-hp-track'),fill=element('span');fill.dataset.tone=hpTone(p.hp);fill.style.width=(p.hp??0)+'%';bar.append(fill);line.append(bar,element('span',p.hp===null?'HP —':p.hp+'%'));line.title=(ballName(p)||'Capture ball not set')+' · '+p.status;meta.append(line)}
@@ -67,13 +73,19 @@ export function mountDesk(api){
   });
   const p=roster[selected],occupied=!!(p.name||p.nickname),identity=element('div',undefined,'kd-context-identity');
   identity.append(element('strong',privateSpeciesLabel(p)),element('small',['Slot '+(selected+1),ballName(p)].filter(Boolean).join(' · ')));
-  if(occupied && privateSpritePreview(p)){
-   const portrait=element('span',undefined,'quick-art kd-portrait'),im=privateSpriteElement(p);
+  const artwork=artFor(p,selected);
+  if(occupied && privateSpritePreview(artwork)){
+   const portrait=element('span',undefined,'quick-art kd-portrait'),im=privateSpriteElement(artwork);
    if(p.artFrames===2)im.className='strip';
    portrait.append(im);context.append(portrait);
   }
   if(occupied)identity.append(element('small',[p.formLabel,p.shiny?'Shiny':'',p.status,p.hp==null?'':p.hp+'% HP'].filter(Boolean).join(' · ')));
   context.append(identity);
+  if(observed){
+   identity.append(element('small','Live game view. Make party changes in the game.'));
+   if(focus)root.querySelector('[data-quick-key="'+focus+'"]')?.focus({preventScroll:true});
+   return;
+  }
   const actions=element('div',undefined,'kd-context-actions');
   if(occupied){
    for(const [action,labelText,aria] of [['down','Lv −','Decrease level'],['up','Lv +','Increase level'],['faint',p.status==='Fainted'?'Revive':'Faint',p.status==='Fainted'?'Revive':'Faint'],['caught','Replay','Replay capture announcement']]){

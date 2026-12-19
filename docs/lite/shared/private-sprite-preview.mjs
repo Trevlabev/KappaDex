@@ -1,3 +1,4 @@
+import {crc32} from './motion-package.mjs';
 import {traceNote} from './debug-trace.mjs';
 // Private previews only. Stored and published artwork are never changed.
 import {publicIndex,publicUrls,fetchPublicSprite} from './default-sprites.mjs';
@@ -76,14 +77,14 @@ function drain(){
  }
 }
 function preview(p){
- const path=JSON.stringify([p.name,p.formLabel,p.shiny,p.female===true]);
+ const path=JSON.stringify([p.name,p.formLabel,p.shiny,p.female===true,p.presentation||'']);
  const remote=privateBaseVariant(p)?.path;
  const prior=cached.get(path);
  if(prior&&prior.until>Date.now())return Promise.resolve(prior.data);
  if(tasks.has(path))return tasks.get(path).promise;
  if(queue.length>=96){note('fallback','fallback','waiting');return Promise.resolve('')}
  let resolve;const promise=new Promise(r=>{resolve=r});
- const t={p:{name:p.name,formLabel:p.formLabel,shiny:p.shiny,female:p.female===true},remote,path,promise,resolve,generation,controller:new AbortController(),attempt:0};tasks.set(path,t);queue.push(t);drain();return promise;
+ const t={p:{name:p.name,formLabel:p.formLabel,shiny:p.shiny,female:p.female===true,presentation:p.presentation},remote,path,promise,resolve,generation,controller:new AbortController(),attempt:0};tasks.set(path,t);queue.push(t);drain();return promise;
 }
 export function privateSpriteElement(p){
  const image=p?.image||'';
@@ -103,7 +104,7 @@ export function privateSpriteElement(p){
   // already fired, so explicitly retry this still-mounted tile, at most twice.
   if(generation!==current){if(attempt<2)await load(attempt+1);return;}
   if(data){
-   img.alt=cached.get(JSON.stringify([p.name,p.formLabel,p.shiny,p.female===true]))?.local?'Private local artwork':'Base species preview, not exact game artwork';
+   img.alt=cached.get(JSON.stringify([p.name,p.formLabel,p.shiny,p.female===true,p.presentation||'']))?.local?'Private local artwork':'Base species preview, not exact game artwork';
    img.src=data;
   }else{
    img.alt=img.title=privateBaseVariant(p)?'No matching local sprite. Check the public preview option or reload artwork.':'No verified artwork for this species and form.';
@@ -125,4 +126,109 @@ export function privateSpriteElement(p){
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(visible);
  }else queueMicrotask(()=>void load());
  return img;
+}
+
+
+export function visibleSpriteBounds(bytes,width,height){
+ let left=width,top=height,right=-1,bottom=-1;
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(bytes[(y*width+x)*4+3]){
+  left=Math.min(x,left);right=Math.max(x,right);top=Math.min(y,top);bottom=Math.max(y,bottom);
+ }
+ return right<0?null:{x:left,y:top,width:right-left+1,height:bottom-top+1};
+}
+export const spriteDisplaySide=(w,h,b)=>Math.min(Math.max(w,h),Math.ceil(Math.max(Math.max(w,h)*.65,Math.max(b.width,b.height)*1.12)));
+
+export async function normalizeStaticSprite(blob,crop=null){
+ const bitmap=crop?await createImageBitmap(blob,crop.x,crop.y,crop.width,crop.height):await createImageBitmap(blob);
+ try{
+  const {width:w,height:h}=bitmap;
+  if(!w||!h||w>2048||h>2048)return null;
+  const source=document.createElement('canvas');source.width=w;source.height=h;
+  const ctx=source.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);
+  const b=visibleSpriteBounds(ctx.getImageData(0,0,w,h).data,w,h);
+  if(!b)return null;
+  const side=spriteDisplaySide(w,h,b),out=document.createElement('canvas');
+  out.width=out.height=Math.min(side,256);
+  const scale=out.width/side,ox=Math.round((side-b.width)*scale/2),oy=Math.round((side-b.height-Math.floor((side-b.height)*.08))*scale);
+  const c=out.getContext('2d');c.imageSmoothingEnabled=false;
+  c.drawImage(source,b.x,b.y,b.width,b.height,ox,oy,Math.max(1,Math.round(b.width*scale)),Math.max(1,Math.round(b.height*scale)));
+  return await new Promise(resolve=>out.toBlob(resolve,'image/png'));
+ }finally{bitmap.close()}
+}
+// Reuse the bounded local artwork resolver for overlaid party members only.
+export async function localPartySprite(p){
+ if(p.image||!candidate(p)||!local)return '';
+ const current=generation,path=JSON.stringify([p.name,p.formLabel,p.shiny,p.female===true,p.presentation||'']);
+ const data=await preview(p),entry=cached.get(path);
+ return generation===current&&entry?.local&&data?.length<=450000?data:'';
+}
+
+
+const concatBytes=(...parts)=>{
+ const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let offset=0;
+ for(const p of parts){out.set(p,offset);offset+=p.length}
+ return out;
+};
+function pngChunk(type,data){
+ const out=new Uint8Array(data.length+12),view=new DataView(out.buffer);
+ view.setUint32(0,data.length);out.set(new TextEncoder().encode(type),4);out.set(data,8);
+ view.setUint32(out.length-4,crc32(out.subarray(4,out.length-4)));return out;
+}
+function pngFrame(bytes){
+ if(bytes.length>262144||bytes.length<45||[137,80,78,71,13,10,26,10].some((v,i)=>bytes[i]!==v))throw Error('Invalid sprite PNG');
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const data=[];let header;
+ for(let i=8;i+12<=bytes.length;){
+  const len=view.getUint32(i),end=i+12+len;if(end>bytes.length)throw Error('Invalid sprite PNG chunk');
+  const kind=String.fromCharCode(...bytes.subarray(i+4,i+8));
+  if(kind==='IHDR'&&i===8&&len===13)header=bytes.subarray(i+8,i+21);
+  if(kind==='IDAT')data.push(bytes.subarray(i+8,i+8+len));
+  if(kind==='IEND')break;
+  i=end;
+ }
+ if(!header||!data.length||header[8]!==8||![2,6].includes(header[9]))throw Error('Unsupported sprite PNG frame');
+ return {header,data:concatBytes(...data)};
+}
+export function combineSpriteFrames(first,second){
+ const a=pngFrame(first),b=pngFrame(second);
+ if(a.header.some((v,i)=>b.header[i]!==v))throw Error('Sprite frame mismatch');
+ const size=new DataView(a.header.buffer,a.header.byteOffset,a.header.byteLength),w=size.getUint32(0),h=size.getUint32(4);
+ if(w<1||h<1||w>256||h>256)throw Error('Sprite size out of range');
+ const info=new Uint8Array(8);new DataView(info.buffer).setUint32(0,2);
+ function control(seq){
+  const out=new Uint8Array(26),view=new DataView(out.buffer);
+  view.setUint32(0,seq);view.setUint32(4,w);view.setUint32(8,h);view.setUint16(20,350);view.setUint16(22,1000);return out;
+ }
+ const seq=Uint8Array.of(0,0,0,2);
+ return concatBytes(first.subarray(0,8),pngChunk('IHDR',a.header),pngChunk('acTL',info),
+  pngChunk('fcTL',control(0)),pngChunk('IDAT',a.data),pngChunk('fcTL',control(1)),pngChunk('fdAT',concatBytes(seq,b.data)),pngChunk('IEND',new Uint8Array()));
+}
+export async function animateNativeIcon(blob,crop,reduceMotion=false){
+ const {x,y,width,height}=crop;
+ if(width!==128||height!==64)return null;
+ if(reduceMotion)return normalizeStaticSprite(blob,{x,y,width:64,height});
+ const sheet=await createImageBitmap(blob,x,y,width,height);
+ try{
+  const images=[],bounds=[];
+  for(let i=0;i<2;i++){
+   const c=document.createElement('canvas');c.width=c.height=64;
+   const ctx=c.getContext('2d',{willReadFrequently:true});
+   ctx.drawImage(sheet,i*64,0,64,64,0,0,64,64);
+   const b=visibleSpriteBounds(ctx.getImageData(0,0,64,64).data,64,64);
+   if(!b)return null;
+   images.push(c);bounds.push(b);
+  }
+  const left=Math.min(...bounds.map(b=>b.x)),top=Math.min(...bounds.map(b=>b.y));
+  const w=Math.max(...bounds.map(b=>b.x+b.width))-left,h=Math.max(...bounds.map(b=>b.y+b.height))-top;
+  const side=spriteDisplaySide(64,64,{width:w,height:h});
+  const frames=[];
+  for(const image of images){
+   const c=document.createElement('canvas');c.width=c.height=side;
+   c.getContext('2d').drawImage(image,left,top,w,h,Math.floor((side-w)/2),side-h,w,h);
+   const file=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+   if(!file)return null;
+   frames.push(new Uint8Array(await file.arrayBuffer()));
+  }
+  return new Blob([combineSpriteFrames(...frames)],{type:'image/png'});
+ }finally{sheet.close()}
 }

@@ -671,3 +671,9 @@ Owner reported repeated setup data-lock dialog. Inspection of artifact 166573979
 
 ## Desktop media route qualification correction — 2026-12-13 ET
 CI for 08be229: static passed (49078107287); runtime 49078107302 failed on Windows and Linux HTTP idle-media fixture because the new VP9 file was missing from the Desktop server's explicit route allowlist. Add that exact route, no broader static access. Local test rerun 205/205; Lite sync 73 files zero drift. Reconcile the entire changed source/installer hash set against the tested candidate, rather than only the shared module subset. No qualification bypass. Await hosted checks.
+
+### Live party candidate — local evidence scope
+New HTTP and Chromium regression fixtures are synthetic and exercise revision-bound broadcast-only projection, unpublished-draft isolation, duplicate-ID rejection, opt-out, a real decoded KDL PC-to-party transfer, and pixel bounds. Native Windows compilation and payload checks do not establish Windows GUI, real sprite library coverage, real-game latency, or physical Twitch acceptance.
+
+### Play-strip correction qualification
+Chromium exercises the actual Play card order before publication permission, the untouched Program in manual mode, native-icon frame changes on the rendered Play card, and save convergence. The native loader is tested independently with a synthetic exact local catalog, shiny form row, and a missing-form negative control. Actual Windows and Twitch acceptance are separate.

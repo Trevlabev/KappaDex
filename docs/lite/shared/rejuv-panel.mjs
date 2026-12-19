@@ -58,7 +58,7 @@ export function observedMotionKind(e){
  if(!/^(Party [1-6]|Box (?:[1-9]|[1-4]\d|50) · slot (?:[1-9]|[12]\d|30))$/.test(e.previousPlacement)||e.previousPlacement!==e.observedPlacement)return null;
  return level(e.previousLevel)&&level(e.level)>level(e.previousLevel)?'level-up':null;
 }
-export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewContext,onStatus=()=>{},onCapture=null,onBasePreviews,onNewAdventure=null,nativeLink=null,nativeLive=null,readPrivateMotion=null,queueReviewedTransfer=null,previewEvolution=null,beginAutoEvolution=null,publishAutoEvolution=null,beginAutoCatch=null,publishAutoCatch=null}){
+export function mountRejuvPanel({root,onRuntimeParty,onBootstrap,getDraft,canWrite,getReviewContext,onStatus=()=>{},onCapture=null,onBasePreviews,onNewAdventure=null,nativeLink=null,nativeLive=null,readPrivateMotion=null,queueReviewedTransfer=null,previewEvolution=null,beginAutoEvolution=null,publishAutoEvolution=null,beginAutoCatch=null,publishAutoCatch=null}){
  const panel=el('details',null,{id:'kd-rejuv-link',class:'kd-rejuv-link'});panel.append(el('summary','Connect your game · Pokémon Rejuvenation'));panel.open=true;
  const body=el('div',null,{class:'kd-link-body'});panel.append(body);root.append(panel);
  const guide=el('section',null,{class:'kd-link-guide','aria-label':'Game connection setup'});body.append(guide);
@@ -153,7 +153,7 @@ export function mountRejuvPanel({root,onBootstrap,getDraft,canWrite,getReviewCon
  panel.addEventListener('toggle',()=>{if(!panel.open)resetSummary()});
  window.addEventListener('pagehide',resetSummary);
  const setStatus=t=>{status.textContent=t;refreshGuide()};const key=crypto.getRandomValues(new Uint8Array(32));let watchRetry=false,evolutionCatalogVersion=null,nativeActive=false,nativeSelecting=false,nativeTicket=null,nativeApplied=false,polling=false,current=null,catalog={},catalogSizes={},changes=null,handle=null,timer=null,lastSignature='',history=[],logs=[],busy=false,epoch=0,watchEpoch=0,cropEpoch=0,worker=null,workerCancel=null,spoilers=false,cropReady=false,binding=null,choices=new Map();
- const stopLive=mountLive(guide,()=>({saved:current,binding,draft:getDraft(),catalog,key}),traceNote,nativeLive);
+ const stopLive=mountLive(guide,()=>({saved:current,binding,draft:getDraft(),catalog,key}),traceNote,nativeLive,onRuntimeParty);
  const row=(parent=advanced)=>{const x=el('div',null,{class:'actions kd-link-actions'});parent.append(x);return x};
  const btn=(parent,text,id,fn)=>{const x=el('button',text,{type:'button',id});x.onclick=fn;parent.append(x);return x};
  const input=(parent,label,id,attrs={})=>{const l=el('label',label),x=el('input',null,{id,...attrs});l.append(x);parent.append(l);return x};
