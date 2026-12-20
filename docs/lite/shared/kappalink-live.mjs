@@ -43,7 +43,7 @@ function difference(a,b){
  return events;
 }
 export function liveSession(receipts=new Map()){
- let release=null,last=null,ids=new Map(),cursor=0;
+ let release=null,last=null,ids=new Map(),cursor=0;const seenLive=new Set();
  // Bind only a unique runtime object and an uncontested Adventure link.
  // A callback remains private even when its individual cannot be resolved.
  function consume(frame,o,links){
@@ -64,7 +64,7 @@ export function liveSession(receipts=new Map()){
   return actions;
  }
  return {
-  reset(){release?.();release=null;last=null;ids.clear();cursor=0},
+  reset(){release?.();release=null;last=null;ids.clear();seenLive.clear();cursor=0},
   accept(frame,o,{saved,binding,draft,catalog,now=Date.now()}){
    assert(Math.abs(now-frame.time)<=liveAdapter.ttl,'Expired heartbeat');
    assert(saved&&binding&&binding.source===o.trainerIdentity&&saved.trainerIdentity===binding.source,'Pair this trainer first');
@@ -123,9 +123,15 @@ export function liveSession(receipts=new Map()){
    const current=trusted(projected);
    const changes=last?.o&&!missed&&frame.time-last.time<=liveAdapter.ttl?difference(last.o,current):[];
    const baselineChanges=difference(trusted(persisted),current);
+   // A continuous, trusted first appearance in party OR PC is provisional.
+   // Never announce initial pairing, held identities, eggs, or recovered gaps.
+   const captures=seenLive.size<20000&&last?.o&&!missed&&frame.time-last.time<=liveAdapter.ttl?
+    rows(current).filter(p=>!p.egg&&!baseline.has(p.identity)&&!seenLive.has(p.identity))
+     .slice(0,6).map(p=>({memberId:nextIds.get(p.identity),name:p.species,shiny:!!p.shiny,ball:p.ball,at:frame.time})):[];
+   for(const p of rows(current))if(seenLive.size<20000)seenLive.add(p.identity);
    last={session:frame.session,seq:frame.seq,time:frame.time,saveCount:o.saveCount,o:current};ids=nextIds;
    release?.();release=reserveLiveIds(binding,ids,o.saveCount);
-   return {roster,actions:consume(frame,o,ids),held:pairedHeld.size,changes,missed,baselineChanges,aligned:!baselineChanges.length&&saved.saveCount===o.saveCount};
+   return {roster,captures,actions:consume(frame,o,ids),held:pairedHeld.size,changes,missed,baselineChanges,aligned:!baselineChanges.length&&saved.saveCount===o.saveCount};
   }
  };
 }
@@ -341,7 +347,7 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
     last={session:frame.session,seq:frame.seq,source:current.binding.source};
     clearTimeout(expiry);
     expiry=setTimeout(unavailable,Math.max(0,frame.time+liveAdapter.ttl-Date.now()));
-    onRuntimeParty({party:result.roster.party,slots:o.party,limited:result.limited===true,freshUntil:frame.time+liveAdapter.ttl});
+    onRuntimeParty({party:result.roster.party,slots:o.party,limited:result.limited===true,freshUntil:frame.time+liveAdapter.ttl,captures:result.captures??[]});
     const actions=result.actions;
    trace('runtime.heartbeat',{result:'ok',received:frame.seq,dropped:result.missed,stored:o.storage.length,party:o.party.length});show(result,o,actions);
    }catch(e){

@@ -10,7 +10,7 @@ import {inspectMotionPackage,extractMotionClip,sha256,namedMotionEntries,install
 import platform from './platform.mjs';
 import {activeSessionReference,recordEncounter,cleanPoll,ballName,hpTone,popupKinds,popupSpecs,cleanPopupSettings,applyMotionPreset,popupText,holdingScenes,cleanPartyDisplay,cleanIdleMedia,idleClipKey} from './model.mjs';
 export function mountDesk(api){
- if(platform.twitch)void import('./twitch-panel.mjs').then(m=>m.mountTwitchPanel({...api,refreshPoll:poll,request:platform.request}));
+ if(platform.twitch)void import('./twitch-panel.mjs').then(m=>m.mountTwitchPanel({...api,refreshPoll:poll,request:platform.request,openPlayForChat:()=>tab('party',true,'capture')}));
  const $=id=>document.getElementById(id),get=api.get,notify=api.notify;
  const cueStatus=$('popup-cue-status'),cueButton=$('popup-cue-audition'),cueStop=$('popup-cue-stop');
  const cueAudition=createCueAuditioner({onStatus:message=>{cueStatus.textContent=message;cueStop.disabled=!cueAudition.active()}});

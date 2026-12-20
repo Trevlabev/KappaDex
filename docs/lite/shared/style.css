@@ -1056,7 +1056,7 @@ body:not(.overlay) #kd-monitor-mode{gap:3px;flex-wrap:wrap}
 body:not(.overlay) #kd-monitor-mode button{min-height:30px;padding:4px 8px;font-size:11px}
 body:not(.overlay) #kd-monitor-mode button[aria-pressed=true]{background:var(--ad-selected);border-color:var(--ad-action)}
 #preview[data-operator-monitor=game]>#stage{visibility:hidden}
-#preview[data-operator-monitor=game]>:is(.kd-catch,.kd-celebration){visibility:hidden}
+#preview[data-operator-monitor=game]>:is(.kd-catch:not([data-live-capture]),.kd-celebration){visibility:hidden}
 #kd-game-monitor{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:#0c1216;color:#e7f0ea;z-index:2}
 #kd-game-monitor-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;background:#080d10}
 #kd-game-monitor-empty{position:relative;max-width:90%;display:grid;justify-items:center;gap:9px;text-align:center;padding:20px 12px 64px}

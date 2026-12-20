@@ -1,4 +1,12 @@
+## 2026-12-19 ET · Program audio/chat release gate
+
+Reproduce on real Windows with the private build, then verify decoded audio at the destination and one real private incoming message without publishing chat. Do not use audible local recording alone as evidence for the broadcast. Preserve intentional silent recordings, consent/mutes and continuing diagnostics. Investigate the previously ignored live catch separately; this increment does not fix that receipt.
+
 ## 2026-12-17 UTC · Trainer motion and placement
+
+## Live output and Twitch private candidate
+
+Physical acceptance: on a copied Barrage adventure, check one brand-new party and one PC catch before a save; verify no duplicate after save, reload, opt-out, or a holding scene. Verify private Twitch chat while offline and compare the same Windows audio source in a local recording and a Twitch Inspector bandwidth test. Do not start public output just to qualify the candidate.
 
 KD-MOT-01 adds directional tray travel, scan and pickup states. Rails remains a private 3D source. Hardware, real game and creator acceptance remain outstanding.
 
@@ -569,3 +577,19 @@ On the installed Windows candidate, reorder in Play before a save with auto-publ
 
 ### Program party artwork operator check
 In Windows Studio, publish the paired roster, leave auto-publish off, and open Program. Check the published sprites, then opt in and verify that a live transfer appears; opt out and verify that the published roster and its art return. Twitch ingest, unsupported art forms, and hardware remain separate checks.
+
+### Live catch compositor • 2026-12-20
+
+Verify one real no-save catch in Play and Program on Windows, then play back an off-air recording. Keep actual Twitch viewer playback a separate acceptance gate. This candidate does not change generalized sprite lookup or enable a stream.
+
+### Twitch chat and Windows audio investigation
+
+Separate mic+Windows-playback mix from Twitch viewer return audio in one off-air comparison. Record PCM queue loss plus native padded samples and compare the clips; test a real private chat message without streaming separately. Keep shared-chat support outside the current moderation-safe path.
+
+### Independent native audio clock • 2026-12-20
+
+Qualify this consolidated private build off-air using a short Windows Program recording of game audio then speech over it. Confirm chat separately by sending one private channel chat message, then use real Twitch viewer playback only if the local recording is clean.
+
+### Persistent Program mixer • 2026-12-20
+
+Off-air physical acceptance remains: game audio, then voice over game, with an audible native recording and no renderer/native starvation. Then verify viewer playback separately, without treating connected chat as actual message receipt.

@@ -1,4 +1,12 @@
+## 2026-12-19 ET · Private Program audio and Twitch chat repair
+
+Recovered the exact Windows private candidate on canonical main 711c883, then reproduced two local defects: pre-start route changes could permanently block renderer PCM for a session, and the FFmpeg clock could emit starvation padding before its first batch. The follow-up opens the private reader directly in Play; account authorization, subscription readiness and actual visible messages are distinct. The silent Twitch stream and worse sounding local file were operator reports. Actual Windows playback and Twitch ingest/chat remain acceptance gates. Public main and installer unchanged.
+
 ## 2026-12-17 UTC · Trainer motion and placement
+
+## Live output and Twitch private candidate
+
+Private live-output candidate, based on canonical `711c883`: an opt-in catch alert can reach Program from an uninterrupted KappaLink roster observation without saving. The alert is provisional; saving still owns Adventure reconciliation. The Program audio IPC queue absorbs short stalls and flushes old audio before changing routes. Twitch account, private chat, and video transmission are presented separately. Windows and live Twitch acceptance remain open.
 
 Trainer PC now supports validated party reordering, dual endpoint feedback and move previews. Play routes private KappaLink motion when the live panel is open. Studio snaps to visible neighbours with Alt bypass. No broadcast permissions changed.
 
@@ -673,3 +681,19 @@ The original local candidate updated the authorized Program composition but left
 
 ### Program sprite correction
 The earlier Play repair did not populate the real Program receiver with linked art for the published roster when live auto-publish was off. Desktop now keeps the published roster and derives only its verified local artwork. Images are transient and not persisted; live movement remains opt-in. Program popup and independent overlay passed synthetic Chromium coverage. Actual Twitch and operator retest are unverified.
+
+### Live catch compositor • 2026-12-20
+
+Private Windows candidate `kd-live-catch-compositor-20261220` continues the audio/chat candidate against canonical `711c883`; no GitHub release or hosted CI. Trace confirmed catch acceptance but did not establish Program paint. Physical Windows and Twitch acceptance remain open.
+
+### Twitch chat and Windows audio investigation
+
+Investigation checkpoint above the private Live Catch candidate. Updated source is a private checkpoint, not an installer build or production change.
+
+### Independent native audio clock • 2026-12-20
+
+Private Studio candidate kd-stream-audio-clock-20261220 includes prior live catch compositor and Twitch chat continuity work. No public release, no Actions, and no confirmed Windows device or Twitch viewer acceptance.
+
+### Persistent Program mixer • 2026-12-20
+
+Private Studio mix candidate `kd-program-mixer-20261220` includes the audio clock, live catch compositor and Twitch heartbeat patch. No GitHub push, GitHub Actions or Twitch broadcast.

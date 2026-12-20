@@ -151,11 +151,42 @@ function playArtworkMember(p,i){
  return !p.image&&source&&!source.egg&&Number.isInteger(source.form)?
   {...p,name:source.species,formLabel:'Source form '+source.form,shiny:source.shiny===true,female:source.female===true,presentation:'party'}:{...linkArtworkMember(p),presentation:'party'};
 }
-function applyRuntimeParty(frame){
+// Single-session receipts: a later save still imports the Pokémon and its
+// history, but must not announce an already sent live capture again.
+const liveCatchReceipts=new Set(),liveCatchPending=new Map();
+function sendLiveCatches(frame){
+ if(!platform.desktop||!frame?.captures?.length||frame.limited||frame.freshUntil<=Date.now()||!online||rev<1||linkWriteUncertain||platform.recoveryBlocked?.()||
+    !$('kd-live-mode')?.checked||!live.party.some(p=>p.instanceId&&[...draft.party,...draft.pc].some(q=>p.instanceId===q.instanceId))||
+    holdingScenes.includes(live.scene)||!live.decor.catchAlerts||!live.decor.popups.caught.enabled||
+    !catchPlacement(live.layouts[live.scene],live.decor.popups.caught))return;
+ for(const c of frame.captures??[]){
+  if(!c.memberId||liveCatchReceipts.has(c.memberId)||liveCatchPending.has(c.memberId))continue;
+  const popup=cleanCatchEvent({id:c.memberId,kind:'caught',name:c.name,shiny:c.shiny,ball:ballName(c),at:c.at,assumedCaught:true});
+  if(!popup)continue;
+  const pending=Promise.resolve().then(async()=>{try{
+   const scope={instance:serverInstance,revision:rev};
+   const response=await platform.request('/api/live-catch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...scope,event:popup}),signal:AbortSignal.timeout(2500)});
+   if(response.ok&&(await response.json()).accepted){
+    liveCatchReceipts.add(c.memberId);if(liveCatchReceipts.size>1024)liveCatchReceipts.delete(liveCatchReceipts.values().next().value);
+    mirrorLiveCapture(popup,scope);
+    traceNote('output.live-catch',{result:'ok'});
+   }else traceNote('output.live-catch',{result:'ignored',status:response.status});
+  }catch{traceNote('output.live-catch',{result:'error'})}finally{liveCatchPending.delete(c.memberId)}});
+  liveCatchPending.set(c.memberId,pending);
+ }
+}
+function mirrorLiveCapture(popup,scope){
+ if(document.body.dataset.workspace!=='live'||!online||scope.instance!==serverInstance||scope.revision!==rev)return;
+ if(previewMode==='draft'&&holdingScenes.includes(draft.scene)){previewMode='live';preview()}
+ previewPopups.update(previewMotionContext());
+ previewPopups.push({...popup,fromLive:true});
+}
+function applyRuntimeParty(frame,capture=true){
  const hadRuntime=!!runtimeParty;
  runtimeParty=frame;
  if((frame||hadRuntime)&&document.body.dataset.workspace==='live'){desk?.quick();preview()}
  syncProgramParty();
+ if(capture)sendLiveCatches(frame);
 }
 let programRetryAt=0;
 function syncProgramParty(){
@@ -586,7 +617,7 @@ function initPC(){
  $('kd-capture-ball').value='Poké Ball';const recent=document.createElement('details');recent.id='kd-recent-capture-panel';recent.hidden=true;recent.className='kd-experience-group';recent.innerHTML='<summary>Recent recorded acquisitions</summary><p>Fill the name and recorded ball only. Review before recording.</p><div id="kd-recent-captures" class="actions"></div>';opts.after(recent);
  $('kd-pc-open').onclick=()=>desk.focusLiveTool('pc');
  $('kd-pc-return').onclick=()=>desk.focusLiveTool('capture');
- $('kd-pc-archive').onclick=()=>{desk.tab('adventure');section.scrollIntoView({block:'start'});$('kd-pc-slot').focus()};$('kd-fast-pc').onclick=()=>$('kd-pc-open').click();$('kd-fast-encounter').onclick=()=>$('quick-encounter').click();$('kd-fast-poll').onclick=()=>$('quick-poll').click();$('kd-fast-hdmi').onclick=()=>$('hdmi-open').click();$('kd-publish-now').onclick=()=>$('publish').click();$('kd-live-mode').onchange=()=>{status();applyRuntimeParty(runtimeParty)};$('kd-new-adventure').onclick=()=>$('new-adventure').click();$('kd-adventure-saves').onclick=()=>desk.tab('project');
+ $('kd-pc-archive').onclick=()=>{desk.tab('adventure');section.scrollIntoView({block:'start'});$('kd-pc-slot').focus()};$('kd-fast-pc').onclick=()=>$('kd-pc-open').click();$('kd-fast-encounter').onclick=()=>$('quick-encounter').click();$('kd-fast-poll').onclick=()=>$('quick-poll').click();$('kd-fast-hdmi').onclick=()=>$('hdmi-open').click();$('kd-publish-now').onclick=()=>$('publish').click();$('kd-live-mode').onchange=()=>{status();applyRuntimeParty(runtimeParty,false)};$('kd-new-adventure').onclick=()=>$('new-adventure').click();$('kd-adventure-saves').onclick=()=>desk.tab('project');
  $('kd-resume-pending').onclick=()=>{const p=draft.pendingCaptures[0];if(p)void resumePending(p.pokemon.instanceId)};$('kd-pending-grid').onclick=e=>{const b=e.target.closest('[data-pending-id]');if(!b)return;if(b.dataset.discard==='true'){if(confirm('Remove this unplaced Pokémon? Its recorded acquisition remains in history if already confirmed.')){snapshotParty();draft=discardPendingCapture(draft,b.dataset.pendingId);changed();persist()}}else void resumePending(b.dataset.pendingId)};
  const refreshPC=()=>{pcFingerprint='';renderPC()};
  for(const id of ['kd-pc-box','kd-pc-filter','kd-pc-sort'])$(id).onchange=refreshPC;
@@ -820,8 +851,13 @@ async function publishAutoCatch(permit,accepted,ids,consent){
  if(!current()||!canCommitPrivateAdventure()||JSON.stringify(draft)!==JSON.stringify(accepted))return false;
  const queue=assumedCatchDeliveries(draft,ids,{authorized:current(),alreadyDelivered:[...stagedLinkReceipts,...[live.catchEvent,...live.catchBatch].filter(Boolean).map(e=>e.id)]});
  if(!queue.length)return false;
+ await Promise.all(queue.map(({member})=>liveCatchPending.get(member.instanceId)));
+ if(!current()||JSON.stringify(draft)!==JSON.stringify(accepted))return false;
+ const unsent=queue.filter(({member})=>!liveCatchReceipts.has(member.instanceId));
+ if(!unsent.length)return false;
+ ids=unsent.map(e=>e.id);
  privateAdventureTransaction.getContext();
- const entries=queue.map(({id,member:p})=>cleanCatchEvent({id,kind:'caught',name:p.name,shiny:p.shiny,ball:ballName(p),image:p.image,artFrames:p.artFrames,at:Date.now(),assumedCaught:true}));
+ const entries=unsent.map(({id,member:p})=>cleanCatchEvent({id,kind:'caught',name:p.name,shiny:p.shiny,ball:ballName(p),image:p.image,artFrames:p.artFrames,at:Date.now(),assumedCaught:true}));
  if(entries.some(e=>!e)||new TextEncoder().encode(JSON.stringify({...draft,catchBatch:entries,catchEvent:entries.at(-1)})).length>4000000)return false;
  pendingCatchEvents=entries;draft.catchBatch=clone(entries);draft.catchEvent=entries.at(-1);changed();
  for(const id of ids){stagedLinkReceipts.add(id);if(stagedLinkReceipts.size>128)stagedLinkReceipts.delete(stagedLinkReceipts.values().next().value);}

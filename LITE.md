@@ -1,4 +1,12 @@
+## 2026-12-19 ET · Shared Twitch chat follow-up
+
+One existing moderated private reader opens directly in Play, with a visible distinction between connection and received messages. Same generated frontend; native PCM startup repair and loopback qualification apply to Desktop Studio only. No change to Lite relay setup or deployment, and no real Twitch acceptance asserted.
+
 ## 2026-12-17 UTC · Trainer motion and placement
+
+## Live output and Twitch private candidate
+
+Lite receives the common Twitch setup improvements and redacted diagnostics. The real-time catch cue currently uses the Desktop loopback Program event stream; Lite's existing local preview and save/publish behavior are unchanged. No hosted provider or production deployment was started.
 
 Canonical PC and Play changes generated downstream. Private event presentation uses existing event queue and operator UI. Desktop and Lite shared regressions passed locally. Verify served build independently.
 
@@ -456,3 +464,19 @@ The shared private Play party strip now follows valid configured browser Link te
 
 ### Desktop Program linked artwork
 The shared controller only projects verified local sprites from the Windows/Desktop publisher. Browser Lite does not read installed-game files through the native adapter. Generated shared files stay synchronized.
+
+### Live catch compositor • 2026-12-20
+
+The shared popup compositor and diagnostics are synchronized. The transient KappaLink catch path in this candidate is Desktop only; Lite publication and browser storage contracts are unchanged.
+
+### Twitch chat and Windows audio investigation
+
+Shared chat idle-timeout correction and bounded diagnostics synchronized to Lite. Windows native-output counters apply only to Studio.
+
+### Independent native audio clock • 2026-12-20
+
+Shared diagnostics build marker is synchronized. This native Studio pacing repair does not change Lite browser encoding.
+
+### Persistent Program mixer • 2026-12-20
+
+Shared modules are synchronized. 48 kHz native Program mixer, per-input trace metrics and peak guard are Windows Studio changes; the non-native browser monitor/recording route is unchanged.

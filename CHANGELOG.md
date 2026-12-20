@@ -1,4 +1,14 @@
+## 2026-12-19 ET · Private Program audio/chat candidate
+
+- Preserve authorized Program PCM if inputs change during the native confirmation/startup interval; active route changes still flush old PCM.
+- Give native encoding a bounded startup audio reserve and keep sanitized last-output counters after stopping.
+- Open ready private Twitch chat directly in Play, with a clear waiting-for-messages state; chat publication stays opt-in.
+
 ## 2026-12-17 UTC · Trainer motion and placement
+
+## Live output and Twitch private candidate
+
+Private candidate: added provisional live Program catch alerts for continuously observed new party/PC members; prevented save-time duplicate alerts; buffered short native PCM handoff stalls with route isolation; simplified signed-in private chat start/retry and added bounded connection and audio diagnostics.
 
 Move party members by dragging or choosing pick up and a party destination. See the destination before committing. Large PC lists defer move choices. Play indicates stale and provisional KappaLink state. Hold Alt to move freely in Studio.
 
@@ -567,3 +577,19 @@ CI for 08be229: static passed (49078107287); runtime 49078107302 failed on Windo
 
 ### Windows Studio Program artwork
 Program now shows verified local sprites for the already-published linked party with or without live roster auto-publish. Enabling live updates still requires consent. Disabling live updates restores the published roster and its artwork without changing Adventure data.
+
+### Live catch compositor • 2026-12-20
+
+Authorized unsaved catches now render in Play’s game input, Program and the separate overlay. Program consumes bounded transient catch signals with its existing broadcast snapshot. Output diagnostics distinguish catches received from catches drawn.
+
+### Twitch chat and Windows audio investigation
+
+Locally staged: private Twitch chat tolerates a narrowly late keepalive on an established session; diagnostics separate socket gaps, buffer eviction and rejected notifications. Active native streaming now exports original captured frames, encoded frames, PCM timeline and renderer queue drops separately.
+
+### Independent native audio clock • 2026-12-20
+
+Native Studio keeps sending PCM while an asynchronous Program frame is delayed. Sparse fresh video frames are sent without stalling the ordered audio clock; the pending capture is bounded and a sustained video stall still stops output.
+
+### Persistent Program mixer • 2026-12-20
+
+Windows Studio preserves the native Program mix while changing nonzero faders; independent mic and playback inputs share one 48 kHz clock with stereo-linked sample peak protection and private per-input meters.

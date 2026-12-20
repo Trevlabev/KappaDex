@@ -11,15 +11,15 @@ let browser;
 try{
  for(let i=0;i<100;i++){try{if((await fetch(url+'/api/state')).ok)break}catch{}await new Promise(r=>setTimeout(r,60))}
  browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required']});
- const context=await browser.newContext({viewport:{width:1280,height:850}});
+ const context=await browser.newContext({bypassCSP:true,viewport:{width:1280,height:850}});
  await context.addInitScript(()=>{
-  window.recordingProbe={start:[],finish:0};
+  window.recordingProbe={start:[],finish:0};window.audioProbe={active:false,received:0,clears:0,hold:false};
   Object.defineProperty(window,'kdStudio',{value:{
    readiness:async()=>({ready:true}),
-   start:async options=>{window.recordingProbe.start.push(options.mode);return{preset:{width:1280,height:720}};},
-   finish:async()=>{window.recordingProbe.finish++;return{mode:'record',bytes:1048576,path:'synthetic.mkv'};},
-   status:async()=>({preset:{width:1280,height:720},frames:25,encodedFrames:25,audioAgeMs:10}),
-   audio:async()=>true,clearAudio:async()=>true
+   start:async options=>{window.recordingProbe.start.push(options.mode);if(audioProbe.hold)await new Promise(r=>window.releaseNativeStart=r);audioProbe.active=true;return{preset:{width:1280,height:720}};},
+   finish:async()=>{window.recordingProbe.finish++;audioProbe.active=false;return{mode:'record',bytes:1048576,path:'synthetic.mkv'};},
+   status:async()=>({preset:{width:1280,height:720},frames:12,encodedFrames:25,audioAgeMs:10,audioFrames:16000,audioMissing:3200}),
+   audio:async buffer=>{if(!audioProbe.active)return false;if(new Int16Array(buffer).some(x=>Math.abs(x)>100))audioProbe.received++;return true},clearAudio:async()=>{audioProbe.clears++;return audioProbe.active}
   }});
  });
  await context.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort());
@@ -38,6 +38,32 @@ try{
  await program.getByRole('button',{name:'Start Twitch output',exact:true}).click();
  await program.waitForFunction(()=>document.querySelector('#studio-output-status')?.textContent.includes('No audible mic/game signal'));
  assert.deepEqual(await program.evaluate(()=>recordingProbe),{start:['record'],finish:1});
+ // The real Program audio graph changes while the native stream-start dialog is pending.
+ await program.evaluate(async()=>{
+  const context=new AudioContext({sampleRate:48000}),dest=context.createMediaStreamDestination(),other=context.createMediaStreamDestination(),third=context.createMediaStreamDestination(),osc=context.createOscillator();
+  const gain=context.createGain();gain.gain.value=.1;osc.connect(gain);gain.connect(dest);gain.connect(other);gain.connect(third);osc.start();await context.resume();
+  const token=location.hash.split('=')[1],track=dest.stream.getAudioTracks()[0];
+  const sources=[track,other.stream.getAudioTracks()[0],third.stream.getAudioTracks()[0]];
+  window.useTestRoute=(gain,i=0)=>window.kdReceiveLocalMedia(token,{nativeAudio:[{track:sources[i],gain,role:'mic'}]});
+  audioProbe.hold=true;useTestRoute(1);
+ });
+ if(!(await program.locator("#studio-key").isVisible()))await program.getByRole('button',{name:'Twitch',exact:true}).click();
+ await program.locator('#studio-key').fill('synthetic-test-not-a-real-key');
+ await program.getByRole('button',{name:'Start Twitch output',exact:true}).click();
+ await program.waitForFunction(()=>typeof releaseNativeStart==='function');
+ await program.evaluate(()=>useTestRoute(.7,1));
+ await program.waitForTimeout(100);
+ await program.evaluate(()=>releaseNativeStart());
+ await program.waitForFunction(()=>audioProbe.received>2,null,{timeout:3500});
+ assert.equal(await program.evaluate(()=>audioProbe.clears),0,'do not clear a native session that has not started');
+ await program.evaluate(()=>useTestRoute(.5,2));
+ await program.waitForFunction(()=>audioProbe.clears===1);
+ await editor.waitForFunction(async()=>{
+  const {debugReport}=await import('/diagnostics.mjs'),m=debugReport().current.media;
+  return m?.streamEncoding===true&&m.recording===false&&m.sourceFrames===12&&m.encoderFrames===25&&m.audioOutputFrames===16000&&m.audioMissing===3200&&m.rendererAudioDrops===0;
+ },null,{timeout:3500});
+ await program.evaluate(()=>window.kdStopStudioOutput());
+ console.log('PASS the synthetic Program audio remains audible if the route changes during Twitch startup and clears once during an active session.');
  console.log('PASS a silent local recording starts and saves from visible controls without consent prompts; silent Twitch remains gated.');
 
 }finally{await browser?.close();server.kill();await rm(dir,{recursive:true,force:true})}

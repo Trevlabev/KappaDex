@@ -163,3 +163,17 @@ test('the next unambiguous save confirms the same provisional instance after PC 
  s.reset();
  assert.notEqual(confirm().next.pc[0].instanceId,id);
 });
+test('only a continuous first observation creates provisional capture candidates',()=>{
+ const o=sample(),c=context(o),s=liveSession(),take=(seq,v=o)=>s.accept({...frame,seq},v,c);
+ const first={...o.party[0],box:0,slot:0,identity:'c'.repeat(64)},egg={...first,slot:1,identity:'d'.repeat(64),egg:true,eggSteps:1};
+ assert.deepEqual(take(1).captures,[]);
+ const live={...o,storage:[first,egg]},result=take(2,live);
+ assert.deepEqual(result.captures.map(p=>p.memberId),[result.roster.pc[0].instanceId]);
+ assert.deepEqual(take(3,live).captures,[]);
+ assert.deepEqual(take(4).captures,[]);
+ assert.deepEqual(take(5,live).captures,[],'A reappearing member is not another catch');
+ const gap={...o,storage:[{...first,identity:'e'.repeat(64)}]};
+ assert.deepEqual(take(8,gap).captures,[],'Missed frames do not create a catch');
+ assert.deepEqual(take(9,gap).captures,[]);
+ s.reset();assert.deepEqual(take(1,live).captures,[],'Reconnect does not replay pre-existing observations');
+});

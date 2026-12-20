@@ -298,7 +298,7 @@ export function mountRejuvPanel({root,onRuntimeParty,onBootstrap,getDraft,canWri
    if(accepted&&plan.assumedCatchIds?.length&&catchPermit&&publishAutoCatch){
     const same=()=>watch===watchEpoch&&epoch===sourceEpoch&&current===source&&binding===plan.binding&&auto.checked;
     let sent=false;try{sent=await publishAutoCatch(catchPermit,accepted,plan.assumedCatchIds,same)}catch{traceNote('output.error',{result:'failed'})}
-    if(same())setStatus(sent?'Added to the roster and published to the overlay as assumed caught.':'Added to the private roster. No overlay publication; check Live mode, pending edits, or scene settings.');
+    if(same())setStatus(sent?'Added to the roster and published to the overlay as assumed caught.':'Added to the private roster. No new overlay alert was sent at save.');
    }
    if(accepted&&presentation&&authorized()){
     const row=el('div',null,{class:'kd-link-evolution-art'});row.append(el('strong','Observed transition (catalog-consistent)'));

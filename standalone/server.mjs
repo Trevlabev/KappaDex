@@ -13,7 +13,7 @@ const twitchClientId=process.env.KAPPADEX_TWITCH_CLIENT_ID??'edfkjoqlh6ew1839org
 const twitch=createTwitchSession({clientId:twitchClientId});
 const audience=createTwitchAudience({session:twitch,clientId:twitchClientId});
 setInterval(()=>{void twitch.validate().then(()=>audience.status())},60000).unref();
-import {defaults,cleanState,cleanPokemon,occupiedPokemon,ArchiveCapacityError,onAir,exactQuery,safeVariants,popupKinds,isIdleClipKey} from './public/model.mjs';
+import {defaults,cleanState,cleanPokemon,cleanCatchEvent,holdingScenes,occupiedPokemon,ArchiveCapacityError,onAir,exactQuery,safeVariants,popupKinds,isIdleClipKey} from './public/model.mjs';
 const require=createRequire(import.meta.url),{buildIndex,searchIndex}=require('../sprite-library.js');
 const root=path.dirname(fileURLToPath(import.meta.url));
 const version=JSON.parse(await readFile(new URL('./package.json',import.meta.url),'utf8')).version;
@@ -50,7 +50,10 @@ const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=
 // Volatile presentation only. Never serialize telemetry into an Adventure,
  // revision, journal, queued effects, or Studio design.
 let liveParty=null,partyTimer=null;
-const data=(broadcast=false)=>({state:broadcast?onAir(liveParty?{...live,party:liveParty}:live):live,revision,instance});
+const liveCatchReceipts=new Map();
+const transientCatches=(now=Date.now())=>Array.from(liveCatchReceipts.values())
+ .filter(r=>r.revision===revision&&now-r.at<=6000).slice(-6).map(r=>r.event);
+const data=(broadcast=false)=>({state:broadcast?onAir(liveParty?{...live,party:liveParty}:live):live,revision,instance,...(broadcast?{liveCatches:transientCatches()}:{})});
 function notifyParty(){for(const [c,b] of clients)if(b){if(c.writableLength>5000000)c.end();else c.write(event(true))}}
 function clearLiveParty(notify=true){clearTimeout(partyTimer);if(!liveParty)return;liveParty=null;if(notify)notifyParty()}
 const event=(broadcast)=>'data: '+JSON.stringify(data(broadcast))+'\n\n';
@@ -106,6 +109,24 @@ const server=http.createServer(async(req,res)=>{
  }
  if(req.method==='GET'&&p==='/api/dev-version')return process.env.KAPPADEX_DEV==='1'?json(res,200,{instance}):json(res,404,{error:'Development mode disabled'});
  if(req.method==='GET'&&p==='/api/health')return json(res,200,{application:'KappaDex Live',version,runtime:process.versions.node,instance,revision,libraryReady:!!library,libraryLoading:loading,librarySource:library?.sourceClass==='fan-game-unverified'?'rejuvenation':library?'local':'unavailable',speciesCount:library?.species.length||0,variantCount:library?.variantCount||0});
+ if(req.method==='POST'&&p==='/api/live-catch'){
+  if(req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']?.split(';')[0].trim()!=='application/json')return json(res,403,{error:'Same-origin JSON required'});
+  let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>2048)return json(res,413,{error:'Event too large'});chunks.push(chunk)}
+  const body=JSON.parse(Buffer.concat(chunks).toString());
+  if(!body||Object.keys(body).sort().join(',')!=='event,instance,revision')return json(res,400,{error:'Invalid capture request'});
+  if(body.instance!==instance||body.revision!==revision||revision<1)return json(res,409,{error:'Published revision changed'});
+  const now=Date.now(),raw=body.event,e=cleanCatchEvent(raw&&{...raw,image:'',artFrames:1});
+  if(!e||e.kind!=='caught'||e.assumedCaught!==true||now-e.at>6000||e.at-now>1000)return json(res,400,{error:'Invalid or expired capture'});
+  if(holdingScenes.includes(live.scene)||!live.decor.catchAlerts||!live.decor.popups.caught.enabled)return json(res,200,{accepted:false});
+  for(const [key,receipt] of liveCatchReceipts)if(now-receipt.at>120000)liveCatchReceipts.delete(key);
+  if(liveCatchReceipts.has(e.id))return json(res,200,{accepted:true});
+  if(liveCatchReceipts.size>=256)return json(res,429,{error:'Capture receipt capacity reached'});
+  // Accept into memory even when Program is closed. Connected outputs consume
+  // the transient catch in their ordinary broadcast snapshots, in revision order.
+  liveCatchReceipts.set(e.id,{at:now,revision,event:e});
+  notifyParty();
+  return json(res,200,{accepted:true});
+ }
  if(req.method==='PUT'&&p==='/api/live-party'){
   if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});
   let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>3000000)return json(res,413,{error:'Party too large'});chunks.push(chunk)}

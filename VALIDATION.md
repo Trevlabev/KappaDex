@@ -1,4 +1,12 @@
+## 2026-12-19 ET · Native stream audio and private chat
+
+At the recovered private source tree e5bad96, a Chromium Program route change while a synthetic native Twitch start was pending caused the downstream PCM watchdog to time out. The repaired path delivered tone samples; active route changes still cleared native PCM. A separate actual FFmpeg loopback RTMP test reported 4,800 padded startup frames before the repair and zero in the first post-fix sample, with a decoded received peak of -17.7 dBFS. Browser fixture proved signed-in retry and one private reader in Play after four mocked subscription acknowledgments; verified authorized connection is not treated as evidence of receiving real chat. No upstream Twitch transmission/accounts, Windows playback endpoint or physical installer test. No paid service or Actions run.
+
 ## 2026-12-17 UTC · Stable drag targets
+
+## Live output and Twitch private candidate
+
+Candidate evidence: 418 local Node checks passed, 8 Ruby-dependent skips; synthetic browser verified Program and overlay before-save catch and non-replay; mocked Twitch browser verified retry and fully moderated private chat; local FFmpeg decoded audible synthetic PCM. No live Twitch ingest, Windows capture under real desktop load, real channel chat, or packaged Windows installer claimed.
 
 The interactive destination label moved the drop target in a follow-up native drag rehearsal. Keep native drag instructions stable and reserve space for keyboard and touch feedback. The focused browser rehearsal passed drag, pickup and undo after correction. Requalify the new tip.
 
@@ -680,3 +688,19 @@ Chromium exercises the actual Play card order before publication permission, the
 
 ### Program output sprite correction — local
 The unmodified candidate failed to show a decoded native sprite in the independent receiver with live auto-publish off. The corrected browser harness opened actual Program output, checked decoded sprites in both receivers and sampled both distinct sprite colors from Program screenshots. It also checked authorized live transfers, published fallback on opt-out, and unchanged saved Adventure. No actual Twitch or media capture was started; hardware and real sprite library coverage remain separate.
+
+### Live catch compositor • 2026-12-20
+
+Local red/green HTTP/SSE fixture: snapshot publication without an open output, duplicate budget, no Adventure mutation and holding-scene/revision isolation. Chromium checks actual catch pixels in Play and 514×422 Program; independent overlay and fresh-window non-replay checked. No physical Windows or Twitch acceptance.
+
+### Twitch chat and Windows audio investigation
+
+Reproduced a spurious EventSub reconnect when the server idle heartbeat arrived 150 ms after the advertised interval; bounded grace regression also verifies expiry and preserved moderation behavior. Prior Windows stream reported 2,007,808 padded audio frames and 3,967 missed capture slots. The export has no waveform and cannot establish why speech sounded different. No physical Windows, Twitch ingest, or viewer playback was used during this pass.
+
+### Independent native audio clock • 2026-12-20
+
+Independent FFmpeg loopback RTMP receiving the actual native Twitch-mode packet stream: continuous speech-like mic and Windows-playback tones, eight simulated 360 ms snapshot stalls. Prior output: 48 near-silent 20 ms windows, longest 140 ms, 50,400 padded frames and 53,313 overflow. Repaired output: zero quiet windows, both tones in every analyzed window, zero padded/overflow, video pacing still stressed. This reproduces a plausible upstream failure, not the sole verified cause of the actual Windows replay.
+
+### Persistent Program mixer • 2026-12-20
+
+Prior stress fixture clipped 27,866/49,152 combined PCM samples and ordinary fader changes cleared both inputs. Updated native Program Chromium fixture recorded 0/49,152 full-scale samples, maximum 26,028/32,767 (−2 dBFS), no native clears for gain changes, one clear on hard mute, and verified surviving game audio. Actual Windows hardware and Twitch viewer delivery were not tested.

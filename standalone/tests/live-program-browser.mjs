@@ -32,27 +32,27 @@ try{
   }};
  });
  const clean=()=>fetch(url+'/api/state').then(r=>r.json());
- const initial=fixture(7),swapped=fixture(7,true,1),afterSave=fixture(7,true,2);
+ const initial=fixture(7),swapped=fixture(7,true,1),afterSave=fixture(7,true,2),newRuntime=fixture(8,true,2),afterCatch=fixture(8,true,3);
  await page.goto(url);await wait(page,()=>document.querySelector('#connection')?.textContent==='Local server connected');
  await page.locator('#workspace-nav [data-workspace=archive]').click();
  await page.locator('#kd-link-archive-open').click();
- await page.evaluate(([one,two])=>{
+ await page.evaluate(([one,two,three])=>{
   const stamp=Date.now();window.kdSavedFixture=1;
-  window.showOpenFilePicker=async()=>[{getFile:async()=>new File([new Uint8Array(window.kdSavedFixture===1?one:two)],'synthetic.rxdata',{lastModified:stamp+window.kdSavedFixture})}];
- },[[...initial],[...afterSave]]);
+  window.showOpenFilePicker=async()=>[{getFile:async()=>new File([new Uint8Array([one,two,three][window.kdSavedFixture-1])],'synthetic.rxdata',{lastModified:stamp+window.kdSavedFixture})}];
+ },[[...initial],[...afterSave],[...afterCatch]]);
  await page.locator('#kd-link-watch').click();
  await page.locator('#kd-link-apply-watch').click();
  await wait(page,()=>document.querySelector('#kd-link-status')?.textContent.startsWith('Roster imported'));
  await page.locator('#publish').click();await wait(page,()=>document.documentElement.dataset.publishedRevision==='1');
  const sent=await clean(),incoming=sent.state.pc[0].instanceId;
  await overlay.goto(url+'/overlay');await wait(overlay,()=>document.documentElement.dataset.revision==='1');
- await page.evaluate(([a,b])=>{
+ await page.evaluate(([a,b,c,d])=>{
   const stamp=Date.now();window.kdFixtureFrame=1;
   window.showDirectoryPicker=async()=>({name:'KappaLink',getFileHandle:async()=>({getFile:async()=>{
-   const seq=window.kdFixtureFrame,bytes=new Uint8Array(seq===1?a:b);
+   const seq=window.kdFixtureFrame,bytes=new Uint8Array(seq===1?a:seq<=4?b:seq===5?c:d);
    return new File(['KDL1 rejuv14 roster,map,badges '+stamp+'-1 '+seq+' '+Date.now()+' '+bytes.length+'\n',bytes],'live.kdl');
   }})});
- },[[...initial],[...swapped]]);
+ },[[...initial],[...swapped],[...afterSave],[...newRuntime]]);
  const runtime=page.locator('#kd-link-runtime');
  await runtime.locator(':scope > summary').click();
  if(!(await runtime.locator('details').first().evaluate(e=>e.open)))await runtime.locator('details summary').first().click();
@@ -70,9 +70,17 @@ try{
  assert.ok(hashes.size>1,'Native icon frames did not change in the actual Play card');
 
  phases('Play cards animate');
+ // Drop the one-shot catch message only in the opened Program window.
+ // The independent overlay retains normal EventSource delivery.
+ await page.context().addInitScript(()=>{
+  if(!location.hash.startsWith('#local-media='))return;
+  const subscribe=EventSource.prototype.addEventListener;
+  EventSource.prototype.addEventListener=function(name,...args){if(name!=='live-catch')return subscribe.call(this,name,...args)};
+ });
  const [program]=await Promise.all([page.waitForEvent('popup'),page.locator('#local-output-open').click()]);
  program.setDefaultTimeout(9000);
  program.on('pageerror',e=>errors.push(String(e)));
+ await program.setViewportSize({width:514,height:422});
  await program.waitForURL(/\/overlay\?.*filled=1.*#local-media=/);
  const firstSprite='#stage [data-party-slot="0"] img';
  for(const p of [program,overlay]){
@@ -130,6 +138,41 @@ try{
  await wait(program,id=>document.querySelector('#stage [data-party-slot=\"0\"]')?.dataset.pokemonId===id,sent.state.party[0].instanceId);
  phases('Published roster restored');
  await program.locator(firstSprite).waitFor();
+ // Verify a fresh baseline after a save, then observe a new catch sent to PC.
+ await page.evaluate(()=>{window.kdFixtureFrame=5});
+ await new Promise(r=>setTimeout(r,800));
+ assert.equal(await program.locator('.kd-catch').count(),0,'Party movement, opt-out and save alone must not announce catches');
+ await page.locator('#kd-live-mode').evaluate(el=>{el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}))});
+ await page.locator('#kd-monitor-game').click();
+ await page.evaluate(()=>{window.kdFixtureFrame=6});
+ await page.locator('#preview > .kd-catch[data-kind=caught]').waitFor({timeout:6500});
+ for(const p of [program,overlay])await p.locator('.kd-catch[data-kind=caught]').waitFor({timeout:6500});
+ assert.deepEqual(await program.evaluate(()=>[window.kdProgramHealth().catchReceived,window.kdProgramHealth().catchRendered]),[1,1]);
+ const catchId=await program.locator('.kd-catch').getAttribute('data-event-id');
+ assert.ok(catchId);
+ assert.equal(await overlay.locator('.kd-catch').getAttribute('data-event-id'),catchId);
+ assert.equal(await page.locator('#preview > .kd-catch').getAttribute('data-event-id'),catchId);
+ // Verify paint, not just insertion: the Program pixels change when we hide only the catch.
+ for(const [p,where] of [[page,'#preview'],[program,'#output']]){
+  const popup=p.locator(where+' > .kd-catch');
+  assert.equal(await popup.evaluate(e=>getComputedStyle(e).visibility),'visible');
+  await popup.evaluate(e=>e.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=3300}));
+  const box=await popup.boundingBox(),clip={x:Math.ceil(box.x),y:Math.ceil(box.y),width:Math.floor(box.width)-2,height:Math.floor(box.height)-2};
+  const withPopup=await p.screenshot({clip});
+  await popup.evaluate(e=>e.style.visibility='hidden');
+  const withoutPopup=await p.screenshot({clip});
+  await popup.evaluate(e=>e.style.visibility='');
+  assert.notDeepEqual(withPopup,withoutPopup,'Capture popup must paint into '+where+' pixels');
+ }
+ assert.deepEqual(await clean(),sent,'A live catch must not change persisted roster or graphics');
+ const fresh=await browser.newPage();await fresh.goto(url+'/overlay');
+ await wait(fresh,()=>document.documentElement.dataset.revision==='1');
+ assert.equal(await fresh.locator('.kd-catch').count(),0,'Opening a viewer must not replay a prior catch');await fresh.close();
+ await page.evaluate(()=>{window.kdSavedFixture=3;document.querySelector('#kd-link-check-now').click()});
+ await wait(page,id=>JSON.parse(localStorage.getItem('kappadex-draft-v1')).draft.pc.some(p=>p.instanceId===id),catchId);
+ await program.locator('.kd-catch').waitFor({state:'detached',timeout:7500});
+ assert.deepEqual(await clean(),sent,'Saving an already announced catch must not publish it again or publish unrelated data');
+ phases('Unsaved catch visibly paints in Play Game Input and 514×422 Program, reaches independent overlay, does not replay on open, and imports once on save');
  await program.close();
  assert.deepEqual(errors,[]);
  console.log('PASS actual Program popup and independent overlay render the published linked icons without auto-publish; Program animates, follows authorized live movement, restores published icons on opt-out, and does not modify the Adventure');
