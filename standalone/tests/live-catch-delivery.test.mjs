@@ -30,7 +30,7 @@ test('authorized catch travels with the volatile Program snapshot, never with th
   assert.equal((await write('state','PUT',{state:{...project,scene:'intermission'},revision:before.revision})).status,200);
   assert.equal((await state(true)).liveCatches?.length||0,0,'No carryover to another scene or revision');
   const next=await state(false);
-  assert.deepEqual(await (await write('live-catch','POST',{instance:next.instance,revision:next.revision,event:{...capture,id:randomUUID()}})).json(),{accepted:false},'Holding scenes do not take new catches');
+  assert.deepEqual(await (await write('live-catch','POST',{instance:next.instance,revision:next.revision,event:{...capture,id:randomUUID()}})).json(),{accepted:false,reason:'holding'},'Holding scenes do not take new catches');
  }finally{
   if(server.exitCode===null){const exit=new Promise(r=>server.once('exit',r));server.send('shutdown');await exit}
   await rm(dir,{recursive:true,force:true});

@@ -697,3 +697,13 @@ Private Studio candidate kd-stream-audio-clock-20261220 includes prior live catc
 ### Persistent Program mixer • 2026-12-20
 
 Private Studio mix candidate `kd-program-mixer-20261220` includes the audio clock, live catch compositor and Twitch heartbeat patch. No GitHub push, GitHub Actions or Twitch broadcast.
+
+### Direct KappaLink capture routing • 2026-12-20
+
+Private Windows candidate kd-direct-catch-output-20261220 continues the published Program Mixer preview. No main push, public asset update, or Windows/Twitch hardware acceptance in this pass.
+
+### Program convergence candidate · 2026-12-20 ET
+Private candidate `kd-live-output-convergence-20261220`: Studio/Lite share one transient Program state authority. Desktop uses the local server; Lite uses same-origin channel delivery with a single Web Lock writer. Graphics revisions and private Adventure persistence are unchanged. Known party movement can continue when unrelated identities are held. Capture admission, receiver queueing and drawing are reported separately. No public promotion or physical creator acceptance.
+
+### Windows Program stability follow-up · 2026-12-20 ET
+The creator confirmed the earlier Direct Catch build on physical Windows (one Program catch plus Twitch video and both audio sources). Its trace still showed audio padding and EventSub reconnects. This cumulative private candidate retains that verified path and the Studio/Lite convergence work, and changes the Program encoder and private chat watchdog. No remote source, public installer, browser deployment or real broadcast changed.

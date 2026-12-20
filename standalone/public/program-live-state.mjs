@@ -1,0 +1,66 @@
+// An accepted publication is the sole authority. This store projects only
+// transient presentation onto it; it never writes Adventure or design data.
+import {cleanPokemon,cleanCatchEvent,occupiedPokemon,holdingScenes,onAir} from './model.mjs';
+import {catchPlacement} from './effects.mjs';
+export const PARTY_TTL=5500,CATCH_TTL=6000;
+export const samePublication=(a,b)=>a?.instance===b?.instance&&a?.revision===b?.revision;
+const failure=(status,reason)=>({status,reason,accepted:false,active:false,changed:false});
+const ok=(active=false,changed=false)=>({status:200,accepted:true,active,changed});
+const partySignature=p=>JSON.stringify(p);
+export function createProgramLiveState(now=Date.now){
+ let roster=null,art=null;const receipts=new Map();
+ const prune=t=>{for(const [id,r] of receipts)if(t-r.at>120000)receipts.delete(id)};
+ const current=(entry,pub,t)=>entry&&samePublication(entry,pub)&&entry.until>t?entry:null;
+ function write(pub,body,kind){
+  if(!samePublication(body,pub)||pub.revision<1)return failure(409,'revision-changed');
+  const t=now(),state=pub.state;
+  if(kind==='party'){
+   const artOnly=body.mode==='published-art',prior=artOnly?art:roster;
+   if(body.party===null){
+    if(artOnly)art=null;else roster=null;
+    return ok(false,!!current(prior,pub,t));
+   }
+   if(holdingScenes.includes(state.scene))return failure(409,'holding');
+   if(!Array.isArray(body.party)||body.party.length!==6||body.party.some(p=>!p||typeof p!=='object'||Array.isArray(p)))return failure(400,'invalid-party');
+   let rows=body.party.map(p=>cleanPokemon({...p,artSource:''})),members=rows.filter(occupiedPokemon);
+   const ids=new Set(members.map(p=>p.instanceId));
+   if(ids.has('')||ids.size!==members.length)return failure(400,'invalid-identities');
+   if(artOnly){
+    if(rows.some((p,i)=>p.instanceId!==state.party[i].instanceId))return failure(409,'published-party-changed');
+    // Only the missing visual asset can change here. Manual overrides win.
+    rows=state.party.map((p,i)=>p.image||!p.instanceId||!rows[i].image?p:{...p,image:rows[i].image,artFrames:rows[i].artFrames});
+   }
+   const signature=partySignature(rows),changed=current(prior,pub,t)?.signature!==signature;
+   const next={instance:pub.instance,revision:pub.revision,until:t+PARTY_TTL,rows,signature};
+   if(artOnly)art=next;else roster=next;
+   return ok(true,changed);
+  }
+  if(kind!=='catch')return failure(400,'unknown-output-kind');
+  if(holdingScenes.includes(state.scene))return failure(200,'holding');
+  if(!state.decor.catchAlerts||!state.decor.popups.caught.enabled)return failure(200,'effects-disabled');
+  if(!catchPlacement(state.layouts[state.scene],state.decor.popups.caught))return failure(200,'no-safe-placement');
+  const raw=body.event,event=cleanCatchEvent(raw&&{...raw,image:'',artFrames:1});
+  if(!event||event.kind!=='caught'||event.assumedCaught!==true||t-event.at>CATCH_TTL||event.at-t>1000)return failure(400,'invalid-or-expired-catch');
+  prune(t);if(receipts.has(event.id))return ok();
+  if(receipts.size>=256)return failure(429,'catch-buffer-full');
+  receipts.set(event.id,{instance:pub.instance,revision:pub.revision,at:t,event});
+  return ok(false,true);
+ }
+ const partyActive=pub=>!!(current(roster,pub,now())||current(art,pub,now()));
+ const projectionKey=pub=>{const t=now(),r=current(roster,pub,t)??current(art,pub,t);return r?.signature??null};
+ function project(pub){
+  const t=now(),r=current(roster,pub,t)??current(art,pub,t);
+  prune(t);
+  return {...pub,state:onAir(r?{...pub.state,party:r.rows}:pub.state),liveCatches:[...receipts.values()].filter(x=>samePublication(x,pub)&&t-x.at<=CATCH_TTL).slice(-6).map(x=>x.event)};
+ }
+ return {write,project,partyActive,projectionKey};
+}
+// Fences out a released/suspended writer's delayed messages and retries.
+export function createLivePacketCursor(){
+ let last=null;
+ return p=>{
+  if(!p||typeof p.writer!=='string'||!p.writer||!Number.isFinite(p.epoch)||!Number.isSafeInteger(p.serial)||p.serial<1)return false;
+  if(last&&(p.epoch<last.epoch||p.epoch===last.epoch&&(p.writer<last.writer||p.writer===last.writer&&p.serial<=last.serial)))return false;
+  last=p;return true;
+ };
+}

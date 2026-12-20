@@ -704,3 +704,13 @@ Independent FFmpeg loopback RTMP receiving the actual native Twitch-mode packet 
 ### Persistent Program mixer • 2026-12-20
 
 Prior stress fixture clipped 27,866/49,152 combined PCM samples and ordinary fader changes cleared both inputs. Updated native Program Chromium fixture recorded 0/49,152 full-scale samples, maximum 26,028/32,767 (−2 dBFS), no native clears for gain changes, one clear on hard mute, and verified surviving game audio. Actual Windows hardware and Twitch viewer delivery were not tested.
+
+### Direct KappaLink capture routing • 2026-12-20
+
+Red: fresh committed catch with one skipped heartbeat was private-only. Green: Ruby Marshal runtime action fixture still alerts Play, the actual Program pixels and an independent overlay once before a save; later save imports one individual, no duplicate public effect, no private capture notice. Synthetic tests do not establish the cause of each past operator-reported failure.
+
+### Program convergence candidate · local qualification
+Runtime: 376 pass, 0 fail, 7 skips (including Ruby-dependent tests). Desktop/native: 92 pass, 0 fail, 1 skip (Ruby unavailable). Shared Lite generation: 96 canonical files, zero drift; adapter and full local Chromium Lite checks passed. Both editions ran the compiled synthetic Rejuvenation Marshal fixture with a skipped heartbeat, direct catch, Program and independent overlay, no replay, safe save reconciliation and animated exact sprite pixels. Under the optional local FFmpeg gate, actual Program screenshots from each edition were passed through the native encoder and decoded to verify recorded catch pixels. This is not physical Windows Electron capture or a signed-in Twitch delivery check. No hosted compute or public release.
+
+### Program stability qualification · 2026-12-20 ET
+Two simulated 160 ms worklet/IPC delivery holds produced four near-silent decoded 20 ms windows before the change and zero after; distinct synthetic motion and tone transitions stayed within the acceptance bound. Real local FFmpeg RTMP receiver tests with independent mic-like/game-like signals also exercise video-capture stalls. Chat tests cover scheduler-late keepalive, stale heartbeat rejection, healthy-session recovery, actual loss, authorized retry, and moderation shutdown. Neither mock delivery nor local RTMP reproduces every condition of the creator's Windows/Twitch setup. No fresh Twitch account message, device test, or broadcast was initiated.

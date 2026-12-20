@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createEventSubLifecycle} from '../twitch-eventsub-lifecycle.mjs';
 const T=Date.parse('2026-12-12T20:00:00Z'),type='channel.chat.message';
 const modTypes=['channel.chat.clear','channel.chat.clear_user_messages','channel.chat.message_delete'];
-const fixture=(opts={})=>{let elapsed=0,serial=0;const c=createEventSubLifecycle({readerId:'123',clock:()=>elapsed,wallNow:()=>T+elapsed,...opts});return {c,advance:n=>{elapsed+=n;return c.tick()},send:(g,message_type,payload,extra={})=>c.receive(g,JSON.stringify({metadata:{message_id:'frame-'+ ++serial,message_type,message_timestamp:new Date(T+elapsed).toISOString(),...extra},payload}))}};
+const fixture=(opts={})=>{let elapsed=0,serial=0;const c=createEventSubLifecycle({readerId:'123',clock:()=>elapsed,wallNow:()=>T+elapsed,...opts});return {c,jump:n=>{elapsed+=n},advance:n=>{elapsed+=n;return c.tick()},send:(g,message_type,payload,extra={})=>c.receive(g,JSON.stringify({metadata:{message_id:'frame-'+ ++serial,message_type,message_timestamp:new Date(T+elapsed).toISOString(),...extra},payload}))}};
 const welcome=(id='socket-a')=>({session:{id,status:'connected',keepalive_timeout_seconds:10,reconnect_url:null}});
 const sub=(session_id='socket-a',id='sub-a',kind=type)=>({id,type:kind,version:'1',status:'enabled',condition:{broadcaster_user_id:'123',user_id:'123'},transport:{method:'websocket',session_id}});
 const notification=(subscription=sub(),message_id='chat-1')=>({subscription,event:{broadcaster_user_id:'123',chatter_user_id:'456',chatter_user_login:'viewer',chatter_user_name:'Viewer',message_id,message:{text:'fixture'},source_message_id:null,source_broadcaster_user_id:null,is_source_only:null}});
@@ -18,7 +18,7 @@ function ready(f){assert.deepEqual(f.c.start(),[{kind:'connect',generation:1,url
 test('explicit start, welcome, scoped subscription and private intake',()=>{const f=fixture();assert.deepEqual(f.c.snapshot(),[]);ready(f);assert.deepEqual(f.c.start(),[]);f.send(1,'notification',notification(),meta);assert.equal(f.c.snapshot()[0].messageId,'chat-1');assert.equal(f.c.status().buffered,1);assert.deepEqual(f.c.stop(),[{kind:'close',generation:1}]);assert.deepEqual(f.c.snapshot(),[]);assert.equal(f.c.status().state,'stopped');assert.deepEqual(f.c.start(),[])});
 test('rejects wrong session, wrong subscription and stale callbacks',()=>{const f=fixture();ready(f);f.send(99,'notification',notification(),meta);f.send(1,'notification',notification(sub('wrong')),meta);f.send(1,'notification',notification(sub('socket-a','wrong')),meta);assert.equal(f.c.snapshot().length,0);assert.deepEqual(f.c.failed(99),[]);assert.equal(f.c.status().state,'connected')});
 test('welcome and subscribe deadlines close and back off',()=>{const f=fixture();f.c.start();assert.deepEqual(f.advance(9999),[]);assert.deepEqual(f.advance(1),[{kind:'close',generation:1}]);assert.equal(f.c.status().state,'retry');assert.deepEqual(f.advance(999),[]);assert.equal(f.advance(1)[0].generation,2);f.send(2,'session_welcome',welcome());assert.deepEqual(f.advance(10000),[{kind:'close',generation:2}]);assert.equal(f.c.status().gaps,2)});
-test('valid keepalive extends watchdog; expiry closes and retries',()=>{const f=fixture();ready(f);f.advance(8999);f.send(1,'session_keepalive',{});assert.deepEqual(f.advance(9000),[]);assert.deepEqual(f.advance(2500),[{kind:'close',generation:1}]);assert.equal(f.c.status().keepaliveTimeouts,1);assert.equal(f.c.status().state,'retry')});
+test('valid keepalive extends watchdog; expiry closes and retries',()=>{const f=fixture();ready(f);f.advance(8999);f.send(1,'session_keepalive',{});assert.deepEqual(f.advance(9000),[]);assert.deepEqual(f.advance(1000),[]);assert.deepEqual(f.advance(1000),[]);assert.deepEqual(f.advance(500),[{kind:'close',generation:1}]);assert.equal(f.c.status().keepaliveTimeouts,1);assert.equal(f.c.status().state,'retry')});
 test('planned handover keeps old socket until welcome and preserves dedupe',()=>{const f=fixture();ready(f);f.send(1,'notification',notification(),meta);const actions=f.send(1,'session_reconnect',reconnect());assert.deepEqual(actions,[{kind:'connect',generation:2,url:'wss://eventsub.wss.twitch.tv?fixture=1'}]);f.send(1,'notification',notification(sub(),'chat-2'),meta);assert.equal(f.c.status().buffered,2);assert.deepEqual(f.send(2,'session_welcome',welcome('socket-b')),[{kind:'close',generation:1}]);f.send(2,'notification',notification(sub('socket-b'),'chat-1'),meta);f.send(1,'notification',notification(sub(),'late'),meta);f.send(2,'notification',notification(sub('socket-b'),'chat-3'),meta);assert.deepEqual(f.c.snapshot().map(x=>x.messageId),['chat-1','chat-2','chat-3']);assert.equal(f.c.status().gaps,0)});
 test('unexpected disconnect resubscribes but preserves accepted message IDs',()=>{const f=fixture();ready(f);f.send(1,'notification',notification(),meta);f.c.failed(1);f.advance(1000);f.send(2,'session_welcome',welcome('socket-b'));ack(f,2,'socket-b','sub-b');f.send(2,'notification',notification(sub('socket-b','sub-b')),meta);f.send(2,'notification',notification(sub('socket-b','sub-b'),'new'),meta);assert.deepEqual(f.c.snapshot().map(x=>x.messageId),['new']);assert.equal(f.c.status().gaps,1)});
 test('reconnect URLs restricted to exact Twitch secure host',()=>{for(const url of ['ws://eventsub.wss.twitch.tv/ws','wss://evil.test/ws','wss://eventsub.wss.twitch.tv.evil.test/ws','wss://eventsub.wss.twitch.tv@evil.test/ws','wss://user@eventsub.wss.twitch.tv/ws','wss://eventsub.wss.twitch.tv:444/ws','wss://eventsub.wss.twitch.tv/other','wss://eventsub.wss.twitch.tv/ws#x']){const f=fixture();ready(f);const a=f.send(1,'session_reconnect',reconnect(url));assert.deepEqual(a,[{kind:'close',generation:1}]);assert.equal(f.c.status().state,'retry')}});
@@ -48,4 +48,33 @@ test('an idle keepalive arriving just after the advertised interval preserves th
  f.send(1,'notification',notification(sub(),'after-keepalive'),meta);
  assert.equal(f.c.status().chatNotifications,3);
  assert.equal(f.c.status().rejectedNotifications,1);
+});
+test('a watchdog callback delayed by host scheduling allows one turn for the already-queued keepalive',()=>{
+ const f=fixture();ready(f);f.send(1,'notification',notification(),meta);
+ // No timer or socket callbacks reached JS for 13 s; Twitch sent its heartbeat
+ // at 10 s. The watchdog job executes before the queued socket delivery.
+ f.jump(13000);
+ assert.deepEqual(f.c.tick(),[]);
+ f.send(1,'session_keepalive',{},{message_timestamp:new Date(T+10001).toISOString()});
+ f.send(1,'notification',notification(sub(),'after-stall'),meta);
+ assert.deepEqual(f.c.snapshot().map(x=>x.messageId),['chat-1','after-stall']);
+ assert.equal(f.c.status().keepaliveTimeouts,0);
+});
+test('a stable established session replenishes the retry budget after real connection losses',()=>{
+ const f=fixture({maxRetries:1});ready(f);f.c.failed(1);f.advance(1000);f.send(2,'session_welcome',welcome('socket-b'));ack(f,2,'socket-b','sub-b');
+ for(let i=0;i<7;i++){f.advance(9900);f.send(2,'session_keepalive',{});}
+ f.c.failed(2);
+ assert.equal(f.c.status().state,'retry');assert.equal(f.c.status().gaps,2);
+ f.advance(1000);f.c.failed(3);
+ assert.equal(f.c.status().state,'failed','A rapid second failure still exhausts the bounded retry budget');
+});
+test('a stale keepalive cannot turn a scheduler grace window into an indefinite connected state',()=>{
+ const f=fixture();ready(f);
+ f.send(1,'session_keepalive',{});f.jump(14500);
+ assert.deepEqual(f.c.tick(),[]);
+ f.send(1,'session_keepalive',{},{message_timestamp:new Date(T+1).toISOString()});
+ assert.equal(f.c.status().keepalivesSeen,1);
+ assert.deepEqual(f.advance(1250),[{kind:'close',generation:1}]);
+ assert.equal(f.c.status().keepaliveTimeouts,1);
+ assert.equal(f.c.status().watchdogDeferrals,1);
 });

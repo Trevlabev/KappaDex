@@ -87,3 +87,30 @@ console.log('Lite adapter: legacy recovery, revision conflict, quota, private ou
 const {execFileSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
 execFileSync(process.execPath,['--test',fileURLToPath(new URL('../standalone/tests/link-private-adapter.mjs',import.meta.url))],{stdio:'inherit'});
+
+// Real BroadcastChannel semantics are also exercised by the Chromium workflow;
+// this deterministic adapter fixture isolates the two-writer failure.
+{
+ const values=new Map(),peers=[];let time=Date.now(),held=false;
+ const storage=()=>({getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)});
+ const channel=()=>{const self={postMessage:m=>{for(const x of peers)if(x!==self)x.onmessage?.({data:structuredClone(m)})}};peers.push(self);return self};
+ const writerLock=async fn=>{if(held)return fn(null);held=true;try{return await fn({name:'test'})}finally{held=false}};
+ const args={storage,channel,writerLock,listen:()=>{},lock:fn=>fn(),now:()=>time,epoch:()=>++time};
+ const a=createLitePlatform(args),b=createLitePlatform(args),out=createLitePlatform(args);
+ const state=initial();state.scene='gameplay';
+ const pub=await (await a.request('/api/state',{method:'PUT',body:JSON.stringify({state,revision:0})})).json();
+ const raw=values.get(LIVE);
+ const send=(tab,name)=>{const party=structuredClone(pub.state.party);party[0]={name,instanceId:crypto.randomUUID()};return tab.request('/api/live-party',{method:'PUT',body:JSON.stringify({instance:pub.instance,revision:pub.revision,party})})};
+ const view=()=>out.request('/api/state?broadcast=1').then(r=>r.json());
+ assert.equal((await send(a,'First game')).status,200);
+ assert.equal((await send(b,'Other game')).status,409);
+ assert.equal((await view()).state.party[0].name,'First game');
+ assert.equal(values.get(LIVE),raw);
+ await a.releaseLiveOutput();await Promise.resolve();
+ assert.equal((await send(b,'Other game')).status,200);
+ assert.equal((await view()).state.party[0].name,'Other game');
+ time+=6000;assert.equal((await view()).state.party[0].name,'');
+ await b.releaseLiveOutput();
+ assert.equal((await send(createLitePlatform({...args,writerLock:null}),'No lock')).status,503);
+ console.log('PASS one volatile Lite writer, safe handoff, unavailable capability, and publication isolation');
+}

@@ -11,7 +11,7 @@ function programTrace(phase,result){
 }
 // Deduplicate identical authorized tracks; never infer that distinct devices are the same source.
 export function uniqueNativeAudio(inputs){const seen=new Set();return (Array.isArray(inputs)?inputs:[]).filter(x=>{const t=x?.track;if(t?.kind!=='audio'||t.readyState!=='live'||seen.has(t.id||t))return false;seen.add(t.id||t);return true}).map(x=>({track:x.track,gain:Math.max(0,Math.min(1,Number(x.gain)||0)),...(['mic','game'].includes(x.role)?{role:x.role}:{})}))}
-// Keep up to ~128 ms of pending PCM across a short IPC delay. A route
+// Keep bounded pending PCM across a short IPC delay. A route
 // change discards waiting PCM and clears the native buffer before forwarding
 // the new route, so muted/holding audio can't be replayed from this queue.
 export function createNativePcmQueue({send,clear,onDrop=()=>{},limit=3}){
@@ -289,7 +289,7 @@ function mountRecording({stage,controls,tracks}){
   }
  }
  inputPreflight(null);
- const pcmQueue=createNativePcmQueue({send:b=>window.kdStudio.audio(b),clear:()=>window.kdStudio.clearAudio(),onDrop:n=>{audioDrops+=n}});
+ const pcmQueue=createNativePcmQueue({send:b=>window.kdStudio.audio(b),clear:()=>window.kdStudio.clearAudio(),limit:8,onDrop:n=>{audioDrops+=n}});
  const acquiredCues=createProgramCuePlayer({allowed:(detail,context,destination)=>running&&!stopping&&cueToggle.checked&&cueStyle.value==='kenney'&&ctx===context&&aux===destination&&!holdingScenes.includes(stage.dataset.scene)&&detail.popup.parentElement===stage.parentElement,report:t=>{cueStatus.textContent=t}});
  function gainInputs(){return (tracks.nativeAudio||[]).filter(p=>p.track.readyState==='live').map((p,i)=>({...p,role:p.role||(i===0?'mic':'game')}))}
  function audioPolicy(){return holdingScenes.includes(stage.dataset.scene)?stage.dataset.scene:'live'}

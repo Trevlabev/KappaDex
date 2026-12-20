@@ -9,12 +9,14 @@ on:
       - 'website-tools/lite-platform.mjs'
       - 'website-tools/lite-test.mjs'
       - 'standalone/tests/lite-browser.mjs'
+      - 'standalone/tests/live-program-browser.mjs'
       - '.github/workflows/lite-downstream.yml'
   pull_request:
     paths:
       - 'standalone/public/**'
       - 'website-tools/**'
       - 'standalone/tests/lite-browser.mjs'
+      - 'standalone/tests/live-program-browser.mjs'
       - '.github/workflows/lite-downstream.yml'
   workflow_dispatch:
 permissions:
@@ -46,7 +48,9 @@ jobs:
           npx playwright install chromium --with-deps
       - name: Browser Lite regression
         working-directory: standalone
-        run: node tests/lite-browser.mjs
+        run: |
+          node tests/lite-browser.mjs
+          node tests/live-program-browser.mjs --lite
       - name: Save browser evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -108,4 +112,6 @@ jobs:
           npx playwright install chromium --with-deps
       - name: Browser Lite regression
         working-directory: standalone
-        run: node tests/lite-browser.mjs
+        run: |
+          node tests/lite-browser.mjs
+          node tests/live-program-browser.mjs --lite

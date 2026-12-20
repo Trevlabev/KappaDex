@@ -30,7 +30,7 @@ const unlock=document.createElement('button');unlock.type='button';unlock.id='st
 function updateAudioUnlock(){unlock.hidden=local.native||!['starting','intermission'].includes(stage.dataset.scene)||stage.dataset.startingAudio!=='blocked'}
 stage.addEventListener('kd-starting-media-status',updateAudioUnlock);unlock.onclick=()=>void setStartingAudio(stage,true);
 let revision=-1,instance='',previous=null,activeLayout=null;const popups=createPopupQueue(wrap);
-let catchInstance='',catchReceived=0,catchRendered=0;
+let catchInstance='',catchReceived=0,catchQueued=0,catchDropped=0,catchRendered=0;
 const seenCatches=new Set();
 function rememberCatch(id){
  if(seenCatches.has(id))return false;
@@ -47,10 +47,10 @@ function applyLiveCatches(d){
   const e=cleanCatchEvent(raw);
   if(e?.kind!=='caught'||e.assumedCaught!==true||!rememberCatch(e.id)||baseline)continue;
   catchReceived++;
-  popups.push({...e,fromLive:true});
+  if(popups.push({...e,fromLive:true}))catchQueued++;else catchDropped++;
  }
 }
-window.kdProgramHealth=()=>({build:FRONTEND_BUILD,version:APP_VERSION,connection:root.dataset.outputConnection,revision:root.dataset.revision??null,scene:stage.dataset.scene||'unknown',view:root.dataset.outputView,holding:{state:stage.dataset.startingState||'off',source:stage.dataset.startingSource||'',attempt:Number(stage.dataset.startingAttempt)||0,audio:stage.dataset.startingAudio||'off'},media:window.kdLocalMediaHealth?.()||null,recording:window.kdBrowserRecordingInfo?.()||null,catchReceived,catchRendered});
+window.kdProgramHealth=()=>({build:FRONTEND_BUILD,version:APP_VERSION,connection:root.dataset.outputConnection,revision:root.dataset.revision??null,scene:stage.dataset.scene||'unknown',view:root.dataset.outputView,holding:{state:stage.dataset.startingState||'off',source:stage.dataset.startingSource||'',attempt:Number(stage.dataset.startingAttempt)||0,audio:stage.dataset.startingAudio||'off'},media:window.kdLocalMediaHealth?.()||null,recording:window.kdBrowserRecordingInfo?.()||null,catchReceived,catchQueued,catchDropped,catchRendered});
 let audienceProgram=null;if(platform.twitch)void import('./twitch-panel.mjs').then(m=>{audienceProgram=m.mountAudienceProgram(stage,()=>root.dataset.outputConnection==='connected',platform.request)});
 let preloaded=false;const events=platform.events(true);
 events.onerror=()=>{root.dataset.outputConnection='disconnected';previous=null;popups.cancel();audienceProgram?.clear()};

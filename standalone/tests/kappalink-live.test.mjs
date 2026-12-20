@@ -177,3 +177,33 @@ test('only a continuous first observation creates provisional capture candidates
  assert.deepEqual(take(9,gap).captures,[]);
  s.reset();assert.deepEqual(take(1,live).captures,[],'Reconnect does not replay pre-existing observations');
 });
+
+test('fresh direct catch reaches publication after a skipped heartbeat, without guessing from roster differences',()=>{
+ const saved=sample(),c=context(saved),s=liveSession();
+ const first={...saved.party[0],identity:'d'.repeat(64),runtimeId:17,box:0,slot:1};
+ const action={id:1,kind:'caught',time:now+1970,species:first.species,individual:17,from:null,to:[0,1]};
+ const live={...saved,storage:[first],runtimeActions:[action]};
+ assert.deepEqual(s.accept(frame,saved,c).captures,[]);
+ const result=s.accept({...frame,seq:3,time:now+2000},live,{...c,now:now+2000});
+ assert.equal(result.actions[0].instanceId,result.roster.pc[0].instanceId);
+ assert.equal(result.captures.length,1,'A fresh, received game catch must not get stranded in the private notice');
+ assert.equal(result.captures[0].memberId,result.roster.pc[0].instanceId);
+ assert.equal(result.captures[0].at,action.time);
+ assert.deepEqual(s.accept({...frame,seq:4,time:now+2100},live,{...c,now:now+2100}).captures,[]);
+ const reloaded=liveSession();
+ assert.deepEqual(reloaded.accept({...frame,time:now+2000},live,{...c,now:now+2000}).captures,[],'First connection cannot replay prior catches');
+});
+
+test('collision drift freezes only ambiguous records and exposes safe known movement to Program',()=>{
+ const o=sample(),base=o.party[0];
+ o.party.push({...base,slot:1,identity:'c'.repeat(64)});
+ o.storage.push({...base,box:0,slot:0,identity:'d'.repeat(64)});
+ const c=context(o),s=liveSession();
+ s.accept(frame,o,c);
+ const changed={...o,party:[{...o.party[1],slot:0},{...o.party[0],slot:1}],storage:[...o.storage,{...o.storage[0],slot:1}]};
+ const next=s.accept({...frame,seq:2},changed,c);
+ assert.equal(next.limited,true);
+ assert.equal(next.safeParty,true);
+ assert.deepEqual(next.roster.party.slice(0,2).map(x=>x.instanceId),c.draft.party.slice(0,2).map(p=>p.instanceId).reverse());
+ assert.deepEqual(next.captures??[],[]);
+});

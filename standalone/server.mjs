@@ -13,7 +13,8 @@ const twitchClientId=process.env.KAPPADEX_TWITCH_CLIENT_ID??'edfkjoqlh6ew1839org
 const twitch=createTwitchSession({clientId:twitchClientId});
 const audience=createTwitchAudience({session:twitch,clientId:twitchClientId});
 setInterval(()=>{void twitch.validate().then(()=>audience.status())},60000).unref();
-import {defaults,cleanState,cleanPokemon,cleanCatchEvent,holdingScenes,occupiedPokemon,ArchiveCapacityError,onAir,exactQuery,safeVariants,popupKinds,isIdleClipKey} from './public/model.mjs';
+import {createProgramLiveState,PARTY_TTL} from './public/program-live-state.mjs';
+import {defaults,cleanState,ArchiveCapacityError,exactQuery,safeVariants,popupKinds,isIdleClipKey} from './public/model.mjs';
 const require=createRequire(import.meta.url),{buildIndex,searchIndex}=require('../sprite-library.js');
 const root=path.dirname(fileURLToPath(import.meta.url));
 const version=JSON.parse(await readFile(new URL('./package.json',import.meta.url),'utf8')).version;
@@ -45,17 +46,24 @@ async function loadLibrary(){
  finally{loading=false}
 }
 await loadLibrary();
-const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/link-evidence.mjs':'link-evidence.mjs','/link-draft-transaction.mjs':'link-draft-transaction.mjs','/rejuv-link.mjs':'rejuv-link.mjs','/rejuv-intelligence.mjs':'rejuv-intelligence.mjs','/kappalink-live.mjs':'kappalink-live.mjs','/rejuv-panel.mjs':'rejuv-panel.mjs','/rejuv-worker.mjs':'rejuv-worker.mjs','/rejuv-link-MIT.txt':'rejuv-link-MIT.txt','/game-observation.mjs':'game-observation.mjs','/link-tools.mjs':'link-tools.mjs','/species-reference.mjs':'species-reference.mjs','/kappalink-ironmon.lua':'kappalink-ironmon.lua','/kappalink-ironmon.txt':'kappalink-ironmon.txt','/ironmon-LICENSE.txt':'ironmon-LICENSE.txt','/pokeapi-LICENSE.txt':'pokeapi-LICENSE.txt','/lucide-LICENSE.txt':'lucide-LICENSE.txt','/render.mjs':'render.mjs','/idle-media.mjs':'idle-media.mjs','/idle-hark-kat.webm':'idle-hark-kat.webm','/idle-hark-orbital.mp4':'idle-hark-orbital.mp4','/idle-hark-orbital.webm':'idle-hark-orbital.webm','/components.mjs':'components.mjs','/kenney-cues.mjs':'kenney-cues.mjs','/component-panel.mjs':'component-panel.mjs','/effects.mjs':'effects.mjs','/motion-package.mjs':'motion-package.mjs','/vendor-confetti.mjs':'vendor-confetti.mjs','/app.mjs':'app.mjs','/platform.mjs':'platform.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/pixelify-sans.ttf':'pixelify-sans.ttf','/pixelify-sans-OFL.txt':'pixelify-sans-OFL.txt','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/obs-stream.mjs':'obs-stream.mjs','/desk.mjs':'desk.mjs','/workspace-preferences.mjs':'workspace-preferences.mjs','/media.mjs':'media.mjs','/input-dialog.mjs':'input-dialog.mjs','/private-sprite-preview.mjs':'private-sprite-preview.mjs','/sprite-index.mjs':'sprite-index.mjs','/default-sprites.mjs':'default-sprites.mjs','/capture.mjs':'capture.mjs','/diagnostics.mjs':'diagnostics.mjs','/debug-trace.mjs':'debug-trace.mjs','/broadcast-transport.mjs':'broadcast-transport.mjs','/local-output.mjs':'local-output.mjs','/native-pcm-worklet.mjs':'native-pcm-worklet.mjs','/twitch-panel.mjs':'twitch-panel.mjs','/brand-mark.svg':'brand-mark.svg','/studio-mark.svg':'studio-mark.svg','/brand-icons.svg':'brand-icons.svg','/mascot.svg':'mascot.svg','/brand-tokens.css':'brand-tokens.css'};
+const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/link-evidence.mjs':'link-evidence.mjs','/link-draft-transaction.mjs':'link-draft-transaction.mjs','/rejuv-link.mjs':'rejuv-link.mjs','/rejuv-intelligence.mjs':'rejuv-intelligence.mjs','/kappalink-live.mjs':'kappalink-live.mjs','/rejuv-panel.mjs':'rejuv-panel.mjs','/rejuv-worker.mjs':'rejuv-worker.mjs','/rejuv-link-MIT.txt':'rejuv-link-MIT.txt','/game-observation.mjs':'game-observation.mjs','/link-tools.mjs':'link-tools.mjs','/species-reference.mjs':'species-reference.mjs','/kappalink-ironmon.lua':'kappalink-ironmon.lua','/kappalink-ironmon.txt':'kappalink-ironmon.txt','/ironmon-LICENSE.txt':'ironmon-LICENSE.txt','/pokeapi-LICENSE.txt':'pokeapi-LICENSE.txt','/lucide-LICENSE.txt':'lucide-LICENSE.txt','/render.mjs':'render.mjs','/idle-media.mjs':'idle-media.mjs','/idle-hark-kat.webm':'idle-hark-kat.webm','/idle-hark-orbital.mp4':'idle-hark-orbital.mp4','/idle-hark-orbital.webm':'idle-hark-orbital.webm','/components.mjs':'components.mjs','/kenney-cues.mjs':'kenney-cues.mjs','/component-panel.mjs':'component-panel.mjs','/effects.mjs':'effects.mjs','/motion-package.mjs':'motion-package.mjs','/vendor-confetti.mjs':'vendor-confetti.mjs','/app.mjs':'app.mjs','/platform.mjs':'platform.mjs','/program-live-state.mjs':'program-live-state.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/pixelify-sans.ttf':'pixelify-sans.ttf','/pixelify-sans-OFL.txt':'pixelify-sans-OFL.txt','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/obs-stream.mjs':'obs-stream.mjs','/desk.mjs':'desk.mjs','/workspace-preferences.mjs':'workspace-preferences.mjs','/media.mjs':'media.mjs','/input-dialog.mjs':'input-dialog.mjs','/private-sprite-preview.mjs':'private-sprite-preview.mjs','/sprite-index.mjs':'sprite-index.mjs','/default-sprites.mjs':'default-sprites.mjs','/capture.mjs':'capture.mjs','/diagnostics.mjs':'diagnostics.mjs','/debug-trace.mjs':'debug-trace.mjs','/broadcast-transport.mjs':'broadcast-transport.mjs','/local-output.mjs':'local-output.mjs','/native-pcm-worklet.mjs':'native-pcm-worklet.mjs','/twitch-panel.mjs':'twitch-panel.mjs','/brand-mark.svg':'brand-mark.svg','/studio-mark.svg':'studio-mark.svg','/brand-icons.svg':'brand-icons.svg','/mascot.svg':'mascot.svg','/brand-tokens.css':'brand-tokens.css'};
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8','.lua':'text/plain; charset=utf-8','.mp4':'video/mp4','.webm':'video/webm'};
 // Volatile presentation only. Never serialize telemetry into an Adventure,
  // revision, journal, queued effects, or Studio design.
-let liveParty=null,partyTimer=null;
-const liveCatchReceipts=new Map();
-const transientCatches=(now=Date.now())=>Array.from(liveCatchReceipts.values())
- .filter(r=>r.revision===revision&&now-r.at<=6000).slice(-6).map(r=>r.event);
-const data=(broadcast=false)=>({state:broadcast?onAir(liveParty?{...live,party:liveParty}:live):live,revision,instance,...(broadcast?{liveCatches:transientCatches()}:{})});
+const program=createProgramLiveState();
+let partyTimer=null,writerLease=null;
+const publication=()=>({state:live,revision,instance});
+const data=(broadcast=false)=>broadcast?program.project(publication()):publication();
 function notifyParty(){for(const [c,b] of clients)if(b){if(c.writableLength>5000000)c.end();else c.write(event(true))}}
-function clearLiveParty(notify=true){clearTimeout(partyTimer);if(!liveParty)return;liveParty=null;if(notify)notifyParty()}
+function armProgramExpiry(){
+ clearTimeout(partyTimer);
+ // A live roster and its fallback art may expire independently.
+ let previous=program.projectionKey(publication());
+ partyTimer=setInterval(()=>{const key=program.projectionKey(publication());
+  if(key!==previous){previous=key;notifyParty()}
+  if(key===null){clearInterval(partyTimer);partyTimer=null}
+ },250);partyTimer.unref();
+}
 const event=(broadcast)=>'data: '+JSON.stringify(data(broadcast))+'\n\n';
 function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
 let queue=Promise.resolve(),closing=false;
@@ -109,44 +117,29 @@ const server=http.createServer(async(req,res)=>{
  }
  if(req.method==='GET'&&p==='/api/dev-version')return process.env.KAPPADEX_DEV==='1'?json(res,200,{instance}):json(res,404,{error:'Development mode disabled'});
  if(req.method==='GET'&&p==='/api/health')return json(res,200,{application:'KappaDex Live',version,runtime:process.versions.node,instance,revision,libraryReady:!!library,libraryLoading:loading,librarySource:library?.sourceClass==='fan-game-unverified'?'rejuvenation':library?'local':'unavailable',speciesCount:library?.species.length||0,variantCount:library?.variantCount||0});
- if(req.method==='POST'&&p==='/api/live-catch'){
+ if((req.method==='POST'&&p==='/api/live-catch')||(req.method==='PUT'&&p==='/api/live-party')){
   if(req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']?.split(';')[0].trim()!=='application/json')return json(res,403,{error:'Same-origin JSON required'});
-  let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>2048)return json(res,413,{error:'Event too large'});chunks.push(chunk)}
-  const body=JSON.parse(Buffer.concat(chunks).toString());
-  if(!body||Object.keys(body).sort().join(',')!=='event,instance,revision')return json(res,400,{error:'Invalid capture request'});
-  if(body.instance!==instance||body.revision!==revision||revision<1)return json(res,409,{error:'Published revision changed'});
-  const now=Date.now(),raw=body.event,e=cleanCatchEvent(raw&&{...raw,image:'',artFrames:1});
-  if(!e||e.kind!=='caught'||e.assumedCaught!==true||now-e.at>6000||e.at-now>1000)return json(res,400,{error:'Invalid or expired capture'});
-  if(holdingScenes.includes(live.scene)||!live.decor.catchAlerts||!live.decor.popups.caught.enabled)return json(res,200,{accepted:false});
-  for(const [key,receipt] of liveCatchReceipts)if(now-receipt.at>120000)liveCatchReceipts.delete(key);
-  if(liveCatchReceipts.has(e.id))return json(res,200,{accepted:true});
-  if(liveCatchReceipts.size>=256)return json(res,429,{error:'Capture receipt capacity reached'});
-  // Accept into memory even when Program is closed. Connected outputs consume
-  // the transient catch in their ordinary broadcast snapshots, in revision order.
-  liveCatchReceipts.set(e.id,{at:now,revision,event:e});
-  notifyParty();
-  return json(res,200,{accepted:true});
- }
- if(req.method==='PUT'&&p==='/api/live-party'){
-  if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});
-  let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>3000000)return json(res,413,{error:'Party too large'});chunks.push(chunk)}
-  const body=JSON.parse(Buffer.concat(chunks).toString());
-  if(!body||Object.keys(body).sort().join(',')!=='instance,party,revision')return json(res,400,{error:'Invalid live party'});
-  if(body.instance!==instance||body.revision!==revision||revision<1)return json(res,409,{error:'Published revision changed'});
-  if(body.party===null){clearLiveParty();return json(res,200,{active:false})}
-  if(!Array.isArray(body.party)||body.party.length!==6||body.party.some(p=>!p||typeof p!=='object'||Array.isArray(p)))return json(res,400,{error:'Invalid live party'});
-  const party=body.party.map(p=>cleanPokemon({...p,artSource:''})),members=party.filter(occupiedPokemon),ids=new Set(members.map(p=>p.instanceId));
-  if(ids.has('')||ids.size!==members.length)return json(res,400,{error:'Invalid party identities'});
-  if(JSON.stringify(party)!==JSON.stringify(liveParty)){liveParty=party;notifyParty()}
-  clearTimeout(partyTimer);partyTimer=setTimeout(clearLiveParty,5500);partyTimer.unref();
-  return json(res,200,{active:true});
+  const kind=p.endsWith('catch')?'catch':'party',field=kind==='catch'?'event':'party',limit=kind==='catch'?2048:3000000;
+  let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)return json(res,413,{error:'Output request too large'});chunks.push(chunk)}
+  const body=JSON.parse(Buffer.concat(chunks).toString()),keys=[field,'instance','revision','writer',...(kind==='party'?['mode']:[])];
+  if(!body||!Object.hasOwn(body,field)||Object.keys(body).some(k=>!keys.includes(k))||
+    (body.writer!==undefined&&(typeof body.writer!=='string'||!/^[a-f0-9-]{36}$/i.test(body.writer)))||
+    (body.mode!==undefined&&!['live','published-art'].includes(body.mode)))return json(res,400,{error:'Invalid output request'});
+  if(body.instance!==instance||body.revision!==revision||revision<1)return json(res,409,{reason:'revision-changed',error:'Published revision changed'});
+  const liveWrite=body.mode!=='published-art',owner=body.writer||'legacy',now=Date.now();
+  if(liveWrite&&writerLease?.until>now&&writerLease.owner!==owner)return json(res,409,{reason:'writer-busy',error:'Another control room owns live output'});
+  const result=program.write(publication(),body,kind);
+  if(result.accepted&&liveWrite)writerLease=kind==='party'&&body.party===null?null:{owner,until:now+PARTY_TTL+1000};
+  if(result.changed)notifyParty();
+  if(result.accepted&&kind==='party')armProgramExpiry();
+  return json(res,result.status,{accepted:result.accepted,...(kind==='party'?{active:result.active}:{}),reason:result.reason});
  }
  if(req.method==='GET'&&p==='/api/state')return json(res,200,data(u.searchParams.get('broadcast')==='1'));
  if(req.method==='GET'&&p==='/api/events'){if(clients.size>=32)return json(res,503,{error:'Too many clients'});const broadcast=u.searchParams.get('broadcast')==='1';res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive'});res.write(event(broadcast));clients.set(res,broadcast);res.on('close',()=>clients.delete(res));return}
  if(req.method==='POST'&&p==='/api/library/reload'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});if(loading)return json(res,409,{error:'Library indexing is already running'});let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>1024)return json(res,413,{error:'Request too large'})}await loadLibrary();return json(res,200,{ready:!!library,generation:libraryGeneration,error:libraryError})}
  if(req.method==='GET'&&p==='/api/library'){const q=(u.searchParams.get('q')||'').slice(0,80),blind=u.searchParams.get('blind')!=='0';return json(res,200,{ready:!!library,loading,error:libraryError,generation:libraryGeneration,source:library?.sourceClass==='fan-game-unverified'?'Pokémon Rejuvenation artwork (unverified)':'local artwork (unverified)',speciesCount:library?.species.length||0,variantCount:library?.variantCount||0,results:library?safeVariants(exactQuery(library,q,blind,searchIndex),blind,u.searchParams.get('reveal')==='1',u.searchParams.get('palette')==='Shiny'?'Shiny':'Normal'):[]})}
  if(req.method==='GET'&&p==='/api/art'){const entry=files.get(u.searchParams.get('path'));if(!entry)return json(res,404,{error:'Unknown artwork'});const actual=await realpath(entry.abs);if(!libraryRoot||!actual.startsWith(libraryRoot+path.sep))return json(res,403,{error:'Artwork path changed'});const st=await stat(actual);if(!st.isFile()||st.size>1048576)return json(res,422,{error:'Invalid artwork size'});const buf=await readFile(actual);if(buf.length>1048576||buf.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')return json(res,422,{error:'Invalid PNG'});res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-store'});res.end(buf);return}
- if(req.method==='PUT'&&p==='/api/state'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4200000){json(res,413,{error:'Project too large'});return}chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString()),next=cleanState(body.state);if(!Number.isSafeInteger(body.revision)||body.revision<0)return json(res,400,{error:'Invalid revision'});const op=queue.then(async()=>{if(body.revision!==revision){json(res,409,{error:'Live state changed. Export draft and reload live first.'});return}const rev=revision+1;if(revision>0)await vault.save('Revision '+revision,live,'auto');await atomicJson(stateFile,{state:next,revision:rev});live=next;revision=rev;clearLiveParty(false);for(const [c,b] of clients){if(c.writableLength>5000000)c.end();else c.write(event(b))}json(res,200,data())});queue=op.catch(()=>{});await op;return}
+ if(req.method==='PUT'&&p==='/api/state'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4200000){json(res,413,{error:'Project too large'});return}chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString()),next=cleanState(body.state);if(!Number.isSafeInteger(body.revision)||body.revision<0)return json(res,400,{error:'Invalid revision'});const op=queue.then(async()=>{if(body.revision!==revision){json(res,409,{error:'Live state changed. Export draft and reload live first.'});return}const rev=revision+1;if(revision>0)await vault.save('Revision '+revision,live,'auto');await atomicJson(stateFile,{state:next,revision:rev});live=next;revision=rev;clearInterval(partyTimer);partyTimer=null;for(const [c,b] of clients){if(c.writableLength>5000000)c.end();else c.write(event(b))}json(res,200,data())});queue=op.catch(()=>{});await op;return}
  if(req.method==='GET'&&(p==='/holding-presets.mjs'||/^\/holding-(?:starting-(?:0[0-9]|1[01])|brb-(?:0[0-9]|1[0-8]))\.bin$/.test(p))){const bytes=await readFile(path.join(root,'public',p.slice(1)));res.writeHead(200,{'Content-Type':p.endsWith('.mjs')?'text/javascript; charset=utf-8':'application/octet-stream','Cache-Control':'no-cache'});res.end(bytes);return}
  if(req.method==='GET'&&Object.hasOwn(routes,p)){const f=routes[p];res.writeHead(200,{'Content-Type':mime[path.extname(f)],'Cache-Control':'no-store'});res.end(await readFile(path.join(root,'public',f)));return}
  return json(res,404,{error:'Not found'});

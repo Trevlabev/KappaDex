@@ -480,3 +480,13 @@ Shared diagnostics build marker is synchronized. This native Studio pacing repai
 ### Persistent Program mixer • 2026-12-20
 
 Shared modules are synchronized. 48 kHz native Program mixer, per-input trace metrics and peak guard are Windows Studio changes; the non-native browser monitor/recording route is unchanged.
+
+### Direct KappaLink capture routing • 2026-12-20
+
+Shared KappaLink decoder/generated files remain synchronized. Delivery of these runtime catch receipts to Program is currently Studio-only; the Lite public release was not changed.
+
+### Program convergence candidate
+On supported browsers, use the existing KappaLink folder picker and publish the paired Adventure once. Explicitly enable **Auto-publish eligible actions** to send trusted unsaved party updates and catches to the browser's Program window. Output is local to the same origin/browser profile, ephemeral, and never opens a stream by itself. Web Locks and BroadcastChannel are required; another active control room cannot write the live roster. Use a permitted local sprite catalog for exact verified art. Unknown forms remain unknown. Windows loopback and the native KappaLink installer are not browser capabilities. Not deployed.
+
+### Program stability follow-up
+Lite shares the Twitch heartbeat and bounded reconnect fix. The Windows FFmpeg capture/audio-lookahead change is native-only. Lite uses its existing browser recording and approved audio routing, not Windows loopback. No public deployment is part of this candidate.

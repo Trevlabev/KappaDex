@@ -1798,3 +1798,6 @@ body[data-workspace=live] #live-party-panel #quick-party .quick-mon[data-occupie
 @media(min-width:1100px){
  body[data-workspace=live] #live-party-panel #quick-party .quick-mon[data-occupied=true] .quick-art{width:68px;height:68px;flex-basis:68px}
 }
+
+/* Classic shares the existing party artwork scale control, including private placeholders. */
+.classic-team .mon :is(.art-box,.empty-mark){width:var(--classic-art-width,40%)}

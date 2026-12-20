@@ -162,7 +162,7 @@ export function createPopupQueue(container,{now=Date.now,schedule=setTimeout,uns
   if(!context?.enabled||context.holding||!eligible(event)||!cleanPopupSettings(context.settings)[popupKind(event)].enabled)return false;
   if(event.id&&(current?.id===event.id||pending.some(e=>e.id===event.id)))return false;
   if(pending.length+Number(!!current)>=6)return false;
-  pending.push(event);drain();return true;
+  pending.push(event);drain();return current===event||pending.includes(event);
  }};
 }
 

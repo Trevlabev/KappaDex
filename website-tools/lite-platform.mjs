@@ -1,5 +1,6 @@
 // Browser-local projects. Optional Twitch uses the browser adapter; no local server or persisted credentials.
-import {cleanState,defaults,onAir} from './model.mjs';
+import {cleanState,defaults,cleanPokemon,cleanCatchEvent} from './model.mjs';
+import {createProgramLiveState,createLivePacketCursor,samePublication,PARTY_TTL,CATCH_TTL} from './program-live-state.mjs';
 export const LEGACY_DRAFT='kappadex-lite:v1:draft',LEGACY_LIVE='kappadex-lite:v1:published';
 export const DRAFT='kappadex-lite:v2:draft',LIVE='kappadex-lite:v2:state',PROFILES='kappadex-lite:v2:profiles';
 const LIMIT=4_200_000;
@@ -8,13 +9,60 @@ const reply=(value,status=200)=>new Response(JSON.stringify(value),{status,heade
 const encode=value=>{const s=JSON.stringify(value);if(s.length>LIMIT)throw Error('Project exceeds local size limit');return s};
 const decodeState=raw=>{if(raw.length>LIMIT)throw Error('Project exceeds local size limit');return cleanState(JSON.parse(raw))};
 const uid=()=>globalThis.crypto.randomUUID();
-export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(fn)=>globalThis.addEventListener('storage',fn),lock=(fn)=>globalThis.navigator?.locks?globalThis.navigator.locks.request('kappadex-lite-v2',fn):fn()}={}){
+const openLiveBus=()=>{try{return typeof window!=='undefined'&&typeof BroadcastChannel!=='undefined'?new BroadcastChannel('kappadex-lite-program-v2'):null}catch{return null}};
+const browserWriterLock=typeof globalThis.navigator?.locks?.request==='function'?(work)=>globalThis.navigator.locks.request('kappadex-lite-program-writer-v2',{ifAvailable:true},work):null;
+export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(fn)=>{globalThis.addEventListener('storage',fn);return()=>globalThis.removeEventListener('storage',fn)},lock=(fn)=>globalThis.navigator?.locks?globalThis.navigator.locks.request('kappadex-lite-v2',fn):fn(),channel=openLiveBus,writerLock=browserWriterLock,now=Date.now,epoch=()=>performance.timeOrigin+performance.now()}={}){
  let draftObserved,blocked=false;
+ const bus=channel(), program=createProgramLiveState(now), accept=createLivePacketCursor(),listeners=new Set();
+ let writer=null,lease=null,claim=null,heldTask=null,leaseTimer=null,serial=0,writerEpoch=0,lastScope=null;
+ const notify=()=>{for(const fn of listeners)fn()};
+ async function releaseLiveOutput(){
+  if(claim)await claim;
+  if(!lease)return;
+  clearTimeout(leaseTimer);
+  const finish=lease;lease=null;finish();
+  await heldTask;
+ }
+ function renew(){
+  clearTimeout(leaseTimer);
+  if(typeof window!=='undefined')leaseTimer=setTimeout(()=>{void releaseLiveOutput()},PARTY_TTL+1000);
+ }
+ async function acquire(){
+  if(lease){renew();return true}
+  if(!writerLock)return false;
+  if(claim)return claim;
+  if(heldTask)await heldTask;
+  if(lease)return true;
+  if(claim)return claim;
+  const pending=new Promise(resolve=>{
+   heldTask=Promise.resolve().then(()=>writerLock(lock=>{
+    if(!lock){resolve(false);return}
+    writer=uid();writerEpoch=epoch();serial=0;
+    return new Promise(release=>{lease=release;renew();resolve(true)});
+   })).catch(()=>resolve(false));
+  });
+  claim=pending;
+  try{return await pending}finally{if(claim===pending)claim=null}
+ }
+ function receive(message){
+  const current=readLive(),t=now();
+  if(!message||!samePublication(message,current)||!Number.isFinite(message.sent)||
+     t-message.sent>(message.kind==='catch'?CATCH_TTL:PARTY_TTL)||message.sent-t>1000)return;
+  if(message.mode!=='published-art'&&!accept(message))return;
+  if(program.write(current,message,message.kind).changed)notify();
+ }
+ if(bus)bus.onmessage=({data})=>{try{receive(data)}catch{}};
+ if(bus&&typeof window!=='undefined')window.addEventListener('pagehide',()=>{
+  // Background tabs don't hold an on-air writer forever. A closed/suspended
+  // sender expires; keepalive only applies to an active authorized session.
+  if(lease&&lastScope)try{bus.postMessage({...lastScope,kind:'party',party:null,writer,epoch:writerEpoch,serial:++serial,sent:now()})}catch{}
+  void releaseLiveOutput();bus.close();
+ },{once:true});
  function readLive(broadcast=false){
   const store=storage(),raw=store.getItem(LIVE);let entry;
   if(raw!==null){const v=JSON.parse(raw);if(v.version!==2||!Number.isSafeInteger(v.revision)||v.revision<1||typeof v.instance!=='string'||!v.instance)throw Error('Invalid stored publication');entry={state:cleanState(v.state),revision:v.revision,instance:v.instance}}
   else{const old=store.getItem(LEGACY_LIVE);entry={state:old===null?initial():decodeState(old),revision:0,instance:'lite-v1'}}
-  if(broadcast)entry.state=onAir(entry.state);return entry;
+  return broadcast?program.project(entry):entry;
  }
  function loadDraft(fingerprint){
   try{
@@ -42,6 +90,29 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
   const u=new URL(url,'https://local.invalid'),method=options.method||'GET';
   if(u.origin==='https://local.invalid'&&u.pathname.startsWith('/api/twitch/')&&!u.search){const {browserTwitchRequest}=await import('./twitch-browser-api.mjs');return browserTwitchRequest(u.pathname,options)}
   try{
+   if((u.pathname==='/api/live-party'&&method==='PUT')||(u.pathname==='/api/live-catch'&&method==='POST')){
+    if(!bus||!writerLock)return reply({accepted:false,reason:'transport-unavailable'},503);
+    if(blocked)return reply({accepted:false,reason:'recovery-required'},409);
+    const body=JSON.parse(options.body),current=readLive(),kind=u.pathname.endsWith('party')?'party':'catch';
+    if(!samePublication(body,current)||current.revision<1)return reply({accepted:false,reason:'revision-changed'},409);
+    const artOnly=kind==='party'&&body.mode==='published-art',clearing=kind==='party'&&body.party===null;
+    if(clearing&&!artOnly&&!lease)return reply({accepted:true,active:false});
+    if(!artOnly&&!await acquire())return reply({accepted:false,reason:'writer-busy'},409);
+    // Acquiring a Web Lock is asynchronous: re-read publication before emitting.
+    const pub=readLive(),result=program.write(pub,body,kind);
+    if(!result.accepted)return reply({accepted:false,reason:result.reason},result.status);
+    lastScope={instance:pub.instance,revision:pub.revision};
+    if(result.changed||kind==='party'){
+     const fields=kind==='party'?{party:body.party===null?null:body.party.map(p=>cleanPokemon({...p,artSource:''})),mode:artOnly?'published-art':'live'}:
+      {event:cleanCatchEvent({...body.event,image:'',artFrames:1})};
+     const packet={...lastScope,...fields,kind,writer,epoch:writerEpoch,serial:++serial,sent:now()};
+     if(!artOnly)accept(packet);
+     bus.postMessage(packet);
+     if(result.changed)notify();
+    }
+    if(clearing&&!artOnly)await releaseLiveOutput();
+    return reply({accepted:true,active:result.active});
+   }
    if(u.pathname==='/api/state'&&method==='GET')return reply(readLive(u.searchParams.get('broadcast')==='1'));
    if(u.pathname==='/api/state'&&method==='PUT'){
     return await lock(()=>{
@@ -68,9 +139,12 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
   }catch(e){return reply({error:e?.name==='QuotaExceededError'?'Browser storage full. Export a backup; prior state is unchanged.':e.message||'Browser storage unavailable'},503)}
  }
  function events(broadcast=false){
-  const e={};
-  const emit=()=>{try{e.onmessage?.({data:JSON.stringify(readLive(broadcast))})}catch{e.onerror?.()}};
-  listen(event=>{if(event.key===LIVE||event.key===LEGACY_LIVE||event.key===null)emit();});
+  const e={};let previous=null;
+  const emit=()=>{try{const pub=readLive();previous=program.projectionKey(pub);e.onmessage?.({data:JSON.stringify(broadcast?program.project(pub):pub)})}catch{e.onerror?.()}};
+  if(broadcast)listeners.add(emit);
+  const timer=broadcast&&typeof window!=='undefined'?setInterval(()=>{try{if(program.projectionKey(readLive())!==previous)emit()}catch{e.onerror?.()}},250):null;
+  const unlisten=listen(event=>{if(event.key===LIVE||event.key===LEGACY_LIVE||event.key===null)emit()});
+  e.close=()=>{listeners.delete(emit);unlisten?.();if(timer!==null)clearInterval(timer)};
   queueMicrotask(()=>{e.onopen?.();emit()});return e;
  }
  function recovery(){
@@ -93,7 +167,7 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
   const info=document.createElement('p');info.textContent='Same-browser output. Optional Twitch connects directly in this browser. Native OBS scene management and native encoding remain Windows capabilities. ';const link=document.createElement('a');link.href='../download/';link.textContent='Get KappaDex Live';info.append(link);setup.append(info);
   const b=document.createElement('button');b.type='button';b.textContent='Export raw recovery data';b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(recovery(),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='kappadex-lite-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};setup.append(b);
  }
- return {desktop:false,twitch:true,application:'KappaDex Lite',initial,configure,request,events,loadDraft,saveDraft,encodeDraft,rawDraft:()=>storage().getItem(DRAFT),recovery,recoveryBlocked:()=>blocked,
+ return {desktop:false,twitch:true,liveOutput:!!bus&&!!writerLock,releaseLiveOutput,application:'KappaDex Lite',initial,configure,request,events,loadDraft,saveDraft,encodeDraft,rawDraft:()=>storage().getItem(DRAFT),recovery,recoveryBlocked:()=>blocked,
  outputUrl:scene=>{const u=new URL('../overlay.html',import.meta.url);if(scene)u.searchParams.set('scene',scene);return u.href},
  connection:online=>online?'Browser storage ready':'Storage unavailable',publishLabel:'Publish locally',publishedLabel:'Published to browser output',profileLimit:'12 named profiles max · browser quota applies'};
 }

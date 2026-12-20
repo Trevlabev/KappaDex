@@ -89,7 +89,7 @@ export function liveSession(receipts=new Map()){
     const missed=last?frame.seq-last.seq-1:0;
     release?.();release=null;
     last={session:frame.session,seq:frame.seq,time:frame.time,saveCount:o.saveCount,o:null};ids.clear();
-    return {roster,actions:consume(frame,o,ids),held:Math.max(pairedHeld.size,plan.frozen??0),changes:[],missed,baselineChanges:[],aligned:false,limited:true};
+    return {roster,actions:consume(frame,o,ids),held:Math.max(pairedHeld.size,plan.frozen??0),changes:[],missed,baselineChanges:[],aligned:false,limited:true,safeParty:true};
    }
    assert(compatible(before.held),'Resolve identity collisions');
    const projected=after.observation,persisted=before.observation;
@@ -128,10 +128,26 @@ export function liveSession(receipts=new Map()){
    const captures=seenLive.size<20000&&last?.o&&!missed&&frame.time-last.time<=liveAdapter.ttl?
     rows(current).filter(p=>!p.egg&&!baseline.has(p.identity)&&!seenLive.has(p.identity))
      .slice(0,6).map(p=>({memberId:nextIds.get(p.identity),name:p.species,shiny:!!p.shiny,ball:p.ball,at:frame.time})):[];
+   const actions=consume(frame,o,nextIds);
+   // KappaLink's committed-catch receipt is stronger evidence than an
+   // uninterrupted snapshot difference. Resolve it to the same unique
+   // provisional Adventure individual, even if one heartbeat was skipped.
+   if(last?.o){
+    const byId=new Map(rows(current).map(p=>[nextIds.get(p.identity),p]));
+    for(const a of actions){
+     if(a.kind!=='caught'||a.time<last.time-250||frame.time-a.time>liveAdapter.ttl||!a.instanceId)continue;
+     const p=byId.get(a.instanceId);
+     if(!p||p.egg||p.runtimeId!==a.individual||p.species!==a.species||baseline.has(p.identity))continue;
+     const value={memberId:a.instanceId,name:p.species,shiny:!!p.shiny,ball:p.ball,at:a.time};
+     const existing=captures.findIndex(c=>c.memberId===a.instanceId);
+     if(existing>=0)captures[existing]=value;
+     else if(captures.length<6)captures.push(value);
+    }
+   }
    for(const p of rows(current))if(seenLive.size<20000)seenLive.add(p.identity);
    last={session:frame.session,seq:frame.seq,time:frame.time,saveCount:o.saveCount,o:current};ids=nextIds;
    release?.();release=reserveLiveIds(binding,ids,o.saveCount);
-   return {roster,captures,actions:consume(frame,o,ids),held:pairedHeld.size,changes,missed,baselineChanges,aligned:!baselineChanges.length&&saved.saveCount===o.saveCount};
+   return {roster,captures,actions,held:pairedHeld.size,changes,missed,baselineChanges,aligned:!baselineChanges.length&&saved.saveCount===o.saveCount};
   }
  };
 }
@@ -223,7 +239,7 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
   if(active)trace('runtime.connection',{result:'disconnected'});active?.abort();active=null;stop.disabled=true;connect.disabled=setup.disabled=reconnect.disabled=false;
   cancelMotion();view.replaceChildren();log.replaceChildren();indicator.hidden=true;status.textContent=message;
  }
- function show(result,o,actions=[]){
+ function show(result,o,actions=[],routed=null){
   const {changes,missed,aligned}=result;
   const summary=make('p','Live game slots · Map '+(o.mapId??'unknown')+' · Badges '+(o.badges??'unknown')+' · PC '+o.storage.length);
   const list=make('ol','');
@@ -251,7 +267,7 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
      if(img){img.width=48;img.height=48;img.style.objectFit='contain';list.children[i]?.prepend(img)}
     }
    }).catch(()=>{});
-   void present(actions,o).catch(cancelMotion);
+   void present(actions.filter(a=>a.kind!=='caught'||!routed?.has?.(a.instanceId)),o).catch(cancelMotion);
   }
   if(missed)log.replaceChildren(make('li','Skipped '+missed+' snapshots. Baseline refreshed.'));
   for(const event of changes.slice(-12))log.prepend(make('li',[event.name,event.kind].filter(Boolean).join(' · ')));
@@ -347,9 +363,11 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
     last={session:frame.session,seq:frame.seq,source:current.binding.source};
     clearTimeout(expiry);
     expiry=setTimeout(unavailable,Math.max(0,frame.time+liveAdapter.ttl-Date.now()));
-    onRuntimeParty({party:result.roster.party,slots:o.party,limited:result.limited===true,freshUntil:frame.time+liveAdapter.ttl,captures:result.captures??[]});
+    const routed=onRuntimeParty({party:result.roster.party,slots:o.party,limited:result.limited===true,safeParty:result.safeParty===true,freshUntil:frame.time+liveAdapter.ttl,captures:result.captures??[]});
+    // Keep private encounter and transfer previews, but never substitute an
+    // operator-only caught notice for an opted-in Program capture.
     const actions=result.actions;
-   trace('runtime.heartbeat',{result:'ok',received:frame.seq,dropped:result.missed,stored:o.storage.length,party:o.party.length});show(result,o,actions);
+   trace('runtime.heartbeat',{result:'ok',received:frame.seq,dropped:result.missed,stored:o.storage.length,party:o.party.length});show(result,o,actions,routed);
    }catch(e){
     if(signal.aborted)return;
     if(e.name==='NotFoundError'||e.name==='NotReadableError'||e.message==='Expired heartbeat')unavailable();

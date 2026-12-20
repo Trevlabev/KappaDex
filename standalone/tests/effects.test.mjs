@@ -66,7 +66,14 @@ test('receiver queue cancels on scene, instance, holding and disable; late callb
 test('receiver queue uses per-kind duration, skips stale/future/disabled and unrenderable events',()=>{
  const h=queueHarness();assert.equal(h.q.push(h.event(1,'caught',h.time-120001)),false);assert.equal(h.q.push(h.event(2,'caught',h.time+5001)),false);
  h.q.update({...h.context,settings:{...h.context.settings,shiny:{enabled:false}}});assert.equal(h.q.push(h.event(3,'shiny')),false);
- assert.equal(h.q.push({...h.event(4),name:'No safe space'}),true);assert.equal(h.q.active,false);
+ assert.equal(h.q.push({...h.event(4),name:'No safe space'}),false);assert.equal(h.q.active,false);
  h.q.push(h.event(5,'level-up'));h.q.push(h.event(6,'caught',h.time-119999));h.q.push(h.event(7,'caught'));
  h.advance(2380);assert.deepEqual(h.played.map(x=>x.id),['5','7']);h.advance(4880);assert.equal(h.q.active,false);
+});
+
+test('a Program queue never reports an immediately unpaintable alert as accepted',()=>{
+ const q=createPopupQueue(null,{now:()=>1000,render:()=>false,remove:()=>{}});
+ q.update({scene:'gameplay',instance:'one',enabled:true,holding:false,settings:{},layout:{}});
+ assert.equal(q.push({id:'not-visible',name:'Cannot place',at:1000,kind:'caught'}),false);
+ assert.equal(q.active,false);
 });

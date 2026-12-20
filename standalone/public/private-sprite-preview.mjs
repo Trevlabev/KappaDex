@@ -21,8 +21,10 @@ export function privateArtworkIdentity(member,evidence){
  if(member.name!==evidence.name&&(!member.nickname||member.name!==member.nickname))return member;
  const formLabel='Source form '+evidence.sourceForm;
  if(member.formLabel!==evidence.form&&member.formLabel!==formLabel)return member;
- return {...member,name:evidence.sourceSpecies,formLabel};
+ return {...member,name:evidence.sourceSpecies,formLabel,...(typeof evidence.sourceFemale==='boolean'?{female:evidence.sourceFemale}:{})};
 }
+// Only artwork-relevant identity fields participate in the private preview cache.
+export function privateArtworkKey(p){return p&&!p.image?JSON.stringify([p.name,p.formLabel,p.shiny===true,p.female===true,p.presentation||'']):'';}
 export function privateBaseVariant(p){
  if(!p||p.image||!p.name||p.name==='Egg'||!['Source form 0','Base','Normal'].includes(p.formLabel))return null;
  const s=index.get(key(p.name));return s?.variants.find(v=>p.shiny?v.preferredShiny:v.preferred)??null;
@@ -36,8 +38,10 @@ export function exactLocalSprite(results,p){
  const form=source?Number(source[1]):['Base','Normal'].includes(p.formLabel)?0:null;
  if(form===null)return null;
  const [row]=exact;
- const matches=row.variants.filter(v=>v.kind==='battle-sprite'&&v.pose==='Front'&&v.palette===(p.shiny?'Shiny':'Normal')&&v.formIndex===form&&!v.label.includes('Female')&&v.artFrames===1&&!v.path.startsWith('public:'));
- return matches.length===1?matches[0]:null;
+ const matches=row.variants.filter(v=>v.kind==='battle-sprite'&&v.pose==='Front'&&v.palette===(p.shiny?'Shiny':'Normal')&&v.formIndex===form&&[1,2].includes(v.artFrames)&&!v.path.startsWith('public:'));
+ const female=matches.filter(v=>v.label.includes('Female')),standard=matches.filter(v=>!v.label.includes('Female'));
+ const eligible=p.female===true&&female.length?female:standard;
+ return eligible.length===1?eligible[0]:null;
 }
 function note(code,field,result='ok'){
  counts[field]++;report();
@@ -77,7 +81,7 @@ function drain(){
  }
 }
 function preview(p){
- const path=JSON.stringify([p.name,p.formLabel,p.shiny,p.female===true,p.presentation||'']);
+ const path=privateArtworkKey(p);
  const remote=privateBaseVariant(p)?.path;
  const prior=cached.get(path);
  if(prior&&prior.until>Date.now())return Promise.resolve(prior.data);
@@ -104,7 +108,7 @@ export function privateSpriteElement(p){
   // already fired, so explicitly retry this still-mounted tile, at most twice.
   if(generation!==current){if(attempt<2)await load(attempt+1);return;}
   if(data){
-   img.alt=cached.get(JSON.stringify([p.name,p.formLabel,p.shiny,p.female===true,p.presentation||'']))?.local?'Private local artwork':'Base species preview, not exact game artwork';
+   img.alt=cached.get(privateArtworkKey(p))?.local?'Private local artwork':'Base species preview, not exact game artwork';
    img.src=data;
   }else{
    img.alt=img.title=privateBaseVariant(p)?'No matching local sprite. Check the public preview option or reload artwork.':'No verified artwork for this species and form.';
@@ -158,7 +162,7 @@ export async function normalizeStaticSprite(blob,crop=null){
 // Reuse the bounded local artwork resolver for overlaid party members only.
 export async function localPartySprite(p){
  if(p.image||!candidate(p)||!local)return '';
- const current=generation,path=JSON.stringify([p.name,p.formLabel,p.shiny,p.female===true,p.presentation||'']);
+ const current=generation,path=privateArtworkKey(p);
  const data=await preview(p),entry=cached.get(path);
  return generation===current&&entry?.local&&data?.length<=450000?data:'';
 }
@@ -203,28 +207,58 @@ export function combineSpriteFrames(first,second){
  return concatBytes(first.subarray(0,8),pngChunk('IHDR',a.header),pngChunk('acTL',info),
   pngChunk('fcTL',control(0)),pngChunk('IDAT',a.data),pngChunk('fcTL',control(1)),pngChunk('fdAT',concatBytes(seq,b.data)),pngChunk('IEND',new Uint8Array()));
 }
+// Never infer frame slicing from dimensions alone: callers must have verified
+// exact native geometry or explicit two-horizontal-frame catalog metadata.
 export async function animateNativeIcon(blob,crop,reduceMotion=false){
- const {x,y,width,height}=crop;
- if(width!==128||height!==64)return null;
- if(reduceMotion)return normalizeStaticSprite(blob,{x,y,width:64,height});
+ return crop.width===128&&crop.height===64?prepareTwoFrames(blob,crop,reduceMotion):null;
+}
+function pngAnimation(bytes){
+ if(bytes.length<45||[137,80,78,71,13,10,26,10].some((v,i)=>bytes[i]!==v))return false;
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ for(let i=8;i+12<=bytes.length;){
+  const len=view.getUint32(i),end=i+12+len;if(end>bytes.length)return false;
+  const kind=String.fromCharCode(...bytes.subarray(i+4,i+8));
+  if(kind==='acTL'&&len===8)return view.getUint32(i+8)>1&&view.getUint32(i+8)<=120;
+  if(kind==='IDAT'||kind==='IEND')break;
+  i=end;
+ }
+ return false;
+}
+export async function prepareCatalogSprite(blob,frames,reduceMotion=false){
+ if(!blob||blob.type!=='image/png'||blob.size>1048576)return null;
+ const source=await createImageBitmap(blob);
+ const width=source.width,height=source.height;source.close();
+ if(!width||!height||width>2048||height>2048)return null;
+ if(frames===2){
+  if(width%2!==0)return null;
+  return prepareTwoFrames(blob,{x:0,y:0,width,height},reduceMotion);
+ }
+ if(!reduceMotion&&pngAnimation(new Uint8Array(await blob.arrayBuffer())))return blob;
+ return normalizeStaticSprite(blob);
+}
+async function prepareTwoFrames(blob,crop,reduceMotion){
+ const {x,y,width,height}=crop,w0=width/2,h0=height;
+ if(!Number.isSafeInteger(w0)||w0<1||h0<1||width>2048||height>2048)return null;
+ if(reduceMotion)return normalizeStaticSprite(blob,{x,y,width:w0,height:h0});
  const sheet=await createImageBitmap(blob,x,y,width,height);
  try{
   const images=[],bounds=[];
   for(let i=0;i<2;i++){
-   const c=document.createElement('canvas');c.width=c.height=64;
+   const c=document.createElement('canvas');c.width=w0;c.height=h0;
    const ctx=c.getContext('2d',{willReadFrequently:true});
-   ctx.drawImage(sheet,i*64,0,64,64,0,0,64,64);
-   const b=visibleSpriteBounds(ctx.getImageData(0,0,64,64).data,64,64);
+   ctx.drawImage(sheet,i*w0,0,w0,h0,0,0,w0,h0);
+   const b=visibleSpriteBounds(ctx.getImageData(0,0,w0,h0).data,w0,h0);
    if(!b)return null;
    images.push(c);bounds.push(b);
   }
   const left=Math.min(...bounds.map(b=>b.x)),top=Math.min(...bounds.map(b=>b.y));
   const w=Math.max(...bounds.map(b=>b.x+b.width))-left,h=Math.max(...bounds.map(b=>b.y+b.height))-top;
-  const side=spriteDisplaySide(64,64,{width:w,height:h});
+  const side=spriteDisplaySide(w0,h0,{width:w,height:h}),size=Math.min(side,256),scale=size/side;
   const frames=[];
   for(const image of images){
-   const c=document.createElement('canvas');c.width=c.height=side;
-   c.getContext('2d').drawImage(image,left,top,w,h,Math.floor((side-w)/2),side-h,w,h);
+   const c=document.createElement('canvas');c.width=c.height=size;
+   const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+   ctx.drawImage(image,left,top,w,h,Math.floor((side-w)*scale/2),Math.floor((side-h)*scale),Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));
    const file=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
    if(!file)return null;
    frames.push(new Uint8Array(await file.arrayBuffer()));

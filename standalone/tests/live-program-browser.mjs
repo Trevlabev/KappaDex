@@ -1,26 +1,44 @@
 import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {spawn,execFileSync} from 'node:child_process';
+import nativeOutput from '../../desktop/native-output.cjs';
+import {mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join,extname,resolve,sep} from 'node:path';
+import http from 'node:http';
+import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {fixture} from './rejuv-collision-fixture.mjs';
-const dir=await mkdtemp(join(tmpdir(),'kd-program-browser-')),url='http://127.0.0.1:4288';
-const child=spawn(process.execPath,['server.mjs'],{cwd:new URL('..',import.meta.url),env:{...process.env,PORT:'4288',KAPPADEX_DATA_DIR:dir},stdio:['ignore','ignore','inherit','ipc']});
+const lite=process.argv.includes('--lite'),recordEvidence=process.env.KD_PROGRAM_RECORD_PROOF==='1';
+const dir=await mkdtemp(join(tmpdir(),'kd-program-browser-'));
+const url='http://127.0.0.1:'+(lite?'4389':'4288')+(lite?'/lite/':'');
+const outputUrl=lite?url+'overlay.html':url+'/overlay';
+const draftKey=lite?'kappadex-lite:v2:draft':'kappadex-draft-v1';
+const child=lite?null:spawn(process.execPath,['server.mjs'],{cwd:new URL('..',import.meta.url),env:{...process.env,PORT:'4288',KAPPADEX_DATA_DIR:dir},stdio:['ignore','ignore','inherit','ipc']});
+const webroot=fileURLToPath(new URL('../../docs/lite/',import.meta.url));
+const web=lite?http.createServer(async(req,res)=>{
+ const file=resolve(webroot,new URL(req.url,url).pathname.slice('/lite/'.length)||'index.html');
+ const types={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.ttf':'font/ttf','.webm':'video/webm','.bin':'application/octet-stream','.mp4':'video/mp4'};
+ try{
+  if(!file.startsWith(webroot)||!types[extname(file)])throw Error('Unknown fixture asset');
+  const body=await readFile(file);res.writeHead(200,{'Content-Type':types[extname(file)],'Cache-Control':'no-store'});res.end(body);
+ }catch{res.writeHead(404);res.end()}
+}):null;
+if(web)await new Promise(r=>web.listen(4389,'127.0.0.1',r));
 let browser;
 async function wait(page,predicate,arg){
  for(let i=0;i<170;i++){if(await page.evaluate(predicate,arg))return;await new Promise(r=>setTimeout(r,60))}
  throw Error('Not observed on '+page.url()+': '+String(predicate));
 }
 try{
- for(let i=0;i<60;i++){try{if((await fetch(url+'/api/state')).ok)break}catch{}await new Promise(r=>setTimeout(r,50))}
+ if(!lite)for(let i=0;i<60;i++){try{if((await fetch(url+'/api/state')).ok)break}catch{}await new Promise(r=>setTimeout(r,50))}
  browser=await chromium.launch({headless:true,...(process.env.KD_CHROMIUM?{executablePath:process.env.KD_CHROMIUM}:{})});
- const page=await browser.newPage({viewport:{width:1440,height:1000}}),overlay=await browser.newPage(),errors=[];
+ const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage(),overlay=await context.newPage(),errors=[];
+ await context.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:')?r.continue():r.abort());
  page.setDefaultTimeout(9000);overlay.setDefaultTimeout(9000);
- const phases=step=>console.log(step);
+ const phases=step=>console.log((lite?'Lite':'Studio')+' · '+step);
  for(const p of [page,overlay])p.on('pageerror',e=>errors.push(String(e)));
  page.on('dialog',d=>d.accept());
- await page.addInitScript(()=>{
+ if(!lite)await page.addInitScript(()=>{
   window.kdIconRequests=[];
   window.kdNativeLive={sprite:async key=>{
    if(key.presentation!=='party'||key.species!=='FIXTUREMON'||key.form!==0)return {status:'missing'};
@@ -31,9 +49,23 @@ try{
    return {status:'sprite',bytes,frames:2,crop:{x:0,y:0,width:128,height:64}};
   }};
  });
- const clean=()=>fetch(url+'/api/state').then(r=>r.json());
- const initial=fixture(7),swapped=fixture(7,true,1),afterSave=fixture(7,true,2),newRuntime=fixture(8,true,2),afterCatch=fixture(8,true,3);
- await page.goto(url);await wait(page,()=>document.querySelector('#connection')?.textContent==='Local server connected');
+ const clean=()=>lite?page.evaluate(()=>JSON.parse(localStorage.getItem('kappadex-lite:v2:state'))):fetch(url+'/api/state').then(r=>r.json());
+ const initial=fixture(7),swapped=fixture(7,true,1),afterSave=fixture(7,true,2),afterCatch=fixture(8,true,3);
+ await page.goto(url);await wait(page,l=>document.querySelector('#connection')?.textContent===(l?'Browser storage ready':'Local server connected'),lite);
+ if(lite){
+  const art=await page.evaluate(()=>{
+   const c=document.createElement('canvas');c.width=128;c.height=64;const ctx=c.getContext('2d');
+   ctx.fillStyle='red';ctx.fillRect(5,10,55,52);ctx.fillStyle='blue';ctx.fillRect(69,10,55,52);
+   return c.toDataURL('image/png').split(',')[1];
+  });
+  const path='library/battle/fixturemon/front/normal.png',catalog={schema:1,source:'synthetic fixture',species:[{id:'fixturemon',display_name:'Fixturemon'}],sprites:[{path,species:'fixturemon',kind:'battle-sprite',pose:'front',palette:'normal',form_index:0,frame_count:2,frame_layout:'horizontal'}]};
+  await mkdir(join(dir,'library/battle/fixturemon/front'),{recursive:true});
+  await writeFile(join(dir,path),Buffer.from(art,'base64'));
+  await writeFile(join(dir,'catalog.json'),JSON.stringify(catalog));
+  await page.locator('#browser-library-folder').setInputFiles(dir);
+  await wait(page,()=>document.querySelector('#quick-library-status')?.textContent==='1 species ready');
+ }
+
  await page.locator('#workspace-nav [data-workspace=archive]').click();
  await page.locator('#kd-link-archive-open').click();
  await page.evaluate(([one,two,three])=>{
@@ -45,14 +77,14 @@ try{
  await wait(page,()=>document.querySelector('#kd-link-status')?.textContent.startsWith('Roster imported'));
  await page.locator('#publish').click();await wait(page,()=>document.documentElement.dataset.publishedRevision==='1');
  const sent=await clean(),incoming=sent.state.pc[0].instanceId;
- await overlay.goto(url+'/overlay');await wait(overlay,()=>document.documentElement.dataset.revision==='1');
- await page.evaluate(([a,b,c,d])=>{
+ await overlay.goto(outputUrl);await wait(overlay,()=>document.documentElement.dataset.revision==='1');
+ await page.evaluate(([a,b,c])=>{
   const stamp=Date.now();window.kdFixtureFrame=1;
   window.showDirectoryPicker=async()=>({name:'KappaLink',getFileHandle:async()=>({getFile:async()=>{
-   const seq=window.kdFixtureFrame,bytes=new Uint8Array(seq===1?a:seq<=4?b:seq===5?c:d);
+   const seq=window.kdFixtureFrame,bytes=new Uint8Array(seq===1?a:seq<=4?b:seq===5?c:window.kdDirectCatch);
    return new File(['KDL1 rejuv14 roster,map,badges '+stamp+'-1 '+seq+' '+Date.now()+' '+bytes.length+'\n',bytes],'live.kdl');
   }})});
- },[[...initial],[...swapped],[...afterSave],[...newRuntime]]);
+ },[[...initial],[...swapped],[...afterSave]]);
  const runtime=page.locator('#kd-link-runtime');
  await runtime.locator(':scope > summary').click();
  if(!(await runtime.locator('details').first().evaluate(e=>e.open)))await runtime.locator('details summary').first().click();
@@ -63,7 +95,7 @@ try{
  await wait(page,id=>document.querySelector('#quick-party .quick-mon')?.dataset.member===id,incoming);
  assert.equal(await page.locator('#quick-party .quick-art').first().evaluate(e=>e.getBoundingClientRect().width)>=64,true);
  await wait(page,()=>{const img=document.querySelector('#quick-party .quick-art img');return img?.dataset.artReady==='true'&&img.src.startsWith('data:image/png;base64,')&&atob(img.src.split(',')[1]).includes('acTL')});
- assert.ok(await page.evaluate(()=>window.kdIconRequests.length>0));
+ if(!lite)assert.ok(await page.evaluate(()=>window.kdIconRequests.length>0));
  const icon=page.locator('#quick-party .quick-art img').first();
  const hashes=new Set();
  for(let i=0;i<5;i++){hashes.add((await icon.screenshot()).toString('base64'));if(hashes.size>1)break;await new Promise(r=>setTimeout(r,180))}
@@ -81,7 +113,7 @@ try{
  program.setDefaultTimeout(9000);
  program.on('pageerror',e=>errors.push(String(e)));
  await program.setViewportSize({width:514,height:422});
- await program.waitForURL(/\/overlay\?.*filled=1.*#local-media=/);
+ await program.waitForURL(lite?/\/lite\/overlay\.html.*#local-media=/:/\/overlay\?.*filled=1.*#local-media=/);
  const firstSprite='#stage [data-party-slot="0"] img';
  for(const p of [program,overlay]){
   assert.equal(await p.locator('#stage [data-party-slot="0"]').getAttribute('data-pokemon-id'),sent.state.party[0].instanceId);
@@ -129,7 +161,7 @@ try{
  await page.evaluate(()=>{window.kdFixtureFrame=4});
  await new Promise(r=>setTimeout(r,600));
  await page.evaluate(()=>{window.kdSavedFixture=2;document.querySelector('#kd-link-check-now').click()});
- await wait(page,id=>JSON.parse(localStorage.getItem('kappadex-draft-v1')).draft.party[0].instanceId===id,incoming);
+ await wait(page,({key,id})=>JSON.parse(localStorage.getItem(key)).draft.party[0].instanceId===id,{key:draftKey,id:incoming});
  await new Promise(r=>setTimeout(r,600));
  assert.equal(await overlay.locator('#stage [data-party-slot="0"]').getAttribute('data-pokemon-id'),incoming);
  assert.deepEqual(await clean(),sent);
@@ -144,10 +176,11 @@ try{
  assert.equal(await program.locator('.kd-catch').count(),0,'Party movement, opt-out and save alone must not announce catches');
  await page.locator('#kd-live-mode').evaluate(el=>{el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}))});
  await page.locator('#kd-monitor-game').click();
- await page.evaluate(()=>{window.kdFixtureFrame=6});
+ await page.evaluate(bytes=>{window.kdDirectCatch=bytes;window.kdFixtureFrame=7},[...fixture(8,true,2,Date.now())]);
  await page.locator('#preview > .kd-catch[data-kind=caught]').waitFor({timeout:6500});
  for(const p of [program,overlay])await p.locator('.kd-catch[data-kind=caught]').waitFor({timeout:6500});
- assert.deepEqual(await program.evaluate(()=>[window.kdProgramHealth().catchReceived,window.kdProgramHealth().catchRendered]),[1,1]);
+ assert.deepEqual(await program.evaluate(()=>{const h=window.kdProgramHealth();return [h.catchReceived,h.catchQueued,h.catchDropped,h.catchRendered]}),[1,1,0,1]);
+ assert.equal(await page.locator('.kd-runtime-notice .kd-catch[data-kind=caught]').count(),0,'A routed direct catch must not open a private popup instead');
  const catchId=await program.locator('.kd-catch').getAttribute('data-event-id');
  assert.ok(catchId);
  assert.equal(await overlay.locator('.kd-catch').getAttribute('data-event-id'),catchId);
@@ -164,20 +197,50 @@ try{
   await popup.evaluate(e=>e.style.visibility='');
   assert.notDeepEqual(withPopup,withoutPopup,'Capture popup must paint into '+where+' pixels');
  }
+ if(recordEvidence){
+  await program.setViewportSize({width:1280,height:720});
+  const popup=program.locator('#output > .kd-catch');
+  const shown=await program.screenshot({type:'jpeg',quality:90});
+  await popup.evaluate(e=>{e.style.visibility='hidden'});
+  const hidden=await program.screenshot({type:'jpeg',quality:90});
+  await popup.evaluate(e=>{e.style.visibility=''});
+  const box=await popup.boundingBox();
+  const w=Math.floor(box.width/2)*2,h=Math.floor(box.height/2)*2,x=Math.floor(box.x/2)*2,y=Math.floor(box.y/2)*2;
+  const region=['-vf','crop='+[w,h,x,y].join(':')+',scale=48:32:flags=area','-frames:v','1','-pix_fmt','rgb24','-threads','1','-f','rawvideo','pipe:1'];
+  const decode=frame=>execFileSync('ffmpeg',['-v','error','-f','mjpeg','-i','pipe:0',...region],{input:frame});
+  const distance=(u,v)=>u.reduce((sum,q,i)=>sum+Math.abs(q-v[i]),0)/u.length;
+  const on=decode(shown),off=decode(hidden),delta=distance(on,off);
+  assert.ok(delta>10,'Actual Program alert contrast: '+delta);
+  let frame=hidden;
+  const file=join(dir,'actual-program-pixels.mkv');
+  const session=await nativeOutput.createNativeOutput({encoder:'ffmpeg',mode:'record',preset:'720p30',owner:1,file,capture:async()=>frame});
+  try{
+   await new Promise(r=>setTimeout(r,750));
+   frame=shown;await new Promise(r=>setTimeout(r,750));
+   await session.stop();
+  }finally{if(!session.closing)await session.stop().catch(()=>{})}
+  const sample=t=>execFileSync('ffmpeg',['-v','error','-ss',String(t),'-i',file,...region]);
+  const start=sample(.2),end=sample(.8);
+  assert.ok(distance(start,off)<delta*.25,'Baseline frame should not contain Catch');
+  assert.ok(distance(end,on)<delta*.25,'The encoded catch frame should match the actual Program capture');
+  assert.ok(distance(end,off)>delta*.75,'The catch painted into the encoded recording');
+  console.log('PASS actual Program snapshots → KappaDex native encoder → decoded H.264 catch pixels', {delta,baseline:distance(start,off),recordedCatch:distance(end,on)});
+ }
  assert.deepEqual(await clean(),sent,'A live catch must not change persisted roster or graphics');
- const fresh=await browser.newPage();await fresh.goto(url+'/overlay');
+ const fresh=await context.newPage();await fresh.goto(outputUrl);
  await wait(fresh,()=>document.documentElement.dataset.revision==='1');
  assert.equal(await fresh.locator('.kd-catch').count(),0,'Opening a viewer must not replay a prior catch');await fresh.close();
  await page.evaluate(()=>{window.kdSavedFixture=3;document.querySelector('#kd-link-check-now').click()});
- await wait(page,id=>JSON.parse(localStorage.getItem('kappadex-draft-v1')).draft.pc.some(p=>p.instanceId===id),catchId);
+ await wait(page,({key,id})=>JSON.parse(localStorage.getItem(key)).draft.pc.some(p=>p.instanceId===id),{key:draftKey,id:catchId});
  await program.locator('.kd-catch').waitFor({state:'detached',timeout:7500});
  assert.deepEqual(await clean(),sent,'Saving an already announced catch must not publish it again or publish unrelated data');
- phases('Unsaved catch visibly paints in Play Game Input and 514×422 Program, reaches independent overlay, does not replay on open, and imports once on save');
+ phases('Direct unsaved catch across a skipped heartbeat visibly paints in Play Game Input and 514×422 Program, reaches independent overlay, does not replay on open, and imports once on save');
  await program.close();
  assert.deepEqual(errors,[]);
  console.log('PASS actual Program popup and independent overlay render the published linked icons without auto-publish; Program animates, follows authorized live movement, restores published icons on opt-out, and does not modify the Adventure');
 }finally{
  await browser?.close();
- if(child.exitCode===null){const exited=new Promise(ok=>child.once('exit',ok));child.send('shutdown');await exited}
+ if(child?.exitCode===null){const exited=new Promise(ok=>child.once('exit',ok));child.send('shutdown');await exited}
+ if(web){web.closeAllConnections();await new Promise(r=>web.close(r))}
  await rm(dir,{force:true,recursive:true});
 }

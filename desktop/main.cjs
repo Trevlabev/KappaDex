@@ -134,7 +134,7 @@ ipcMain.handle('studio:readiness',event=>{requireEditor(event);return getPrepara
 ipcMain.handle('studio:show-last',event=>{requireEditor(event);if(!lastRecording)return false;shell.showItemInFolder(lastRecording);return true});
 async function finalize(s){if(!s)return null;try{const result=await s.stop();if(result?.mode==='record')lastRecording=result.path;return result}finally{if(active===s)active=null}}
 const frameBusy=new Set();
-async function captureFrame(wc,width,height){const id=wc.id;if(frameBusy.has(id))throw Error('Frame already pending');frameBusy.add(id);try{if(wc.isDestroyed())throw Error('Program window closed');const image=await wc.capturePage(undefined,{stayHidden:true,stayAwake:true});if(image.isEmpty())throw Error('Program frame unavailable');return image.resize({width,height,quality:'good'}).toJPEG(90)}finally{frameBusy.delete(id)}}
+async function captureFrame(wc,width,height){const id=wc.id;if(frameBusy.has(id))throw Error('Frame already pending');frameBusy.add(id);try{if(wc.isDestroyed())throw Error('Program window closed');const image=await wc.capturePage(undefined,{stayHidden:true,stayAwake:true});if(image.isEmpty())throw Error('Program frame unavailable');const size=image.getSize();return (size.width>width*1.5||size.height>height*1.5?image.resize({width,height,quality:'good'}):image).toJPEG(90)}finally{frameBusy.delete(id)}}
 ipcMain.handle('studio:start',async(event,options)=>{
  const owner=requireOutput(event),mode=validateOptions(options);trace('output session requested: '+mode);if(active||starting)throw Error('An output session already exists.');starting=true;
  try{

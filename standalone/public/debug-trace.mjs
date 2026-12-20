@@ -19,7 +19,8 @@ const KIND=new Set('click submit input change toggle key drag-start drag-end foc
 const NAV_KEYS=new Set(['Escape','Enter','Tab','Space','Home','End','PageUp','PageDown','ArrowLeft','ArrowRight','ArrowDown','ArrowUp']);
 const BOOL=['trusted','modified','dirty','online','busy','conflict','recovery','automatic','changed','paired','watching','recording','submitting','cancelled','disabled'];
 const NUM=['status','durationMs','revision','party','stored','held','changedCount','received','dropped'];
-const RESULTS=new Set('ok blocked failed cancelled changed unchanged reviewed ignored connected disconnected waiting review error started stopped'.split(' '));
+const RESULTS=new Set('ok blocked failed cancelled changed unchanged reviewed ignored connected disconnected waiting review error started stopped accepted queued ready unknown'.split(' '));
+const OUTPUT_REASONS=new Set('revision-changed writer-busy transport-unavailable holding effects-disabled no-safe-placement catch-buffer-full not-paired conflict offline stale-frame unresolved-capture recovery-required invalid-or-expired-catch'.split(' '));
 const active={enabled:false,generation:0,sequence:0,current:null,started:0,used:0,next:0,ring:Array(LIMIT)};
 const subs=new Set();
 const millis=()=>Math.round(globalThis.performance?.now?.()??Date.now());
@@ -30,6 +31,7 @@ function write(type,code,data={},context=active.current){
  for(const k of BOOL)if(typeof data[k]==='boolean')event[k]=data[k];
  for(const k of NUM)if(Number.isSafeInteger(data[k])&&data[k]>=0&&data[k]<=Number.MAX_SAFE_INTEGER)event[k]=data[k];
  if(RESULTS.has(data.result))event.result=data.result;
+ if(OUTPUT_REASONS.has(data.reason))event.reason=data.reason;
  if(CONTROLS.has(data.control))event.control=data.control;
  if(NAV_KEYS.has(data.key))event.key=data.key;
  if(typeof data.kind==='string'&&['button','link','select','text','toggle','file','range','form','canvas','summary','other'].includes(data.kind))event.kind=data.kind;

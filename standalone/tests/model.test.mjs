@@ -55,3 +55,25 @@ test('Emerald Signal default roundtrips and uses actual projected sprite rendere
  const party=partyMarkup(s,s.layouts.balanced.party);assert.match(party,/--party-cell:400px/);assert.match(party,/--sprite-rise:51px/);for(const sc of scenes)assert.deepEqual(layoutOverlaps(s.layouts[sc]),[],sc);const old=defaults('rejuvenation');assert.deepEqual(cleanState(old),old);const saved=defaults('rejuvenation');delete saved.theme.style;assert.equal(cleanState(saved).theme.style,'rejuvenation');s.layouts.balanced.header.visible=false;renderStage(stage,s,false);assert.match(stage.innerHTML,/signal-signature/);s.layouts.balanced.header.visible=true;
  s.theme={...themes.rejuvenation,style:'rejuvenation'};renderStage(stage,s,false);assert.equal(stage.dataset.theme,'standard');assert.doesNotMatch(stage.innerHTML,/signal-stats/);
 });
+
+test('classic party exposes stable artwork attachment slots and escapes artwork attributes',async()=>{
+ const {partyMarkup}=await import('../public/render.mjs');
+ const s=defaults();s.decor.partyDisplay.style='classic';s.party[0].instanceId='fixture';s.party[0].name='Fixture';
+ let html=partyMarkup(s,s.layouts.balanced.party);
+ assert.match(html,/data-party-slot="0" data-pokemon-id="fixture"/);
+ assert.equal((html.match(/data-party-slot=/g)||[]).length,6);
+ assert.match(html,/class="empty-mark"/);
+ s.party[0].image='test"quote';html=partyMarkup(s,s.layouts.balanced.party);
+ assert.match(html,/src="test&quot;quote"/);
+});
+
+test('classic party respects bounded existing artwork scale without changing roster',async()=>{
+ const {partyMarkup}=await import('../public/render.mjs');
+ const s=defaults();s.decor.partyDisplay.style='classic';const before=JSON.stringify(s.party);
+ for(const [scale,width] of [[50,24],[100,40],[150,60],[999,60]]){
+  s.decor.partyDisplay.scale=scale;const html=partyMarkup(s,s.layouts.balanced.party);
+  assert.ok(html.includes(`--classic-art-width:${width}%`));
+  assert.equal((html.match(/data-party-slot=/g)||[]).length,6);
+ }
+ assert.equal(JSON.stringify(s.party),before);
+});

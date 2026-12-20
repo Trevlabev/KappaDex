@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {privateBaseVariant,exactLocalSprite,privateArtworkIdentity} from '../public/private-sprite-preview.mjs';
+import {privateBaseVariant,exactLocalSprite,privateArtworkIdentity,privateArtworkKey} from '../public/private-sprite-preview.mjs';
 test('palette, punctuation, exact local forms and private overrides',()=>{
  const p={name:'MRMIME',formLabel:'Source form 0',shiny:true};
  assert.equal(privateBaseVariant(p).path,'public:122:Shiny');
@@ -75,4 +75,33 @@ test('a verified local base sprite accepts explicit Base or Normal labels and ig
  const row={name:'Mr. Mime',id:'mr-mime',variants:[{kind:'battle-sprite',pose:'Front',palette:'Normal',formIndex:0,artFrames:1,path:'local',label:'verified'}]};
  const other={...row,name:'Mime Jr.',id:'mime-jr'};
  for(const formLabel of ['Base','Normal'])assert.equal(exactLocalSprite([other,row],{name:'MRMIME',formLabel,shiny:false})?.path,'local');
+});
+
+test('catalog fallback prefers explicitly observed female artwork without guessing ambiguous variants',()=>{
+ const p={name:'Fixture',formLabel:'Source form 2',shiny:true,female:true};
+ const standard={kind:'battle-sprite',pose:'Front',palette:'Shiny',formIndex:2,artFrames:1,path:'standard',label:'Form 2'};
+ const female={...standard,path:'female',label:'Form 2 · Female'};
+ const row={name:'Fixture',variants:[standard,female]};
+ assert.equal(exactLocalSprite([row],p),female);
+ assert.equal(exactLocalSprite([row],{...p,female:false}),standard);
+ assert.equal(exactLocalSprite([row],{...p,female:undefined}),standard);
+ assert.equal(exactLocalSprite([{...row,variants:[standard]}],p),standard);
+ assert.equal(exactLocalSprite([{...row,variants:[standard,female,{...female,path:'ambiguous'}]}],p),null);
+});
+
+ test('private preview key changes with accepted artwork identity but not unrelated evidence',()=>{
+ const p={instanceId:'stable',name:'Sparky',nickname:'Sparky',formLabel:'Source form 0'};
+ const e={id:'stable',name:'Pikachu',form:'0',sourceSpecies:'PIKACHU',sourceForm:0,egg:false};
+ const resolved=privateArtworkIdentity(p,e);
+ assert.notEqual(privateArtworkKey(p),privateArtworkKey(resolved));
+ assert.equal(privateArtworkKey(resolved),privateArtworkKey(privateArtworkIdentity(p,{...e,hp:12})));
+ assert.notEqual(privateArtworkKey(resolved),privateArtworkKey({...resolved,female:true}));
+ assert.notEqual(privateArtworkKey(resolved),privateArtworkKey({...resolved,presentation:'party'}));
+ assert.equal(privateArtworkKey({...resolved,image:'manual'}),'');
+ });
+
+test('verified horizontal catalog sheets are eligible without guessing an unsupported frame mapping',()=>{
+ const sprite={kind:'battle-sprite',pose:'Front',palette:'Normal',formIndex:2,label:'Form 2 · Front · Normal',path:'library/battle/example/front/two.png',artFrames:2};
+ assert.equal(exactLocalSprite([{name:'Example',id:'example',variants:[sprite]}],{name:'Example',formLabel:'Source form 2'}),sprite);
+ assert.equal(exactLocalSprite([{name:'Example',id:'example',variants:[sprite]}],{name:'Example',formLabel:'Source form 1'}),null);
 });

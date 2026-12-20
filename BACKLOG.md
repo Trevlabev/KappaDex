@@ -593,3 +593,13 @@ Qualify this consolidated private build off-air using a short Windows Program re
 ### Persistent Program mixer • 2026-12-20
 
 Off-air physical acceptance remains: game audio, then voice over game, with an audible native recording and no renderer/native starvation. Then verify viewer playback separately, without treating connected chat as actual message receipt.
+
+### Direct KappaLink capture routing • 2026-12-20
+
+Off-air verify the exact installed fingerprint with a real Rejuvenation catch and authorized live output. Lite still lacks automatic Program event transport and exact game sprite parity.
+
+### Program convergence release gate · 2026-12-20 ET
+Before promotion, qualify the exact candidate against a read-only authorized Barrage copy on physical Windows and the actual creator capture/Windows-audio chain, without starting a stream on the creator’s behalf. Verify one no-save catch in an off-air recording, a PC transfer and two sprite frames, unchanged original save and recovery data, and actual Twitch chat reception with creator consent. Validate the deployed Lite build separately after any authorized promotion.
+
+### Program stability physical check
+Do not repeat the basic Direct Catch test on the old build. To judge the cumulative private candidate, use one off-air Program recording with speech over Windows playback and one catch, then check private Twitch chat receipt without going live. Compare new gap/writer metrics to the old trace only with comparable run length and workload.

@@ -1,7 +1,7 @@
 import {startTrace,stopTrace,traceEnabled,subscribeTrace,traceSnapshot,traceNote} from './debug-trace.mjs';
 // Read-only local diagnostics. Update the explicit frontend marker on each
 // diagnostic-affecting release; this is not a Git commit or provider deployment ID.
-export const FRONTEND_BUILD='kd-program-mixer-20261220';
+export const FRONTEND_BUILD='kd-program-stability-20261220';
 export const APP_VERSION='1.0.0-rc.2';
 const finite=n=>Number.isFinite(n)&&n>=0?n:null;
 // Browser video-element counters only. They do not measure encoder/network drops or source latency.
@@ -37,9 +37,9 @@ export function describeRecording(value){
 // DOM text, saves, state objects, paths, tokens, device labels or arbitrary keys.
 const DEBUG_FIELDS=Object.freeze({
  link:{watching:'bool',paired:'bool',automatic:'bool',review:'bool',busy:'bool',native:'bool',observedSave:'count',acceptedSave:'count',party:'count',stored:'count',identityCollisions:'count',unresolvedHeld:'count',version:'version',result:'result'},
- media:{catchReceived:'count',catchRendered:'count',gameVideo:'bool',gameAudio:'bool',mic:'bool',micMuted:'bool',gameMuted:'bool',loopback:'bool',program:'bool',recording:'bool',width:'count',height:'count',fps:'count',playbackFrames:'count',playbackDrops:'count',encoderFrames:'count',sourceFrames:'count',encoderDrops:'count',pacingMisses:'count',audioReceived:'count',audioOutputFrames:'count',audioMissing:'count',audioDropped:'count',audioAgeMs:'count',audioPeakPercent:'count',streamEncoding:'bool',lastOutputWasTwitch:'bool',rendererAudioDrops:'count',mixMicPeakPercent:'count',mixGamePeakPercent:'count',mixOutPeakPercent:'count',mixLimitedFrames:'count',recordingBytes:'count',recordingSeconds:'count',result:'result'},
+ media:{catchReceived:'count',catchQueued:'count',catchDropped:'count',catchRendered:'count',gameVideo:'bool',gameAudio:'bool',mic:'bool',micMuted:'bool',gameMuted:'bool',loopback:'bool',program:'bool',recording:'bool',width:'count',height:'count',fps:'count',playbackFrames:'count',playbackDrops:'count',encoderFrames:'count',sourceFrames:'count',encoderDrops:'count',pacingMisses:'count',audioReceived:'count',audioOutputFrames:'count',audioMissing:'count',audioUnderflowTicks:'count',maxAudioBatchGapMs:'count',maxCaptureGapMs:'count',programLookaheadMs:'count',audioDropped:'count',audioAgeMs:'count',audioPeakPercent:'count',streamEncoding:'bool',lastOutputWasTwitch:'bool',rendererAudioDrops:'count',mixMicPeakPercent:'count',mixGamePeakPercent:'count',mixOutPeakPercent:'count',mixLimitedFrames:'count',recordingBytes:'count',recordingSeconds:'count',result:'result'},
  artwork:{lookups:'count',local:'count',remote:'count',decoded:'count',rendered:'count',decodeFailed:'count',fallback:'count',loaded:'count',failed:'count',retried:'count',unresolved:'count'},
- twitch:{account:'bool',chatReady:'bool',subscriptions:'count',messagesVisible:'count',gaps:'count',retries:'count',notifications:'count',rejected:'count',evicted:'count',keepaliveTimeouts:'count',result:'result',failure:'twitch-failure'},
+ twitch:{account:'bool',chatReady:'bool',subscriptions:'count',messagesVisible:'count',gaps:'count',retries:'count',notifications:'count',rejected:'count',evicted:'count',keepaliveTimeouts:'count',keepalivesSeen:'count',watchdogDeferrals:'count',retryStreak:'count',result:'result',failure:'twitch-failure'},
  renderer:{result:'result'}
 });
 const DEBUG_RESULTS=new Set(['idle','ready','updated','review','cancelled','disconnected','permission','unsupported','version','parse','timeout','source','storage','encoder','error','unknown']);

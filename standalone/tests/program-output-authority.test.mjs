@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cleanState,defaults} from '../public/model.mjs';
+import * as authority from '../public/program-live-state.mjs';
+const fixture=()=>({state:cleanState({...defaults(),scene:'gameplay'}),instance:'pub',revision:1});
+const pokemon=(name,id=name)=>({name,instanceId:id});
+const roster=(name,id)=>[pokemon(name,id),{},{},{},{},{}];
+const caught=(id,at)=>({kind:'caught',id,at,name:'Fresh catch',assumedCaught:true,image:'data:image/png;base64,YQ=='});
+test('both transports share a volatile, revision-scoped Program projection',()=>{
+ let t=100000; const store=authority.createProgramLiveState(()=>t), current=fixture();
+ assert.equal(store.write(current,{...current,party:roster('Swapped')},'party').status,200);
+ assert.equal(store.project(current).state.party[0].name,'Swapped');
+ assert.equal(current.state.party[0].name,'');
+ assert.equal(store.write(current,{...current,revision:2,party:null},'party').reason,'revision-changed');
+ assert.equal(store.project({...current,revision:2}).state.party[0].name,'');
+ t+=5501;
+ assert.equal(store.project(current).state.party[0].name,'');
+});
+test('captures accept once, strip private art, expire, and cannot replay after republishing',()=>{
+ let t=100000;const store=authority.createProgramLiveState(()=>t),current=fixture();
+ const event=caught('00000000-0000-4000-8000-000000000001',t);
+ assert.equal(store.write(current,{...current,event},'catch').changed,true);
+ assert.equal(store.write(current,{...current,event},'catch').changed,false);
+ assert.equal(store.project(current).liveCatches[0].image,undefined);
+ const next={...current,revision:2};
+ assert.equal(store.write(next,{...next,event},'catch').changed,false);
+ assert.deepEqual(store.project(next).liveCatches,[]);
+ t+=6001;
+ assert.deepEqual(store.project(current).liveCatches,[]);
+});
+test('holding, disabled effects, duplicate identities and unrelated manual art cannot enter Program',()=>{
+ const t=100000,store=authority.createProgramLiveState(()=>t),current=fixture();
+ const hold={...current,state:{...current.state,scene:'intermission'}};
+ assert.equal(store.write(hold,{...hold,party:roster('Swapped')},'party').reason,'holding');
+ assert.equal(store.write(hold,{...hold,event:caught('00000000-0000-4000-8000-000000000001',t)},'catch').reason,'holding');
+ const muted={...current,state:{...current.state,decor:{...current.state.decor,catchAlerts:false}}};
+ assert.equal(store.write(muted,{...muted,event:caught('00000000-0000-4000-8000-000000000001',t)},'catch').reason,'effects-disabled');
+ const bad=roster('Swapped');bad[1]=bad[0];
+ assert.equal(store.write(current,{...current,party:bad},'party').reason,'invalid-identities');
+});
+test('ordered publication tickets ignore stale packets and reject the previous editor after handoff',()=>{
+ const accept=authority.createLivePacketCursor(), scope={instance:'pub',revision:1};
+ const p=(writer,epoch,serial)=>({...scope,writer,epoch,serial});
+ assert.equal(accept(p('a',1000,1)),true);
+ assert.equal(accept(p('a',1000,1)),false);
+ assert.equal(accept(p('b',1001,1)),true);
+ assert.equal(accept(p('a',1000,2)),false);
+ assert.equal(accept(p('b',1001,2)),true);
+});
+test('published-art lane enriches only missing exact slots and can never replace a live roster',()=>{
+ const store=authority.createProgramLiveState(()=>100000),pub=fixture(),png='data:image/png;base64,YQ==';
+ pub.state.party[0]={...pokemon('Published','original'),image:png,level:'7'};
+ pub.state.party[1]={...pokemon('Second','second'),level:'8'};
+ const art=[{...pokemon('Unpublished','original'),image:'data:image/png;base64,Yg=='},{...pokemon('Unpublished','second'),image:png}, {},{},{},{}];
+ assert.equal(store.write(pub,{...pub,party:art,mode:'published-art'},'party').accepted,true);
+ const [a,b]=store.project(pub).state.party;
+ assert.equal(a.name,'Published');assert.equal(a.image,png);assert.equal(b.level,'8');assert.equal(b.image,png);
+ assert.equal(store.write(pub,{...pub,party:roster('Unsaved','new')},'party').accepted,true);
+ store.write(pub,{...pub,party:art,mode:'published-art'},'party');
+ assert.equal(store.project(pub).state.party[0].name,'Unsaved');
+ store.write(pub,{...pub,party:null},'party');
+ assert.equal(store.project(pub).state.party[1].image,png);
+});

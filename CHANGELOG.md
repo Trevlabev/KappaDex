@@ -593,3 +593,17 @@ Native Studio keeps sending PCM while an asynchronous Program frame is delayed. 
 ### Persistent Program mixer • 2026-12-20
 
 Windows Studio preserves the native Program mix while changing nonzero faders; independent mic and playback inputs share one 48 kHz clock with stereo-linked sample peak protection and private per-input meters.
+
+### Direct KappaLink capture routing • 2026-12-20
+
+Windows Studio now routes a fresh, uniquely resolved committed KappaLink catch into Play and Program even if an intervening game heartbeat is skipped. A routed catch does not open a duplicate private notice; other private game-event logs are retained.
+
+### Unreleased: Program convergence
+- Direct KappaLink catches survive skipped heartbeats and use the published Program compositor instead of relying on the operator notice.
+- One live-output policy fences publication revisions, expiry, duplicate announcements, holding scenes, and layout constraints in Studio and Lite.
+- Browser Lite supports no-save party/catch output where a folder picker, BroadcastChannel and Web Locks are available. Competing editors cannot take over while the first writer is active.
+- Exact local sprite identity comes from Link evidence rather than nickname. Verified browser catalog two-frame sheets retain animation, and manually assigned art takes precedence.
+
+### Unreleased: Program stability
+- Independent capture pacing and a bounded, matched 230 ms audio/video lookahead keep short bursts of delayed PCM from being encoded as silence. FFmpeg scales ordinary smaller Program frames without requiring a large resize in Electron's main process. The route-clear and recording-integrity safeguards remain.
+- Twitch chat gives a scheduler-delayed watchdog one bounded recheck for queued valid heartbeats; genuine loss still reconnects. A healthy connection earns back retry budget without resetting lifetime diagnostics or weakening moderation.
