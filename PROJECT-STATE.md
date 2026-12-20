@@ -710,3 +710,6 @@ The creator confirmed the earlier Direct Catch build on physical Windows (one Pr
 
 ### Structural audio and artwork candidate · 2026-12-20 ET
 Private `kd-twitch-phrase-integrity-20261220` builds on main dd8d5de. The worklet stamps original sample offsets, the native worker places audio on a bounded timeline and rejects stale/duplicate samples, and the capture and encoder clocks share a bounded stream lookahead. Collection, Play, PC, and Program now select artwork through the same identity contract. This does not republish private catch assets or claim physical Windows/Twitch acceptance. No release changed.
+
+## 2026-12-20 — Public beta website
+Windows Studio Public Beta 1 is the primary download on the product homepage; Lite remains a separate no-install entry point. Product-site changes point to the unchanged approved installer.

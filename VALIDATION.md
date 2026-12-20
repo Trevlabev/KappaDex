@@ -717,3 +717,6 @@ Two simulated 160 ms worklet/IPC delivery holds produced four near-silent decode
 
 ### Structural Program candidate
 The physical-creator VOD exhibited repeated interruptions beginning near 0:57; native telemetry recorded a 531 ms audio batch gap. The previous FIFO failed the local RTMP phrase-order test: two expected phrase windows were empty and four contained the wrong tone. The sample-indexed worker lane is tested with independent, time-coded phrase and game signals, a half-second concurrent capture stall, and a delayed-onset soak. This reproduces a mechanism consistent with the evidence, not proof of every cause in the Windows/Twitch path. Separate optical evidence requires actual Collection and Program pixels without Adventure writes. No real broadcast or paid/hosted Actions are used for this private acceptance pass.
+
+### Public beta site · 2026-12-20
+Static marketing audit, homepage release URL and action order, and deterministic shared Lite check passed. This is a site-only change and does not requalify the installer, devices or Twitch.

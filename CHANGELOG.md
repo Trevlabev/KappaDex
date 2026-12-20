@@ -612,3 +612,6 @@ Windows Studio now routes a fresh, uniquely resolved committed KappaLink catch i
 - Native encoder worker isolates FFmpeg, timed PCM and packaging work from Electron's Program-capture thread. Worklet sample indices prevent buffered speech from playing in a later slot. Twitch and recording buffers are intentionally separate; a genuine missing interval cannot shift subsequent audio.
 - Added counters for worklet delivery, encoder-write latency, late/overlapping/future PCM, and audio removed when a route changes. Mute/holding policy remains separate from output consent.
 - Adventure Collection resolves verified artwork from a representative recorded individual, rather than deriving that individual's form or palette from species-level observations. Preserves manual art and uses the same private artwork identity rules as Party/PC/Play/Program. Missing or unresolved art has a meaningful fallback; eggs do not reveal species.
+
+### Public beta site · 2026-12-20
+Added a direct Windows Setup.exe hero action before Lite and updated product copy to match the available beta workflows.

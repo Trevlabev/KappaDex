@@ -45,3 +45,6 @@ User requested deep Pokédex-inspired rounded red border accents to reduce the l
 
 ## 2026-12-15 — Studio endorsement and browser identity
 Eight public marketing/guide/error pages now use a distinct studio-home emblem and KappaDex's existing retained mascot as favicon; the sample preview has the product favicon without modifying the embedded controls. Lite receives the same product favicon and a studio-emblem link opening a separate tab, generated deterministically by sync-lite. Original desktop frontend and application logic are unchanged; output and authorization callback pages remain unchanged. Homepage baseline and lexical tests refreshed. Verified existing generated Lite equality and exact new generator output in authoring session. Graphical and provider acceptance remain separate.
+
+## 2026-12-20 — Windows-first Public Beta 1 product site
+Homepage directly links the existing approved Windows x64 Setup.exe before Launch KappaDex Lite. Product tour, downloads, first-run, setup and support now explain the shipped Windows recording/direct Twitch workflow, supported Rejuvenation KappaLink Live, and Lite's browser-only Program output with an external broadcaster. Artwork and account/device caveats remain. No app, installer, workflow, provider, or private data changes. Local static audit and exact generated Lite checks pass.

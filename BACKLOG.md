@@ -606,3 +606,6 @@ Do not repeat the basic Direct Catch test on the old build. To judge the cumulat
 
 ### Structural acceptance
 For the private structural candidate, use at least 75 seconds on a copied Adventure in the actual Windows path so the previous ~57-second failure can recur if present. Verify speech intelligibility and Program capture independently. An off-air test is safe; a public Twitch broadcast is not required. For provider-path validation, the operator controls any decision to stream. Do not claim unknown fan-game form artwork or automatic private effect-asset publication.
+
+### Public beta download discovery · 2026-12-20
+Homepage Windows-first release link and Edition, Tour, Setup, First Run and Support copy updated; live readback is the separate deployment gate.
