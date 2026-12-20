@@ -32,3 +32,9 @@ Stop KappaDex, preserve the current data folder and export draft/recovery. Use v
 
 ## Easier setup
 Use the native Windows setup when available. The public installer excludes artwork. A separately assembled private installer can include the approved v0.2 artwork ZIP without public redistribution; see installer/README.md. The installer preserves existing project data and libraries. Physical setup/OBS acceptance still required.
+
+## Public Beta 1 · 2026-12-20
+
+The maintainer approved the exact Windows Studio installer following a successful physical test. Distribution tag: `v1.0.0-beta.1` (GitHub pre-release). The embedded app is still `1.0.0-rc.2`; the installer was promoted unchanged, not rebuilt. Application source: `84801f7e278fceb3e4499479e368b5765aaa2edb`, tree `b24b8327bd57fc9d6c6241c81e5b9594ee60c74d`. SHA-256: `bd38dfa46e0f1c1f7dca2a071ad2299e2823f935f3747231d8fd7fe73ff510f8`.
+
+The indexed audio path passed an isolated 121-second RTMP regression with a 560 ms maximum delivery gap and no missing PCM frames. Studio and Lite browser checks covered shared artwork, catch effects and the Program output. This is public beta, not a final release or certification for all hardware. The installer is unsigned and does not bundle Pokémon game artwork.

@@ -4,7 +4,7 @@
 
 KappaDex is a free Pokémon creator companion from GreenKappa Labs. Play your game, manage your party and PC, record your adventure, and put your gameplay, camera, Pokémon graphics and animations on stream.
 
-**[Open KappaDex Lite — no download](https://kappadex.site/lite/)** · [Download Windows Studio Setup.exe (preview)](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-rc.2-program.2/KappaDex-Studio-Program-Mixer-Setup.exe) · [Twitch Creator Dashboard](https://dashboard.twitch.tv/)
+**[Open KappaDex Lite — no download](https://kappadex.site/lite/)** · [Download Windows Studio Setup.exe (public beta)](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-beta.1/KappaDex-Studio-Structural-Setup.exe) · [Twitch Creator Dashboard](https://dashboard.twitch.tv/)
 
 ## Start here: choose how to stream
 
@@ -14,7 +14,7 @@ KappaDex is a free Pokémon creator companion from GreenKappa Labs. Play your ga
 | Stream and record directly from a Windows app | **Option B: KappaDex Studio** |
 | Keep using my existing OBS setup | **Option C: OBS** |
 
-You do not need Git, coding, a KappaDex account or an AI subscription to use the creator workflows. Twitch requires your own account. KappaDex is currently a preview (1.0.0-rc.2); automated software tests passed, but real Twitch transmission and creator-PC acceptance are not yet certified.
+You do not need Git, coding, a KappaDex account or an AI subscription to use the creator workflows. Twitch requires your own account. KappaDex is in public beta. The maintainer verified the promoted Windows Studio installer on their PC. Check your own devices and Twitch output before going live.
 
 ## Option A — Stream from your browser (try this first)
 
@@ -49,11 +49,11 @@ The standalone Windows Studio app includes the native desktop runtime. You do no
 
 ### 1. Install
 
-**[Download KappaDex Studio Setup.exe (Windows x64)](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-rc.2-program.2/KappaDex-Studio-Program-Mixer-Setup.exe)**
+**[Download KappaDex Studio Setup.exe (Windows x64)](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-beta.1/KappaDex-Studio-Structural-Setup.exe)**
 
-This is the **1.0.0-rc.2 Program Mixer preview**, not a final release. No ZIP extraction or GitHub sign-in is needed. See the [release notes and SHA-256 checksum](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-rc.2-program.2).
+This is **KappaDex Studio Public Beta 1** (embedded app version `1.0.0-rc.2`), not a final release. No ZIP extraction or GitHub sign-in is needed. See the [release notes and SHA-256 checksum](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.1).
 
-- Run `KappaDex-Studio-Program-Mixer-Setup.exe`. The installer is unsigned; follow Windows security policy. Do not disable security protection.
+- Run `KappaDex-Studio-Structural-Setup.exe`. The installer is unsigned; follow Windows security policy. Do not disable security protection.
 - On an upgrade, first export your adventure and back up your existing project and artwork. Close all older KappaDex windows/launchers before installing or opening the new build.
 - Open **KappaDex Studio** from the Start menu. The installer includes Electron; a compatible FFmpeg recording/streaming encoder may require a one-time consent-based, checksum-verified download (about 198 MB). If preparation fails, KappaDex can still open; retry encoder preparation when connected to the internet.
 - Public packages do not include privately archived Pokémon artwork. Use optional authorized artwork imports only.
