@@ -490,3 +490,6 @@ On supported browsers, use the existing KappaLink folder picker and publish the 
 
 ### Program stability follow-up
 Lite shares the Twitch heartbeat and bounded reconnect fix. The Windows FFmpeg capture/audio-lookahead change is native-only. Lite uses its existing browser recording and approved audio routing, not Windows loopback. No public deployment is part of this candidate.
+
+### Unreleased structural artwork
+Adventure Collection uses the same verified private artwork resolution as the roster UI, supports exact local two-frame assets, and does not write derived art to the project or output. Native timed PCM and the encoder worker are only for Studio; browser recording routing is unchanged.

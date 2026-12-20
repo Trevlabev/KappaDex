@@ -1,6 +1,6 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('kdStudio',Object.freeze({
- audio:bytes=>ipcRenderer.invoke('studio:audio',bytes),
+ audio:(bytes,offset)=>ipcRenderer.invoke('studio:audio',bytes,offset),
  clearAudio:()=>ipcRenderer.invoke('studio:audio-clear'),
  recover:()=>ipcRenderer.invoke('studio:recover'),
  clip:range=>ipcRenderer.invoke('studio:clip',range),

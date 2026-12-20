@@ -23,6 +23,20 @@ export function privateArtworkIdentity(member,evidence){
  if(member.formLabel!==evidence.form&&member.formLabel!==formLabel)return member;
  return {...member,name:evidence.sourceSpecies,formLabel,...(typeof evidence.sourceFemale==='boolean'?{female:evidence.sourceFemale}:{})};
 }
+// One subject contract for individual cards and presentation surfaces.
+// Live observation is accepted only from the adapter's already-matched slot.
+export function artworkSubject(member,{evidence,observation,presentation}={}){
+ if(!member)return null;
+ const role=presentation?{presentation}:{};
+ if(member.image)return {...member,...role};
+ if(evidence?.unresolvedIdentity===true&&evidence.id===member.instanceId)return {...member,formLabel:'',...role};
+ if(member.name==='Egg'||evidence?.egg===true)return {...member,name:'Egg',formLabel:'',...role};
+ if(observation&&!observation.egg&&typeof observation.species==='string'&&/^[A-Za-z0-9_-]{1,48}$/.test(observation.species)&&
+    Number.isSafeInteger(observation.form)&&observation.form>=0&&observation.form<=255){
+  return {...member, name:observation.species,formLabel:'Source form '+observation.form,shiny:observation.shiny===true,female:observation.female===true,...role};
+ }
+ return {...privateArtworkIdentity(member,evidence),...role};
+}
 // Only artwork-relevant identity fields participate in the private preview cache.
 export function privateArtworkKey(p){return p&&!p.image?JSON.stringify([p.name,p.formLabel,p.shiny===true,p.female===true,p.presentation||'']):'';}
 export function privateBaseVariant(p){

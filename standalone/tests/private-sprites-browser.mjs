@@ -53,6 +53,15 @@ try{
  assert.match(await pc.getAttribute('alt'),/Base species preview/);
  const kept=await page.evaluate(()=>JSON.parse(localStorage.getItem('kappadex-draft-v1')).draft.pc[0]);
  assert.equal(kept.image,'');assert.equal(kept.name,'CRABOMINABLE');assert.equal(kept.nickname,'SYNTHETIC_PC');
+ await page.locator('#kd-collection-search').fill('CRABOMINABLE');
+ const collection=page.locator('#discovery-grid .discovery-card .discovery-art img');
+ await collection.scrollIntoViewIfNeeded({timeout:2500});
+ await page.waitForFunction(()=>{const i=document.querySelector('#discovery-grid .discovery-card .discovery-art img');return i?.dataset.artReady==='true'&&i.complete&&i.naturalWidth===1});
+ assert.match(await collection.getAttribute('alt'),/Base species preview/);
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('kappadex-draft-v1')).draft.pc[0].image),'');
+ await option.uncheck();
+ await page.waitForFunction(()=>!document.querySelector('#discovery-grid .discovery-art img')?.hasAttribute('data-art-ready'));
+ console.log('PASS Collection and PC show the shared resolved sprite without assigning it; opt-out removes the preview.');
  console.log('PASS retained PC Pokémon refreshes visibly after artwork preference changes, without modifying the roster');
  console.log('PASS opt-in sprite preview retries allowed CORS fetch, decodes under existing CSP, and never assigns artwork or infers custom forms.');
 }finally{await browser?.close();server.kill();await rm(dir,{recursive:true,force:true})}

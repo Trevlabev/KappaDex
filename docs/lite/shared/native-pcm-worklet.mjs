@@ -4,7 +4,7 @@
 const CEILING=10**(-2/20),BATCH_FRAMES=2048;
 class KappaDexPCM extends AudioWorkletProcessor {
  constructor(){
-  super();this.pcm=new Int16Array(BATCH_FRAMES*2);this.i=0;this.generation=0;
+  super();this.pcm=new Int16Array(BATCH_FRAMES*2);this.i=0;this.generation=0;this.rendered=0;this.batchStart=0;
   this.peak=0;this.micPeak=0;this.gamePeak=0;this.limit=1;this.limitedFrames=0;
   this.port.onmessage=e=>{
    if(!Number.isSafeInteger(e.data?.clear))return;
@@ -31,13 +31,15 @@ class KappaDexPCM extends AudioWorkletProcessor {
   for(let i=0;i<n;i++){
    const l=(sample(ml,i)+sample(gl,i)+sample(al,i))*this.limit,r=(sample(mr,i)+sample(gr,i)+sample(ar,i))*this.limit;
    this.peak=Math.max(this.peak,Math.abs(l),Math.abs(r));
+   if(!this.i)this.batchStart=(typeof currentFrame==='number'?currentFrame:this.rendered)+i;
    this.pcm[this.i++]=Math.round(l*32767);this.pcm[this.i++]=Math.round(r*32767);
    if(this.i===this.pcm.length){
     const buffer=this.pcm.buffer;
-    this.port.postMessage({buffer,peak:this.peak,micPeak:this.micPeak,gamePeak:this.gamePeak,limitedFrames:this.limitedFrames,generation:this.generation},[buffer]);
+    this.port.postMessage({buffer,startFrame:this.batchStart,peak:this.peak,micPeak:this.micPeak,gamePeak:this.gamePeak,limitedFrames:this.limitedFrames,generation:this.generation},[buffer]);
     this.pcm=new Int16Array(BATCH_FRAMES*2);this.i=0;this.peak=this.micPeak=this.gamePeak=0;
    }
   }
+  this.rendered+=n;
   return true;
  }
 }

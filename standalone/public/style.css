@@ -1801,3 +1801,7 @@ body[data-workspace=live] #live-party-panel #quick-party .quick-mon[data-occupie
 
 /* Classic shares the existing party artwork scale control, including private placeholders. */
 .classic-team .mon :is(.art-box,.empty-mark){width:var(--classic-art-width,40%)}
+
+/* Assigned two-frame artwork has a true single-frame window on Collection cards. */
+.discovery-art .discovery-strip-window{width:55px;height:55px;overflow:hidden;display:block}
+.discovery-art .discovery-strip-window img.strip{display:block}

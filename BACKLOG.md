@@ -603,3 +603,6 @@ Before promotion, qualify the exact candidate against a read-only authorized Bar
 
 ### Program stability physical check
 Do not repeat the basic Direct Catch test on the old build. To judge the cumulative private candidate, use one off-air Program recording with speech over Windows playback and one catch, then check private Twitch chat receipt without going live. Compare new gap/writer metrics to the old trace only with comparable run length and workload.
+
+### Structural acceptance
+For the private structural candidate, use at least 75 seconds on a copied Adventure in the actual Windows path so the previous ~57-second failure can recur if present. Verify speech intelligibility and Program capture independently. An off-air test is safe; a public Twitch broadcast is not required. For provider-path validation, the operator controls any decision to stream. Do not claim unknown fan-game form artwork or automatic private effect-asset publication.

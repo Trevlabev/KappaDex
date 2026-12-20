@@ -707,3 +707,6 @@ Private candidate `kd-live-output-convergence-20261220`: Studio/Lite share one t
 
 ### Windows Program stability follow-up · 2026-12-20 ET
 The creator confirmed the earlier Direct Catch build on physical Windows (one Program catch plus Twitch video and both audio sources). Its trace still showed audio padding and EventSub reconnects. This cumulative private candidate retains that verified path and the Studio/Lite convergence work, and changes the Program encoder and private chat watchdog. No remote source, public installer, browser deployment or real broadcast changed.
+
+### Structural audio and artwork candidate · 2026-12-20 ET
+Private `kd-twitch-phrase-integrity-20261220` builds on main dd8d5de. The worklet stamps original sample offsets, the native worker places audio on a bounded timeline and rejects stale/duplicate samples, and the capture and encoder clocks share a bounded stream lookahead. Collection, Play, PC, and Program now select artwork through the same identity contract. This does not republish private catch assets or claim physical Windows/Twitch acceptance. No release changed.

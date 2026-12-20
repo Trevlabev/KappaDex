@@ -41,12 +41,17 @@ try{
  if(!lite)await page.addInitScript(()=>{
   window.kdIconRequests=[];
   window.kdNativeLive={sprite:async key=>{
-   if(key.presentation!=='party'||key.species!=='FIXTUREMON'||key.form!==0)return {status:'missing'};
+   if(key.species!=='FIXTUREMON'||key.form!==0)return {status:'missing'};
+   if(key.presentation&&key.presentation!=='party')return {status:'missing'};
    window.kdIconRequests.push(key);
    const c=document.createElement('canvas');c.width=256;c.height=64;
    const ctx=c.getContext('2d');ctx.fillStyle='red';ctx.fillRect(5,10,55,52);ctx.fillStyle='blue';ctx.fillRect(69,10,55,52);
    const bytes=new Uint8Array(await (await new Promise(resolve=>c.toBlob(resolve,'image/png'))).arrayBuffer());
-   return {status:'sprite',bytes,frames:2,crop:{x:0,y:0,width:128,height:64}};
+   if(key.presentation==='party')return {status:'sprite',bytes,frames:2,crop:{x:0,y:0,width:128,height:64}};
+   const {animateNativeIcon}=await import('/private-sprite-preview.mjs');
+   const png=await animateNativeIcon(new Blob([bytes],{type:'image/png'}),{x:0,y:0,width:128,height:64});
+   const square=await createImageBitmap(png);const size=square.width;square.close();
+   return {status:'sprite',bytes:new Uint8Array(await png.arrayBuffer()),animated:true,crop:{x:0,y:0,width:size,height:size}};
   }};
  });
  const clean=()=>lite?page.evaluate(()=>JSON.parse(localStorage.getItem('kappadex-lite:v2:state'))):fetch(url+'/api/state').then(r=>r.json());
@@ -235,6 +240,16 @@ try{
  await program.locator('.kd-catch').waitFor({state:'detached',timeout:7500});
  assert.deepEqual(await clean(),sent,'Saving an already announced catch must not publish it again or publish unrelated data');
  phases('Direct unsaved catch across a skipped heartbeat visibly paints in Play Game Input and 514×422 Program, reaches independent overlay, does not replay on open, and imports once on save');
+ await page.locator('#workspace-nav [data-workspace=archive]').click();
+ await page.locator('#kd-collection-search').fill('fixturemon');
+ const card=page.locator('#discovery-grid .discovery-card .discovery-art img').first();
+ await card.scrollIntoViewIfNeeded();
+ await card.waitFor({state:'visible'});
+ await wait(page,()=>{const img=document.querySelector('#discovery-grid .discovery-art img');return img?.dataset.artReady==='true'&&img.naturalWidth>16});
+ for(const part of ['data:image/png;base64,','acTL'])assert.equal(await card.evaluate((img,key)=>key==='acTL'?atob(img.src.split(',')[1]).includes(key):img.src.startsWith(key),part),true);
+ assert.deepEqual(await clean(),sent,'Collection art must not become a publishing write');
+ console.log('PASS Collection resolves the same exact animated local artwork, with real decoded pixels and no publishing mutation.');
+
  await program.close();
  assert.deepEqual(errors,[]);
  console.log('PASS actual Program popup and independent overlay render the published linked icons without auto-publish; Program animates, follows authorized live movement, restores published icons on opt-out, and does not modify the Adventure');

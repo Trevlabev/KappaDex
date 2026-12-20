@@ -607,3 +607,8 @@ Windows Studio now routes a fresh, uniquely resolved committed KappaLink catch i
 ### Unreleased: Program stability
 - Independent capture pacing and a bounded, matched 230 ms audio/video lookahead keep short bursts of delayed PCM from being encoded as silence. FFmpeg scales ordinary smaller Program frames without requiring a large resize in Electron's main process. The route-clear and recording-integrity safeguards remain.
 - Twitch chat gives a scheduler-delayed watchdog one bounded recheck for queued valid heartbeats; genuine loss still reconnects. A healthy connection earns back retry budget without resetting lifetime diagnostics or weakening moderation.
+
+### Unreleased: Structural Program audio and artwork
+- Native encoder worker isolates FFmpeg, timed PCM and packaging work from Electron's Program-capture thread. Worklet sample indices prevent buffered speech from playing in a later slot. Twitch and recording buffers are intentionally separate; a genuine missing interval cannot shift subsequent audio.
+- Added counters for worklet delivery, encoder-write latency, late/overlapping/future PCM, and audio removed when a route changes. Mute/holding policy remains separate from output consent.
+- Adventure Collection resolves verified artwork from a representative recorded individual, rather than deriving that individual's form or palette from species-level observations. Preserves manual art and uses the same private artwork identity rules as Party/PC/Play/Program. Missing or unresolved art has a meaningful fallback; eggs do not reveal species.

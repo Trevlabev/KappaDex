@@ -239,3 +239,6 @@ CI for 08be229: static passed (49078107287); runtime 49078107302 failed on Windo
 
 ### Program convergence candidate · not promoted
 Do not nominate a replacement public Setup or deploy Lite based on this source checkpoint. Existing exact-revision release gates still apply after physical Windows creator, authorized local media/recording, and provider-specific Twitch/Lite checks. Preserve the previous download and verified Adventure backups.
+
+### Structural Program and Collection candidate
+Private acceptance only. Native Windows execution with the new worker, sound device/loopback behavior and actual Twitch listening beyond the prior failure time must be tested before changing the public installer. Do not infer hardware approval from local RTMP or Chromium evidence. Preserve the verified earlier releases and backups.
