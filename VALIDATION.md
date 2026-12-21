@@ -1,3 +1,6 @@
+## 2026-12-21 · Local recovery
+397 runtime passes with Ruby, 86 desktop passes with one Windows symlink skip. Go and Lite checks passed. Isolated repeat install matched 215 app and 10 media entries. Both gameplay modules served and nine private derivatives verified.
+
 ## 2026-12-19 ET · Native stream audio and private chat
 
 At the recovered private source tree e5bad96, a Chromium Program route change while a synthetic native Twitch start was pending caused the downstream PCM watchdog to time out. The repaired path delivered tone samples; active route changes still cleared native PCM. A separate actual FFmpeg loopback RTMP test reported 4,800 padded startup frames before the repair and zero in the first post-fix sample, with a decoded received peak of -17.7 dBFS. Browser fixture proved signed-in retry and one private reader in Play after four mocked subscription acknowledgments; verified authorized connection is not treated as evidence of receiving real chat. No upstream Twitch transmission/accounts, Windows playback endpoint or physical installer test. No paid service or Actions run.

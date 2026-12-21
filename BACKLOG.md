@@ -1,3 +1,6 @@
+## 2026-12-21 · Local recovery
+Rehearse a live catch through Program and Living on the rebuilt installer. Confirm shortcuts, OBS and browser parity before promotion.
+
 ## 2026-12-19 ET · Program audio/chat release gate
 
 Reproduce on real Windows with the private build, then verify decoded audio at the destination and one real private incoming message without publishing chat. Do not use audible local recording alone as evidence for the broadcast. Preserve intentional silent recordings, consent/mutes and continuing diagnostics. Investigate the previously ignored live catch separately; this increment does not fix that receipt.

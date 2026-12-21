@@ -21,6 +21,7 @@ import (
 // The same-run CI packager injects these values into the executable. An unbound stub fails closed.
 var version="1.0.0-rc.2"
 var appSHA=""
+var livingSHA=""
 var edition="live"
 func productName()string{if edition=="studio"{return "KappaDex Studio"};return "KappaDex Live"}
 func validAppHash()bool{b,e:=hex.DecodeString(appSHA);return e==nil&&len(b)==32&&strings.ToLower(appSHA)==appSHA}
@@ -41,8 +42,8 @@ func openPayload(name string)(p *payload,err error){
  section:=io.NewSectionReader(f,offset,int64(al));a,e:=hashSection(section);if e!=nil||a!=appSHA||a!=hex.EncodeToString(footer[32:64]){return nil,errors.New("Application checksum mismatch")}
  az,e:=zip.NewReader(io.NewSectionReader(f,offset,int64(al)),int64(al));if e!=nil{return nil,e}
  p=&payload{file:f,app:az,stub:offset,appHash:a}
- if rl>0{section=io.NewSectionReader(f,offset+int64(al),int64(rl));r,e:=hashSection(section);if e!=nil||r!=hex.EncodeToString(footer[64:96]){return nil,errors.New("Artwork checksum mismatch")};p.art,e=zip.NewReader(section,int64(rl));if e!=nil{return nil,e}}
- if ll>0{section=io.NewSectionReader(f,offset+int64(al)+int64(rl),int64(ll));r,e:=hashSection(section);if e!=nil||r!=hex.EncodeToString(footer[96:128]){return nil,errors.New("Living checksum mismatch")};p.living,e=zip.NewReader(section,int64(ll));if e!=nil{return nil,e}}
+ if rl>0{section=io.NewSectionReader(f,offset+int64(al),int64(rl));r,e:=hashSection(section);if e!=nil||r!=artSHA||r!=hex.EncodeToString(footer[64:96]){return nil,errors.New("Artwork checksum mismatch")};p.art,e=zip.NewReader(section,int64(rl));if e!=nil{return nil,e}}
+ if ll>0{section=io.NewSectionReader(f,offset+int64(al)+int64(rl),int64(ll));r,e:=hashSection(section);if e!=nil||r!=livingSHA||r!=hex.EncodeToString(footer[96:128]){return nil,errors.New("Living checksum mismatch")};p.living,e=zip.NewReader(section,int64(ll));if e!=nil{return nil,e}}
  return p,nil
 }
 func safeName(n string)(string,error){
@@ -87,7 +88,7 @@ func install(p *payload,root,data,library string,progress func(string))(string,s
  if appOnly{artStatus="Application installed. Adventure data and artwork left untouched."}else{
  already,e:=exists(library);if e!=nil{return "","",e};if already{if e=checkLibrary(library);e!=nil{return "","",e};artStatus="Existing artwork library preserved."}else if p.art!=nil{if e=os.MkdirAll(filepath.Dir(library),0700);e!=nil{return "","",e};artStage,e=os.MkdirTemp(filepath.Dir(library),".artwork-");if e!=nil{return "","",e};defer os.RemoveAll(artStage);if e=extract(p.art,artStage,"Installing Pokémon artwork",progress);e!=nil{return "","",e};if e=checkLibrary(artStage);e!=nil{return "","",e};artStatus="Included Pokémon artwork installed."}
  }
- if p.living!=nil { base:=target;if appStage!=""{base=appStage};living:=filepath.Join(base,"standalone","living-assets");if present,e:=exists(living);e!=nil{return "","",e}else if !present {if e=os.MkdirAll(filepath.Dir(living),0700);e!=nil{return "","",e};if e=extract(p.living,base,"Installing private Living media",progress);e!=nil{return "","",e}} }
+ if p.living!=nil { base:=target;if appStage!=""{base=appStage};base=filepath.Join(base,"resources","standalone");living:=filepath.Join(base,"living-assets");if present,e:=exists(living);e!=nil{return "","",e}else if !present {if e=os.MkdirAll(filepath.Dir(living),0700);e!=nil{return "","",e};if e=extract(p.living,base,"Installing private Living media",progress);e!=nil{return "","",e}} }
  if appStage!=""{if yes,e:=exists(target);yes||e!=nil{return "","",errors.New("Install destination changed")};if e=os.Rename(appStage,target);e!=nil{return "","",e}}
  if artStage!=""{if yes,e:=exists(library);yes||e!=nil{if appStage!=""{os.RemoveAll(target)};return "","",errors.New("Artwork destination changed")};if e=os.Rename(artStage,library);e!=nil{if appStage!=""{os.RemoveAll(target)};return "","",e}}
  return target,artStatus,nil

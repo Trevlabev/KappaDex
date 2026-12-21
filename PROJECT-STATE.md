@@ -1,3 +1,6 @@
+## 2026-12-21 · Local recovery
+Recovered local Studio from 4d6d730. Private setup and installed self-test passed. No public promotion.
+
 ## 2026-12-19 ET · Private Program audio and Twitch chat repair
 
 Recovered the exact Windows private candidate on canonical main 711c883, then reproduced two local defects: pre-start route changes could permanently block renderer PCM for a session, and the FFmpeg clock could emit starvation padding before its first batch. The follow-up opens the private reader directly in Play; account authorization, subscription readiness and actual visible messages are distinct. The silent Twitch stream and worse sounding local file were operator reports. Actual Windows playback and Twitch ingest/chat remain acceptance gates. Public main and installer unchanged.

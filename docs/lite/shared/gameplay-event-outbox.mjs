@@ -1,0 +1,5 @@
+export function createGameplayEventOutbox({send,max=64,retries=2,scope=()=>null,onDrop=()=>{}}={}){
+ const queue=[],seen=new Set();let running=false,closed=false;
+  async function pump(){if(running||closed)return;running=true;try{while(queue.length&&!closed){const item=queue[0];if(item.scope!==scope()){queue.shift();seen.delete(item.key);onDrop(item,'scope');continue}let accepted=false;for(let attempt=0;attempt<=retries;attempt++){if(item.scope!==scope())break;try{accepted=await send(item.event,item.scope,attempt)===true}catch{}if(accepted)break}const current=item.scope===scope();queue.shift();seen.delete(item.key);if(!accepted||!current)onDrop(item,current?'failed':'scope')}}finally{running=false}}
+ return Object.freeze({enqueue(event,key=event?.id){if(closed||!key||seen.has(key)||queue.length>=max)return false;queue.push({event,key,scope:scope(),attempts:0});seen.add(key);void pump();return true},invalidate(){queue.length=0;seen.clear()},close(){closed=true;queue.length=0;seen.clear()},size(){return queue.length}});
+}

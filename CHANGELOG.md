@@ -1,3 +1,6 @@
+## 2026-12-21 · Local recovery
+Restored artwork checksum enforcement, bound optional Living ZIP via linker variable main.livingSHA and corrected its Studio extraction directory.
+
 ## 2026-12-19 ET · Private Program audio/chat candidate
 
 - Preserve authorized Program PCM if inputs change during the native confirmation/startup interval; active route changes still flush old PCM.

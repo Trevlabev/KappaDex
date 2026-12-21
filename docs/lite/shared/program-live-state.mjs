@@ -35,12 +35,11 @@ export function createProgramLiveState(now=Date.now){
    if(artOnly)art=next;else roster=next;
    return ok(true,changed);
   }
-  if(kind!=='catch')return failure(400,'unknown-output-kind');
+  if(kind!=='catch'&&kind!=='event')return failure(400,'unknown-output-kind');
   if(holdingScenes.includes(state.scene))return failure(200,'holding');
-  if(!state.decor.catchAlerts||!state.decor.popups.caught.enabled)return failure(200,'effects-disabled');
-  if(!catchPlacement(state.layouts[state.scene],state.decor.popups.caught))return failure(200,'no-safe-placement');
+  if(!state.decor.catchAlerts)return failure(200,'effects-disabled');
   const raw=body.event,event=cleanCatchEvent(raw&&{...raw,image:'',artFrames:1});
-  if(!event||event.kind!=='caught'||event.assumedCaught!==true||t-event.at>CATCH_TTL||event.at-t>1000)return failure(400,'invalid-or-expired-catch');
+  if(!event||kind==='catch'&&event.kind!=='caught'||kind==='catch'&&event.assumedCaught!==true||kind==='event'&&event.kind==='caught'||!state.decor.popups[event.kind]?.enabled||!catchPlacement(state.layouts[state.scene],state.decor.popups[event.kind])||t-event.at>CATCH_TTL||event.at-t>1000)return failure(400,'invalid-or-expired-event');
   prune(t);if(receipts.has(event.id))return ok();
   if(receipts.size>=256)return failure(429,'catch-buffer-full');
   receipts.set(event.id,{instance:pub.instance,revision:pub.revision,at:t,event});

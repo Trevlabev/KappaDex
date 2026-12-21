@@ -1,3 +1,6 @@
+## 2026-12-21 · Local recovery
+Added both gameplay modules to generated shared files. 99 canonical files, zero drift. Lite tests passed locally. Browser and deployment verification pending.
+
 ## 2026-12-19 ET · Shared Twitch chat follow-up
 
 One existing moderated private reader opens directly in Play, with a visible distinction between connection and received messages. Same generated frontend; native PCM startup repair and loopback qualification apply to Desktop Studio only. No change to Lite relay setup or deployment, and no real Twitch acceptance asserted.
