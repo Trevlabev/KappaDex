@@ -1805,3 +1805,9 @@ body[data-workspace=live] #live-party-panel #quick-party .quick-mon[data-occupie
 /* Assigned two-frame artwork has a true single-frame window on Collection cards. */
 .discovery-art .discovery-strip-window{width:55px;height:55px;overflow:hidden;display:block}
 .discovery-art .discovery-strip-window img.strip{display:block}
+
+/* Private dimensional hardware, scoped to the existing Adventure shell. */
+.kd-living-panel{margin:8px 0;padding:10px;border:1px solid var(--ad-edge,#a9a38f);border-radius:8px;color:var(--ad-ink,inherit)}
+.kd-living-panel summary{cursor:pointer;font-weight:600}.kd-living-panel label,.kd-living-panel small{display:block;margin:8px 0}.kd-living-panel input{max-width:100%}.kd-living-panel button{margin:4px}.kd-living-media{max-width:480px;margin:auto}.kd-living-media img,.kd-living-media video{width:100%;height:auto;object-fit:contain}.kd-living-media [hidden],.kd-living-media[hidden]{display:none!important}
+
+.kd-living-console{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;padding:8px;background:#163a35;color:#f4f1e4;border-radius:6px}.kd-living-console[hidden]{display:none}.kd-living-readout{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere}.kd-living-readout strong{font-size:1.15rem}.kd-living-readout button{min-height:44px}.kd-living-panel details{margin-top:8px}@media(max-width:650px){.kd-living-console{grid-template-columns:1fr}}
