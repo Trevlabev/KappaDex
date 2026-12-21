@@ -34,3 +34,29 @@ test('operator-bound hosted Twitch test: durable admission, exact consent, no cl
  }finally{await relay?.dispose();if(server)await new Promise(r=>server.close(r));await ledger?.close();await rm(root,{recursive:true,force:true})}
 });
 test('invalid hosted test credential fails before worker construction',()=>{assert.throws(()=>createHostedTwitchFactory({key:'live_fake?bandwidthtest=false'}),/credential|key/)});
+
+test('Twitch live stays behind distinct consent and a dedicated durable allocation; no external network in fixture',async()=>{
+ const {HOSTED_LIVE_LIMITS}=await import('../relay-hosted.mjs');
+ const root=await mkdtemp(path.join(os.tmpdir(),'kd-live-fixture-')),origin='https://example.com',invite='1'.repeat(64),key='live_synthetic_1234',alloc=HOSTED_LIVE_LIMITS.maxSessionBytes;
+ let ledger,relay,server,opens=0;
+ const fake=createHostedTwitchFactory({live:true,key,makeEncoder:async()=>{opens++;return{async write(){},stats:()=>({frames:1}),async finish(){return {format:'flv',video:'h264',audio:'aac',mode:'twitch-live',frames:1,ingestVerified:false}},commit(){},async abort(){}}}});
+ try{
+  await initializeRelayLedger({directory:root,origin,budget:alloc,allocation:alloc});
+  ledger=await openRelayLedger({directory:root,origin,budget:alloc,allocation:alloc});
+  assert.throws(()=>createHostedRelay({origin,inviteHashes:[hash(invite)],ledger,mode:'hosted-twitch-live',openWorker:fake}),/own bounded ledger/);
+  relay=createHostedRelay({origin,inviteHashes:[hash(invite)],ledger,maxProcessBytes:alloc,mode:'hosted-twitch-live',openWorker:fake});
+  server=http.createServer((req,res)=>void relay.handle(req,res));
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  const base='http://127.0.0.1:'+server.address().port+'/lite/__hosted-relay/';
+  const post=(action,headers={},body)=>fetch(base+action,{method:'POST',headers:{Origin:origin,'X-KD-Relay':'1',...headers},body});
+  assert.equal((await post('start',{'X-KD-Consent':'hosted-twitch-test','X-KD-Invite':invite})).status,400);
+  assert.equal(opens,0);
+  const res=await post('start',{'X-KD-Consent':'hosted-twitch-live','X-KD-Invite':invite});
+  assert.equal(res.status,201);const receipt=await res.json();assert.equal(receipt.mode,'hosted-twitch-live');
+  const session={'X-KD-Session':receipt.session};
+  assert.equal((await post('chunk',{...session,'X-KD-Sequence':'0','Content-Type':'application/octet-stream'},Buffer.from([26,69,223,163,0]))).status,200);
+  const end=await(await post('finish',session)).json();
+  assert.equal(end.encoding.mode,'twitch-live');assert.equal(end.encoding.retained,false);assert.equal(end.encoding.ingestVerified,false);
+  assert.doesNotMatch(JSON.stringify(end),new RegExp(key+'|'+invite));assert.equal(ledger.snapshot().reserved,alloc);
+ }finally{await relay?.dispose();if(server)await new Promise(r=>server.close(r));await ledger?.close();await rm(root,{recursive:true,force:true});}
+});

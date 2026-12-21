@@ -1,3 +1,14 @@
+## 2026-12-21 · Combined Living beta candidate
+
+- Default dimensional Play/Adventure/Studio tab imagery and silent Field Unit opening based on original authored GLB motion; reduced-motion startup is skipped. Private hardware views preserve ordinary navigation and are never mounted in Program.
+- Default Living effects extend to authored escape, party arrival and reveal derivatives, while existing broad event fallbacks, custom event overrides, receipts and public/private gates remain.
+- Shared exact party/PC sprite assignment, bounded normalized sprite picks, and Chronicle categories that distinguish save-inferred from recorded captures. No new data schema or competing recap ledger.
+- Studio and Lite share Program presentation. Browser broadcasting supports an explicit, bounded relay consent separate from private chat, with no credential in browser and no production setup or transmission in this candidate.
+
+## 2026-12-21 · Lite parity private candidate
+
+Add shared party/PC missing-art assignment and ordinary species previews for blank-form entries. Match by species, verified form and palette rather than nickname; skip unsafe or unverified records. Use one undo step, and leave Program untouched until explicitly published. Use shared attached Program presentation; keep existing standalone output defaults. Clarify Lite Twitch private chat vs. provider browser streaming and improve sign-in error classification. No public release or third-party artwork shipment.
+
 ## 2026-12-21 · Local recovery
 Restored artwork checksum enforcement, bound optional Living ZIP via linker variable main.livingSHA and corrected its Studio extraction directory.
 
@@ -626,3 +637,13 @@ Private Beta 2 Living bundles nine verified Field Unit, Relay, Dock, Meridian an
 ## Public Beta 3 — Living PC
 
 Public Beta 3 includes default Field Unit, Relay and PC Dock/Meridian artwork plus distinct deposit and withdrawal clips in Studio and Lite.
+
+## Private combined integration review — 2026-12-21
+- Bulk assignment uses party-icon presentation rather than a static front battler; catalog fallback participates in normal sprite framing.
+- Chronicle distinguishes inferred from recorded catches and suppresses resolved observations without removing immutable receipts.
+- Partial Living imports retain the bundled defaults; reset waits for storage completion; startup cancellation handles hidden documents.
+- Lite relay UI discloses the actual bounded test session and explains live forwarding accurately.
+- Private portable and wizard build scripts use the verified existing runtime and checksum-bound Setup architecture.
+
+## Integrated beta main candidate — 2026-12-21
+Owner cleared the exact five first-party GLBs and new Living derivatives for redistribution. Canonical model assets now have explicit hash-checked Lite generation; no game artwork/private raw archives. Prior integrated candidate runtime marker kd-combined-review-20261221.1, base e3bed1ad7a8736e0f86379aeba5e4dc604f6f938; native Windows runtime unchanged, portable payload preserved. Prior focused checks passed; independent browser render and physical Windows/HDMI/audio/stream acceptance remain unavailable. GitHub Actions allowance exhausted; no reruns or release promotion. Cloudflare provider deployment and served marker must be verified independently; the private installer now builds with official checksum-verified Go 1.23.12; existing Linux Go tests passed, Windows x64 PE compilation and exact embedded portable ZIP verification passed. No Windows GUI execution, signing, physical acceptance or public installer release.

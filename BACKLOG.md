@@ -1,3 +1,14 @@
+## 2026-12-21 · Combined candidate outstanding decisions
+
+- Candidate first: inspect one shared source revision and its private Studio/Lite views. Do not create an installer or publish before review.
+- Direct Lite Twitch remains a beta requirement: choose/approve a real private HTTPS relay endpoint and authorized channel, verify the exact live build off-air first, then verify actual Twitch ingest and audience-visible delivery only with express operator consent. Local/mock verification is not completion.
+- Confirm redistribution rights for the five GLBs and newly authored derivatives before any public promotion. Existing motion fallbacks stay where no dedicated animation exists; event coverage is not a claim of bespoke animation for every kind.
+- After accepted integration, remake the full branded Windows wizard around the approved payload. Preserve current public Beta 3 and the accepted Beta 1 fallback until then.
+
+## 2026-12-21 · Lite variant and Program parity (private)
+
+Qualify the party/PC artwork transaction against a real copied Adventure plus an imported catalog; confirm unknown forms, existing art, persistence and quota failure. Compare the same published scene and catch in actual Windows and browser Program outputs, including multiple media inputs and clean view. Use a real authorized Twitch callback and an incoming private chat message to qualify connectivity; direct browser-to-Twitch encoder is not established. Do not start public output to test.
+
 ## 2026-12-21 · Local recovery
 Rehearse a live catch through Program and Living on the rebuilt installer. Confirm shortcuts, OBS and browser parity before promotion.
 
@@ -620,3 +631,9 @@ Public promotion remains gated on specific media rights, current installer sourc
 ## Public Beta 3 — Living PC
 
 Keep platform and accessibility qualification in the regular beta cycle. Full interactive GLB choreography and third-party artwork redistribution are outside this release.
+
+## Private combined integration review — remaining gates, 2026-12-21
+Retain existing requirement IDs: interactive physical/browser graphics acceptance; Studio Program/video/audio output and sustained creator session; authorized HTTPS Lite relay and Twitch acceptance; native branded Setup compilation, execution and registration/upgrade/uninstall verification. Existing 15-minute/512-MiB relay is a pilot constraint, not continuous broadcast readiness. Private artwork and FFmpeg redistribution clearance remain separate.
+
+## Integrated beta main candidate — 2026-12-21
+Owner cleared the exact five first-party GLBs and new Living derivatives for redistribution. Canonical model assets now have explicit hash-checked Lite generation; no game artwork/private raw archives. Prior integrated candidate runtime marker kd-combined-review-20261221.1, base e3bed1ad7a8736e0f86379aeba5e4dc604f6f938; native Windows runtime unchanged, portable payload preserved. Prior focused checks passed; independent browser render and physical Windows/HDMI/audio/stream acceptance remain unavailable. GitHub Actions allowance exhausted; no reruns or release promotion. Cloudflare provider deployment and served marker must be verified independently; the private installer now builds with official checksum-verified Go 1.23.12; existing Linux Go tests passed, Windows x64 PE compilation and exact embedded portable ZIP verification passed. No Windows GUI execution, signing, physical acceptance or public installer release.

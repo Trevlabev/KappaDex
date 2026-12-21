@@ -4,8 +4,9 @@ import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
+import {models} from '../standalone/public/living-model-index.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
-export const shared=['components.mjs','kenney-cues.mjs','model.mjs','link-evidence.mjs','link-draft-transaction.mjs','rejuv-link.mjs','rejuv-intelligence.mjs','rejuv-panel.mjs','kappalink-live.mjs','rejuv-worker.mjs','rejuv-link-MIT.txt','game-observation.mjs','link-tools.mjs','species-reference.mjs','input-dialog.mjs','private-sprite-preview.mjs','kappalink-ironmon.lua','kappalink-ironmon.txt','ironmon-LICENSE.txt','pokeapi-LICENSE.txt','lucide-LICENSE.txt','sprite-index.mjs','default-sprites.mjs','render.mjs','idle-media.mjs','idle-hark-kat.webm','idle-hark-orbital.mp4','idle-hark-orbital.webm','component-panel.mjs','effects.mjs','motion-package.mjs','vendor-confetti.mjs','app.mjs','living-interface.mjs','desk.mjs','workspace-preferences.mjs','media.mjs','capture.mjs','diagnostics.mjs','debug-trace.mjs','broadcast-transport.mjs','local-output.mjs','native-pcm-worklet.mjs','overlay.mjs','style.css','pixelify-sans.ttf','pixelify-sans-OFL.txt','brand-tokens.css','brand-mark.svg','studio-mark.svg','brand-icons.svg','mascot.svg','platform.mjs','program-live-state.mjs','holding-presets.mjs','twitch-panel.mjs','twitch-chat.mjs','twitch-eventsub-lifecycle.mjs','twitch-eventsub-transport.mjs','twitch-audience.mjs','twitch-browser-session.mjs','twitch-browser-api.mjs','twitch-auth-callback.mjs',...['starting','brb'].flatMap(k=>Array.from({length:k==='starting'?12:19},(_,i)=>'holding-'+k+'-'+String(i).padStart(2,'0')+'.bin'))];
+export const shared=['components.mjs','kenney-cues.mjs','model.mjs','link-evidence.mjs','link-draft-transaction.mjs','rejuv-link.mjs','rejuv-intelligence.mjs','rejuv-panel.mjs','kappalink-live.mjs','rejuv-worker.mjs','rejuv-link-MIT.txt','game-observation.mjs','link-tools.mjs','species-reference.mjs','input-dialog.mjs','private-sprite-preview.mjs','bulk-artwork.mjs','kappalink-ironmon.lua','kappalink-ironmon.txt','ironmon-LICENSE.txt','pokeapi-LICENSE.txt','lucide-LICENSE.txt','sprite-index.mjs','default-sprites.mjs','render.mjs','idle-media.mjs','idle-hark-kat.webm','idle-hark-orbital.mp4','idle-hark-orbital.webm','component-panel.mjs','effects.mjs','motion-package.mjs','vendor-confetti.mjs','app.mjs','living-interface.mjs','living-hardware.mjs','living-model-index.mjs','living-workspace.mjs','living-three.mjs','three-LICENSE.txt','desk.mjs','workspace-preferences.mjs','media.mjs','capture.mjs','diagnostics.mjs','debug-trace.mjs','broadcast-transport.mjs','local-output.mjs','native-pcm-worklet.mjs','overlay.mjs','style.css','pixelify-sans.ttf','pixelify-sans-OFL.txt','brand-tokens.css','brand-mark.svg','studio-mark.svg','brand-icons.svg','mascot.svg','platform.mjs','program-live-state.mjs','holding-presets.mjs','twitch-panel.mjs','twitch-chat.mjs','twitch-eventsub-lifecycle.mjs','twitch-eventsub-transport.mjs','twitch-audience.mjs','twitch-browser-session.mjs','twitch-browser-api.mjs','twitch-auth-callback.mjs',...['starting','brb'].flatMap(k=>Array.from({length:k==='starting'?12:19},(_,i)=>'holding-'+k+'-'+String(i).padStart(2,'0')+'.bin'))];
 shared.push('gameplay-event-id.mjs','gameplay-event-outbox.mjs');
 const source=join(root,'standalone/public'),target=join(root,'docs/lite'),sharedDir=join(target,'shared');
 const write=process.argv.includes('--write');
@@ -33,7 +34,7 @@ sync('twitch-auth.html',readFileSync(join(source,'twitch-auth.html')));
 const media='living-assets',mediaSource=join(source,media);
 const manifestBytes=readFileSync(join(mediaSource,'manifest.json'));
 const mediaSpec=JSON.parse(manifestBytes.toString('utf8'));
-if(mediaSpec.format!==1||!mediaSpec.files||Object.keys(mediaSpec.files).length!==11)throw Error('Invalid bundled Living manifest');
+if(mediaSpec.format!==1||!mediaSpec.files||Object.keys(mediaSpec.files).length<11||Object.keys(mediaSpec.files).length>32)throw Error('Invalid bundled Living manifest');
 if(write)mkdirSync(join(target,media),{recursive:true});
 sync(media+'/manifest.json',manifestBytes);
 for(const [name,v] of Object.entries(mediaSpec.files)){
@@ -45,7 +46,18 @@ for(const [name,v] of Object.entries(mediaSpec.files)){
 const expectedMedia=new Set(['manifest.json',...Object.keys(mediaSpec.files)]);
 for(const path of [mediaSource,join(target,media)])if(existsSync(path)&&readdirSync(path).some(n=>!expectedMedia.has(n)))throw Error('Unlisted bundled Living file');
 
+// Owner-cleared first-party Living hardware only; never walk or export private imports.
+const modelSource=join(root,'standalone/private-living'),modelTarget=join(target,'living-models');
+if(write)mkdirSync(modelTarget,{recursive:true});
+for(const [name,v] of Object.entries(models)){
+ if(!/^[a-zA-Z0-9_-]+\.glb$/.test(name)||v.type!=='model/gltf-binary')throw Error('Invalid Living model manifest');
+ const bytes=readFileSync(join(modelSource,name));
+ if(bytes.length!==v.bytes||createHash('sha256').update(bytes).digest('hex')!==v.sha256)throw Error('Living model checksum mismatch: '+name);
+ sync('living-models/'+name,bytes);
+}
+for(const dir of [modelSource,modelTarget])if(existsSync(dir)&&readdirSync(dir).some(n=>!Object.hasOwn(models,n)))throw Error('Unlisted Living model file');
+
 const extras=readdirSync(sharedDir).filter(n=>!shared.includes(n));
 if(extras.length)throw Error('Unexpected Lite shared files: '+extras.join(', '));
-console.log('Lite canonical files: '+(shared.length+3)+'; '+(write?'updated ':'drift ')+drift);
+console.log('Lite canonical files: '+(shared.length+3)+' plus 5 pinned models; '+(write?'updated ':'drift ')+drift);
 if(drift&&!write)process.exitCode=1;

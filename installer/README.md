@@ -27,3 +27,12 @@ Owner reported repeated setup data-lock dialog. Inspection of artifact 166573979
 ## Local candidate ZIP path check
 
 Before binding a setup stub, set KAPPADEX_TEST_ARCHIVE to the candidate portable ZIP and run `go test ./...` in this directory. The optional test checks raw ZIP entry names with the installer's safeName validation. Unset the variable to skip it. This check does not replace payload CRC, installation, launch, or hardware acceptance testing.
+
+## Private integrated review wizard — 2026-12-21
+
+The updated wizard uses Windows' built-in WinForms, with embedded first-party Field Unit artwork, directory selection, optional desktop shortcut, launch-on-completion, installed-app registration and previous managed install detection. The existing checksum-bound native setup core is retained. This source was not compiled or run in the review container (Go SDK and Windows execution unavailable).
+
+Use `repack_private.py` to reproduce the full private Windows payload from the verified Beta3 runtime donor. The resulting ZIP includes the corrected shared frontend, Living media plus five private GLBs, without changing native audio or Electron binaries. FFmpeg remains the existing separately consented integrity-verified upstream acquisition because redistribution clearance is unresolved. Do not publish private review assets. The `build_private_setup.py` script invokes Go tests, binds the exact verified portable hash, compiles Windows x64, and appends the verified payload with the existing packer. It is a maintainer build step, not an operator installation procedure.
+
+### Integrated candidate compilation — 2026-12-21
+The official Go 1.23.12 Linux AMD64 SDK archive was verified against the Go release manifest. Native installer tests passed; Windows x64 cross-compilation with the existing packer succeeded. The setup PE and footer were verified independently against the exact 186631192-byte portable ZIP and CRCs. The archived-source build explicitly disables automatic VCS stamping because its provenance is recorded in the external manifest. Setup remains unsigned and private; physical Windows wizard/upgrade/uninstall acceptance remains open.

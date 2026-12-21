@@ -276,7 +276,7 @@ export function encounterStatistics(s){
 
 export function adventureTimeline(s,{query='',category='all',pokemonId=''}={}){
  const acquisitions=['caught','starter','gift','trade','hatched'],transfers=['party-entry','deposited','withdrawn','swapped','box-move'];
- const entries=[...recordedEvents(s).events].reverse().map(e=>({source:'pokemon',category:e.kind==='link-observed'?'observation':e.kind==='archived-record'?'storage':acquisitions.includes(e.kind)?'acquisition':transfers.includes(e.kind)?'storage':'progression',at:e.at,title:e.name+' · '+(e.kind==='link-observed'?(e.assumedCaught?'Caught (assumed from save)':'Observed in save (not a gameplay event)'):e.kind==='archived-record'?'Archived record (not a gameplay loss)':e.kind)+(e.otherName?' · '+e.otherName:''),detail:[e.shiny?'Shiny':'',e.ball,e.level?'Lv. '+e.level:'',e.fromBox&&e.toBox?e.fromBox+' → '+e.toBox:'',e.previousName&&e.previousName!==e.name?'Previously '+e.previousName:'',e.kind==='link-observed'?[e.previousPlacement!==e.observedPlacement?e.previousPlacement:'',e.observedPlacement].filter(Boolean).join(' → '):'',e.archiveReason,e.evolutionCandidate?'Catalog-consistent evolution candidate; save observation only':'',e.confirmedFrom?'Creator-confirmed from an observation; confirmation time':''].filter(Boolean).join(' · '),event:e}));
+ const entries=[...recordedEvents(s).events].reverse().map(e=>({source:'pokemon',category:(e.kind==='link-observed'||e.kind==='caught'&&e.assumedCaught===true)?'observation':e.kind==='archived-record'?'storage':acquisitions.includes(e.kind)?'acquisition':transfers.includes(e.kind)?'storage':'progression',at:e.at,title:e.name+' · '+(e.kind==='caught'&&e.assumedCaught===true?'Caught (assumed from save)':e.kind==='link-observed'?(e.assumedCaught?'Caught (assumed from save)':'Observed in save (not a gameplay event)'):e.kind==='archived-record'?'Archived record (not a gameplay loss)':e.kind)+(e.otherName?' · '+e.otherName:''),detail:[e.shiny?'Shiny':'',e.ball,e.level?'Lv. '+e.level:'',e.fromBox&&e.toBox?e.fromBox+' → '+e.toBox:'',e.previousName&&e.previousName!==e.name?'Previously '+e.previousName:'',e.kind==='link-observed'?[e.previousPlacement!==e.observedPlacement?e.previousPlacement:'',e.observedPlacement].filter(Boolean).join(' → '):'',e.archiveReason,e.evolutionCandidate?'Catalog-consistent evolution candidate; save observation only':'',e.confirmedFrom?'Creator-confirmed from an observation; confirmation time':''].filter(Boolean).join(' · '),event:e}));
  for(const e of s.encounterLog||[])entries.push({source:'encounter',category:'encounter',at:e.at,title:e.species+' · '+e.outcome,detail:e.area});
  entries.push(...linkTimeline(s));
  for(const h of s.adventureMilestones||[])entries.push({source:'milestone',category:'progression',at:h.at,title:h.label,detail:h.kind+' · Creator-confirmed · '+h.party.filter(occupiedPokemon).length+' team members'});
@@ -489,9 +489,33 @@ export function adventureSessionRecap(s,id){
  const events=recordedEvents(s).events.filter(e=>e.sessionId===id),captures=events.filter(e=>e.kind==='caught');
  return structuredClone({...row,elapsedMs:row.endedAt===null?null:Date.parse(row.endedAt)-Date.parse(row.startedAt),captures:captures.length,shinyCaptures:captures.filter(e=>e.shiny).length,events,notes:s.journal.filter(e=>e.sessionId===id),encounters:s.encounterLog.filter(e=>e.sessionId===id),completions:(s.hallOfFame||[]).filter(e=>e.sessionId===id),milestones:(s.adventureMilestones||[]).filter(e=>e.sessionId===id),archivedRecords:(s.archivedPokemon||[]).filter(row=>events.some(e=>e.kind==='archived-record'&&e.pokemonId===row.pokemon.instanceId&&e.at===row.at))});
 }
+// Chronicle is derived from the existing session ledger, never from published graphics.
+export function adventureSessionHighlights(state,id){
+ const recap=adventureSessionRecap(state,id), counts=Object.create(null), highlights=[];
+ // Confirmation resolves an earlier observation without deleting the immutable receipt.
+ const confirmedObservations=new Set(recordedEvents(state).events.filter(e=>acquisitionKind(e)&&e.confirmedFrom).map(e=>e.confirmedFrom));
+ for(const event of recap.events){
+  counts[event.kind]=(counts[event.kind]||0)+1;
+  const inference=event.assumedCaught===true&&(event.kind==='caught'||event.kind==='link-observed');
+  if(inference&&confirmedObservations.has(event.id))continue;
+  if(inference)counts.inferred=(counts.inferred||0)+1;
+  if(['caught','evolved','hatched','starter','gift','trade'].includes(event.kind)||inference)
+   highlights.push({id:event.id,kind:inference?'caught':event.kind,name:event.name,previousName:event.previousName||'',shiny:event.shiny===true,at:event.at,evidence:inference?'inferred':event.confirmedFrom?'confirmed-observation':'recorded'});
+ }
+ for(const milestone of recap.milestones)highlights.push({id:milestone.id,kind:milestone.kind,name:milestone.label,at:milestone.at,evidence:'recorded'});
+ for(const completion of recap.completions)highlights.push({id:completion.id,kind:'completion',name:completion.title,at:completion.at,evidence:'recorded'});
+ highlights.sort((a,b)=>(Date.parse(a.at)||0)-(Date.parse(b.at)||0)||a.id.localeCompare(b.id));
+ const inferredCaptures=counts.inferred||0;
+ const confirmedCaptures=recap.events.filter(e=>e.kind==='caught'&&e.assumedCaught!==true).length;
+ return {sessionId:id,label:recap.label,elapsedMs:recap.elapsedMs,confirmedCaptures,inferredCaptures,
+  shinyCaptures:recap.events.filter(e=>e.kind==='caught'&&e.assumedCaught!==true&&e.shiny).length,
+  evolutions:counts.evolved||0,hatches:counts.hatched||0,encounters:recap.encounters.length,
+  observations:counts['link-observed']||0,transfers:['party-entry','deposited','withdrawn','swapped','box-move'].reduce((n,k)=>n+(counts[k]||0),0),
+  milestones:recap.milestones.length,completions:recap.completions.length,highlights};
+}
 export function exportAdventureRecap(state,{at=new Date().toISOString()}={}){
  const s=cleanState(state);if(!validSessionTime(at))throw Error('Invalid recap export time.');
- return {schema:1,title:s.title,game:s.game,episode:s.episode,exportedAt:at,summary:archiveSummary(s),encounterStatistics:encounterStatistics(s),rules:s.challengeRules,encounters:s.encounterLog,notes:s.journal,party:s.party,pc:s.pc,pcBoxes:s.pcBoxes,pokemonManagement:s.pokemonManagement||{},pendingCaptures:s.pendingCaptures,adventureEvents:s.adventureEvents,archivedPokemon:s.archivedPokemon||[],hallOfFame:s.hallOfFame||[],milestoneRecords:s.adventureMilestones||[],...(s.linkEvidence?{linkEvidence:s.linkEvidence}:{}),sessions:(s.adventureSessions||[]).map(r=>adventureSessionRecap(s,r.id))};
+ return {schema:1,title:s.title,game:s.game,episode:s.episode,exportedAt:at,summary:archiveSummary(s),encounterStatistics:encounterStatistics(s),rules:s.challengeRules,encounters:s.encounterLog,notes:s.journal,party:s.party,pc:s.pc,pcBoxes:s.pcBoxes,pokemonManagement:s.pokemonManagement||{},pendingCaptures:s.pendingCaptures,adventureEvents:s.adventureEvents,archivedPokemon:s.archivedPokemon||[],hallOfFame:s.hallOfFame||[],milestoneRecords:s.adventureMilestones||[],...(s.linkEvidence?{linkEvidence:s.linkEvidence}:{}),sessions:(s.adventureSessions||[]).map(r=>({...adventureSessionRecap(s,r.id),chronicle:adventureSessionHighlights(s,r.id)}))};
 }
 
 // Creator-experience projections: derived only from private recorded evidence.

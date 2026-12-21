@@ -1,3 +1,11 @@
+## 2026-12-21 · Combined candidate focused verification
+
+No full qualification, installer build, Actions job, release, hardware capture or real Twitch transmission was performed. Focused Node coverage exercises sprite/Chronicle/Living, Program projection and safeguards, relay consent and durable admission, and exact desktop module routes. Lite state checks and strict static audit were run with shared source regenerated. The private browser smoke opens Studio and Lite, verifies the original startup video decodes, the three dimensional icons load, a verified Meridian GLB renders, the Program view excludes private startup/inspectors, and reduced motion suppresses startup. The live relay fixture proves the route and consent design only, not provider acceptance or production availability.
+
+## 2026-12-21 · Lite parity private candidate
+
+Base e3bed1a. Shared party/PC sprite batch, Program presentation and Twitch UX. Local Chromium verified the real Lite button and persistence, preserved existing artwork and unknown forms, verified browser authorization setup, opened both Program windows and toggled Clean output. Twitch provider credentials and physical Windows paths were not exercised. No new hosted check, installer, push or deployment.
+
 ## 2026-12-21 · Local recovery
 397 runtime passes with Ruby, 86 desktop passes with one Windows symlink skip. Go and Lite checks passed. Isolated repeat install matched 215 app and 10 media entries. Both gameplay modules served and nine private derivatives verified.
 
@@ -731,3 +739,9 @@ Verified 392 runtime, 86 native and 8 Lite state tests, Go archive checks, clean
 ## Public Beta 3 — Living PC
 
 Verify the canonical checks, release-asset checksum and deployed Lite assets before stating the rollout is live. No Twitch output was started.
+
+## Private combined integration review — 2026-12-21
+Initial focused 39/39; final selected 33/33 and Lite state 8/8; website audit no errors and generated 105 canonical Lite files zero drift. ZIP CRC, source overlay equality and 91 retained donor-entry byte comparisons pass. Windows native modules match candidate source after CRLF normalization. Browser executable absent and local browser proxy inaccessible; no independent screenshots or live application visual acceptance. Media frames are direct asset evidence only. Wizard Go tests/compile and physical Windows acceptance were unavailable. No real broadcast. See accompanying Evidence/Review.
+
+## Integrated beta main candidate — 2026-12-21
+Owner cleared the exact five first-party GLBs and new Living derivatives for redistribution. Canonical model assets now have explicit hash-checked Lite generation; no game artwork/private raw archives. Prior integrated candidate runtime marker kd-combined-review-20261221.1, base e3bed1ad7a8736e0f86379aeba5e4dc604f6f938; native Windows runtime unchanged, portable payload preserved. Prior focused checks passed; independent browser render and physical Windows/HDMI/audio/stream acceptance remain unavailable. GitHub Actions allowance exhausted; no reruns or release promotion. Cloudflare provider deployment and served marker must be verified independently; the private installer now builds with official checksum-verified Go 1.23.12; existing Linux Go tests passed, Windows x64 PE compilation and exact embedded portable ZIP verification passed. No Windows GUI execution, signing, physical acceptance or public installer release.

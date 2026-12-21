@@ -1,3 +1,11 @@
+## 2026-12-21 · Combined Living beta (private source candidate)
+
+Canonical base: e3bed1ad7a8736e0f86379aeba5e4dc604f6f938. Shared sprite assignment, Program presentation, Chronicle highlights, and Living artwork are integrated into the same Studio and generated Lite shell. Interactive GLBs are present only in the authorized private review staging copy; the source patch does not carry model binaries or user artwork. Live Lite Twitch output now has an explicit hosted source path; no production relay, credential, real Twitch stream, application installer, or live site update was performed. Desktop native files are byte-identical to base.
+
+## 2026-12-21 · Lite parity private candidate
+
+Base e3bed1ad7a8736e0f86379aeba5e4dc604f6f938. Shared Auto-assign missing sprites covers party and PC with one local draft save and undo snapshot. Uses exact local artwork first, then existing public base species/palette only. Never guesses numbered forms, overwrites assigned art, or automatically publishes. The browser accepts short-lived Twitch chat sign-in and reports provider exchange failure distinctly. Browser broadcasting remains a separate provider workflow or requires a qualified private relay; no native RTMP parity claim. Public Beta 3 remains unchanged.
+
 ## 2026-12-21 · Local recovery
 Recovered local Studio from 4d6d730. Private setup and installed self-test passed. No public promotion.
 
@@ -724,3 +732,9 @@ Private Beta 2 Living candidate built against 48480e0. Both editions load the sa
 ## Public Beta 3 — Living PC
 
 Public Beta 3 is prepared from Beta 2 with a first-party built-in Living pack. The previous public Beta 2 tag and asset remain available.
+
+## Private combined integration review — 2026-12-21
+Candidate 689245a1e38d6b5fa07d44e65169dfde2661d38b was reviewed offline against base e3bed1a. Corrected shared sprites, Chronicle evidence, Living pack merge, startup cleanup and relay limit disclosure; generated Lite parity preserved. Runtime marker kd-combined-review-20261221.1. Qualified Beta3 Electron donor reused with exact native bytes; integrated portable archive verified for integrity and content, not executed on Windows. Branded wizard source prepared; Go compiler absent so Setup production and Windows acceptance remain open. No GitHub writes, public releases, real streams or hosting changes.
+
+## Integrated beta main candidate — 2026-12-21
+Owner cleared the exact five first-party GLBs and new Living derivatives for redistribution. Canonical model assets now have explicit hash-checked Lite generation; no game artwork/private raw archives. Prior integrated candidate runtime marker kd-combined-review-20261221.1, base e3bed1ad7a8736e0f86379aeba5e4dc604f6f938; native Windows runtime unchanged, portable payload preserved. Prior focused checks passed; independent browser render and physical Windows/HDMI/audio/stream acceptance remain unavailable. GitHub Actions allowance exhausted; no reruns or release promotion. Cloudflare provider deployment and served marker must be verified independently; the private installer now builds with official checksum-verified Go 1.23.12; existing Linux Go tests passed, Windows x64 PE compilation and exact embedded portable ZIP verification passed. No Windows GUI execution, signing, physical acceptance or public installer release.

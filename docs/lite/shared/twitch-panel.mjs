@@ -101,6 +101,7 @@ export function mountTwitchPanel(api){
   finally{if(g===authGeneration){inFlight=false;authRequest=null;authKind=''}}
  }
  start.onclick=()=>{if(auth?.state==='connected'){void reader.action('start');return}if(inFlight&&authKind!=='status')return;intent.begin();void action('start')};cancel.onclick=()=>action('disconnect');copyCode.onclick=async()=>{const value=userCode;if(!value)return;try{await navigator.clipboard.writeText(value);if(userCode===value)codeFeedback.textContent='Code copied. Open Twitch to approve.'}catch{if(userCode===value){const range=document.createRange();range.selectNodeContents(code);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);codeFeedback.textContent='Code selected. Copy it manually.'}}};const refresh=()=>action('status');const tab=document.querySelector('[data-tab="twitch"]');tab?.addEventListener('click',refresh);tab?.addEventListener('kd-twitch-open',refresh);refresh();
+ document.addEventListener('visibilitychange',()=>{if(pending&&document.visibilityState==='visible')void action('check')});
  setInterval(()=>{const now=Date.now();if(pending&&now>=nextCheck)action('check');else if(!pending&&document.visibilityState!=='hidden'&&now>=nextCheck){nextCheck=now+5000;refresh()}if(document.visibilityState!=='hidden'&&reader.view().authorized&&now>=nextChat){nextChat=now+2000;void reader.action('snapshot')}},1000);
 }
 

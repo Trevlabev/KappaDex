@@ -1,6 +1,6 @@
 // Operator-bound single-use Twitch test sink. Never accepts a key or target from HTTP.
-import {validTestKey,createTwitchTestEncoder} from './relay-twitch-test.mjs';
-export function createHostedTwitchFactory({encoder,key,makeEncoder=createTwitchTestEncoder}={}){
+import {validTestKey,createTwitchTestEncoder,createAuthorizedTwitchLiveEncoder} from './relay-twitch-test.mjs';
+export function createHostedTwitchFactory({encoder,key,live=false,makeEncoder=live?createAuthorizedTwitchLiveEncoder:createTwitchTestEncoder}={}){
  if(!validTestKey(key))throw Error('Valid operator-provisioned Twitch test key required.');
  let secret=key;key=null;
  // Keep only OS executable discovery and certificate environment. Do not inherit relay secrets.

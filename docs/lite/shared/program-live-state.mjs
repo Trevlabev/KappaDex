@@ -63,3 +63,11 @@ export function createLivePacketCursor(){
   last=p;return true;
  };
 }
+
+// Local Program is a filled composition in both editions. Keep the existing
+// independent browser-source defaults and honor explicit transparency.
+export function programPresentation(params,{desktop=false,hasLocalMedia=false}={}){
+ const fillEmpty=params.get('transparent')!=='1'&&(hasLocalMedia||!desktop||params.get('filled')==='1');
+ const requested=params.get('view');
+ return {fillEmpty,view:requested==='clean'||requested==='monitor'?requested:hasLocalMedia||fillEmpty?'monitor':'clean'};
+}

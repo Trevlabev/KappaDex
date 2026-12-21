@@ -55,6 +55,41 @@
       "sha256": "26741cae115d03d6d02630885baeb6e136d4ab274def09d95d5d28d924ebd79e",
       "bytes": 120740,
       "type": "video/webm"
+    },
+    "field-open.webm": {
+      "sha256": "79ff89127046a1ccd77caecfd7ae2ed06094e7a4490cd3d1b06ebc55fe9a5c99",
+      "bytes": 76672,
+      "type": "video/webm"
+    },
+    "living-escape.webm": {
+      "sha256": "9291a475afac14158e0cb11d3d25cbcb44aaac3d1f07dbeaf278cb1055050e2d",
+      "bytes": 45418,
+      "type": "video/webm"
+    },
+    "living-party-arrival.webm": {
+      "sha256": "8ca219d6900c67823d7a6fbad1581485895f77bc751435ef1d6eab08a6b38e15",
+      "bytes": 21708,
+      "type": "video/webm"
+    },
+    "living-reveal.webm": {
+      "sha256": "bff8d930cc25e2ad0d6251bf18d22c75cc2c53bbfca79db51ccf05ab59188eef",
+      "bytes": 98445,
+      "type": "video/webm"
+    },
+    "tab-adventure.webp": {
+      "sha256": "52b6c418dca882d215db9f68c617edb9b32fbe5f05c41c5ba7edb9f301bffdbb",
+      "bytes": 4038,
+      "type": "image/webp"
+    },
+    "tab-play.webp": {
+      "sha256": "020d32a06aaf4c1c491698b78c3fff988ed8ee95068726cde8603c0f8d76fe5b",
+      "bytes": 3126,
+      "type": "image/webp"
+    },
+    "tab-studio.webp": {
+      "sha256": "81af8e2ec4f471484dccf62175c88edc9b9fa7addd36f39f32f4c2183543cb60",
+      "bytes": 2440,
+      "type": "image/webp"
     }
   }
 }

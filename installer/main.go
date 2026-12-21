@@ -93,19 +93,32 @@ func install(p *payload,root,data,library string,progress func(string))(string,s
  if artStage!=""{if yes,e:=exists(library);yes||e!=nil{if appStage!=""{os.RemoveAll(target)};return "","",errors.New("Artwork destination changed")};if e=os.Rename(artStage,library);e!=nil{if appStage!=""{os.RemoveAll(target)};return "","",e}}
  return target,artStatus,nil
 }
+type setupOptions struct {Root string; Desktop bool; Launch bool}
+func validateInstallRoot(root,data,library string)(string,error){
+ if !filepath.IsAbs(root){return "",errors.New("Choose an absolute installation folder.")}
+ root=filepath.Clean(root)
+ if filepath.Dir(root)==root{return "",errors.New("Choose a dedicated KappaDex folder, not a drive root.")}
+ for _,dir:=range []string{data,library}{
+  rel,e:=filepath.Rel(root,dir);if e==nil&&(rel=="."||rel!=".."&&!strings.HasPrefix(rel,".."+string(filepath.Separator))){return "",errors.New("Installation folder cannot contain adventure data or the artwork library.")}
+  rel,e=filepath.Rel(dir,root);if e==nil&&(rel=="."||rel!=".."&&!strings.HasPrefix(rel,".."+string(filepath.Separator))){return "",errors.New("Installation folder must be separate from adventure data and artwork.")}
+ }
+ return root,nil
+}
 func main(){
- silent:=flag.Bool("silent",false,"Install without dialogs or launch");verify:=flag.Bool("verify-only",false,"Verify payload without changes");noShortcuts:=flag.Bool("no-shortcuts",false,"Skip Windows shortcuts");noLaunch:=flag.Bool("no-launch",false,"Skip launching");uninstall:=flag.Bool("uninstall",false,"Remove application, keep data");flag.Parse()
+ silent:=flag.Bool("silent",false,"Install without dialogs or launch");verify:=flag.Bool("verify-only",false,"Verify payload without changes");noShortcuts:=flag.Bool("no-shortcuts",false,"Skip Windows shortcuts");noLaunch:=flag.Bool("no-launch",false,"Skip launching");uninstall:=flag.Bool("uninstall",false,"Remove application, keep data");customRoot:=flag.String("install-root","","Managed installation root");flag.Parse()
  fail:=func(e error){if !*silent{message("KappaDex Setup",e.Error(),true)};fmt.Fprintln(os.Stderr,e);os.Exit(1)}
- root,data,lib,e:=paths();if e!=nil{fail(e)}
+ root,data,lib,e:=paths();if e!=nil{fail(e)};if *customRoot!=""{root,e=validateInstallRoot(*customRoot,data,lib);if e!=nil{fail(e)}}
  if !validAppHash(){fail(errors.New("Setup stub is not bound to a verified application"))}
  if *uninstall{if !*silent&&!confirm("Remove "+productName()+"? Your artwork, adventures and backups will remain."){return};unlockSetup,e:=lockInstallation(root);if e!=nil{fail(e)};unlock,e:=lockData(data);if e!=nil{unlockSetup();fail(e)};target:=installTarget(root);b,e:=os.ReadFile(filepath.Join(target,".kappadex-installed"));if e!=nil||string(b)!=appSHA{unlock();unlockSetup();fail(errors.New("No matching managed application found"))};if e=removeShortcuts(root,target);e==nil{e=os.RemoveAll(target)};unlock();unlockSetup();if e!=nil{fail(e)};if !*silent{message("KappaDex Setup","Application removed. Your projects and artwork were preserved.",false)};return}
  exe,e:=os.Executable();if e!=nil{fail(e)};p,e:=openPayload(exe);if e!=nil{fail(e)};defer p.file.Close()
  if *verify{fmt.Println("Application payload verified; artwork included:",p.art!=nil);return}
  art:="No artwork included in this edition.";if p.art!=nil{art="Includes the local Pokémon artwork library."}
- setupDetails:="\nNo administrator access or separate runtime installation required.\nExisting adventures and artwork will be preserved.";if edition=="studio"&&!*noLaunch{setupDetails+="\n\nStudio will open automatically and, if necessary, download its verified recording engine (198 MB) directly from the upstream provider. Internet access is needed for that one-time setup."};if !*silent&&!confirm("Install "+productName()+" "+version+"?\n\n"+art+setupDetails){return}
+ setupDetails:="\nNo administrator access or separate runtime installation required.\nExisting adventures and artwork will be preserved.";if edition=="studio"&&!*noLaunch{setupDetails+="\n\nStudio will open automatically and, if necessary, download its verified recording engine (198 MB) directly from the upstream provider. Internet access is needed for that one-time setup."};desktopShortcut:=true
+ if !*silent&&edition=="studio"{opts,ok,wizardErr:=studioWizard(root);if wizardErr!=nil{fail(wizardErr)};if !ok{return};root,e=validateInstallRoot(opts.Root,data,lib);if e!=nil{fail(e)};desktopShortcut=opts.Desktop;if !opts.Launch{*noLaunch=true}
+ }else if !*silent&&!confirm("Install "+productName()+" "+version+"?\n\n"+art+setupDetails){return}
  progress,closeProgress:=progressWindow(*silent);target,status,e:=install(p,root,data,lib,progress);closeProgress();if e!=nil{fail(e)}
  var warning string
- if !*noShortcuts{if e=makeShortcuts(root,target,p);e!=nil{warning="\n\nShortcuts could not be completed. Open the installed application in:\n"+target}}
+ if !*noShortcuts{if e=makeShortcuts(root,target,p,desktopShortcut);e!=nil{warning="\n\nShortcuts could not be completed. Open the installed application in:\n"+target}}
  if !*silent{if edition=="studio"&&!*noLaunch{if warning!=""{message("KappaDex Setup","Installed successfully."+warning,false)};if e=launch(target);e!=nil{fail(e)}}else if !*noLaunch&&confirm("Installation complete.\n"+status+warning+"\n\nOpen KappaDex now?"){if e=launch(target);e!=nil{fail(e)}}else{message("KappaDex Setup","Installed successfully.\n"+status+warning,false)}}
  fmt.Println("Installed:",target,status)
 }

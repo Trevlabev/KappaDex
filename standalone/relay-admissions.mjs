@@ -11,7 +11,7 @@ const digest=value=>createHash('sha256').update(value).digest('hex');
 const validHash=value=>typeof value==='string'&&value.length===64&&!/[^a-f0-9]/.test(value);
 function checkConfig({origin,budget,allocation}){
  const u=new URL(origin);if(u.origin!==origin||u.protocol!=='https:')throw Error('Ledger requires exact HTTPS origin.');
- if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(allocation)||allocation!==64*1024*1024||budget<allocation||budget>128*1024*1024||budget%allocation!==0)throw Error('Invalid durable relay allocation.');
+ if(!Number.isSafeInteger(budget)||!Number.isSafeInteger(allocation)||![64*1024*1024,512*1024*1024].includes(allocation)||budget<allocation||budget>(allocation===512*1024*1024?allocation:128*1024*1024)||budget%allocation!==0)throw Error('Invalid durable relay allocation.');
 }
 async function lockDirectory(directory){
  if(typeof directory!=='string'||!path.isAbsolute(directory))throw Error('Set KAPPADEX_RELAY_LEDGER_DIR to an absolute, dedicated existing directory.');

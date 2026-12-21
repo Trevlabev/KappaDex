@@ -1,3 +1,9 @@
+## Combined candidate — separate live lane, not deployed
+
+The private review source adds explicit operator-only live mode alongside the intact bandwidth-test mode. Production Lite currently has no provisioned same-origin relay route. Do not start a host or send media externally as part of source review.
+
+If later authorized: use this project's existing restricted TLS reverse-proxy pattern, a dedicated private ledger initialized with **--twitch-live --init-ledger**, exactly one invitation hash, and a protected operator credential for the authorized Twitch account. Start only the approved instance with **--twitch-live**. Do not reuse the bandwidth-test ledger. The browser cannot supply a Twitch key or alternate destination. Confirm the serving origin, explicit live consent, restricted worker identity and process argument visibility, admission, abort/hard stop, bounded lifetime (15 minutes frontend, server watchdog), failure cleanup, and absence of retained output. The returned receipt never claims actual Twitch delivery. Follow the current host/cost authorization and approval requirements before using this configuration.
+
 # Private hosted relay deployment runbook — Foundation 10
 Status: source templates only, no infrastructure created. Reviewed 2026-12-12.
 

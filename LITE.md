@@ -1,3 +1,15 @@
+## 2026-12-21 · Shared Living and direct Twitch source candidate
+
+The exact same tab artwork, startup, Adventure Chronicle, sprite assignment and Program composition are generated from canonical source. This private review bundle includes checksum-pinned model files for both runtime paths. The public generator never copies these files, browser state, or game assets.
+
+Lite direct broadcast uses the clean self-tab video and KappaDex's authorized Program audio mix with the operator-configured relay, independent of Twitch Chat. The **Stream Program to Twitch** control appears only when an HTTPS same-origin relay explicitly advertises live mode and has capacity. It requires a one-time invitation, explicit potentially-public consent and verified browser capture identity, sends no browser stream key, retains no local recording, and stops on source loss, limit or operator stop. Browser support is restricted to capture-identity-capable implementations. No current production rollout or real Twitch acceptance is asserted.
+
+## 2026-12-21 · Lite parity private candidate
+
+Auto-assign missing sprites is available in both editions. It writes only the local Adventure draft, leaves assigned art untouched, and uses the optional local catalog before a supported base species/palette from the existing online provider. Unsupported fan-game forms remain unassigned. A full or locked local store rejects the batch rather than losing the old draft.
+
+Opening Program from Play uses the same attached Program presentation contract in Lite and Studio. Recording, local capture, and Twitch transport still depend on the platform. Lite uses browser Twitch authorization for chat; to broadcast without OBS use Twitch’s browser broadcaster with the clean Program tab, which is not a direct Studio encoder connection. No published update or creator acceptance established.
+
 ## 2026-12-21 · Local recovery
 Added both gameplay modules to generated shared files. 99 canonical files, zero drift. Lite tests passed locally. Browser and deployment verification pending.
 
@@ -504,3 +516,9 @@ Private preview uses the exact same verified Living inventory as Studio. Shared 
 ## Public Beta 3 — Living PC
 
 Default Living assets are served relative to the Lite app. PC deposit and withdrawal share the same original assets and publication rules as Studio.
+
+## Private combined integration review — 2026-12-21
+Shared sprites, Living default merge/reset and Chronicle changes generated without drift. Direct Program-to-Twitch is a distinct authorized hosted pilot, bounded to 15 minutes and 512 MiB; it requires a provisioned HTTPS relay and channel consent. The durable one-session allocation is not continuous streaming. No public deployment or broadcast occurred.
+
+## Integrated beta main candidate — 2026-12-21
+Owner cleared the exact five first-party GLBs and new Living derivatives for redistribution. Canonical model assets now have explicit hash-checked Lite generation; no game artwork/private raw archives. Prior integrated candidate runtime marker kd-combined-review-20261221.1, base e3bed1ad7a8736e0f86379aeba5e4dc604f6f938; native Windows runtime unchanged, portable payload preserved. Prior focused checks passed; independent browser render and physical Windows/HDMI/audio/stream acceptance remain unavailable. GitHub Actions allowance exhausted; no reruns or release promotion. Cloudflare provider deployment and served marker must be verified independently; the private installer now builds with official checksum-verified Go 1.23.12; existing Linux Go tests passed, Windows x64 PE compilation and exact embedded portable ZIP verification passed. No Windows GUI execution, signing, physical acceptance or public installer release.

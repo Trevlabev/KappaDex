@@ -29,7 +29,7 @@ export function artworkSubject(member,{evidence,observation,presentation}={}){
  if(!member)return null;
  const role=presentation?{presentation}:{};
  if(member.image)return {...member,...role};
- if(evidence?.unresolvedIdentity===true&&evidence.id===member.instanceId)return {...member,formLabel:'',...role};
+ if(evidence?.unresolvedIdentity===true&&evidence.id===member.instanceId)return {...member,formLabel:'',artIdentityUnresolved:true,...role};
  if(member.name==='Egg'||evidence?.egg===true)return {...member,name:'Egg',formLabel:'',...role};
  if(observation&&!observation.egg&&typeof observation.species==='string'&&/^[A-Za-z0-9_-]{1,48}$/.test(observation.species)&&
     Number.isSafeInteger(observation.form)&&observation.form>=0&&observation.form<=255){
@@ -40,10 +40,10 @@ export function artworkSubject(member,{evidence,observation,presentation}={}){
 // Only artwork-relevant identity fields participate in the private preview cache.
 export function privateArtworkKey(p){return p&&!p.image?JSON.stringify([p.name,p.formLabel,p.shiny===true,p.female===true,p.presentation||'']):'';}
 export function privateBaseVariant(p){
- if(!p||p.image||!p.name||p.name==='Egg'||!['Source form 0','Base','Normal'].includes(p.formLabel))return null;
+ if(!p||p.image||!p.name||p.artIdentityUnresolved||p.name==='Egg'||!['','Source form 0','Base','Normal'].includes(p.formLabel||''))return null;
  const s=index.get(key(p.name));return s?.variants.find(v=>p.shiny?v.preferredShiny:v.preferred)??null;
 }
-const candidate=p=>!!(p?.name&&p.name!=='Egg'&&!p.image&&(local||enabled)&&p.formLabel);
+const candidate=p=>!!(p?.name&&p.name!=='Egg'&&!p.image&&!p.artIdentityUnresolved&&(enabled||local));
 export const privateSpritePreview=p=>p?.image||(candidate(p)?fallback:'');
 export function exactLocalSprite(results,p){
  const exact=results?.filter(row=>[row.name,row.id].some(x=>key(x)===key(p.name)));
@@ -156,6 +156,12 @@ export function visibleSpriteBounds(bytes,width,height){
 }
 export const spriteDisplaySide=(w,h,b)=>Math.min(Math.max(w,h),Math.ceil(Math.max(Math.max(w,h)*.65,Math.max(b.width,b.height)*1.12)));
 
+export function spriteLayout(width,height,bounds){
+ return {side:spriteDisplaySide(width,height,bounds),width:bounds.width,height:bounds.height};
+}
+export function catalogFramesForAssignment(variant){
+ return {prepare:variant?.artFrames===2||variant?.kind==='battle-sprite',persistedFrames:1};
+}
 export async function normalizeStaticSprite(blob,crop=null){
  const bitmap=crop?await createImageBitmap(blob,crop.x,crop.y,crop.width,crop.height):await createImageBitmap(blob);
  try{
@@ -165,7 +171,7 @@ export async function normalizeStaticSprite(blob,crop=null){
   const ctx=source.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);
   const b=visibleSpriteBounds(ctx.getImageData(0,0,w,h).data,w,h);
   if(!b)return null;
-  const side=spriteDisplaySide(w,h,b),out=document.createElement('canvas');
+  const {side}=spriteLayout(w,h,b),out=document.createElement('canvas');
   out.width=out.height=Math.min(side,256);
   const scale=out.width/side,ox=Math.round((side-b.width)*scale/2),oy=Math.round((side-b.height-Math.floor((side-b.height)*.08))*scale);
   const c=out.getContext('2d');c.imageSmoothingEnabled=false;
@@ -267,7 +273,7 @@ async function prepareTwoFrames(blob,crop,reduceMotion){
   }
   const left=Math.min(...bounds.map(b=>b.x)),top=Math.min(...bounds.map(b=>b.y));
   const w=Math.max(...bounds.map(b=>b.x+b.width))-left,h=Math.max(...bounds.map(b=>b.y+b.height))-top;
-  const side=spriteDisplaySide(w0,h0,{width:w,height:h}),size=Math.min(side,256),scale=size/side;
+  const {side}=spriteLayout(w0,h0,{width:w,height:h}),size=Math.min(side,256),scale=size/side;
   const frames=[];
   for(const image of images){
    const c=document.createElement('canvas');c.width=c.height=size;

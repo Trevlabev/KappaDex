@@ -45,3 +45,6 @@ v0.2 includes 6732 battle and 1156 egg assets; 8592 icon cells remain unmapped. 
 
 ## Pokémon UI intake — 2026-12-10
 71 candidate PNG assets (28 badges, 30 named ball renderings, 13 battle UI elements) archived privately for review. See docs/overlay-ecosystem/provenance/POKEMON-UI-ASSETS.md for archive checksums, inventory and release gates. No image bytes committed.
+
+## Owner clearance — 2026-12-21
+Trevor explicitly confirmed ownership or redistribution rights for the five exact original GLBs and new first-party Field Unit startup, tab and event derivatives (and the first-party installer Field artwork derived from that visual). This clearance covers those exact files only, not any Pokémon/Rejuvenation artwork, private archives, or other imports. Exact hashes for GLBs are in standalone/public/living-model-index.mjs; exact Living media hashes in standalone/public/living-assets/manifest.json. The original Living Interface 0.2.0-P master provenance is recorded in LIVING-MEDIA.md. Lite generation verifies each model and media hash and rejects unlisted files. Three.js r171 code carries the MIT notice bundled in three-LICENSE.txt; no new dependency install.

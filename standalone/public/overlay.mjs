@@ -4,12 +4,13 @@ import {celebrate,shouldCelebrate,publishedCatchEvents,positionCatch,createPopup
 import {cleanCatchEvent,cleanState,scenes,holdingScenes} from './model.mjs';
 import {renderStage,fit} from './render.mjs';
 import {warmHoldingPresets} from './holding-presets.mjs';
+import {programPresentation} from './program-live-state.mjs';
 import {mountLocalOutput} from './local-output.mjs';
 const wrap=document.querySelector('#output'),stage=document.querySelector('#stage'),scene=new URLSearchParams(location.search).get('scene');
-const params=new URLSearchParams(location.search),fillEmpty=params.get('transparent')!=='1'&&(!platform.desktop||params.get('filled')==='1');
+const params=new URLSearchParams(location.search);
 const hasLocalMedia=!!window.opener&&/^#local-media=[0-9a-f-]{36}$/i.test(location.hash);
 const root=document.documentElement;root.dataset.frontendBuild=FRONTEND_BUILD;root.dataset.outputConnection='waiting';
-const initialView=params.get('view')==='clean'?'clean':params.get('view')==='monitor'?'monitor':hasLocalMedia||fillEmpty?'monitor':'clean';
+const {fillEmpty,view:initialView}=programPresentation(params,{desktop:platform.desktop,hasLocalMedia});
 // The view is presentation-only. Neither switching views nor hiding controls grants audio permission.
 function setOutputView(view,remember=true){
  if(!['clean','monitor'].includes(view)||view==='monitor'&&document.body.classList.contains('kd-browser-recording'))return false;
