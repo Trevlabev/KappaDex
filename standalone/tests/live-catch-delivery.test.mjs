@@ -30,7 +30,20 @@ test('authorized catch travels with the volatile Program snapshot, never with th
   assert.equal((await write('state','PUT',{state:{...project,scene:'intermission'},revision:before.revision})).status,200);
   assert.equal((await state(true)).liveCatches?.length||0,0,'No carryover to another scene or revision');
   const next=await state(false);
-  assert.deepEqual(await (await write('live-catch','POST',{instance:next.instance,revision:next.revision,event:{...capture,id:randomUUID()}})).json(),{accepted:false,reason:'holding'},'Holding scenes do not take new catches');
+  const gameplay={id:randomUUID(),name:'Synthetic evolution',kind:'evolved',at:Date.now()};
+  assert.deepEqual(await (await write('live-event','POST',{instance:next.instance,revision:next.revision,event:gameplay})).json(),{accepted:false,reason:'holding'},'Gameplay events also wait for a published gameplay scene');
+  const resumed=await state(false);
+  const resumedProject={...project,scene:'gameplay'};
+  assert.equal((await write('state','PUT',{state:resumedProject,revision:resumed.revision})).status,200);
+  const live=await state(false);
+  assert.deepEqual(await (await write('live-event','POST',{instance:live.instance,revision:live.revision,event:gameplay})).json(),{accepted:true});
+  assert.equal((await state(true)).liveCatches.at(-1).kind,'evolved');
+  const ordered=['hatched','fainted','recovered'].map((kind,i)=>({id:randomUUID(),name:'Synthetic '+kind,kind,at:Date.now()+i}));
+  for(const event of ordered)assert.deepEqual(await (await write('live-event','POST',{instance:live.instance,revision:live.revision,event})).json(),{accepted:true});
+  const concurrent=await Promise.all(Array.from({length:12},()=>write('live-event','POST',{instance:live.instance,revision:live.revision,event:ordered[0]})));
+  assert.ok(concurrent.every(asyncResponse=>asyncResponse.ok));
+  const events=(await state(true)).liveCatches;
+  assert.deepEqual(events.slice(-4).map(event=>event.kind),['evolved','hatched','fainted','recovered']);
  }finally{
   if(server.exitCode===null){const exit=new Promise(r=>server.once('exit',r));server.send('shutdown');await exit}
   await rm(dir,{recursive:true,force:true});

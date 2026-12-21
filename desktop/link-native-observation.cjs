@@ -13,7 +13,7 @@ function decode(bytes,key,signal,lineage){
   let worker,timer,done=false;
   const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);signal.removeEventListener('abort',cancel);if(worker)void worker.terminate().catch(()=>{});error?reject(error):resolve(value)};
   const cancel=()=>finish(Error('Cancelled'));
-  try{worker=new Worker(path.join(__dirname,'link-observation-worker.cjs'),{workerData:{lineage,bytes:input.buffer,key:secret.buffer},transferList:[input.buffer,secret.buffer],resourceLimits:{maxOldGenerationSizeMb:256,maxYoungGenerationSizeMb:32}});
+  try{worker=new Worker(path.join(__dirname,'link-observation-worker.cjs'),{workerData:{lineage,runtime:false,bytes:input.buffer,key:secret.buffer},transferList:[input.buffer,secret.buffer],resourceLimits:{maxOldGenerationSizeMb:256,maxYoungGenerationSizeMb:32}});
   }catch{input.fill(0);secret.fill(0);finish(Error('Decoder unavailable'));return}
   timer=setTimeout(()=>finish(Error('Decoder timeout')),15000);signal.addEventListener('abort',cancel,{once:true});
   worker.once('message',value=>value?.ok===true?finish(null,value.observation):finish(Error('Unsupported save')));

@@ -22,6 +22,7 @@ export function createLivingStore(factory=()=>globalThis.indexedDB){
  }
  return {load:()=>transaction('readonly',s=>s.get('active')),save:pack=>transaction('readwrite',s=>s.put([...pack],'active')),clear:()=>transaction('readwrite',s=>s.delete('active'))};
 }
+async function loadBundledLivingPack(){const r=await fetch('/living-assets/manifest.json',{cache:'no-store'});if(!r.ok)throw Error('Bundled Living media unavailable');const m=await r.json(),files=[];for(const [name,meta] of Object.entries(m.files||{})){const x=await fetch('/living-assets/'+encodeURIComponent(name),{cache:'no-store'});if(!x.ok)throw Error('Bundled Living file unavailable');const b=await x.blob();if(b.size!==meta.bytes)throw Error('Bundled Living size mismatch');files.push(new File([b],name,{type:meta.type}));}return validatePack(files)}
 export async function restoreLivingPack(records,verify=verifyLivingFile){
  if(!Array.isArray(records)||records.length>Object.keys(assets).length)throw Error('Invalid saved hardware pack');
  return validatePack(records.map(([name,blob])=>new File([blob],name)),verify);
@@ -58,7 +59,7 @@ export function mountLivingInterface(hero,{store=createLivingStore(),box=documen
  }});
  motion.onclick=()=>{eventQueue.cancel();void play('Field02')};relay.onclick=()=>{eventQueue.cancel();void play('Relay')};video.onended=stop;video.onerror=()=>{if(!video.hidden)stop()};const onReduced=()=>{if(reduced.matches)stop()};reduced.addEventListener('change',onReduced);
  q('[data-reset]').onclick=()=>{const token=++revision;void serialize(async()=>{try{await store.clear();if(token!==revision||disposed)return;clear();status.textContent='Standard appearance restored.';}catch{if(token===revision&&!disposed)status.textContent='Could not remove saved hardware; appearance unchanged.';}});};
- void serialize(async()=>{const token=revision;try{const records=await store.load();if(!records)return;const pack=await restoreLivingPack(records);if(token===revision&&!disposed){apply(pack);status.textContent='Verified saved hardware restored.';}}catch{if(token===revision&&!disposed)status.textContent='Saved hardware unavailable; original data retained.';}});
+ void serialize(async()=>{const token=revision;try{const records=await store.load();const pack=records?await restoreLivingPack(records):await loadBundledLivingPack();if(token===revision&&!disposed){if(!records)await store.save(pack);apply(pack);status.textContent=records?'Verified saved hardware restored.':'Verified bundled Living hardware loaded.';}}catch{if(token===revision&&!disposed)status.textContent='Bundled/saved Living media unavailable; manual import and procedural fallback remain available.';}});
  const workspaceObserver=new MutationObserver(()=>{if(document.body.dataset.workspace!=='archive'){eventQueue.cancel();stop()}});workspaceObserver.observe(document.body,{attributes:true,attributeFilter:['data-workspace']});
  window.addEventListener('pagehide',e=>{if(e.persisted){eventQueue.cancel();stop();return;}disposed=true;revision++;observer.disconnect();workspaceObserver.disconnect();reduced.removeEventListener('change',onReduced);clear()},{once:false});
  return {receive:events=>eventQueue.push(events),cancel:()=>{eventQueue.cancel();stop()}};

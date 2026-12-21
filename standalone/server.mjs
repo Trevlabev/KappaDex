@@ -1,5 +1,5 @@
 import http from 'node:http';
-import {readFile,writeFile,mkdir,rename,link,stat,realpath,lstat,rm} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,rename,stat,realpath,lstat,rm} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
@@ -28,6 +28,8 @@ const vault=await createVault(home);
 let live=defaults(),revision=0;
 const stateFile=path.join(home,'live.json');
 try{const d=JSON.parse(await readFile(stateFile,'utf8'));live=cleanState(d.state);revision=Number.isSafeInteger(d.revision)&&d.revision>=0?d.revision:0;}catch(e){if(e.code!=='ENOENT'){console.error('Saved project cannot be loaded. Back up or repair '+stateFile);process.exit(1)}}
+const eventReceiptFile=path.join(home,'program-event-receipts.json');let eventReceipts=[];try{const saved=JSON.parse(await readFile(eventReceiptFile,'utf8'));if(Array.isArray(saved))eventReceipts=saved.filter(x=>typeof x==='string').slice(-2048)}catch(e){if(e.code!=='ENOENT')console.error('Program receipt journal unavailable; continuing without durable recovery.')}const eventReceiptSet=new Set(eventReceipts);
+async function rememberEventReceipt(id){if(eventReceiptSet.has(id))return;eventReceiptSet.add(id);eventReceipts.push(id);if(eventReceipts.length>2048){const old=eventReceipts.shift();eventReceiptSet.delete(old)}await atomicJson(eventReceiptFile,eventReceipts)}
 let library=null,files=new Map(),loading=false,libraryGeneration=0,libraryRoot=null,libraryError='No local pack installed.';
 async function loadLibrary(){
  if(loading)return;loading=true;libraryGeneration++;library=null;files=new Map();libraryRoot=null;
@@ -46,7 +48,7 @@ async function loadLibrary(){
  finally{loading=false}
 }
 await loadLibrary();
-const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/link-evidence.mjs':'link-evidence.mjs','/link-draft-transaction.mjs':'link-draft-transaction.mjs','/rejuv-link.mjs':'rejuv-link.mjs','/rejuv-intelligence.mjs':'rejuv-intelligence.mjs','/kappalink-live.mjs':'kappalink-live.mjs','/rejuv-panel.mjs':'rejuv-panel.mjs','/rejuv-worker.mjs':'rejuv-worker.mjs','/rejuv-link-MIT.txt':'rejuv-link-MIT.txt','/game-observation.mjs':'game-observation.mjs','/link-tools.mjs':'link-tools.mjs','/species-reference.mjs':'species-reference.mjs','/kappalink-ironmon.lua':'kappalink-ironmon.lua','/kappalink-ironmon.txt':'kappalink-ironmon.txt','/ironmon-LICENSE.txt':'ironmon-LICENSE.txt','/pokeapi-LICENSE.txt':'pokeapi-LICENSE.txt','/lucide-LICENSE.txt':'lucide-LICENSE.txt','/render.mjs':'render.mjs','/idle-media.mjs':'idle-media.mjs','/idle-hark-kat.webm':'idle-hark-kat.webm','/idle-hark-orbital.mp4':'idle-hark-orbital.mp4','/idle-hark-orbital.webm':'idle-hark-orbital.webm','/components.mjs':'components.mjs','/kenney-cues.mjs':'kenney-cues.mjs','/component-panel.mjs':'component-panel.mjs','/effects.mjs':'effects.mjs','/motion-package.mjs':'motion-package.mjs','/vendor-confetti.mjs':'vendor-confetti.mjs','/app.mjs':'app.mjs','/living-interface.mjs':'living-interface.mjs','/platform.mjs':'platform.mjs','/program-live-state.mjs':'program-live-state.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/pixelify-sans.ttf':'pixelify-sans.ttf','/pixelify-sans-OFL.txt':'pixelify-sans-OFL.txt','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/obs-stream.mjs':'obs-stream.mjs','/desk.mjs':'desk.mjs','/workspace-preferences.mjs':'workspace-preferences.mjs','/media.mjs':'media.mjs','/input-dialog.mjs':'input-dialog.mjs','/private-sprite-preview.mjs':'private-sprite-preview.mjs','/sprite-index.mjs':'sprite-index.mjs','/default-sprites.mjs':'default-sprites.mjs','/capture.mjs':'capture.mjs','/diagnostics.mjs':'diagnostics.mjs','/debug-trace.mjs':'debug-trace.mjs','/broadcast-transport.mjs':'broadcast-transport.mjs','/local-output.mjs':'local-output.mjs','/native-pcm-worklet.mjs':'native-pcm-worklet.mjs','/twitch-panel.mjs':'twitch-panel.mjs','/brand-mark.svg':'brand-mark.svg','/studio-mark.svg':'studio-mark.svg','/brand-icons.svg':'brand-icons.svg','/mascot.svg':'mascot.svg','/brand-tokens.css':'brand-tokens.css'};
+const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/link-evidence.mjs':'link-evidence.mjs','/link-draft-transaction.mjs':'link-draft-transaction.mjs','/rejuv-link.mjs':'rejuv-link.mjs','/rejuv-intelligence.mjs':'rejuv-intelligence.mjs','/kappalink-live.mjs':'kappalink-live.mjs','/rejuv-panel.mjs':'rejuv-panel.mjs','/rejuv-worker.mjs':'rejuv-worker.mjs','/rejuv-link-MIT.txt':'rejuv-link-MIT.txt','/game-observation.mjs':'game-observation.mjs','/link-tools.mjs':'link-tools.mjs','/species-reference.mjs':'species-reference.mjs','/kappalink-ironmon.lua':'kappalink-ironmon.lua','/kappalink-ironmon.txt':'kappalink-ironmon.txt','/ironmon-LICENSE.txt':'ironmon-LICENSE.txt','/pokeapi-LICENSE.txt':'pokeapi-LICENSE.txt','/lucide-LICENSE.txt':'lucide-LICENSE.txt','/render.mjs':'render.mjs','/idle-media.mjs':'idle-media.mjs','/idle-hark-kat.webm':'idle-hark-kat.webm','/idle-hark-orbital.mp4':'idle-hark-orbital.mp4','/idle-hark-orbital.webm':'idle-hark-orbital.webm','/components.mjs':'components.mjs','/kenney-cues.mjs':'kenney-cues.mjs','/component-panel.mjs':'component-panel.mjs','/effects.mjs':'effects.mjs','/motion-package.mjs':'motion-package.mjs','/vendor-confetti.mjs':'vendor-confetti.mjs','/app.mjs':'app.mjs','/gameplay-event-id.mjs':'gameplay-event-id.mjs','/gameplay-event-outbox.mjs':'gameplay-event-outbox.mjs','/living-interface.mjs':'living-interface.mjs','/platform.mjs':'platform.mjs','/program-live-state.mjs':'program-live-state.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/pixelify-sans.ttf':'pixelify-sans.ttf','/pixelify-sans-OFL.txt':'pixelify-sans-OFL.txt','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/obs-stream.mjs':'obs-stream.mjs','/desk.mjs':'desk.mjs','/workspace-preferences.mjs':'workspace-preferences.mjs','/media.mjs':'media.mjs','/input-dialog.mjs':'input-dialog.mjs','/private-sprite-preview.mjs':'private-sprite-preview.mjs','/sprite-index.mjs':'sprite-index.mjs','/default-sprites.mjs':'default-sprites.mjs','/capture.mjs':'capture.mjs','/diagnostics.mjs':'diagnostics.mjs','/debug-trace.mjs':'debug-trace.mjs','/broadcast-transport.mjs':'broadcast-transport.mjs','/local-output.mjs':'local-output.mjs','/native-pcm-worklet.mjs':'native-pcm-worklet.mjs','/twitch-panel.mjs':'twitch-panel.mjs','/brand-mark.svg':'brand-mark.svg','/studio-mark.svg':'studio-mark.svg','/brand-icons.svg':'brand-icons.svg','/mascot.svg':'mascot.svg','/brand-tokens.css':'brand-tokens.css'};
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8','.lua':'text/plain; charset=utf-8','.mp4':'video/mp4','.webm':'video/webm'};
 // Volatile presentation only. Never serialize telemetry into an Adventure,
  // revision, journal, queued effects, or Studio design.
@@ -67,12 +69,18 @@ function armProgramExpiry(){
 const event=(broadcast)=>'data: '+JSON.stringify(data(broadcast))+'\n\n';
 function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
 let queue=Promise.resolve(),closing=false;
+const motionWrites=new Set();
 const server=http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' ws://127.0.0.1:4455 https://raw.githubusercontent.com/PokeAPI/sprites/; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
  if(!origins.has(req.headers.host)||req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin&&req.headers.origin!=='http://'+req.headers.host))return json(res,403,{error:'Local host only'});
  try{
  if(closing)return json(res,503,{error:'Local server is stopping'});
  const u=new URL(req.url,'http://'+host+':'+port),p=u.pathname;
+ if(req.method==='GET'&&p.startsWith('/living-assets/')){
+  const name=p.slice('/living-assets/'.length);
+  const base=path.join(root,'living-assets'),file=path.join(base,name);
+  try{const realBase=await realpath(base),manifest=JSON.parse(await readFile(path.join(realBase,'manifest.json'),'utf8')),allowed=new Set(['manifest.json',...Object.keys(manifest.files||{})]);if(!allowed.has(name)||name.includes('/')||name.includes('\\'))return json(res,404,{error:'Not found'});const realFile=await realpath(file);if(!realFile.startsWith(realBase+path.sep)||realFile===realBase)return json(res,404,{error:'Not found'});const info=await lstat(realFile);if(!info.isFile()||info.isSymbolicLink())return json(res,404,{error:'Not found'});const bytes=await readFile(realFile);const type=name==='manifest.json'?'application/json':name.endsWith('.webm')?'video/webm':'image/webp';res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});res.end(bytes);return}catch(e){if(e.code==='ENOENT'||e.code==='ELOOP'||e.code==='ENOTDIR'||e instanceof SyntaxError)return json(res,404,{error:'Not found'});throw e}
+ }
  if(p==='/api/motion'){
   const kind=u.searchParams.get('kind'),idle=isIdleClipKey(kind);if(!popupKinds.includes(kind)&&!['starting-soon','be-right-back'].includes(kind)&&!idle)return json(res,400,{error:'Unknown animation event or scene'});
   const dir=path.join(home,'motion-clips'),file=path.join(dir,kind+(idle?'.clip':'.webm')),limit=16*1024*1024;const mediaType=bytes=>bytes.subarray(0,4).toString('hex')==='1a45dfa3'?'video/webm':idle&&bytes.subarray(4,8).toString()==='ftyp'?'video/mp4':'';
@@ -83,8 +91,18 @@ const server=http.createServer(async(req,res)=>{
   if(req.method!=='PUT'||!['video/webm',...(idle?['video/mp4']:[])].includes(req.headers['content-type']))return json(res,400,{error:'WebM required'});
   let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)return json(res,413,{error:'Animation exceeds 16 MB'});chunks.push(chunk)}
   const bytes=Buffer.concat(chunks);if(bytes.length<32||mediaType(bytes)!==req.headers['content-type']||idle&&!kind.endsWith(createHash('sha256').update(bytes).digest('hex')))return json(res,422,{error:'Invalid animation or checksum'});if(idle&&info)return json(res,200,{available:true,bytes:info.size});
-  await mkdir(dir,{recursive:true});const d=await lstat(dir);if(!d.isDirectory()||d.isSymbolicLink())return json(res,403,{error:'Invalid local animation directory'});const tmp=path.join(dir,randomUUID()+'.tmp');
-  try{await writeFile(tmp,bytes,{flag:'wx',mode:0o600});if(req.headers['if-none-match']==='*'){try{await link(tmp,file)}catch(e){if(e.code==='EEXIST')return json(res,409,{error:'Local animation already exists; no replacement made'});throw e}}else await rename(tmp,file)}finally{await rm(tmp,{force:true}).catch(()=>{})}return json(res,200,{available:true,bytes:bytes.length});
+  await mkdir(dir,{recursive:true});const d=await lstat(dir);if(!d.isDirectory()||d.isSymbolicLink())return json(res,403,{error:'Invalid local animation directory'});
+  if(req.headers['if-none-match']==='*'){
+   if(motionWrites.has(file))return json(res,409,{error:'Local animation write already in progress; no replacement made'});
+   motionWrites.add(file);
+   const tmp=path.join(dir,randomUUID()+'.tmp');
+   try{await writeFile(tmp,bytes,{flag:'wx',mode:0o600});
+    try{await lstat(file);return json(res,409,{error:'Local animation already exists; no replacement made'})}catch(e){if(e.code!=='ENOENT')throw e}
+    await rename(tmp,file);
+   }catch(e){if(e.code==='EEXIST')return json(res,409,{error:'Local animation already exists; no replacement made'});throw e}
+   finally{motionWrites.delete(file);await rm(tmp,{force:true}).catch(()=>{})}
+  }else await writeFile(file,bytes,{mode:0o600});
+  return json(res,200,{available:true,bytes:bytes.length});
  }
  if(req.method==='GET'&&p==='/api/profiles'){const id=u.searchParams.get('id');return json(res,id&&!vault.get(id)?404:200,id?(vault.get(id)||{error:'Snapshot not found'}):{entries:vault.list()})}
  if(req.method==='POST'&&p==='/api/profiles'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4200000)return json(res,413,{error:'Profile too large'});chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString());if(typeof body.name!=='string'||!body.name.trim())return json(res,400,{error:'Profile name required'});const entry=await vault.save(body.name,cleanState(body.state),'named');return json(res,201,{id:entry.id})}
@@ -117,9 +135,9 @@ const server=http.createServer(async(req,res)=>{
  }
  if(req.method==='GET'&&p==='/api/dev-version')return process.env.KAPPADEX_DEV==='1'?json(res,200,{instance}):json(res,404,{error:'Development mode disabled'});
  if(req.method==='GET'&&p==='/api/health')return json(res,200,{application:'KappaDex Live',version,runtime:process.versions.node,instance,revision,libraryReady:!!library,libraryLoading:loading,librarySource:library?.sourceClass==='fan-game-unverified'?'rejuvenation':library?'local':'unavailable',speciesCount:library?.species.length||0,variantCount:library?.variantCount||0});
- if((req.method==='POST'&&p==='/api/live-catch')||(req.method==='PUT'&&p==='/api/live-party')){
+ if((req.method==='POST'&&(p==='/api/live-catch'||p==='/api/live-event'))||(req.method==='PUT'&&p==='/api/live-party')){
   if(req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']?.split(';')[0].trim()!=='application/json')return json(res,403,{error:'Same-origin JSON required'});
-  const kind=p.endsWith('catch')?'catch':'party',field=kind==='catch'?'event':'party',limit=kind==='catch'?2048:3000000;
+  const kind=p==='/api/live-event'?'event':p.endsWith('catch')?'catch':'party',field=kind==='party'?'party':'event',limit=kind==='party'?3000000:2048;
   let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)return json(res,413,{error:'Output request too large'});chunks.push(chunk)}
   const body=JSON.parse(Buffer.concat(chunks).toString()),keys=[field,'instance','revision','writer',...(kind==='party'?['mode']:[])];
   if(!body||!Object.hasOwn(body,field)||Object.keys(body).some(k=>!keys.includes(k))||
@@ -128,7 +146,9 @@ const server=http.createServer(async(req,res)=>{
   if(body.instance!==instance||body.revision!==revision||revision<1)return json(res,409,{reason:'revision-changed',error:'Published revision changed'});
   const liveWrite=body.mode!=='published-art',owner=body.writer||'legacy',now=Date.now();
   if(liveWrite&&writerLease?.until>now&&writerLease.owner!==owner)return json(res,409,{reason:'writer-busy',error:'Another control room owns live output'});
-  const result=program.write(publication(),body,kind);
+  if(kind==='event'&&typeof body.event?.id==='string'&&eventReceiptSet.has(body.event.id))return json(res,200,{accepted:true,recovered:true});
+  const result=program.write(publication(),body,p==='/api/live-event'?'event':kind);
+  if(kind==='event'&&result.accepted)try{await rememberEventReceipt(body.event.id)}catch{return json(res,503,{accepted:false,reason:'receipt-persistence-failed'})}
   if(result.accepted&&liveWrite)writerLease=kind==='party'&&body.party===null?null:{owner,until:now+PARTY_TTL+1000};
   if(result.changed)notifyParty();
   if(result.accepted&&kind==='party')armProgramExpiry();

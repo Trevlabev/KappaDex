@@ -26,22 +26,23 @@ func productName()string{if edition=="studio"{return "KappaDex Studio"};return "
 func validAppHash()bool{b,e:=hex.DecodeString(appSHA);return e==nil&&len(b)==32&&strings.ToLower(appSHA)==appSHA}
 func installTarget(root string)string{return filepath.Join(root,"versions",version+"-"+appSHA[:12])}
 const artSHA="cb5fe293b6cd99b4fce7f744202bd16a37be90204b918ee86969f33e6b6c6754"
-const footerSize=88
-type payload struct { file *os.File; app,art *zip.Reader; stub int64; appHash string }
+const footerSize=128
+type payload struct { file *os.File; app,art,living *zip.Reader; stub int64; appHash string }
 func hashSection(s *io.SectionReader) (string,error){h:=sha256.New();_,e:=io.Copy(h,s);return hex.EncodeToString(h.Sum(nil)),e}
 func openPayload(name string)(p *payload,err error){
  if !validAppHash(){return nil,errors.New("Setup stub is not bound to a verified application")}
  f,e:=os.Open(name);if e!=nil{return nil,e};defer func(){if err!=nil{f.Close()}}()
  st,e:=f.Stat();if e!=nil{return nil,e};if st.Size()<footerSize{return nil,errors.New("Incomplete setup file")}
  footer:=make([]byte,footerSize);if _,e=f.ReadAt(footer,st.Size()-footerSize);e!=nil{return nil,e}
- if string(footer[:8])!="KDSETUP1"{return nil,errors.New("Setup payload missing")}
- al,rl:=binary.LittleEndian.Uint64(footer[8:16]),binary.LittleEndian.Uint64(footer[16:24])
- if al==0||al>400_000_000||rl>200_000_000||al+rl+footerSize>=uint64(st.Size()){return nil,errors.New("Invalid setup sizes")}
- offset:=st.Size()-footerSize-int64(al+rl)
- section:=io.NewSectionReader(f,offset,int64(al));a,e:=hashSection(section);if e!=nil||a!=appSHA||a!=hex.EncodeToString(footer[24:56]){return nil,errors.New("Application checksum mismatch")}
+ if string(footer[:8])!="KDSETUP2"{return nil,errors.New("Setup payload missing")}
+ al,rl,ll:=binary.LittleEndian.Uint64(footer[8:16]),binary.LittleEndian.Uint64(footer[16:24]),binary.LittleEndian.Uint64(footer[24:32])
+ if al==0||al>400_000_000||rl>200_000_000||ll>100_000_000||al+rl+ll+footerSize>=uint64(st.Size()){return nil,errors.New("Invalid setup sizes")}
+ offset:=st.Size()-footerSize-int64(al+rl+ll)
+ section:=io.NewSectionReader(f,offset,int64(al));a,e:=hashSection(section);if e!=nil||a!=appSHA||a!=hex.EncodeToString(footer[32:64]){return nil,errors.New("Application checksum mismatch")}
  az,e:=zip.NewReader(io.NewSectionReader(f,offset,int64(al)),int64(al));if e!=nil{return nil,e}
  p=&payload{file:f,app:az,stub:offset,appHash:a}
- if rl>0{section=io.NewSectionReader(f,offset+int64(al),int64(rl));r,e:=hashSection(section);if e!=nil||r!=artSHA||r!=hex.EncodeToString(footer[56:88]){return nil,errors.New("Artwork checksum mismatch")};p.art,e=zip.NewReader(io.NewSectionReader(f,offset+int64(al),int64(rl)),int64(rl));if e!=nil{return nil,e}}
+ if rl>0{section=io.NewSectionReader(f,offset+int64(al),int64(rl));r,e:=hashSection(section);if e!=nil||r!=hex.EncodeToString(footer[64:96]){return nil,errors.New("Artwork checksum mismatch")};p.art,e=zip.NewReader(section,int64(rl));if e!=nil{return nil,e}}
+ if ll>0{section=io.NewSectionReader(f,offset+int64(al)+int64(rl),int64(ll));r,e:=hashSection(section);if e!=nil||r!=hex.EncodeToString(footer[96:128]){return nil,errors.New("Living checksum mismatch")};p.living,e=zip.NewReader(section,int64(ll));if e!=nil{return nil,e}}
  return p,nil
 }
 func safeName(n string)(string,error){
@@ -86,6 +87,7 @@ func install(p *payload,root,data,library string,progress func(string))(string,s
  if appOnly{artStatus="Application installed. Adventure data and artwork left untouched."}else{
  already,e:=exists(library);if e!=nil{return "","",e};if already{if e=checkLibrary(library);e!=nil{return "","",e};artStatus="Existing artwork library preserved."}else if p.art!=nil{if e=os.MkdirAll(filepath.Dir(library),0700);e!=nil{return "","",e};artStage,e=os.MkdirTemp(filepath.Dir(library),".artwork-");if e!=nil{return "","",e};defer os.RemoveAll(artStage);if e=extract(p.art,artStage,"Installing Pokémon artwork",progress);e!=nil{return "","",e};if e=checkLibrary(artStage);e!=nil{return "","",e};artStatus="Included Pokémon artwork installed."}
  }
+ if p.living!=nil { base:=target;if appStage!=""{base=appStage};living:=filepath.Join(base,"standalone","living-assets");if present,e:=exists(living);e!=nil{return "","",e}else if !present {if e=os.MkdirAll(filepath.Dir(living),0700);e!=nil{return "","",e};if e=extract(p.living,base,"Installing private Living media",progress);e!=nil{return "","",e}} }
  if appStage!=""{if yes,e:=exists(target);yes||e!=nil{return "","",errors.New("Install destination changed")};if e=os.Rename(appStage,target);e!=nil{return "","",e}}
  if artStage!=""{if yes,e:=exists(library);yes||e!=nil{if appStage!=""{os.RemoveAll(target)};return "","",errors.New("Artwork destination changed")};if e=os.Rename(artStage,library);e!=nil{if appStage!=""{os.RemoveAll(target)};return "","",e}}
  return target,artStatus,nil

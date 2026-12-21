@@ -1,4 +1,6 @@
 import {mountLivingInterface} from './living-interface.mjs';
+import {stableGameplayEventId} from './gameplay-event-id.mjs';
+import {createGameplayEventOutbox} from './gameplay-event-outbox.mjs';
 import {askLocalInput} from './input-dialog.mjs';
 import {configureLocalSprites,exactLocalSprite,resetPrivateSprites,setPrivateBasePreviews,privateSpritePreview,privateSpriteElement,privateSpeciesLabel,artworkSubject,privateArtworkKey,normalizeStaticSprite,prepareCatalogSprite,animateNativeIcon,localPartySprite} from './private-sprite-preview.mjs';
 import {projectFingerprint as fingerprint,reconcilePCBaseFingerprint} from './model.mjs';
@@ -145,6 +147,8 @@ const notes={
  'effects-disabled':'Program catch alerts are disabled in the published layout.',
  'no-safe-placement':'Program has no free space for this alert. Move the alert or free space in the published layout.',
  'catch-buffer-full':'Program alert buffer full. The Adventure is unaffected.',
+ 'event-buffer-full':'Program gameplay-event buffer full. The Adventure is unaffected; retry remains local.',
+ 'backpressure':'Program event queue is full. Gameplay remains private until capacity is available.',
  'not-paired':'Publish the paired Adventure before sending live gameplay to Program.',
  'conflict':'Resolve the published graphics conflict before sending live gameplay.',
  'unresolved-capture':'Known party changes still sync. Catch alert held because this individual could not be verified.',
@@ -199,6 +203,7 @@ function playArtworkMember(p,i){
 // Single-session receipts: a later save still imports the Pokémon and its
 // history, but must not announce an already sent live capture again.
 const liveCatchReceipts=new Set(),liveCatchPending=new Map();
+const gameplayOutbox=createGameplayEventOutbox({max:64,retries:2,scope:()=>serverInstance+':'+rev,send:async(event,scope)=>{if(!$('kd-live-mode')?.checked||scope!==serverInstance+':'+rev||outputBlock(runtimeParty))return false;const [instance,revision]=scope.split(':');const response=await platform.request('/api/live-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({instance,revision:Number(revision),writer:liveWriter,event}),signal:AbortSignal.timeout(2500)});const result=await response.json();if(scope!==serverInstance+':'+rev)return false;if(response.ok&&result.accepted){liveCatchReceipts.add(event.id);return true}noteOutput(result.reason==='catch-buffer-full'?'event-buffer-full':result.reason,'blocked',response.status);return false},onDrop:(_item,reason)=>noteOutput(reason==='scope'?'revision-changed':'offline','blocked')});
 function sendLiveCatches(frame){
  const routed=new Set();
  if(!frame?.captures?.length||!$('kd-live-mode')?.checked)return routed;
@@ -224,6 +229,17 @@ function sendLiveCatches(frame){
  }
  return routed;
 }
+async function sendLiveGameplayEvents(frame){
+ const routed=new Set();if(!frame?.events?.length||!$('kd-live-mode')?.checked)return routed;
+ const reason=outputBlock(frame);if(reason){noteOutput(reason);return routed}
+ const scope={instance:serverInstance,revision:rev,writer:liveWriter};
+ for(const source of frame.events){
+  const rawId=String(source.eventId||source.id||'');if(!rawId||liveCatchReceipts.has('producer:'+rawId))continue;const id=await stableGameplayEventId(rawId),event=cleanCatchEvent({...source,id,name:source.name||source.species,at:Number.isSafeInteger(source.at)?source.at:Number.isSafeInteger(source.time)?source.time:Date.now(),image:'',artFrames:1});
+  if(!event||event.kind==='caught'||liveCatchReceipts.has(event.id))continue;
+  if(gameplayOutbox.enqueue(event,'producer:'+rawId)){routed.add(event.id)}else noteOutput('backpressure','blocked');
+ }
+ return routed;
+}
 function mirrorLiveCapture(popup,scope){
  if(document.body.dataset.workspace!=='live'||!online||scope.instance!==serverInstance||scope.revision!==rev)return;
  if(previewMode!=='live'){previewMode='live';preview()}
@@ -231,11 +247,12 @@ function mirrorLiveCapture(popup,scope){
  traceNote('output.live-catch',{result:previewPopups.push({...popup,fromLive:true})?'queued':'blocked'});
 }
 function applyRuntimeParty(frame,capture=true){
+ if(frame?.events&&!frame.party&&!frame.slots){sendLiveGameplayEvents(frame);return new Set()}
  const hadRuntime=!!runtimeParty;
  runtimeParty=frame;
  if((frame||hadRuntime)&&document.body.dataset.workspace==='live'){desk?.quick();preview()}
  syncProgramParty();
- if(capture)return sendLiveCatches(frame);
+ if(capture){const routed=sendLiveCatches(frame);sendLiveGameplayEvents(frame);return routed}
 }
 let programRetryAt=0;
 function syncProgramParty(){

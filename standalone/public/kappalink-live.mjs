@@ -363,7 +363,7 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
     last={session:frame.session,seq:frame.seq,source:current.binding.source};
     clearTimeout(expiry);
     expiry=setTimeout(unavailable,Math.max(0,frame.time+liveAdapter.ttl-Date.now()));
-    const routed=onRuntimeParty({party:result.roster.party,slots:o.party,limited:result.limited===true,safeParty:result.safeParty===true,freshUntil:frame.time+liveAdapter.ttl,captures:result.captures??[]});
+    const routed=onRuntimeParty({party:result.roster.party,slots:o.party,limited:result.limited===true,safeParty:result.safeParty===true,freshUntil:frame.time+liveAdapter.ttl,captures:result.captures??[],events:result.actions??[]});
     // Keep private encounter and transfer previews, but never substitute an
     // operator-only caught notice for an opted-in Program capture.
     const actions=result.actions;
