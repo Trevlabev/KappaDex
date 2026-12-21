@@ -53,6 +53,8 @@ The standalone Windows Studio app includes the native desktop runtime. You do no
 
 This is **KappaDex Studio Public Beta 3** (embedded app version `1.0.0-rc.2`), not a final release. No ZIP extraction or GitHub sign-in is needed. See the [release notes and SHA-256 checksum](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.3).
 
+**Integrated beta update:** The [new Studio installer candidate](https://github.com/Trevlabev/KappaDex/commit/21fa618c8102b888a9d53df628de1d6ec3774bae) has been compiled as a single Windows x64 Setup.exe and its embedded application integrity verified. Physical Windows installation, upgrade, uninstall, and media acceptance are pending. Beta 3 remains the public installer; the integrated Lite update is [live now](https://kappadex.site/lite/). See the [qualification record](RELEASE-QUALIFICATION.md).
+
 - Run `KappaDex-Studio-Beta-3-Setup.exe`. The installer is unsigned; follow Windows security policy. Do not disable security protection.
 - On an upgrade, first export your adventure and back up your existing project and artwork. Close all older KappaDex windows/launchers before installing or opening the new build.
 - Open **KappaDex Studio** from the Start menu. The installer includes Electron; a compatible FFmpeg recording/streaming encoder may require a one-time consent-based, checksum-verified download (about 198 MB). If preparation fails, KappaDex can still open; retry encoder preparation when connected to the internet.
