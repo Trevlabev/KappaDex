@@ -1,3 +1,7 @@
+## 2026-12-21 · Cinematic startup parity
+
+Lite uses the same static first-paint curtain, poster, verified original Field Unit motion, bounded cleanup and accessibility behavior as Studio. The separate Program shell has no startup curtain. No change to streaming or hosted relay prerequisites.
+
 ## 2026-12-21 · Shared Living and direct Twitch source candidate
 
 The exact same tab artwork, startup, Adventure Chronicle, sprite assignment and Program composition are generated from canonical source. This private review bundle includes checksum-pinned model files for both runtime paths. The public generator never copies these files, browser state, or game assets.

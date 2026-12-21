@@ -48,3 +48,7 @@ v0.2 includes 6732 battle and 1156 egg assets; 8592 icon cells remain unmapped. 
 
 ## Owner clearance — 2026-12-21
 Trevor explicitly confirmed ownership or redistribution rights for the five exact original GLBs and new first-party Field Unit startup, tab and event derivatives (and the first-party installer Field artwork derived from that visual). This clearance covers those exact files only, not any Pokémon/Rejuvenation artwork, private archives, or other imports. Exact hashes for GLBs are in standalone/public/living-model-index.mjs; exact Living media hashes in standalone/public/living-assets/manifest.json. The original Living Interface 0.2.0-P master provenance is recorded in LIVING-MEDIA.md. Lite generation verifies each model and media hash and rejects unlisted files. Three.js r171 code carries the MIT notice bundled in three-LICENSE.txt; no new dependency install.
+
+### 2026-12-21 · Field Unit cinematic startup
+
+The new first-party derivative uses the exact cleared Field02-Compact.glb (SHA-256 04e81a5f7b17717eae0581073be05bef7ef91f6359da3bdafaa0aa238670c2c7), authored Open_12_Shield action, original materials and a new animated camera and light rig. Reproducible Blender script: studio-tools/render-field-startup.py. 704 × 704 VP9 at 24 fps, 2.5 seconds; SHA-256 f4f1df3c65e582cbe83d977d389c740f89102e5e6bf22c162a6e7925d8e96237. Original GLB and previous opening clip remain exact. Companion first-frame poster SHA-256 a8b6e22da8fc3285a350c951fc3ba93d86eee7b1bbd3b9679b9f7c29e17632d7. No imported Pokémon or third-party artwork added.

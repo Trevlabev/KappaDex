@@ -1,3 +1,7 @@
+## 2026-12-21 · Cinematic Field Unit startup
+
+[CONFIRMED] Authored GLB Open movement rendered by Blender 4.3.2 Cycles: 704 × 704, 60 VP9 frames at 24 fps, 2.500 seconds, 1,432,878 bytes; FFmpeg decoded every frame without error. Cinematic SHA-256 f4f1df3c65e582cbe83d977d389c740f89102e5e6bf22c162a6e7925d8e96237. Focused Node tests 18/18; Lite state and static audit passed, generated shared drift zero. Static shell and mocked lifecycle cover normal completion, early skip, media failure and reduced motion. Local Chromium executable missing; actual browser and Windows creator acceptance not established by these tests. No real broadcast.
+
 ## 2026-12-21 · Combined candidate focused verification
 
 No full qualification, installer build, Actions job, release, hardware capture or real Twitch transmission was performed. Focused Node coverage exercises sprite/Chronicle/Living, Program projection and safeguards, relay consent and durable admission, and exact desktop module routes. Lite state checks and strict static audit were run with shared source regenerated. The private browser smoke opens Studio and Lite, verifies the original startup video decodes, the three dimensional icons load, a verified Meridian GLB renders, the Program view excludes private startup/inspectors, and reduced motion suppresses startup. The live relay fixture proves the route and consent design only, not provider acceptance or production availability.

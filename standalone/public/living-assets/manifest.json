@@ -90,6 +90,16 @@
       "sha256": "81af8e2ec4f471484dccf62175c88edc9b9fa7addd36f39f32f4c2183543cb60",
       "bytes": 2440,
       "type": "image/webp"
+    },
+    "field-open-poster.webp": {
+      "sha256": "a8b6e22da8fc3285a350c951fc3ba93d86eee7b1bbd3b9679b9f7c29e17632d7",
+      "bytes": 68018,
+      "type": "image/webp"
+    },
+    "field-open-cinematic.webm": {
+      "sha256": "f4f1df3c65e582cbe83d977d389c740f89102e5e6bf22c162a6e7925d8e96237",
+      "bytes": 1432878,
+      "type": "video/webm"
     }
   }
 }

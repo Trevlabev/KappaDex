@@ -1,7 +1,7 @@
 """Build private portable candidate from a hash-pinned qualified runtime donor.
 No network, no public CI; the app payload is bound by pack.py at Setup compile.
 """
-import argparse, hashlib, json, pathlib, zipfile
+import argparse, hashlib, json, pathlib, re, zipfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def sha(p):
     h=hashlib.sha256()
@@ -38,7 +38,7 @@ def build(donor, expected, out, manifest):
         assert all(not n.startswith('/') and '..' not in pathlib.PurePosixPath(n).parts and '\\' not in n for n in names)
         assert 'KappaDex Studio.exe' in names
         assert all(dst.getinfo(n).file_size>0 for n in overlay)
-        result={'runtimeDonorSha256':actual,'portableSha256':sha(out),'portableBytes':out.stat().st_size,'entries':len(names),'unchangedDonorEntries':same,'canonicalOverlayFiles':len(overlay),'baseCommit':'e3bed1ad7a8736e0f86379aeba5e4dc604f6f938','declaredInputCommit':'689245a1e38d6b5fa07d44e65169dfde2661d38b','frontendBuild':'kd-combined-review-20261221.1','privateReviewOnly':True,'encoder':'Existing consent-based verified upstream acquisition; not bundled','setup':'Not compiled; Windows Go SDK required'}
+        result={'runtimeDonorSha256':actual,'portableSha256':sha(out),'portableBytes':out.stat().st_size,'entries':len(names),'unchangedDonorEntries':same,'canonicalOverlayFiles':len(overlay),'baseCommit':'e3bed1ad7a8736e0f86379aeba5e4dc604f6f938','declaredInputCommit':'689245a1e38d6b5fa07d44e65169dfde2661d38b','frontendBuild':re.search(r"FRONTEND_BUILD='([^']+)'",(ROOT/'standalone/public/diagnostics.mjs').read_text()).group(1),'privateReviewOnly':True,'encoder':'Existing consent-based verified upstream acquisition; not bundled','setup':'Not compiled; Windows Go SDK required'}
         manifest.write_text(json.dumps(result,indent=2)+'\n')
         print(json.dumps(result,indent=2))
 if __name__=='__main__':

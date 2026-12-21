@@ -1820,8 +1820,14 @@ body[data-workspace=live] #live-party-panel #quick-party .quick-mon[data-occupie
 #workspace-nav .kd-dimensional-tab{width:42px;height:38px;object-fit:contain;display:none;filter:drop-shadow(0 2px 3px #131f20bb);flex:none}
 #workspace-nav .kd-dimensional-ready .kd-dimensional-tab{display:block}
 #workspace-nav .kd-dimensional-ready>.kd-icon{display:none}
-#kd-field-startup{position:fixed;z-index:50;bottom:20px;right:20px;width:min(290px,70vw);pointer-events:none;filter:drop-shadow(0 8px 18px #111a22a6)}
-#kd-field-startup video{display:block;width:100%;background:transparent}
+/* First-paint splash: no surrounding application chrome or broadcast output. */
+#kd-field-startup{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;background:#081219 url("../living-assets/field-open-poster.webp") center/min(96vw,96vh) no-repeat;animation:kd-startup-safety 0s 8s forwards}
+#kd-field-startup video{display:block;width:min(96vw,96vh);height:auto;max-height:96vh;object-fit:contain;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ body:has(>#kd-field-startup)>:not(#kd-field-startup){visibility:hidden;animation:kd-workspace-safety 0s 8s forwards}
+}
+@keyframes kd-startup-safety{to{visibility:hidden;pointer-events:none}}
+@keyframes kd-workspace-safety{to{visibility:visible}}
 .kd-living-3d{width:min(640px,92vw);max-height:90vh;color:var(--ink,#293a35);background:var(--paper,#f4f3df);border:1px solid #92a68c;border-radius:16px;padding:20px}
 .kd-living-3d::backdrop{background:#121d22b5}
 .kd-hardware-stage{position:relative;height:clamp(180px,42vh,370px);display:grid;place-items:center;background:#172838;border-radius:12px;margin:0 0 10px;overflow:hidden}

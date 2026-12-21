@@ -1,3 +1,7 @@
+## 2026-12-21 · Cinematic startup acceptance
+
+The owner-directed full-screen Field Unit opening is implemented in the shared shell. Confirm the exact visual on Trevor/Anthony’s actual Windows Studio display and Lite browser; retain previous public installer designation pending Windows acceptance. No additional relay or broadcast work is implied.
+
 ## 2026-12-21 · Combined candidate outstanding decisions
 
 - Candidate first: inspect one shared source revision and its private Studio/Lite views. Do not create an installer or publish before review.

@@ -126,3 +126,7 @@ OBS-free broadcasting requirement (approved 2026-12-11): Lite must ultimately su
 
 ## Integrated beta — 2026-12-21
 Owner authorizes public redistribution of the five exact first-party Living hardware GLBs and new startup, navigation and event derivatives. Studio/Lite use the same checksum-pinned hardware and Living media, with fallback where WebGL or media is unavailable. Bulk sprite assignment, shared Program artwork, automatic Chronicle distinctions for observations/acquisitions and session highlights are accepted; no fan-game artwork or save distribution. Direct Lite Twitch remains an expressly consented bounded pilot, not sustained production streaming.
+
+### Field Unit startup presentation — owner direction 2026-12-21
+
+Operator Studio and Lite boot into a centered cinematic original Field Unit opening, without visible workspace chrome until the opening completes. Reduced-motion, skip and bounded failure reveal the workspace safely. No startup motion is part of the published Program.

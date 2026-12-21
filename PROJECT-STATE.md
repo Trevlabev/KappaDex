@@ -1,3 +1,7 @@
+## 2026-12-21 · Cinematic Field Unit startup
+
+Shared startup-only increment from main 1cd8eb7. The original Field Unit now opens in a centered full-screen presentation before operator workspace reveal; no change to gameplay, save schema, Program or native audio. New private Windows candidate must retain public Beta 3 designation until physical acceptance.
+
 ## 2026-12-21 · Combined Living beta (private source candidate)
 
 Canonical base: e3bed1ad7a8736e0f86379aeba5e4dc604f6f938. Shared sprite assignment, Program presentation, Chronicle highlights, and Living artwork are integrated into the same Studio and generated Lite shell. Interactive GLBs are present only in the authorized private review staging copy; the source patch does not carry model binaries or user artwork. Live Lite Twitch output now has an explicit hosted source path; no production relay, credential, real Twitch stream, application installer, or live site update was performed. Desktop native files are byte-identical to base.

@@ -2,8 +2,47 @@
 import { loadBundledLivingClip } from './living-interface.mjs';
 import { models } from './living-model-index.mjs';
 const labels=Object.freeze({'Field02-Compact.glb':'Field Unit','Relay-Compact.glb':'Relay','Dock.glb':'PC Dock','Meridian.glb':'Meridian','Rails.glb':'Studio Rails'});
-export function mountLivingWorkspace({moduleURL=import.meta.url}={}){
+// Boot from the shared shell, independently of game/state initialization.
+export function mountLivingStartup({moduleURL=import.meta.url,loadClip=loadBundledLivingClip}={}){
+ const tile=document.getElementById('kd-field-startup');
+ if(!tile||tile.dataset.started)return;
+ tile.dataset.started='true';
  const match=matchMedia('(prefers-reduced-motion: reduce)');
+ const abort=new AbortController();
+ let stopped=false,video=null,src=null,timeout=null;
+ const stop=()=>{
+  if(stopped)return;stopped=true;
+  clearTimeout(timeout);abort.abort();
+  document.removeEventListener('keydown',onKey,true);
+  document.removeEventListener('visibilitychange',onVisibility);
+  match.removeEventListener('change',onMotion);
+  window.removeEventListener('pagehide',stop);
+  if(video){video.onended=null;video.onerror=null;video.pause();video.removeAttribute('src');video.load();}
+  tile.remove();if(src)URL.revokeObjectURL(src);
+ };
+ const onVisibility=()=>{if(document.hidden)stop()};
+ const onMotion=()=>{if(match.matches)stop()};
+ const onKey=e=>{e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape')stop()};
+ if(match.matches||document.hidden){stop();return}
+ // Bound the entire operation, including any stalled manifest/media request.
+ timeout=setTimeout(stop,7600);
+ tile.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();stop()});
+ document.addEventListener('keydown',onKey,true);
+ document.addEventListener('visibilitychange',onVisibility);
+ match.addEventListener('change',onMotion);
+ window.addEventListener('pagehide',stop,{once:true});
+ void loadClip('startup',{moduleURL,request:(url,options)=>fetch(url,{...options,signal:abort.signal})}).then(blob=>{
+  if(stopped)return;if(!blob||document.hidden){stop();return}
+  video=document.createElement('video');video.muted=true;video.defaultMuted=true;video.playsInline=true;
+  video.setAttribute('aria-hidden','true');src=URL.createObjectURL(blob);
+  video.onended=stop;video.onerror=stop;video.src=src;tile.append(video);
+  video.play().catch(stop);
+ }).catch(stop);
+ return stop;
+}
+if(typeof document!=='undefined')mountLivingStartup();
+
+export function mountLivingWorkspace({moduleURL=import.meta.url}={}){
  const asset=(name)=>new URL('../living-assets/'+name,moduleURL).href;
  const model=(name)=>Object.hasOwn(models,name)?new URL('../living-models/'+name,moduleURL).href:'';
  const buttons=[...document.querySelectorAll('[data-living-tab]')];
@@ -12,25 +51,6 @@ export function mountLivingWorkspace({moduleURL=import.meta.url}={}){
   pic.addEventListener('load',()=>button.classList.add('kd-dimensional-ready'),{once:true});
   pic.src=asset('tab-'+button.dataset.livingTab+'.webp');button.prepend(pic);
  }
- let startup=null,cancelled=false;
- const stop=()=>{cancelled=true;startup?.();document.removeEventListener('pointerdown',stop,true);document.removeEventListener('keydown',stop,true);document.removeEventListener('visibilitychange',onVisibility);match.removeEventListener('change',onMotion);window.removeEventListener('pagehide',stop)};
- const onVisibility=()=>{if(document.hidden)stop()};
- const onMotion=()=>{if(match.matches)stop()};
- document.addEventListener('pointerdown',stop,true);document.addEventListener('keydown',stop,true);
- match.addEventListener('change',onMotion);document.addEventListener('visibilitychange',onVisibility);
- window.addEventListener('pagehide',stop,{once:true});
- if(!match.matches&&!document.hidden)void loadBundledLivingClip('startup',{moduleURL}).then(blob=>{
-  if(!blob||cancelled||document.hidden)return;
-  const tile=document.createElement('div');tile.id='kd-field-startup';
-  const video=document.createElement('video');video.muted=true;video.playsInline=true;
-  video.setAttribute('aria-hidden','true');const src=URL.createObjectURL(blob);
-  tile.setAttribute('aria-hidden','true');tile.append(video);document.body.append(tile);
-  const timeout=setTimeout(stop,3200);
-  startup=()=>{clearTimeout(timeout);video.pause();video.removeAttribute('src');tile.remove();URL.revokeObjectURL(src);startup=null};
-  video.src=src;video.onended=stop;video.onerror=stop;video.play().catch(stop);
- }).catch(()=>{}).finally(()=>{if(!startup)stop()});
- else stop();
-
  const dialog=document.createElement('dialog');dialog.className='kd-living-3d';dialog.setAttribute('aria-label','Explore Living hardware');
  const heading=document.createElement('h3');heading.textContent='Explore Living hardware';
  const close=document.createElement('button');close.type='button';close.textContent='Close';close.autofocus=true;close.onclick=()=>dialog.close();

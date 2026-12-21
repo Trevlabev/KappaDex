@@ -1,3 +1,8 @@
+## 2026-12-21 · Cinematic Field Unit startup
+
+- Replace the small corner preview with a full-screen, centered first-party Field Unit opening. Hold the workspace behind an opaque first-paint curtain; reveal it only on completion, skip, reduced motion or bounded failure. Studio and Lite use the same source and no startup media is mounted in Program.
+- Preserve the original opening clip and GLB. The cinematic derivative uses the authored hinge action with a closer camera, studio light, and a matching first-frame poster.
+
 ## 2026-12-21 · Combined Living beta candidate
 
 - Default dimensional Play/Adventure/Studio tab imagery and silent Field Unit opening based on original authored GLB motion; reduced-motion startup is skipped. Private hardware views preserve ordinary navigation and are never mounted in Program.
