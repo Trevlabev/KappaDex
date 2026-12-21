@@ -1,3 +1,7 @@
+## 2026-12-21 · Cinematic Beta Preview download
+
+- Publish the verified single Windows Setup.exe as [Cinematic Beta Preview 1](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.4-preview.1), surface the direct preview installer in README and website, retain the established Beta 3 fallback. Physical Windows acceptance remains pending.
+
 ## 2026-12-21 · Cinematic Field Unit startup
 
 - Replace the small corner preview with a full-screen, centered first-party Field Unit opening. Hold the workspace behind an opaque first-paint curtain; reveal it only on completion, skip, reduced motion or bounded failure. Studio and Lite use the same source and no startup media is mounted in Program.

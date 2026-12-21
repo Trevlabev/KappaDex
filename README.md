@@ -4,7 +4,7 @@
 
 KappaDex is a free Pokémon creator companion from GreenKappa Labs. Play your game, manage your party and PC, record your adventure, and put your gameplay, camera, Pokémon graphics and animations on stream.
 
-**[Open KappaDex Lite — no download](https://kappadex.site/lite/)** · [Download Windows Studio Setup.exe (public beta)](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-beta.3/KappaDex-Studio-Beta-3-Setup.exe) · [Twitch Creator Dashboard](https://dashboard.twitch.tv/)
+**[Open KappaDex Lite — no download](https://kappadex.site/lite/)** · [Download Windows Studio Setup.exe (cinematic preview)](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-beta.4-preview.1/KappaDex-Studio-Cinematic-Setup.exe) · [Twitch Creator Dashboard](https://dashboard.twitch.tv/)
 
 ## Start here: choose how to stream
 
@@ -14,7 +14,7 @@ KappaDex is a free Pokémon creator companion from GreenKappa Labs. Play your ga
 | Stream and record directly from a Windows app | **Option B: KappaDex Studio** |
 | Keep using my existing OBS setup | **Option C: OBS** |
 
-You do not need Git, coding, a KappaDex account or an AI subscription to use the creator workflows. Twitch requires your own account. KappaDex is in public beta. The maintainer verified the promoted Windows Studio installer on their PC. Check your own devices and Twitch output before going live.
+You do not need Git, coding, a KappaDex account or an AI subscription to use the creator workflows. Twitch requires your own account. KappaDex is in public beta. The maintainer verified the promoted Beta 3 Windows Studio installer on their PC. The cinematic preview is available for testing; physical Windows acceptance is pending. Check your own devices and Twitch output before going live.
 
 ## Option A — Stream from your browser (try this first)
 
@@ -49,13 +49,13 @@ The standalone Windows Studio app includes the native desktop runtime. You do no
 
 ### 1. Install
 
-**[Download KappaDex Studio Setup.exe (Windows x64)](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-beta.3/KappaDex-Studio-Beta-3-Setup.exe)**
+**[Download KappaDex Studio Cinematic Setup.exe (Windows x64 preview)](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-beta.4-preview.1/KappaDex-Studio-Cinematic-Setup.exe)**
 
-This is **KappaDex Studio Public Beta 3** (embedded app version `1.0.0-rc.2`), not a final release. No ZIP extraction or GitHub sign-in is needed. See the [release notes and SHA-256 checksum](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.3).
+Cinematic Beta Preview 1 (`v1.0.0-beta.4-preview.1`) is the new integrated installer with the full-screen Field Unit startup. It is a single 191.4 MB Setup.exe, unsigned, with archive integrity verified. Windows installation, upgrade, uninstall and hardware acceptance are pending. [Release notes and SHA-256](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.4-preview.1).
 
-**Integrated beta update:** The [new Studio installer candidate](https://github.com/Trevlabev/KappaDex/commit/21fa618c8102b888a9d53df628de1d6ec3774bae) has been compiled as a single Windows x64 Setup.exe and its embedded application integrity verified. Physical Windows installation, upgrade, uninstall, and media acceptance are pending. Beta 3 remains the public installer; the integrated Lite update is [live now](https://kappadex.site/lite/). See the [qualification record](RELEASE-QUALIFICATION.md).
+**Established fallback:** [Download Public Beta 3 Setup.exe](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-beta.3/KappaDex-Studio-Beta-3-Setup.exe). No ZIP extraction or GitHub sign-in is needed for either installer. [Qualification record](RELEASE-QUALIFICATION.md).
 
-- Run `KappaDex-Studio-Beta-3-Setup.exe`. The installer is unsigned; follow Windows security policy. Do not disable security protection.
+- Run the chosen Setup.exe. Both installers are unsigned; follow Windows security policy. Do not disable security protection.
 - On an upgrade, first export your adventure and back up your existing project and artwork. Close all older KappaDex windows/launchers before installing or opening the new build.
 - Open **KappaDex Studio** from the Start menu. The installer includes Electron; a compatible FFmpeg recording/streaming encoder may require a one-time consent-based, checksum-verified download (about 198 MB). If preparation fails, KappaDex can still open; retry encoder preparation when connected to the internet.
 - Public packages do not include privately archived Pokémon artwork. Use optional authorized artwork imports only.
