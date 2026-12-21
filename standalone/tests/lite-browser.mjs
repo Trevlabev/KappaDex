@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {FRONTEND_BUILD} from '../public/diagnostics.mjs';
 import {initial,LEGACY_DRAFT,LEGACY_LIVE,DRAFT,LIVE} from '../../docs/lite/shared/platform.mjs';
 const root=path.resolve(fileURLToPath(new URL('../../docs/lite/',import.meta.url)));
-const mime={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.ttf':'font/ttf','.bin':'application/octet-stream','.webm':'video/webm','.mp4':'video/mp4'};
+const mime={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.ttf':'font/ttf','.bin':'application/octet-stream','.webm':'video/webm','.mp4':'video/mp4','.webp':'image/webp','.json':'application/json'};
 const relay=createLoopbackReceiver();let hosted=null;const invite='a'.repeat(64);const server=http.createServer(async(req,res)=>{try{if(await relay.handle(req,res)||await hosted?.handle(req,res))return;const u=new URL(req.url,'http://127.0.0.1');if(!u.pathname.startsWith('/lite/'))throw Error('unknown route');const name=u.pathname==='/lite/'?'index.html':u.pathname.slice(6);const file=path.resolve(root,name);if(!file.startsWith(root+path.sep)||!mime[path.extname(file)])throw Error('unknown type');res.writeHead(200,{'Content-Type':mime[path.extname(file)],'Cache-Control':'no-store'});res.end(await readFile(file))}catch{if(!res.headersSent)res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;hosted=createHostedRelay({origin:base,allowLoopback:true,inviteHashes:[createHash('sha256').update(invite).digest('hex')]});
 const dir=await mkdtemp(path.join(os.tmpdir(),'kd-parity-'));const desktopURL='http://127.0.0.1:4295';

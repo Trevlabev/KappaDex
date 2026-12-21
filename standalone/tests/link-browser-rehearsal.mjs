@@ -92,10 +92,15 @@ export async function rehearseLink(browser,url,{lite=false}={}){
    await page.keyboard.press(key);
    assert.equal(await page.locator('#kd-trainer-cells button:focus').getAttribute('data-trainer-position'),String(position));
   }
+  const hardware=page.locator('#kd-trainer-box');
+  await page.waitForFunction(()=>document.querySelector('#kd-trainer-box')?.dataset.livingPack==='true');
+  const hardwareStyle=()=>hardware.evaluate(e=>[e.classList.contains('kd-hardware'),e.style.getPropertyValue('--kd-dock'),e.style.getPropertyValue('--kd-meridian')]);
+  const builtInStyle=await hardwareStyle();
+  assert.equal(builtInStyle[0],true);assert.ok(builtInStyle[1].startsWith('url("blob:'));assert.ok(builtInStyle[2].startsWith('url("blob:'));
   await page.locator('.kd-trainer-hint summary').click();
   await page.locator('.kd-trainer-hint input').setInputFiles([{name:'Dock.webp',mimeType:'image/webp',buffer:Buffer.from('invalid')},{name:'Meridian.webp',mimeType:'image/webp',buffer:Buffer.from('invalid')}]);
   await page.locator('.kd-trainer-hint [role=status]').filter({hasText:'unchanged'}).waitFor();
-  assert.equal(await page.locator('#kd-trainer-box.kd-hardware').count(),0);
+  assert.deepEqual(await hardwareStyle(),builtInStyle,'invalid import must preserve the bundled Dock and Meridian');
   await page.locator('.kd-trainer-hint summary').click();
   const trainerCell=page.locator('#kd-trainer-cells button').filter({hasText:stored.nickname||stored.name}).first();await trainerCell.focus();await page.keyboard.press('Enter');assert.equal(await trainerCell.getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#kd-pc-grid article:visible').count(),1);assert.equal(await page.locator('#kd-pc-grid article:visible [data-pc-id]').getAttribute('data-pc-id'),stored.instanceId);
   await page.locator('#kd-trainer-party [data-trainer-party="5"]').click();assert.equal(await page.locator('#kd-pc-slot').inputValue(),'5');await page.locator('#kd-trainer-party [data-trainer-party="0"]').click();assert.equal(await page.locator('#kd-pc-slot').inputValue(),'0');
