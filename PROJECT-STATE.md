@@ -749,3 +749,7 @@ The website and README distinguish the still-promoted Public Beta 3 download fro
 ## Studio integrated remediation (2026-12-21)
 
 Trevor physically confirmed the prior NSIS wizard installed and launched cinematic Studio. He reported missing party artwork, a generic error on New Adventure, and missing Link reconnection. The cinematic release payload at 816437d had the native helper present (CRLF source normalized by the installer); no same-build missing-helper finding. The corrections are shared or native per capability: dedicated no-eviction Adventure backups, CSP-compatible artwork previews and authorized local base lookup, explicit recovery of byte-pinned adapters, and opt-in native save reauthorization from a remembered exact pairing. This source is not approval to promote a replacement Windows installer.
+
+## Systemic gameplay delivery increment
+
+The acceptance trace showed the old producer forwarding private/unmapped action kinds, a receiver that filtered out non-catches and discarded the first snapshot, short volatile receipts tied to presentation revision, and an in-memory-only capture correlation. Studio and generated Lite now normalize actions explicitly and use a bounded shared delivery journal with separate Program/overlay render receipts. Runtime acquisitions are committed privately and correlate by stable linked individual when their save arrives. Remembered native pairing can enable automatic synchronization at the existing consent step, while honoring an explicit opt-out. Prior published Windows previews remain available for rollback.

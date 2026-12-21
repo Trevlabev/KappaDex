@@ -756,3 +756,7 @@ The website and README distinguish the still-promoted Public Beta 3 download fro
 ### Integrated Studio remediation coverage
 
 The installed cinematic source was compared against 816437d and current main; the Studio adapter existed and normalized to the pinned bytes. Focused coverage includes a vault with all 12 named slots occupied and multiple retained Adventure backups, browser dialog failure and success without changing publication, reconnect with an explicitly selected CRLF adapter and legacy profile migration, and exact authorized native save source restoration. The pre-remediation generic HTTP error is consistent with a full named vault; actual user-specific storage contents have not been inspected. Candidate manifest ties the portable and installer checksums to a reviewed Git tree. No physical gameplay or corrected Windows run is implied by Linux test results.
+
+### Gameplay delivery qualification
+
+See standalone/tests/delivery-journal.test.mjs for confirmed-versus-inferred records, explicit action mapping, bounded restart replay, stable identities and independent Program/overlay receipts. The expanded live-program-browser fixture exercises two distinct PC catches with a skipped heartbeat, matching visible Program output and durable private acquisition evidence, then applies the game save and checks that neither catch is replayed. Tests are synthetic. Physical Windows device, install and genuine live Twitch acceptance are not inferred from browser, archive or loopback checks.

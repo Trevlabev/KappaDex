@@ -1,3 +1,4 @@
+import {linkedIndividualId} from './gameplay-delivery.mjs';
 import {associateAdventureEvents,legacyPCLayoutState} from './model.mjs';
 // Adapted from Rejuv Board board.py, gamedata.py and static/{boxes,dex}.html.
 // Copyright (c) 2026 JB Brawley, MIT; see rejuv-link-MIT.txt.
@@ -140,7 +141,9 @@ export function reconcileObservedRoster(state,o,catalog={},choices=new Map(),bin
   const sameArt=manual||old&&!p.egg&&!sourceLabelChanged&&old.name===fresh.name&&old.formLabel===fresh.formLabel&&old.shiny===fresh.shiny;
   const reserved=!old&&!isHeld&&reservation===reservations.get(binding)&&reservation?.saveCount<=o.saveCount?
    reservation.links.get(p.identity):null;
-  const member=cleanPokemon({...fresh,instanceId:old?.instanceId??(reserved&&!byId.has(reserved)?reserved:fresh.instanceId),...(sameArt?{image:old.image,artSource:old.artSource,artFrames:old.artFrames}:{}),...(old&&!p.egg&&p.nickname==null?{nickname:old.nickname}:{}),...(old&&p.level==null&&!p.egg?{level:old.level}:{}),...(old&&!p.egg&&p.ball==null?{ball:old.ball,ballLabel:old.ballLabel}:{})});
+  const provisional=!old&&!isHeld&&binding?linkedIndividualId(p.identity):null;
+  const knownProvisional=provisional&&s.adventureEvents.some(e=>e.id===provisional&&e.pokemonId===provisional&&e.runtimeAcquisition);
+  const member=cleanPokemon({...fresh,instanceId:old?.instanceId??(reserved&&!byId.has(reserved)?reserved:knownProvisional&&!byId.has(provisional)?provisional:fresh.instanceId),...(sameArt?{image:old.image,artSource:old.artSource,artFrames:old.artFrames}:{}),...(old&&!p.egg&&p.nickname==null?{nickname:old.nickname}:{}),...(old&&p.level==null&&!p.egg?{level:old.level}:{}),...(old&&!p.egg&&p.ball==null?{ball:old.ball,ballLabel:old.ballLabel}:{})});
   const previousPlace=old?(archived.has(old.instanceId)?'Archived record':s.party.some(x=>x.instanceId===old.instanceId)?'Party '+(s.party.findIndex(x=>x.instanceId===old.instanceId)+1):'Box '+(s.pcBoxes.placements[old.instanceId]+1)+' · slot '+(s.pcBoxes.cells[old.instanceId]+1)):null;
   links.set(p.identity,member.instanceId);
   if(!isHeld&&(!old||sourceLabelChanged||candidate||JSON.stringify(old)!==JSON.stringify(member)||where!==previousPlace))events.push({id:crypto.randomUUID(),kind:'link-observed',pokemonId:member.instanceId,name:member.name,shiny:member.shiny,ball:member.ball,at,level:member.level,hp:member.hp,status:member.status,previousName:old?.name||'',previousLevel:old?.level||'',observedPlacement:where,previousPlacement:previousPlace||'',...(candidate?{evolutionCandidate:candidate}:{})});
@@ -334,9 +337,10 @@ export function planWatchedRoster(state,o,catalog,binding,evolutionCatalogVersio
    const selected=new Map(review.rows.map(row=>[row.identity,'@new']));
    const trial=reconcileObservedRoster(state,o,catalog,selected,binding,{reservation:reservations.get(binding)});
    const assumedIds=new Set(review.rows.filter(row=>!row.egg).map(row=>trial.binding.links.get(row.identity)));
-   const captures=[];
+   const captures=[];const provisional=new Set(state.adventureEvents.filter(e=>e.runtimeAcquisition).map(e=>e.pokemonId));
    const next=cleanState({...trial.next,adventureEvents:trial.next.adventureEvents.map((e,i)=>{
     if(i<trial.next.adventureEvents.length-trial.changes||e.kind!=='link-observed'||e.previousPlacement||e.previousName||!assumedIds.has(e.pokemonId))return e;
+    if(provisional.has(e.pokemonId))return e;
     captures.push(e.id);return {...e,assumedCaught:true};
    })});
    if(new TextEncoder().encode(JSON.stringify(next)).length>4000000)throw Error('Private draft storage limit exceeded; clear addition requires review.');

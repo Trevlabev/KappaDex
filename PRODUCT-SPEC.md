@@ -130,3 +130,7 @@ Owner authorizes public redistribution of the five exact first-party Living hard
 ### Field Unit startup presentation — owner direction 2026-12-21
 
 Operator Studio and Lite boot into a centered cinematic original Field Unit opening, without visible workspace chrome until the opening completes. Reduced-motion, skip and bounded failure reveal the workspace safely. No startup motion is part of the published Program.
+
+### Versioned gameplay delivery
+
+A game callback is not an acquisition by itself. For an authorized, matched Adventure, a live capture is recorded as direct or inferred evidence linked to a stable individual; a save can confirm placement without replaying the effect. Program admission and rendering are separate outcomes. Only the versioned presentation allowlist crosses to Program. The receiver acknowledges the specific rendered event and surface; missing receipts are not proof of delivery.

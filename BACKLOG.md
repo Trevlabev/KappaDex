@@ -648,3 +648,7 @@ The website and README distinguish the still-promoted Public Beta 3 download fro
 ### Integrated Studio acceptance gate
 
 After final package integrity and local checks, validate the exact wizard on Windows with a copied Adventure, authorized artwork and a playable paired Rejuvenation 14.0.27 save. Confirm new-adventure backups, local sprites in Program, once-only catch publication, reopen/reconnect, and upgrade/uninstall while preserving data. Keep current public Windows downloads until physical acceptance. Lite Pages deployment and Windows hardware/actual game verification must be recorded independently.
+
+### Gameplay delivery follow-through
+
+Run the two-catch acceptance workflow on a physically installed Windows build including KappaDex restart, game restart, and compatible native audio/capture. Current delivery is bounded and local: no exactly-once claim across a crash between pixels and receipt persistence. Follow up on durable publisher retry across process restarts before server admission, a complete multi-Adventure pairing registry, explicit expired/presentation-failed UI, and verified real Lite Twitch transmission via an authorized relay.

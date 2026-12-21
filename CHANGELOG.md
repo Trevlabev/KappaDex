@@ -666,3 +666,10 @@ The website and README distinguish the still-promoted Public Beta 3 download fro
 - Use pinned artwork preview fetches without weakening CSP. Exact authorized local artwork covers unlabelled base portraits in Studio, preview, PC and published-party resolution. Preserve existing images and leave unresolved identities alone.
 - Recover an already-installed verified KappaLink adapter from an explicitly selected folder, and restore a previously remembered, acknowledged native save source without prompting on routine restarts. Live ingestion still waits for the matching observed save.
 - Replace the Studio distribution builder with the branded, x64 NSIS wizard and an integrity-checked portable packaging path. Retain historical installer sources.
+
+## KappaLink → Adventure → Program delivery
+
+- Separate durable live acquisition evidence, Program admission, and receiver render receipts. Reuse the same linked individual after the save without re-announcing it.
+- Map explicit presentation actions; leave raw battle/throw/breakout and unsupported actions private.
+- Keep admitted, unrendered events available to eligible receivers across routine revision changes and restart, with a bounded local expiry; rendered receipts prevent replay on reopening.
+- Reduce repeated native Link setup prompts through the remembered-pairing consent path, and retry transient baseline changes without disconnecting unrelated output.

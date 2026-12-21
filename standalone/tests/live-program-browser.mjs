@@ -56,7 +56,7 @@ try{
   }};
  });
  const clean=()=>lite?page.evaluate(()=>JSON.parse(localStorage.getItem('kappadex-lite:v2:state'))):fetch(url+'/api/state').then(r=>r.json());
- const initial=fixture(7),swapped=fixture(7,true,1),afterSave=fixture(7,true,2),afterCatch=fixture(8,true,3);
+ const initial=fixture(7),swapped=fixture(7,true,1),afterSave=fixture(7,true,2),afterCatch=fixture(9,true,3);
  await page.goto(url);await wait(page,l=>document.querySelector('#connection')?.textContent===(l?'Browser storage ready':'Local server connected'),lite);
  if(lite){
   const art=await page.evaluate(()=>{
@@ -183,10 +183,14 @@ try{
  assert.equal(await program.locator('.kd-catch').count(),0,'Party movement, opt-out and save alone must not announce catches');
  await page.locator('#kd-live-mode').evaluate(el=>{el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}))});
  await page.locator('#kd-monitor-game').click();
- await page.evaluate(bytes=>{window.kdDirectCatch=bytes;window.kdFixtureFrame=7},[...fixture(8,true,2,Date.now())]);
+ await page.evaluate(bytes=>{window.kdDirectCatch=bytes;window.kdFixtureFrame=7},[...fixture(9,true,2,Date.now(),2)]);
  await page.locator('#preview > .kd-catch[data-kind=caught]').waitFor({timeout:6500});
- for(const p of [program,overlay])await p.locator('.kd-catch[data-kind=caught]').waitFor({timeout:6500});
- assert.deepEqual(await program.evaluate(()=>{const h=window.kdProgramHealth();return [h.catchReceived,h.catchQueued,h.catchDropped,h.catchRendered]}),[1,1,0,1]);
+ for(const [surface,p] of [['Program',program],['Overlay',overlay]]){
+  try{await p.locator('.kd-catch[data-kind=caught]').waitFor({timeout:6500})}
+  catch(error){console.error(surface,await p.evaluate(()=>window.kdProgramHealth?.()),await p.evaluate(()=>localStorage.getItem('kappadex-lite:v2:program-delivery')),errors);throw error}
+ }
+ await wait(program,()=>window.kdProgramHealth().catchRendered===1);
+ assert.equal(await program.evaluate(()=>window.kdProgramHealth().catchDropped),0);
  assert.equal(await page.locator('.kd-runtime-notice .kd-catch[data-kind=caught]').count(),0,'A routed direct catch must not open a private popup instead');
  if(livingProof){await wait(program,()=>{const v=document.querySelector('.kd-catch [data-media=playing] video');return v?.videoWidth>0&&!v.paused});phases('Real bundled Relay clip decoded in Program for the same caught event');}
  const catchId=await program.locator('.kd-catch').getAttribute('data-event-id');
@@ -235,14 +239,22 @@ try{
   console.log('PASS actual Program snapshots → KappaDex native encoder → decoded H.264 catch pixels', {delta,baseline:distance(start,off),recordedCatch:distance(end,on)});
  }
  assert.deepEqual(await clean(),sent,'A live catch must not change persisted roster or graphics');
+ const second=program.locator('.kd-catch[data-kind=caught]').filter({hasText:'Caught'});
+ await wait(program,id=>{const e=document.querySelector('.kd-catch[data-kind=caught]');return e?.dataset.eventId&&e.dataset.eventId!==id&&e.getBoundingClientRect().width>0&&window.kdProgramHealth().catchRendered===2},catchId,10000);
+ const secondId=await second.getAttribute('data-event-id');assert.notEqual(secondId,catchId);
+ const beforeSave=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).draft.adventureEvents.filter(e=>e.runtimeAcquisition==='direct').map(e=>e.pokemonId),draftKey);
+ assert.deepEqual(new Set(beforeSave),new Set([catchId,secondId]));
+ await wait(overlay,()=>window.kdProgramHealth().catchRendered===2);
  const fresh=await context.newPage();await fresh.goto(outputUrl);
  await wait(fresh,()=>document.documentElement.dataset.revision==='1');
  assert.equal(await fresh.locator('.kd-catch').count(),0,'Opening a viewer must not replay a prior catch');await fresh.close();
  await page.evaluate(()=>{window.kdSavedFixture=3;document.querySelector('#kd-link-check-now').click()});
- await wait(page,({key,id})=>JSON.parse(localStorage.getItem(key)).draft.pc.some(p=>p.instanceId===id),{key:draftKey,id:catchId});
+ await wait(page,({key,ids})=>ids.every(id=>JSON.parse(localStorage.getItem(key)).draft.pc.some(p=>p.instanceId===id)),{key:draftKey,ids:[catchId,secondId]});
+ assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).draft.adventureEvents.filter(e=>e.runtimeAcquisition==='direct').length,draftKey),2);
+ assert.equal(await program.evaluate(()=>window.kdProgramHealth().catchRendered),2);
  await program.locator('.kd-catch').waitFor({state:'detached',timeout:7500});
  assert.deepEqual(await clean(),sent,'Saving an already announced catch must not publish it again or publish unrelated data');
- phases('Direct unsaved catch across a skipped heartbeat visibly paints in Play Game Input and 514×422 Program, reaches independent overlay, does not replay on open, and imports once on save');
+ phases('Two distinct unsaved catches across a skipped heartbeat render in Program and independent overlay, are recorded before the save, do not replay on open, and reconcile exactly once on save');
  await page.locator('#workspace-nav [data-workspace=archive]').click();
  await page.locator('#kd-collection-search').fill('fixturemon');
  const card=page.locator('#discovery-grid .discovery-card .discovery-art img').first();

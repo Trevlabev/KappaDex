@@ -1,9 +1,9 @@
 // Browser-local projects. Optional Twitch uses the browser adapter; no local server or persisted credentials.
 import {cleanState,defaults,cleanPokemon,cleanCatchEvent} from './model.mjs';
-import {createProgramLiveState,createLivePacketCursor,samePublication,PARTY_TTL,CATCH_TTL} from './program-live-state.mjs';
+import {createProgramLiveState,createDeliveryJournal,createLivePacketCursor,samePublication,PARTY_TTL,CATCH_TTL} from './program-live-state.mjs';
 export const LEGACY_DRAFT='kappadex-lite:v1:draft',LEGACY_LIVE='kappadex-lite:v1:published';
 export const DRAFT='kappadex-lite:v2:draft',LIVE='kappadex-lite:v2:state',PROFILES='kappadex-lite:v2:profiles';
-const LIMIT=4_200_000;
+const LIMIT=4_200_000, DELIVERY='kappadex-lite:v2:program-delivery';
 export const initial=()=>cleanState(defaults());
 const reply=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}});
 const encode=value=>{const s=JSON.stringify(value);if(s.length>LIMIT)throw Error('Project exceeds local size limit');return s};
@@ -15,6 +15,11 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
  let draftObserved,blocked=false;
  const bus=channel(), program=createProgramLiveState(now), accept=createLivePacketCursor(),listeners=new Set();
  let writer=null,lease=null,claim=null,heldTask=null,leaseTimer=null,serial=0,writerEpoch=0,lastScope=null;
+ const journal=createDeliveryJournal(now);
+ function loadDelivery(){journal.restore(JSON.parse(storage().getItem(DELIVERY)||'[]'));return journal}
+ function changeDelivery(task){
+  return lock(()=>{const j=loadDelivery(),r=task(j);if(r.changed)storage().setItem(DELIVERY,encode(j.snapshot()));return r});
+ }
  const notify=()=>{for(const fn of listeners)fn()};
  async function releaseLiveOutput(){
   if(claim)await claim;
@@ -62,7 +67,7 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
   const store=storage(),raw=store.getItem(LIVE);let entry;
   if(raw!==null){const v=JSON.parse(raw);if(v.version!==2||!Number.isSafeInteger(v.revision)||v.revision<1||typeof v.instance!=='string'||!v.instance)throw Error('Invalid stored publication');entry={state:cleanState(v.state),revision:v.revision,instance:v.instance}}
   else{const old=store.getItem(LEGACY_LIVE);entry={state:old===null?initial():decodeState(old),revision:0,instance:'lite-v1'}}
-  return broadcast?program.project(entry):entry;
+  return broadcast?{...program.project(entry),delivery:loadDelivery().live(entry)}:entry;
  }
  function loadDraft(fingerprint){
   try{
@@ -90,15 +95,26 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
   const u=new URL(url,'https://local.invalid'),method=options.method||'GET';
   if(u.origin==='https://local.invalid'&&u.pathname.startsWith('/api/twitch/')&&!u.search){const {browserTwitchRequest}=await import('./twitch-browser-api.mjs');return browserTwitchRequest(u.pathname,options)}
   try{
-   if((u.pathname==='/api/live-party'&&method==='PUT')||(u.pathname==='/api/live-catch'&&method==='POST')){
+   if(u.pathname==='/api/program-rendered'&&method==='POST'){
+    const body=JSON.parse(options.body);
+    const r=await changeDelivery(j=>j.acknowledge(readLive(),body?.id,body?.surface));
+    return reply({accepted:r.accepted,reason:r.reason},r.status);
+   }
+   if((u.pathname==='/api/live-party'&&method==='PUT')||(['/api/live-catch','/api/live-event'].includes(u.pathname)&&method==='POST')){
     if(!bus||!writerLock)return reply({accepted:false,reason:'transport-unavailable'},503);
     if(blocked)return reply({accepted:false,reason:'recovery-required'},409);
-    const body=JSON.parse(options.body),current=readLive(),kind=u.pathname.endsWith('party')?'party':'catch';
+    const body=JSON.parse(options.body),current=readLive(),kind=u.pathname.endsWith('party')?'party':u.pathname.endsWith('event')?'event':'catch';
     if(!samePublication(body,current)||current.revision<1)return reply({accepted:false,reason:'revision-changed'},409);
     const artOnly=kind==='party'&&body.mode==='published-art',clearing=kind==='party'&&body.party===null;
     if(clearing&&!artOnly&&!lease)return reply({accepted:true,active:false});
     if(!artOnly&&!await acquire())return reply({accepted:false,reason:'writer-busy'},409);
     // Acquiring a Web Lock is asynchronous: re-read publication before emitting.
+    if(kind!=='party'&&body.event?.deliveryVersion===1){
+     if((kind==='catch')!==(body.event.kind==='caught'))return reply({accepted:false,reason:'invalid-or-expired-event'},422);
+     const r=await changeDelivery(j=>{const pub=readLive();return samePublication(body,pub)?j.admit(pub,body.event):{accepted:false,status:409,reason:'revision-changed'}});
+     if(r.changed)notify();
+     return reply({accepted:r.accepted,reason:r.reason,delivery:r.delivery},r.status);
+    }
     const pub=readLive(),result=program.write(pub,body,kind);
     if(!result.accepted)return reply({accepted:false,reason:result.reason},result.status);
     lastScope={instance:pub.instance,revision:pub.revision};
@@ -143,10 +159,10 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
  }
  function events(broadcast=false){
   const e={};let previous=null;
-  const emit=()=>{try{const pub=readLive();previous=program.projectionKey(pub);e.onmessage?.({data:JSON.stringify(broadcast?program.project(pub):pub)})}catch{e.onerror?.()}};
+  const emit=()=>{try{const pub=readLive();previous=program.projectionKey(pub);e.onmessage?.({data:JSON.stringify(broadcast?{...program.project(pub),delivery:loadDelivery().live(pub)}:pub)})}catch{e.onerror?.()}};
   if(broadcast)listeners.add(emit);
   const timer=broadcast&&typeof window!=='undefined'?setInterval(()=>{try{if(program.projectionKey(readLive())!==previous)emit()}catch{e.onerror?.()}},250):null;
-  const unlisten=listen(event=>{if(event.key===LIVE||event.key===LEGACY_LIVE||event.key===null)emit()});
+  const unlisten=listen(event=>{if(event.key===LIVE||event.key===LEGACY_LIVE||event.key===DELIVERY||event.key===null)emit()});
   e.close=()=>{listeners.delete(emit);unlisten?.();if(timer!==null)clearInterval(timer)};
   queueMicrotask(()=>{e.onopen?.();emit()});return e;
  }

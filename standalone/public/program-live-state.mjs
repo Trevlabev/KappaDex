@@ -1,12 +1,66 @@
 // An accepted publication is the sole authority. This store projects only
 // transient presentation onto it; it never writes Adventure or design data.
 import {cleanPokemon,cleanCatchEvent,occupiedPokemon,holdingScenes,onAir} from './model.mjs';
+import {programEvent,deliverySurface,deliveryId,DELIVERY_MS} from './gameplay-delivery.mjs';
 import {catchPlacement} from './effects.mjs';
 export const PARTY_TTL=5500,CATCH_TTL=6000;
 export const samePublication=(a,b)=>a?.instance===b?.instance&&a?.revision===b?.revision;
 const failure=(status,reason)=>({status,reason,accepted:false,active:false,changed:false});
 const ok=(active=false,changed=false)=>({status:200,accepted:true,active,changed});
 const partySignature=p=>JSON.stringify(p);
+// Identify the published Adventure from accepted, stable instance links,
+ // not a title alone. Require a matching anchor even after a process restart.
+export const deliveryScope=(state,legacy)=>({
+ label:JSON.stringify([state.title,state.game,state.scene]),
+ anchors:[...(state.linkEvidence?.members||[])].filter(p=>!p.unresolvedIdentity).map(p=>p.id).slice(0,12),
+ legacy
+});
+const scoped=(r,pub)=>{
+ const current=deliveryScope(pub.state,pub.instance);
+ return r.scope.label===current.label&&(r.scope.anchors.length?r.scope.anchors.some(x=>current.anchors.includes(x)):r.scope.legacy===current.legacy);
+};
+export function createDeliveryJournal(now=Date.now){
+ let rows=new Map();
+ const snapshot=()=>[...rows.values()];
+ function restore(items){
+  rows=new Map();
+  for(const x of (Array.isArray(items)?items.slice(-2048):[])){
+   const event=programEvent(x?.event);
+   if(!event||typeof x.scope?.label!=='string'||x.scope.label.length>400||typeof x.scope.legacy!=='string'||!Array.isArray(x.scope.anchors)||x.scope.anchors.length>12||!Number.isSafeInteger(x.admitted)||!Array.isArray(x.rendered))continue;
+   rows.set(event.id,{event,scope:x.scope,admitted:x.admitted,rendered:x.rendered.filter(deliverySurface).slice(0,2)});
+  }
+ }
+ function admit(pub,raw){
+  const event=programEvent(raw),t=now();
+  if(!event||event.at>t+1000||t-event.at>DELIVERY_MS)return failure(422,'invalid-or-expired-event');
+  if(rows.has(event.id)){
+   const r=rows.get(event.id);
+   return scoped(r,pub)?{...ok(),delivery:r.rendered.includes('program')?'rendered':'admitted'}:failure(409,'adventure-changed');
+  }
+  if(rows.size>=2048){
+   const evict=[...rows].find(([,r])=>r.admitted+DELIVERY_MS<t);
+   if(!evict)return failure(429,'catch-buffer-full');
+   rows.delete(evict[0]);
+  }
+  rows.set(event.id,{event,scope:deliveryScope(pub.state,pub.instance),admitted:t,rendered:[]});
+  return {...ok(false,true),delivery:'admitted'};
+ }
+ function acknowledge(pub,id,surface){
+  if(!deliveryId(id)||!deliverySurface(surface))return failure(400,'bad-render-receipt');
+  const row=rows.get(id);
+  if(!row||!scoped(row,pub))return failure(404,'unknown-render-receipt');
+  if(row.rendered.includes(surface))return ok();
+  row.rendered=[...row.rendered,surface];return ok(false,true);
+ }
+ function live(pub){
+  if(holdingScenes.includes(pub.state.scene)||!pub.state.decor.catchAlerts)return [];
+  const t=now();
+  const available=snapshot().filter(r=>scoped(r,pub)&&t-r.admitted<=DELIVERY_MS&&r.rendered.length<2&&pub.state.decor.popups[r.event.kind]?.enabled);
+  const pending=new Set(['program','overlay'].flatMap(role=>available.filter(r=>!r.rendered.includes(role)).slice(0,16)));
+  return available.filter(r=>pending.has(r)).map(r=>({event:r.event,rendered:r.rendered.slice()}));
+ }
+ return {snapshot,restore,admit,acknowledge,live};
+}
 export function createProgramLiveState(now=Date.now){
  let roster=null,art=null;const receipts=new Map();
  const prune=t=>{for(const [id,r] of receipts)if(t-r.at>120000)receipts.delete(id)};
@@ -39,7 +93,7 @@ export function createProgramLiveState(now=Date.now){
   if(holdingScenes.includes(state.scene))return failure(200,'holding');
   if(!state.decor.catchAlerts)return failure(200,'effects-disabled');
   const raw=body.event,event=cleanCatchEvent(raw&&{...raw,image:'',artFrames:1});
-  if(!event||kind==='catch'&&event.kind!=='caught'||kind==='catch'&&event.assumedCaught!==true||kind==='event'&&event.kind==='caught'||!state.decor.popups[event.kind]?.enabled||!catchPlacement(state.layouts[state.scene],state.decor.popups[event.kind])||t-event.at>CATCH_TTL||event.at-t>1000)return failure(400,'invalid-or-expired-event');
+  if(!event?.kind||kind==='catch'&&event.kind!=='caught'||kind==='catch'&&event.assumedCaught!==true||kind==='event'&&event.kind==='caught'||!state.decor.popups[event.kind]?.enabled||!catchPlacement(state.layouts[state.scene],state.decor.popups[event.kind])||t-event.at>CATCH_TTL||event.at-t>1000)return failure(400,'invalid-or-expired-event');
   prune(t);if(receipts.has(event.id))return ok();
   if(receipts.size>=256)return failure(429,'catch-buffer-full');
   receipts.set(event.id,{instance:pub.instance,revision:pub.revision,at:t,event});

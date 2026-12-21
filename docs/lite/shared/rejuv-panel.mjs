@@ -1,3 +1,4 @@
+import {recordRuntimeAcquisitions} from './gameplay-delivery.mjs';
 import {mountLive} from './kappalink-live.mjs';
 import {traceStep,traceNote} from './debug-trace.mjs';
 import {updateDebugState,debugResult,mountDebugExportButton} from './diagnostics.mjs';
@@ -153,7 +154,28 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
  panel.addEventListener('toggle',()=>{if(!panel.open)resetSummary()});
  window.addEventListener('pagehide',resetSummary);
  const setStatus=t=>{status.textContent=t;refreshGuide()};const key=crypto.getRandomValues(new Uint8Array(32));let watchRetry=false,evolutionCatalogVersion=null,nativeActive=false,nativeSelecting=false,nativeTicket=null,nativeApplied=false,polling=false,current=null,catalog={},catalogSizes={},changes=null,handle=null,timer=null,lastSignature='',history=[],logs=[],busy=false,epoch=0,watchEpoch=0,cropEpoch=0,worker=null,workerCancel=null,spoilers=false,cropReady=false,binding=null,choices=new Map();
- const stopLive=mountLive(guide,()=>({saved:current,binding,draft:getDraft(),catalog,key}),traceNote,nativeLive,onRuntimeParty);
+ const pendingRuntimeJournal=new Map();
+ const stopLive=mountLive(guide,()=>({saved:current,binding,draft:getDraft(),catalog,key}),traceNote,nativeLive,(frame,capture)=>{
+  if(frame?.captures?.length&&binding&&!frame.limited)for(const c of frame.captures){
+   if(c.memberId&&pendingRuntimeJournal.size<64)pendingRuntimeJournal.set(c.memberId,c);
+  }
+  if(frame&&binding&&!frame.limited&&pendingRuntimeJournal.size){
+   try{
+    const before=getDraft(),delivery=!!document.getElementById('kd-live-mode')?.checked;
+    const result=recordRuntimeAcquisitions(before,[...pendingRuntimeJournal.values()],{delivery});
+    if(result.next!==before){
+     if(!canWrite()||onBootstrap(result.next,{expectedContext:getReviewContext?.()})!=='committed')throw Error('Private capture journal was not confirmed');
+     // Same binding object: do not invalidate its live-ID reservation.
+     binding.expected=rejuvRosterFingerprint(getDraft());void saveCheckpoint();
+    }
+    pendingRuntimeJournal.clear();frame={...frame,captures:result.eligible};
+   }catch{
+    traceNote('link.runtime-journal',{result:'blocked'});
+    frame={...frame,captures:[]};
+   }
+  }
+  return onRuntimeParty(frame,capture);
+ });
  const row=(parent=advanced)=>{const x=el('div',null,{class:'actions kd-link-actions'});parent.append(x);return x};
  const btn=(parent,text,id,fn)=>{const x=el('button',text,{type:'button',id});x.onclick=fn;parent.append(x);return x};
  const input=(parent,label,id,attrs={})=>{const l=el('label',label),x=el('input',null,{id,...attrs});l.append(x);parent.append(l);return x};
@@ -249,7 +271,11 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
  async function saveCheckpoint(){if(!remember.checked||!binding)return;const snapshot=binding,generation=epoch;try{const c=await createRejuvCheckpoint(getDraft(),snapshot,key);if(epoch!==generation||binding!==snapshot||!remember.checked||rejuvRosterFingerprint(getDraft())!==snapshot.expected)return;localStorage.setItem(checkpointKey,JSON.stringify(c));rememberStatus.textContent='Pairing saved privately on this device.';
   if(nativeActive&&auto.checked&&nativeLink?.remember){try{if((await nativeLink.remember(snapshot.source))?.status==='remembered')localStorage.setItem('kd-link-save-resume-v1','yes')}catch{}}
  }catch(e){rememberStatus.textContent='Pairing checkpoint not saved: '+e.message;remember.checked=false;}}
- remember.onchange=()=>{if(remember.checked){if(!binding||!confirm('Store the private matching key and opaque identity mapping on this device? When native save sync is enabled, KappaDex will also remember your selected file and reconnect read-only. It is not part of published graphics or exported observations. Clear private data to remove it.')){remember.checked=false;return;}void saveCheckpoint()}else{try{localStorage.removeItem(checkpointKey);void nativeLink?.forget?.().catch(()=>{});rememberStatus.textContent='Saved pairing removed; this session remains linked.'}catch{rememberStatus.textContent='Could not remove saved pairing.'}}};
+ remember.onchange=()=>{if(remember.checked){if(!binding||!confirm('Store the private matching key and opaque identity mapping on this device? When native save sync is enabled, KappaDex will also remember your selected file and reconnect read-only. It is not part of published graphics or exported observations. Clear private data to remove it.')){remember.checked=false;return;}
+  // Remember is explicit one-time consent. Preserve a deliberate earlier
+  // opt-out from automatic writes; otherwise enable this verified watcher.
+  try{if(nativeActive&&localStorage.getItem('kd-link-save-resume-v1')!=='no'){setAuto(true);localStorage.setItem('kd-link-save-resume-v1','yes')}}catch{}
+  void saveCheckpoint()}else{try{localStorage.removeItem(checkpointKey);void nativeLink?.forget?.().catch(()=>{});rememberStatus.textContent='Saved pairing removed; this session remains linked.'}catch{rememberStatus.textContent='Could not remove saved pairing.'}}};
  btn(syncOptions,'Restore remembered pairing','kd-link-restore-pairing',async()=>{if(busy)return;const generation=epoch;busy=true;try{const raw=localStorage.getItem(checkpointKey);if(!raw)throw Error('No saved private pairing on this device.');const result=await restoreRejuvCheckpoint(getDraft(),raw);if(epoch!==generation||rejuvRosterFingerprint(getDraft())!==result.binding.expected)throw Error('Draft changed during restore.');if(!confirm('Restore this exact roster pairing? Select the same game save lineage again. Automatic synchronization remains off.'))return;stopWatch();auto.checked=false;current=null;changes=null;history=[];lastSignature='';choices.clear();key.set(result.key);binding=result.binding;remember.checked=true;rememberStatus.textContent='Private pairing restored. Select the same save lineage.';render();setStatus('Pairing restored; no draft or published changes.');}catch(e){setStatus(e.message)}finally{busy=false}});
  btn(advanced,'Forget saved pairing','kd-link-forget-pairing',()=>{try{localStorage.removeItem(checkpointKey);void nativeLink?.forget?.().catch(()=>{});remember.checked=false;rememberStatus.textContent='Saved pairing removed. Session unchanged.'}catch(e){setStatus('Could not remove saved pairing: '+e.message)}});
  const bulk=el('details',null,{id:'kd-link-bulk'});bulk.append(el('summary','Fill linked roster with private game icons'),el('p','Select the local Graphics/Icons/Pokemon folder and load the matching mons.dat catalog. Exact numeric dex and form mappings only; no generic fallback. This assigns private artwork to draft records, not the public application bundle. Explicit publication later may display it on your stream.'));advanced.append(bulk);
@@ -264,7 +290,7 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
  async function readEvolutionIcon(r,files){let bitmap;try{const bytes=await fileBytes(files.get(r.path),8*1024*1024),b=new Uint8Array(bytes),v=new DataView(bytes);if(b.length<33||[137,80,78,71,13,10,26,10].some((x,i)=>b[i]!==x)||v.getUint32(12)!==0x49484452)throw Error('PNG required');const w=v.getUint32(16),h=v.getUint32(20);if(w*h>16_777_216)throw Error('Pixel budget');const rect=rejuvSpriteRect({kind:'icon-pair',width:w,height:h,formIndex:r.formIndex,shiny:r.shiny,verifiedLayout:true});bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));if(bitmap.width!==w||bitmap.height!==h)throw Error('Dimension mismatch');const c=document.createElement('canvas');c.width=rect.width;c.height=rect.height;c.getContext('2d').drawImage(bitmap,rect.x,rect.y,rect.width,rect.height,0,0,rect.width,rect.height);return c.toDataURL('image/png')}finally{bitmap?.close()}}
 
  const bulkApply=btn(bulk,'Assign matched missing icons','kd-link-icon-apply',async()=>{if(busy)return;const generation=epoch;let expected,originalBinding=binding;busy=true;try{if(!binding||!current||!rights.checked||!canWrite())throw Error('Link this observation and confirm local asset rights first.');expected=rejuvRosterFingerprint(getDraft());if(binding.expected!==expected||binding.saveCount!==current.saveCount||binding.source!==current.trainerIdentity)throw Error('Synchronize the current observation before assigning art.');if(folder.files.length>10000)throw Error('Too many selected files.');const files=new Map([...folder.files].map(f=>[f.webkitRelativePath||f.name,f]));const plan=planRejuvIcons(current,catalog,binding.links,[...files.keys()]);const existing=new Map([...getDraft().party,...getDraft().pc].map(p=>[p.instanceId,p]));const rows=plan.rows.filter(r=>!existing.get(r.instanceId)?.image);if(rows.length>506)throw Error('Artwork assignment budget exceeded.');const assets=[];let failed=0,total=0;for(const r of rows){if(generation!==epoch||originalBinding!==binding)throw Error('Private artwork assignment cancelled.');let bitmap;try{const bytes=await fileBytes(files.get(r.path),8*1024*1024),b=new Uint8Array(bytes),v=new DataView(bytes);if(b.length<33||[137,80,78,71,13,10,26,10].some((x,i)=>b[i]!==x)||v.getUint32(12)!==0x49484452)throw Error('PNG required');const w=v.getUint32(16),h=v.getUint32(20);if(w*h>16_777_216)throw Error('Pixel budget');const rect=rejuvSpriteRect({kind:'icon-pair',width:w,height:h,formIndex:r.formIndex,shiny:r.shiny,verifiedLayout:true});bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));if(bitmap.width!==w||bitmap.height!==h)throw Error('Dimension mismatch');const c=document.createElement('canvas');c.width=rect.width;c.height=rect.height;c.getContext('2d').drawImage(bitmap,rect.x,rect.y,rect.width,rect.height,0,0,rect.width,rect.height);const image=c.toDataURL('image/png');total+=image.length;if(total>4000000)throw Error('Artwork budget exceeded');assets.push({instanceId:r.instanceId,image});}catch(e){if(e.message==='Artwork budget exceeded')throw e;failed++;}finally{bitmap?.close();}}if(epoch!==generation||binding!==originalBinding||!canWrite())throw Error('Draft changed; no artwork applied.');if(!assets.length)throw Error('No verified missing artwork matches.');if(!confirm('Assign '+assets.length+' verified private icons to the draft? '+(failed+plan.unresolved.length)+' unresolved or failed matches will remain unchanged.'))return;const next=applyRejuvIcons(getDraft(),assets,expected);onBootstrap(next);binding={...binding,expected:rejuvRosterFingerprint(next)};void saveCheckpoint();setStatus('Saved '+assets.length+' private icons; '+(failed+plan.unresolved.length)+' unresolved or failed. Nothing published.');render();}catch(e){if(generation===epoch)setStatus(e.message)}finally{busy=false;folder.value='';disarmEvolutionMotion();}});
- function resetBinding(){stopLive();disarmPreview();resetSummary();disarmEvolutionCatalog();binding=null;choices.clear();auto.checked=false;remember.checked=false;rights.checked=false;folder.value='';}
+ function resetBinding(){pendingRuntimeJournal.clear();stopLive();disarmPreview();resetSummary();disarmEvolutionCatalog();binding=null;choices.clear();auto.checked=false;remember.checked=false;rights.checked=false;folder.value='';}
  async function saveReviewed(next,paired,count,expectedContext,message,options={}){return traceStep('link.commit',{call:()=>commitReviewed(next,paired,count,expectedContext,message,options),classify:value=>({result:value===false?'blocked':value?'ok':'ignored',changedCount:Number.isSafeInteger(count)?count:undefined})});}
  async function commitReviewed(next,paired,count,expectedContext,message,{reconnect=false}={}){
   if(!canWrite())throw Error('Draft not ready.');
@@ -317,7 +343,7 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
    if(accepted&&plan.assumedCatchIds?.length&&catchPermit&&publishAutoCatch){
     const same=()=>watch===watchEpoch&&epoch===sourceEpoch&&current===source&&binding===plan.binding&&auto.checked;
     let sent=false;try{sent=await publishAutoCatch(catchPermit,accepted,plan.assumedCatchIds,same)}catch{traceNote('output.error',{result:'failed'})}
-    if(same())setStatus(sent?'Added to the roster and published to the overlay as assumed caught.':'Added to the private roster. No new overlay alert was sent at save.');
+    if(same())setStatus(sent?'Added to the roster; Program alert admitted as an inferred capture.':'Added to the private roster. No new overlay alert was sent at save.');
    }
    if(accepted&&presentation&&authorized()){
     const row=el('div',null,{class:'kd-link-evolution-art'});row.append(el('strong','Observed transition (catalog-consistent)'));

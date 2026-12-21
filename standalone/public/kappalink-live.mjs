@@ -1,5 +1,6 @@
 // Read-only game observation. The host may present the trusted party without changing draft or effects.
 import {reserveLiveIds,partitionObservation,bootstrapObservedRoster,bindObservedRoster,rejuvRosterFingerprint,planWatchedRoster} from './rejuv-intelligence.mjs';
+import {linkedIndividualId} from './gameplay-delivery.mjs';
 import {defaults,cleanState} from './model.mjs';
 export const liveAdapter=Object.freeze({protocol:'KDL1',adapter:'rejuv14',version:'14.0.27',
  capabilities:'roster,map,badges',transport:'local snapshot',maxBytes:2097152,ttl:6000});
@@ -101,7 +102,7 @@ export function liveSession(receipts=new Map()){
    const previousMembers=new Map([...draft.party,...draft.pc].map(p=>[p.instanceId,p]));
    const remap=new Map(),protectedIds=new Set();
    for(const [id,temp] of placement.links){
-    const stable=binding.links.get(id)??ids.get(id)??temp;
+    const stable=binding.links.get(id)??ids.get(id)??(!pairedHeld.has(id)?linkedIndividualId(id):null)??temp;
     if(pairedHeld.has(id))protectedIds.add(stable);
     remap.set(temp,stable);nextIds.set(id,stable);
    }
@@ -138,7 +139,7 @@ export function liveSession(receipts=new Map()){
      if(a.kind!=='caught'||a.time<last.time-250||frame.time-a.time>liveAdapter.ttl||!a.instanceId)continue;
      const p=byId.get(a.instanceId);
      if(!p||p.egg||p.runtimeId!==a.individual||p.species!==a.species||baseline.has(p.identity))continue;
-     const value={memberId:a.instanceId,name:p.species,shiny:!!p.shiny,ball:p.ball,at:a.time};
+     const value={memberId:a.instanceId,name:p.species,shiny:!!p.shiny,ball:p.ball,at:a.time,confirmed:true};
      const existing=captures.findIndex(c=>c.memberId===a.instanceId);
      if(existing>=0)captures[existing]=value;
      else if(captures.length<6)captures.push(value);
@@ -236,7 +237,7 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
  const pref=on=>{try{localStorage.setItem('kd-live-native-reconnect-v1',on?'yes':'no')}catch{}};
  function clear(message){
   authorizedFolder=null;onRuntimeParty(null);
-  if(active)trace('runtime.connection',{result:'disconnected'});active?.abort();active=null;stop.disabled=true;connect.disabled=setup.disabled=reconnect.disabled=false;
+  if(active)trace('runtime.connection',{result:'disconnected',reason:message.startsWith('Review')?'baseline':message.startsWith('Pair')?'pairing':message.startsWith('Unsafe')?'source-unsafe':message.startsWith('Disconnected')?'operator':'other'});active?.abort();active=null;stop.disabled=true;connect.disabled=setup.disabled=reconnect.disabled=false;
   cancelMotion();view.replaceChildren();log.replaceChildren();indicator.hidden=true;status.textContent=message;
  }
  function show(result,o,actions=[],routed=null){
@@ -371,7 +372,8 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
    }catch(e){
     if(signal.aborted)return;
     if(e.name==='NotFoundError'||e.name==='NotReadableError'||e.message==='Expired heartbeat')unavailable();
-    else if(nativeSource&&e.message==='Game reloaded'){clearTimeout(expiry);session.reset();last=null;unavailable();}
+    else if(e.message==='Game reloaded'){clearTimeout(expiry);session.reset();last=null;unavailable();}
+    else if(nativeSource&&['Review saved baseline','Review edited roster','Review paired roster'].includes(e.message)){unavailable();status.textContent=e.message+' · waiting for paired save; live connection will retry.';}
     else clear((['Game reloaded','Review saved baseline','Review edited roster','Resolve identity collisions','Unsupported version','Pair this trainer first','Ambiguous individual','Save counter reversed','Incompatible adapter'].includes(e.message)?e.message:'Live read stopped')+'. Verify the paired save and reconnect.');
    }finally{
     if(!signal.aborted)setTimeout(()=>{if(!signal.aborted)poll()},400);
