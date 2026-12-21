@@ -745,3 +745,7 @@ Owner cleared the exact five first-party GLBs and new Living derivatives for red
 
 ## Windows download disclosure — 2026-12-21
 The website and README distinguish the still-promoted Public Beta 3 download from the compiled integrated beta candidate (21fa618c8102b888a9d53df628de1d6ec3774bae). Existing physical Windows acceptance and release gates still apply. No candidate download or public installer designation changed; integrated Lite is live.
+
+## Studio integrated remediation (2026-12-21)
+
+Trevor physically confirmed the prior NSIS wizard installed and launched cinematic Studio. He reported missing party artwork, a generic error on New Adventure, and missing Link reconnection. The cinematic release payload at 816437d had the native helper present (CRLF source normalized by the installer); no same-build missing-helper finding. The corrections are shared or native per capability: dedicated no-eviction Adventure backups, CSP-compatible artwork previews and authorized local base lookup, explicit recovery of byte-pinned adapters, and opt-in native save reauthorization from a remembered exact pairing. This source is not approval to promote a replacement Windows installer.

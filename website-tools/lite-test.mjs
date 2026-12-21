@@ -114,3 +114,14 @@ execFileSync(process.execPath,['--test',fileURLToPath(new URL('../standalone/tes
  assert.equal((await send(createLitePlatform({...args,writerLock:null}),'No lock')).status,503);
  console.log('PASS one volatile Lite writer, safe handoff, unavailable capability, and publication isolation');
 }
+{
+ const original=await (await read('/api/state')).json();
+ for(let i=0;i<12;i++)assert.equal((await read('/api/profiles',{method:'POST',body:JSON.stringify({name:'Reusable '+i,state:draft})})).status,201);
+ const old=JSON.parse(mem.get(PROFILES));
+ const r=await read('/api/profiles',{method:'POST',body:JSON.stringify({name:'Before starting a new adventure',kind:'adventure',state:draft})});
+ assert.equal(r.status,201);const {id}=await r.json();
+ assert.deepEqual(JSON.parse(mem.get(PROFILES)).filter(x=>x.kind==='named'),old);
+ assert.equal((await (await read('/api/profiles?id='+id)).json()).state.journal[0].text,'private note');
+ assert.deepEqual(await (await read('/api/state')).json(),original);
+ console.log('Lite: 12 reusable profiles do not block a separate private Adventure backup');
+}

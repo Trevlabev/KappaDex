@@ -92,6 +92,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $application,(Join-Path $resources 'standalone') | Out-Null
           Copy-Item desktop/main.cjs,desktop/display-audio.cjs,desktop/preload.cjs,desktop/encoder.cjs,desktop/mux.cjs,desktop/native-output.cjs,desktop/pcm-timeline.cjs,desktop/program-encoder-worker.cjs,desktop/link-save-source.cjs,desktop/link-session.cjs,desktop/link-live-setup.cjs,desktop/link-native-observation.cjs,desktop/link-observation-worker.cjs,desktop/package.json $application
           Copy-Item standalone/public (Join-Path $resources 'standalone') -Recurse
+          Copy-Item standalone/private-living (Join-Path $resources 'standalone/private-living') -Recurse
           Copy-Item standalone/*.mjs,standalone/package.json (Join-Path $resources 'standalone')
           Copy-Item sprite-library.js $resources
           $adapter = Join-Path $resources 'adapters/rejuvenation'
@@ -103,14 +104,13 @@ jobs:
           Compress-Archive -Path "$stage/*" -DestinationPath dist/KappaDex-Studio-Windows-x64.zip
           $sha = (Get-FileHash dist/KappaDex-Studio-Windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
           @{version=$version;commit=$env:GITHUB_SHA;sha256=$sha;edition='studio'} | ConvertTo-Json | Set-Content dist/build-manifest.json -Encoding ascii
-          Push-Location installer
-          go test ./...
-          if ($LASTEXITCODE -ne 0) { throw 'Installer tests failed' }
-          go build -trimpath -ldflags="-s -w -H=windowsgui -X main.version=$version -X main.appSHA=$sha -X main.edition=studio" -o ../dist/StudioSetupStub.exe .
-          if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
-          Pop-Location
-          python installer/pack.py --stub dist/StudioSetupStub.exe --app dist/KappaDex-Studio-Windows-x64.zip --app-sha $sha --out dist/KappaDex-Studio-Setup.exe
-          if ($LASTEXITCODE -ne 0) { throw 'Installer packaging failed' }
+          choco install nsis --version=3.11 --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned NSIS installation failed' }
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'NSIS/MakeNSIS.exe'
+          python installer/nsis/build.py dist/KappaDex-Studio-Windows-x64.zip --portable --payload-sha256 $sha --commit $env:GITHUB_SHA --release $version --makensis $compiler
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS packaging failed' }
+          Copy-Item installer/nsis/KappaDex-Studio-Setup.exe dist/KappaDex-Studio-Setup.exe
+          Copy-Item installer/nsis/evidence/build.json dist/nsis-build.json
           $hash = (Get-FileHash dist/KappaDex-Studio-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  KappaDex-Studio-Setup.exe" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
       - name: Install and launch actual desktop EXE
@@ -130,11 +130,13 @@ jobs:
           $sentinel=Join-Path $env:KAPPADEX_DATA_DIR 'live.json'
           '{"revision":12,"state":{"schema":1,"title":"Synthetic retained adventure"}}' | Set-Content $sentinel
           $prior=(Get-FileHash $sentinel -Algorithm SHA256).Hash
-          Run-Setup -Arguments @('--verify-only','--silent')
-          Run-Setup -Arguments @('--silent','--no-shortcuts','--no-launch')
+          $installRoot=Join-Path $env:RUNNER_TEMP 'kd-nsis-consumer'
+          Run-Setup -Arguments @('/S',"/D=$installRoot")
           if ((Get-FileHash $sentinel -Algorithm SHA256).Hash -ne $prior) { throw 'Install changed existing adventure' }
-          Run-Setup -Arguments @('--silent','--no-shortcuts','--no-launch')
-          $target=Join-Path $env:LOCALAPPDATA ("GreenKappa Labs/KappaDex/versions/"+$manifest.version+"-"+$manifest.sha256.Substring(0,12))
+          Run-Setup -Arguments @('/S',"/D=$installRoot")
+          $target=Join-Path $installRoot ("versions/studio-"+$manifest.sha256.Substring(0,16))
+          $registered=Get-ItemProperty 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/GreenKappaLabs.KappaDexStudio.Wizard'
+          if ($registered.InstallLocation -ne $target -or $registered.Publisher -ne 'GreenKappa Labs') { throw 'Installed Apps registration mismatch' }
           $exe=Join-Path $target 'KappaDex Studio.exe'
           if (!(Test-Path $exe)) { throw 'Installed EXE missing' }
           $stdout=Join-Path $env:RUNNER_TEMP 'kd-studio-stdout.log'
@@ -153,8 +155,8 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($expectedFrontend)) { throw 'Canonical frontend identity unavailable' }
           if (!$result.audioInputsVerified -or !$result.recordingVerified -or $result.recordingBytes -lt 1000 -or !$result.mp4Verified -or !$result.recoveryVerified -or !$result.localStreamVerified -or $null -eq $result.localStreamPeakDb -or $result.localStreamPeakDb -lt -50 -or !$result.encoderPreparedAtStartup -or !$result.mainWorkflowVerified -or !$result.nativeLinkVerified -or !$result.nativeLiveSetupVerified -or !$result.nativeWatchVerified -or !$result.automaticSpritesVerified -or !$result.recordingMarkersVerified -or !$result.creatorClipVerified -or $result.frontendBuild -ne $expectedFrontend) { throw 'Native recording, recovery, transport or Link not verified' }
           Get-Content $env:KAPPADEX_STUDIO_TEST_MARKER
-          Run-Setup -Arguments @('--uninstall','--silent')
-          if (Test-Path $target) { throw 'Uninstall failed' }
+          $uninstaller=Start-Process -FilePath (Join-Path $target 'Uninstall.exe') -ArgumentList '/S' -PassThru -Wait
+          if ($uninstaller.ExitCode -ne 0 -or (Test-Path $exe)) { throw 'Uninstall failed' }
           if ((Get-FileHash $sentinel -Algorithm SHA256).Hash -ne $prior) { throw 'Reinstall or removal changed existing adventure' }
           Write-Host 'PASS native EXE installed, desktop window loaded, and uninstall verified'
       - uses: actions/upload-artifact@v4
@@ -164,6 +166,7 @@ jobs:
             dist/KappaDex-Studio-Setup.exe
             dist/SHA256SUMS.txt
             dist/build-manifest.json
+            dist/nsis-build.json
           retention-days: 30
           if-no-files-found: error
       - uses: actions/upload-artifact@v4

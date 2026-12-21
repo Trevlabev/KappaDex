@@ -24,5 +24,5 @@ export default {
  outputUrl:scene=>location.origin+'/overlay'+(scene?'?scene='+encodeURIComponent(scene):''),
  loadDraft:drafts.loadDraft, saveDraft:drafts.saveDraft, encodeDraft:drafts.encodeDraft, rawDraft:drafts.rawDraft, recoveryBlocked:drafts.recoveryBlocked,
  connection:online=>online?'Local server connected':'Disconnected',publishLabel:'Publish output',publishedLabel:'Published output',
- profileLimit:'12 named profiles, 5 checkpoints max'
+ profileLimit:'12 named profiles · 20 adventure backups · 5 checkpoints'
 };

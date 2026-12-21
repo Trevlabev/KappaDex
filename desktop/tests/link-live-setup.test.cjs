@@ -193,3 +193,18 @@ test('compact game sprites use the exact local icon form and shiny pair',async t
  assert.deepEqual(art.crop,{x:128,y:128,width:128,height:64});
  assert.equal((await setup.sprite({species:'TESTMON',form:1,shiny:true,presentation:'party'})).status,'missing');
 });
+
+test('explicit selection recovers a byte-verified CRLF adapter without overwriting mod or save',async t=>{
+ const {root,profile,adapter,setup}=await fixture(t);
+ const dest=path.join(root,'patch','Mods','KappaLink.rb');
+ await fs.mkdir(path.dirname(dest));await fs.mkdir(path.join(root,'KappaLink'));
+ const exact=(await fs.readFile(adapter,'utf8')).replace(/\r?\n/g,'\r\n');
+ await fs.writeFile(dest,exact);
+ assert.equal((await setup.resume()).status,'unconfigured');
+ await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'ready');
+ assert.equal(await fs.readFile(dest,'utf8'),exact);
+ assert.equal(await fs.readFile(path.join(root,'Game.rxdata'),'utf8'),'private save sentinel');
+ assert.equal((await createLiveSetup({profile,adapter}).resume()).status,'ready');
+ const next=path.join(path.dirname(profile),'new-profile');await fs.mkdir(next);
+ assert.equal((await createLiveSetup({profile:next,legacyProfile:profile,adapter}).resume()).status,'ready');
+});

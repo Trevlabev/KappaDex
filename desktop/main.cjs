@@ -12,8 +12,12 @@ const prepareEncoder=process.argv.includes('--prepare-encoder'),dev=process.argv
 const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
 let server,main,quitting=false,sessionDir,active=null,starting=false,exitCode=0,serverLog='',preparedEncoder=null,encoderPreparationError='',encoderTask=null,encoderPhase='idle',encoderPercent=0,lastRecording=null;
 let syntheticLinkFile=null,syntheticGameArt=null; // Only assigned inside the existing isolated self-test.
-const nativeLink=createNativeObservationBridge({origin,lineageForSave:digest=>liveManager().lineage(digest),getEditor:()=>main?.webContents,chooseFile:async()=>{if(test&&syntheticLinkFile)return syntheticLinkFile;const selected=await dialog.showOpenDialog(main,{title:'Choose an active Rejuvenation save (read only)',defaultPath:fs.existsSync(path.join(os.homedir(),'Saved Games','Rejuv'))?path.join(os.homedir(),'Saved Games','Rejuv'):undefined,properties:['openFile'],filters:[{name:'Supported game save',extensions:['rxdata','dat','bin']}]});return selected.canceled||selected.filePaths.length!==1?null:selected.filePaths[0]}});
-for(const method of ['select','preview','acknowledge','stop'])ipcMain.handle('link:'+method,(event,...args)=>nativeLink[method](event,...args));
+const rememberedSave=()=>path.join(app.getPath('userData'),'kappalink-authorized-save-v1.json');
+const nativeLink=createNativeObservationBridge({origin,
+ recallSource:async identity=>{const file=rememberedSave();try{const st=await fsp.lstat(file);if(!st.isFile()||st.isSymbolicLink()||st.size>8192)return null;const x=JSON.parse(await fsp.readFile(file,'utf8'));return x.identity===identity&&typeof x.file==='string'?x.file:null}catch{return null}},
+ rememberSource:async(identity,file)=>{const {atomicJson}=await import(pathToFileURL(path.join(root,'standalone','storage.mjs')).href);await atomicJson(rememberedSave(),{identity,file})},
+ forgetSource:()=>fsp.rm(rememberedSave(),{force:true}),lineageForSave:digest=>liveManager().lineage(digest),getEditor:()=>main?.webContents,chooseFile:async()=>{if(test&&syntheticLinkFile)return syntheticLinkFile;const selected=await dialog.showOpenDialog(main,{title:'Choose an active Rejuvenation save (read only)',defaultPath:fs.existsSync(path.join(os.homedir(),'Saved Games','Rejuv'))?path.join(os.homedir(),'Saved Games','Rejuv'):undefined,properties:['openFile'],filters:[{name:'Supported game save',extensions:['rxdata','dat','bin']}]});return selected.canceled||selected.filePaths.length!==1?null:selected.filePaths[0]}});
+for(const method of ['select','resume','remember','forget','preview','acknowledge','stop'])ipcMain.handle('link:'+method,(event,...args)=>nativeLink[method](event,...args));
 const testTrace=[];const trace=message=>{if(!test)return;testTrace.push(message);try{const marker=process.env.KAPPADEX_STUDIO_TEST_MARKER;if(marker)fs.appendFileSync(marker+'.trace',message+'\n')}catch{}};
 let testFailure='';
 function noteTestFailure(error){if(test&&!testFailure){testFailure=String(error?.message||error).slice(-2500);trace('output failure: '+testFailure)}}
@@ -92,7 +96,7 @@ function validateOptions(o){
 function requireEditor(event){const frame=event.senderFrame,top=event.sender.mainFrame;if(!frame||!top||frame.routingId!==top.routingId||frame.processId!==top.processId||!local(frame.url)||new URL(frame.url).pathname!=='/'||event.sender!==main?.webContents)throw Error('Studio controls are restricted to the main workspace.')}
 // Game path comes from an OS dialog, never from untrusted renderer arguments.
 let liveSetup=null, selectingLive=false;
-const liveManager=()=>liveSetup||(liveSetup=createLiveSetup({profile:app.getPath('userData'),adapter:path.join(root,'adapters','rejuvenation','KappaLink.rb')}));
+const liveManager=()=>liveSetup||(liveSetup=createLiveSetup({profile:app.getPath('userData'),legacyProfile:test||dev?null:path.join(app.getPath('appData'),'kappadex-studio'),adapter:path.join(root,'adapters','rejuvenation','KappaLink.rb')}));
 ipcMain.handle('link:live-install',async(event,version)=>{
  requireEditor(event);
  if(process.platform!=='win32'||test||dev)return {status:'unsupported'};

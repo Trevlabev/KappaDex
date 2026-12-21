@@ -101,7 +101,7 @@ export function mountDesk(api){
   find.className='quick-find';find.dataset.quickKey=selected+':find';actions.append(find);context.append(actions);
   if(focus)(root.querySelector('[data-quick-key="'+focus+'"]')||context.querySelector('[data-quick-key="'+focus+'"]'))?.focus({preventScroll:true});
  }
- function gallery(variants,selected){const root=$('variant-gallery');root.replaceChildren();variants.slice(0,48).forEach(v=>{const b=button('',()=>api.chooseVariant(v.path));b.className=v.path===selected?'active':'';const im=element('img');im.src=api.artUrl(v.path);im.alt='';im.loading='lazy';b.append(im,element('span',alias(v.path)||v.label));root.append(b)});if(variants.length>48)root.append(element('small','First 48 shown; dropdown includes all.'))}
+ function gallery(variants,selected){const root=$('variant-gallery');root.replaceChildren();variants.slice(0,48).forEach(v=>{const b=button('',()=>api.chooseVariant(v.path));b.className=v.path===selected?'active':'';const im=element('img');if(api.previewCatalogImage)queueMicrotask(()=>api.previewCatalogImage(im,v.path));else im.src=api.artUrl(v.path);im.alt='';im.loading='lazy';b.append(im,element('span',alias(v.path)||v.label));root.append(b)});if(variants.length>48)root.append(element('small','First 48 shown; dropdown includes all.'))}
  function alias(path){return Object.hasOwn(aliases,path)&&typeof aliases[path]==='string'?aliases[path]:''}
  function saveAlias(path,label){if(!path||!label)return;aliases[path]=label.slice(0,60);try{localStorage.setItem('kd-form-labels',JSON.stringify(aliases))}catch{}}
  const partyPrefs=["projection","balls","status","health","percent","level","species","shiny","empty"];
@@ -122,9 +122,9 @@ export function mountDesk(api){
  $('poll-close').onclick=()=>{api.mutate(s=>s.poll.closed=!s.poll.closed);poll()};
  $('poll-reset').onclick=()=>{if(confirm('Reset votes?')){api.mutate(s=>{s.poll.options.forEach(x=>x.votes=0);s.poll.closed=false});poll()}};
  async function json(url,opt){const r=await platform.request(url,opt),d=await r.json();if(!r.ok)throw Error(d.error||'Local vault unavailable');return d}
- function profileButtons(){const item=profileEntries.find(x=>x.id===$('profile-list').value);for(const id of ['profile-load','profile-style','profile-export'])$(id).disabled=profileBusy||!item;for(const id of ['profile-rename','profile-delete'])$(id).disabled=profileBusy||item?.kind!=='named';$('kd-new-adventure').disabled=$('new-adventure').disabled=$('profile-save').disabled=$('profile-refresh').disabled=$('profile-list').disabled=profileBusy}
+ function profileButtons(){const item=profileEntries.find(x=>x.id===$('profile-list').value);for(const id of ['profile-load','profile-style','profile-export'])$(id).disabled=profileBusy||!item;for(const id of ['profile-rename','profile-delete'])$(id).disabled=profileBusy||!['named','adventure'].includes(item?.kind);$('kd-new-adventure').disabled=$('new-adventure').disabled=$('profile-save').disabled=$('profile-refresh').disabled=$('profile-list').disabled=profileBusy}
  $('profile-list').onchange=profileButtons;
- async function profiles(){try{const d=await json('/api/profiles'),select=$('profile-list');const previous=select.value;profileEntries=d.entries;select.replaceChildren();for(const p of d.entries)select.add(new Option((p.kind==='auto'?'Checkpoint · ':'Profile · ')+p.name+' · '+new Date(p.at).toLocaleString(),p.id));if(d.entries.some(p=>p.id===previous))select.value=previous;profileButtons();$('profile-status').textContent=d.entries.length+' snapshots · '+platform.profileLimit}catch(e){$('profile-status').textContent=e.message;profileEntries=[];profileButtons()}}
+ async function profiles(){try{const d=await json('/api/profiles'),select=$('profile-list');const previous=select.value;profileEntries=d.entries;select.replaceChildren();for(const p of d.entries)select.add(new Option((p.kind==='auto'?'Checkpoint · ':p.kind==='adventure'?'Adventure · ':'Profile · ')+p.name+' · '+new Date(p.at).toLocaleString(),p.id));if(d.entries.some(p=>p.id===previous))select.value=previous;profileButtons();$('profile-status').textContent=d.entries.length+' snapshots · '+platform.profileLimit}catch(e){$('profile-status').textContent=e.message;profileEntries=[];profileButtons()}}
  $('profile-refresh').onclick=()=>profileAction(profiles);
  // Electron does not implement window.prompt. All entry points use this in-app dialog.
  const newDialog=element('dialog',undefined,'media-dialog');newDialog.id='kd-new-adventure-dialog';
@@ -147,8 +147,8 @@ export function mountDesk(api){
    submitNew.disabled=cancelNew.disabled=newTitle.disabled=true;newError.textContent='Saving a backup of the current adventure…';
    try{
     const before=JSON.stringify(get()),state=JSON.parse(before);
-    const stamp=new Date().toISOString().replace(/[:.]/g,'-'),name=('Before new adventure '+stamp+' '+crypto.randomUUID().slice(0,8)).slice(0,60);
-    const receipt=await json('/api/profiles',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,state})});
+    const stamp=new Date().toISOString().replace(/[:.]/g,'-'),name=('Backup: '+String(state.title||'Untitled adventure').slice(0,29)+' · '+stamp.slice(0,19)).slice(0,60);
+    const receipt=await json('/api/profiles',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,state,kind:'adventure'})});
     if(typeof receipt.id!=='string'||!receipt.id)throw Error('Backup could not be confirmed. Current adventure was not replaced.');
     if(JSON.stringify(get())!==before)throw Error('Draft changed while the backup was saving. The backup is saved; current adventure was preserved.');
     await api.commitNewAdventure(api.newAdventure(title));

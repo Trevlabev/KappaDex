@@ -7,7 +7,7 @@ const node=spawn(process.execPath,['server.mjs'],{cwd:new URL('..',import.meta.u
 let browser;
 try{
  for(let i=0;i<120;i++){try{if((await fetch(url+'/api/state')).ok)break}catch{}await new Promise(r=>setTimeout(r,50))}
- browser=await chromium.launch({headless:true});
+ browser=await chromium.launch({headless:true,...(process.env.KD_CHROMIUM?{executablePath:process.env.KD_CHROMIUM,args:['--no-sandbox']}:{} )});
  const setup=async()=>{
   const p=await browser.newPage({viewport:{width:1400,height:900}});p.setDefaultTimeout(6000);
   await p.addInitScript(()=>{window.prompt=()=>{throw Error('prompt() is not supported.')};});
@@ -29,6 +29,12 @@ try{
  await page.locator('#kd-play-info summary').click();const traceButton=page.locator('#kd-play-debug-export-trace');await traceButton.click();
  assert.equal(await traceButton.getAttribute('aria-pressed'),'true');
  const before=(await current()).draft;assert.equal(before.party[0].instanceId,'test001');assert.equal(before.shiny,3);assert.equal(before.catchEvent.name,'Synthetic capture');
+ for(let i=0;i<12;i++){
+  const r=await fetch(url+'/api/profiles',{method:'POST',headers:{Origin:url,'Content-Type':'application/json'},body:JSON.stringify({name:'Existing reusable profile '+i,state:before})});
+  assert.equal(r.status,201);
+ }
+ const full=await fetch(url+'/api/profiles',{method:'POST',headers:{Origin:url,'Content-Type':'application/json'},body:JSON.stringify({name:'A thirteenth regular profile',state:before})});
+ assert.equal(full.status,409);assert.match((await full.json()).error,/Named profile limit/);
  let failNext=true;await page.route(url+'/api/profiles',r=>r.request().method()==='POST'&&failNext?r.fulfill({status:503,json:{error:'Test backup is unavailable'}}):r.fallback());
  const open=()=>page.locator('#kd-new-adventure').click();const start=()=>page.locator('#kd-new-adventure-submit').click();
  await open();await page.locator('#kd-new-adventure-name').fill('New fixture');await start();await page.waitForFunction(()=>document.querySelector('#kd-new-adventure-message').textContent==='Test backup is unavailable');
@@ -47,7 +53,7 @@ try{
  assert.ok(!bytes.includes('New fixture'));assert.ok(!bytes.includes('Synthetic capture'));assert.ok(!bytes.includes('Test backup is unavailable'));
  console.log('PASS opt-in trace ZIP records actions, correlated backup failure/response, reset outcome, and excludes private values.');
  await traceButton.click();assert.equal(await traceButton.getAttribute('aria-pressed'),'false');
- const items=(await fetch(url+'/api/profiles').then(r=>r.json())).entries.filter(x=>x.kind==='named');assert.equal(items.length,1);
+ const items=(await fetch(url+'/api/profiles').then(r=>r.json())).entries.filter(x=>x.kind==='adventure');assert.equal(items.length,1);
  const saved=await fetch(url+'/api/profiles?id='+items[0].id).then(r=>r.json());assert.deepEqual(saved.state,before);
  await page.reload();await page.waitForFunction(()=>document.querySelector('#connection')?.textContent==='Local server connected');assert.equal((await current()).draft.title,'New fixture');assert.deepEqual(errors,[]);
  await page.locator('#quick-projects').click();

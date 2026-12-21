@@ -7,6 +7,7 @@ const VERSION='14.0.27', MAX_FRAME=2*1024*1024+129;
 const SHA='3df17a7edc8a453a41e6663d508db524b841d4e662f1fa5f3ee8647fe9c89b98';
 const PREVIOUS=new Set(['2a49d7c4a79f8059ba6ef444999802e7bcc458ba88d73d019adcf9e96e6628e1','636181dbe21794d80898c3fa4b123542788b85ef5da16c63ae43172b68e964ea','26db80458524e1a7d71a68cf437bf3598de2ed8670017645752844ee7bc3af82','691704ce292ef8a60d849491012d4637d716b5b69fa16beb77e99882a55c4694']);
 const opts={bigint:true},safe=constants.O_RDONLY|(constants.O_NOFOLLOW||0)|(constants.O_NONBLOCK||0);
+const normalized=b=>Buffer.from(b.toString('utf8').replace(/\r\n/g,'\n'));
 const sum=b=>createHash('sha256').update(b).digest('hex'),result=(status,stage)=>stage?{status,stage}:{status};
 function localPath(p){
  if(typeof p!=='string'||!path.isAbsolute(p)||p.includes('\0')||(process.platform==='win32'&&(!/^[A-Z]:[\\/]/i.test(p)||p.slice(2).includes(':'))))throw Error('local path required');
@@ -51,7 +52,7 @@ async function inspected(root){
  if(!exe?.isFile()||exe.isSymbolicLink()||!/^\s*Title\s*=.*Rejuvenation/i.test((await bytes(path.join(x.root,'Game.ini'),4096)).toString('utf8').split(/\r?\n/).find(l=>/^\s*Title\s*=/i.test(l))||'')||!/patch[\\/]Mods/i.test((await bytes(path.join(x.root,'Modding.txt'),16384)).toString('utf8')))throw Error('unsupported layout');
  return x;
 }
-function createLiveSetup({profile,adapter}){
+function createLiveSetup({profile,adapter,legacyProfile=null}){
  const profilePath=localPath(profile);
  let active=null,busy=false,reading=false,registry=null,iconCatalog=null;
  const selectRegistry=async()=>{
@@ -59,10 +60,12 @@ function createLiveSetup({profile,adapter}){
   if(registry&&!canonical(registry,file))throw Error('profile directory changed');
   return registry=file;
  };
- const readRegistry=async()=>{await selectRegistry();if(!await entry(registry))return null;const r=JSON.parse((await bytes(registry,8192)).toString('utf8'));if(r.version!==VERSION||r.sha!==SHA&&!PREVIOUS.has(r.sha))throw Error('unsupported record');return r};
+ const readRegistry=async()=>{await selectRegistry();let source=registry;
+  if(!await entry(source)){if(!legacyProfile||!await entry(legacyProfile))return null;const dir=await selectedDirectory(localPath(legacyProfile));source=path.join(dir,'kappalink-live-setup-v1.json');if(!await entry(source))return null;}
+  const r=JSON.parse((await bytes(source,8192)).toString('utf8'));if(r.version!==VERSION||r.sha!==SHA&&!PREVIOUS.has(r.sha))throw Error('unsupported record');return r};
  async function checked(root){
   const x=await inspected(root);await directory(x.mods);x.rootIdentity=await directory(x.root);x.spoolIdentity=await directory(x.spool);
-  if(sum(await bytes(x.dest,32768))!==SHA)throw Error('changed adapter');
+  if(sum(normalized(await bytes(x.dest,32768)))!==SHA)throw Error('changed adapter');
   return x;
  }
  const resume=async()=>{
@@ -82,20 +85,25 @@ function createLiveSetup({profile,adapter}){
    stage='prepare-install';
    if(prior&&!canonical(await selectedDirectory(prior.root),x.root))return result('conflict');
    const managedUpgrade=PREVIOUS.has(prior?.sha);
-   if(!prior&&(await entry(x.dest)||await entry(x.spool)))return result('conflict');
+   if(!prior&&(await entry(x.dest)||await entry(x.spool))){
+    // Explicit folder authorization can recover a known current adapter
+    // without overwriting the adapter, its snapshots, or any other mods.
+    try{const recovered=await checked(x.root);await fs.writeFile(registry,JSON.stringify({version:VERSION,sha:SHA,root:x.root}),{flag:'wx',mode:0o600});active=recovered;return result('ready')}
+    catch{return result('conflict','existing-adapter-not-verified')}
+   }
    if(!await entry(x.mods))await fs.mkdir(x.mods);
    await directory(x.mods);await directory(x.patch);await directory(x.root);
    if(await entry(x.dest)){
     if(!prior)return result('conflict');
-    const priorBytes=await bytes(x.dest,32768),oldSha=sum(priorBytes);
+    const priorBytes=await bytes(x.dest,32768),oldSha=sum(normalized(priorBytes));
     if(oldSha===SHA){try{active=await checked(x.root);return result('ready')}catch{return result('conflict')}}
     if(!PREVIOUS.has(oldSha))return result('conflict');
     // Explicitly authorized, byte-identified upgrade. A non-.rb backup is
     // retained so Rejuvenation cannot execute both versions.
     stage='back-up-adapter';backup=path.join(x.mods,'KappaLink-'+randomUUID()+'.bak');
-    if((await entry(x.dest))?.isSymbolicLink()||sum(await bytes(x.dest,32768))!==oldSha)return result('conflict');
+    if((await entry(x.dest))?.isSymbolicLink()||sum(normalized(await bytes(x.dest,32768)))!==oldSha)return result('conflict');
     await fs.rename(x.dest,backup);
-    if(sum(await bytes(backup,32768))!==oldSha)throw Error('previous adapter changed');
+    if(sum(normalized(await bytes(backup,32768)))!==oldSha)throw Error('previous adapter changed');
    }else if((prior||await entry(x.spool))&&!managedUpgrade)return result('conflict');
    if(!await entry(x.spool)){await fs.mkdir(x.spool,{mode:0o700});spoolDone=true;}
    await directory(x.spool);
@@ -107,7 +115,7 @@ function createLiveSetup({profile,adapter}){
    stage='verify-install';active=await checked(x.root);return result('installed');
   }catch{
    if(installDone&&x)try{await directory(x.mods);if(sum(await bytes(x.dest,32768))===SHA)await fs.unlink(x.dest)}catch{}
-   if(backup&&x)try{await directory(x.mods);if(!await entry(x.dest)&&PREVIOUS.has(sum(await bytes(backup,32768))))await fs.copyFile(backup,x.dest,constants.COPYFILE_EXCL)}catch{}
+   if(backup&&x)try{await directory(x.mods);if(!await entry(x.dest)&&PREVIOUS.has(sum(normalized(await bytes(backup,32768)))))await fs.copyFile(backup,x.dest,constants.COPYFILE_EXCL)}catch{}
    if(spoolDone&&x)try{await directory(x.spool);await fs.rmdir(x.spool)}catch{}
    return result(installDone?'unavailable':'unsupported',stage);
   }finally{busy=false}

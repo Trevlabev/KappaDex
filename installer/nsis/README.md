@@ -1,0 +1,14 @@
+# KappaDex Studio Windows distribution
+
+NSIS 3.11 Unicode x64 is the canonical wizard for new Windows acceptance candidates. The old Go/PowerShell sources remain for historical recovery; do not use them to publish a new public installer. Do not change existing download pointers before physical Windows approval.
+
+Maintainers use Python 3.11+ and NSIS 3.11 (compiler and stock MUI2 resources). Start with a verified, licensed Windows Electron portable runtime ZIP for the desktop app. On the exact reviewed source commit:
+
+1. Run `python installer/nsis/assemble.py qualified-runtime.zip candidate.zip --donor-sha256 EXACT_SHA256`. The script retains Electron/runtime/license bytes, replaces app resources from Git objects at HEAD, and records the commit and donor.
+2. Run `python installer/nsis/build.py candidate.zip --portable --payload-sha256 ZIP_SHA256 --commit FULL_SHA --release RELEASE_LABEL --makensis /path/to/makensis`.
+3. Independently extract the resulting setup and use `verify-archive.py` on the extracted directory. Compare the published or transferred EXE against `evidence/build.json`. A Windows consumer must not install Python, NSIS, Electron or Node.
+4. Verify wizard appearance, install, launch, same-version repair, upgrade from the prior wizard, app profiles, then uninstall. Legacy installation files and the existing Installed Apps entry remain separate. The wizard never deletes Adventure, local artwork, settings, recordings or rollback copies. The native recording encoder remains a separate consent-based acquisition.
+
+The distribution identifier is stable. Payload folders are keyed by hash. Ownership/drive/path checks are per user; runtime input is not a path to a user project. Custom destinations are dedicated install folders. The licensed first-party wizard graphics are supplied by GreenKappa Labs; do not bundle user Pokémon art.
+
+For the initial runtime donor, the offline archival path in `build.py` verifies the original 816437d Studio release and extracts its exact embedded portable ZIP. Future releases can use a direct verified portable ZIP without involving a Go installer. The existing public candidate remains public until physical acceptance.

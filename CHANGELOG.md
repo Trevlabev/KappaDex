@@ -659,3 +659,10 @@ Owner cleared the exact five first-party GLBs and new Living derivatives for red
 
 ## Windows download disclosure — 2026-12-21
 The website and README distinguish the still-promoted Public Beta 3 download from the compiled integrated beta candidate (21fa618c8102b888a9d53df628de1d6ec3774bae). Existing physical Windows acceptance and release gates still apply. No candidate download or public installer designation changed; integrated Lite is live.
+
+## Studio integrated remediation
+
+- New Adventure has its own private backups and does not consume reusable profile slots. Capacity and storage errors are actionable; existing backups are not evicted and nothing is published.
+- Use pinned artwork preview fetches without weakening CSP. Exact authorized local artwork covers unlabelled base portraits in Studio, preview, PC and published-party resolution. Preserve existing images and leave unresolved identities alone.
+- Recover an already-installed verified KappaLink adapter from an explicitly selected folder, and restore a previously remembered, acknowledged native save source without prompting on routine restarts. Live ingestion still waits for the matching observed save.
+- Replace the Studio distribution builder with the branded, x64 NSIS wizard and an integrity-checked portable packaging path. Retain historical installer sources.

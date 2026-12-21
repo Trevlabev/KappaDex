@@ -752,3 +752,7 @@ Owner cleared the exact five first-party GLBs and new Living derivatives for red
 
 ## Windows download disclosure — 2026-12-21
 The website and README distinguish the still-promoted Public Beta 3 download from the compiled integrated beta candidate (21fa618c8102b888a9d53df628de1d6ec3774bae). Existing physical Windows acceptance and release gates still apply. No candidate download or public installer designation changed; integrated Lite is live.
+
+### Integrated Studio remediation coverage
+
+The installed cinematic source was compared against 816437d and current main; the Studio adapter existed and normalized to the pinned bytes. Focused coverage includes a vault with all 12 named slots occupied and multiple retained Adventure backups, browser dialog failure and success without changing publication, reconnect with an explicitly selected CRLF adapter and legacy profile migration, and exact authorized native save source restoration. The pre-remediation generic HTTP error is consistent with a full named vault; actual user-specific storage contents have not been inspected. Candidate manifest ties the portable and installer checksums to a reviewed Git tree. No physical gameplay or corrected Windows run is implied by Linux test results.

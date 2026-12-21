@@ -82,8 +82,8 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
  }
  function readProfiles(){
   const raw=storage().getItem(PROFILES);if(raw===null)return [];
-  const rows=JSON.parse(raw);if(!Array.isArray(rows)||rows.length>12)throw Error('Invalid profiles; export recovery data');
-  return rows.map(x=>{if(!x||typeof x.id!=='string'||typeof x.name!=='string'||typeof x.at!=='string'||x.kind!=='named')throw Error('Invalid saved profile');return {...x,state:cleanState(x.state)}});
+  const rows=JSON.parse(raw);if(!Array.isArray(rows)||rows.length>32)throw Error('Invalid profiles; export recovery data');
+  return rows.map(x=>{if(!x||typeof x.id!=='string'||typeof x.name!=='string'||typeof x.at!=='string'||!['named','adventure'].includes(x.kind))throw Error('Invalid saved profile');return {...x,state:cleanState(x.state)}});
  }
  function profileWrite(rows){storage().setItem(PROFILES,encode(rows))}
  async function request(url,options={}){
@@ -130,7 +130,10 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
     return await lock(()=>{
      if(blocked)throw Error('Recovery required');
      const rows=readProfiles(),b=JSON.parse(options.body);
-     if(method==='POST'){const name=typeof b.name==='string'?b.name.trim().slice(0,60):'';if(!name)throw Error('Profile name required');const rest=rows.filter(x=>x.name.toLowerCase()!==name.toLowerCase());if(rest.length>=12)throw Error('Named profile limit reached');const p={id:uid(),name,at:new Date().toISOString(),kind:'named',state:cleanState(b.state)};profileWrite([p,...rest]);return reply({id:p.id},201)}
+     if(method==='POST'){const name=typeof b.name==='string'?b.name.trim().slice(0,60):'';if(!name)throw Error('Profile name required');const kind=b.kind??'named';if(!['named','adventure'].includes(kind))throw Error('Invalid backup type');
+      const rest=kind==='named'?rows.filter(x=>x.kind!=='named'||x.name.toLowerCase()!==name.toLowerCase()):rows;
+      if(rest.filter(x=>x.kind===kind).length>=(kind==='named'?12:20))throw Error(kind==='adventure'?'Adventure backup limit reached. Export and remove an old saved adventure first.':'Named profile limit reached');
+      const p={id:uid(),name,at:new Date().toISOString(),kind,state:cleanState(b.state)};profileWrite([p,...rest]);return reply({id:p.id},201)}
      if(method==='PATCH'){const p=rows.find(x=>x.id===b.id);if(!p)throw Error('Named profile not found');if(b.action==='delete'){profileWrite(rows.filter(x=>x.id!==b.id));return reply({ok:true})}if(b.action==='rename'){const name=typeof b.name==='string'?b.name.trim().slice(0,60):'';if(!name||rows.some(x=>x.id!==p.id&&x.name.toLowerCase()===name.toLowerCase()))throw Error('Name missing or already exists');profileWrite(rows.map(x=>x.id===p.id?{...x,name}:x));return reply({ok:true})}}
      return reply({error:'Unsupported local profile action'},400);
     });

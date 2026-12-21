@@ -644,3 +644,7 @@ Owner cleared the exact five first-party GLBs and new Living derivatives for red
 
 ## Windows download disclosure — 2026-12-21
 The website and README distinguish the still-promoted Public Beta 3 download from the compiled integrated beta candidate (21fa618c8102b888a9d53df628de1d6ec3774bae). Existing physical Windows acceptance and release gates still apply. No candidate download or public installer designation changed; integrated Lite is live.
+
+### Integrated Studio acceptance gate
+
+After final package integrity and local checks, validate the exact wizard on Windows with a copied Adventure, authorized artwork and a playable paired Rejuvenation 14.0.27 save. Confirm new-adventure backups, local sprites in Program, once-only catch publication, reopen/reconnect, and upgrade/uninstall while preserving data. Keep current public Windows downloads until physical acceptance. Lite Pages deployment and Windows hardware/actual game verification must be recorded independently.

@@ -1,0 +1,20 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {defaults} from '../public/model.mjs';
+import {createVault} from '../vault.mjs';
+test('Adventure backup retains all named profiles, previous adventures, and journal across restart',async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'kd-adventure-persist-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+ const state=defaults(); state.title='Synthetic Adventure';state.journal=[{text:'Preserve original',at:''}];state.party[0]={...state.party[0],name:'Synthetic'};
+ const vault=await createVault(dir);
+ for(let i=0;i<12;i++)await vault.save('profile '+i,state,'named');
+ await assert.rejects(vault.save('13th',state,'named'),/Named profile limit/);
+ const first=await vault.save('Adventure one',state,'adventure');
+ const second=await vault.save('Adventure two',state,'adventure');
+ const reopened=await createVault(dir);
+ assert.equal(reopened.get(first.id).state.party[0].name,'Synthetic');
+ assert.equal(reopened.get(second.id).state.journal[0].text,'Preserve original');
+ assert.equal(reopened.list().length,14);
+});

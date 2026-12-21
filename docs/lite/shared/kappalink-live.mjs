@@ -298,7 +298,7 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
  };
  stop.onclick=()=>{pref(false);attempted=true;clear('Disconnected · save-only mode');};
  async function startNative(mode,quiet=false){
-  if(!native||!paired()){if(!quiet)clear('First pair a Rejuvenation 14.0.27 save.');return;}
+  if(!native){if(!quiet)clear('Native KappaLink setup requires Windows Studio.');return;}
   const controller=begin(mode==='install'?'Choose a private copy of the game folder…':'Checking the installed adapter…');
   try{
    const r=mode==='install'?await native.install('14.0.27'):await native.resume();
@@ -308,7 +308,7 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
     const messages={unsupported:'This game folder or Studio build does not support automatic setup.',conflict:'An existing adapter or folder was left unchanged. Use Connect live folder for a manual installation.',cancelled:'Installation canceled. No changes were requested.',version:'Pair a supported Rejuvenation 14.0.27 save.',busy:'Finish the active Program operation before installing.',unconfigured:'No saved setup. Choose Install KappaLink and connect.'};
     return clear(messages[r?.status]||'Could not open KappaLink setup.');
    }
-   pref(true);window.dispatchEvent(new Event('kd-game-artwork-ready'));status.textContent='KappaLink ready. Start or restart Rejuvenation, load the paired adventure, and enter a map.';
+   pref(true);window.dispatchEvent(new Event('kd-game-artwork-ready'));if(!paired())return clear('Game folder and sprite source ready. Pair a Rejuvenation 14.0.27 save to enable live updates.');status.textContent='KappaLink ready. Start or restart Rejuvenation, load the paired adventure, and enter a map.';
    receive(controller,async()=>{
     const q=await native.read();if(q?.status==='frame'&&q.bytes instanceof Uint8Array)return q.bytes;
     if(q?.status==='blocked')throw Error('Unsafe snapshot. Reconnect the game.');
@@ -380,7 +380,7 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
   poll();
  };
  const stopLive=()=>{attempted=false;clear('Save-only mode');};
- stopLive.resumeIfPaired=()=>{if(attempted||active||!native||!paired())return;attempted=true;try{if(localStorage.getItem('kd-live-native-reconnect-v1')==='yes')void startNative('resume',true)}catch{}};
+ stopLive.resumeIfPaired=()=>{if(attempted||active||!native||!paired())return;attempted=true;try{if(localStorage.getItem('kd-live-native-reconnect-v1')!=='no')void startNative('resume',true)}catch{}};
  stopLive.lineage=async digest=>{
   if(!/^[0-9a-f]{64}$/.test(digest))return null;
   const dir=authorizedFolder;

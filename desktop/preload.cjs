@@ -13,6 +13,9 @@ contextBridge.exposeInMainWorld('kdStudio',Object.freeze({
 
 contextBridge.exposeInMainWorld('kdNativeLink',Object.freeze({
  select:()=>ipcRenderer.invoke('link:select'),
+ resume:identity=>ipcRenderer.invoke('link:resume',identity),
+ remember:identity=>ipcRenderer.invoke('link:remember',identity),
+ forget:()=>ipcRenderer.invoke('link:forget'),
  preview:key=>ipcRenderer.invoke('link:preview',key),
  acknowledge:ticket=>ipcRenderer.invoke('link:acknowledge',ticket),
  stop:()=>ipcRenderer.invoke('link:stop')
