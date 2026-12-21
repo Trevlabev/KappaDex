@@ -250,3 +250,9 @@ Owner cleared the exact five first-party GLBs and new Living derivatives for red
 ## Cinematic Beta Preview 1 — 2026-12-21
 
 [CONFIRMED] Owner requested direct installer availability from the website and README. The Windows x64 single-file asset was published as a GitHub pre-release, not a promoted production release. Exact tag commit `816437d408c1aa2ac7b15450b2ba6b2e25f63fe6`; [release](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.4-preview.1); [installer](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-beta.4-preview.1/KappaDex-Studio-Cinematic-Setup.exe), 191,444,757 bytes, GitHub-reported SHA-256 `38e5abfdd9197e9ef08a9068e570f37fb12865ee7a7a41795d1afdb1e768d74e` matches the locally compiled executable. Prior Public Beta 3 is retained as an explicit fallback. Unsigned; Windows physical acceptance, upgrade/uninstall and hardware or Twitch output verification remain pending. No qualification of real creator hardware is implied.
+
+## Gameplay Convergence Beta Preview 3
+
+[Windows x64 NSIS preview](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.4-preview.3) · source `76d8711063b697ae605618df8cb8d9ce5162ed83` · app `1.0.0-rc.2` · compiler `v3.11-1`. Public Setup SHA-256 `44232ca4cb95e1bf9e74ff5020824e5f21e432e2c7a1cdeb2dd55cf829ea5e79`; portable ZIP SHA-256 `1daff138e7d02eacbfc13e25276681610030faa8503178316097a3e7bdb60ee6`. Prior previews and Beta 3 remain available.
+
+Local qualification verified versioned event admission versus receiver render receipts, two distinct catches painted in Program and preserved across save without replay, and recorded H.264 catch pixels from the packaged browser composition. The compiler archive was independently extracted and every payload hash matched. Windows installation/upgrade, game/hardware acceptance, Authenticode signing, and real Twitch ingest are not certified for this preview.
