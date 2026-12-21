@@ -716,3 +716,11 @@ Private `kd-twitch-phrase-integrity-20261220` builds on main dd8d5de. The workle
 
 ## 2026-12-20 — Public beta website
 Windows Studio Public Beta 1 is the primary download on the product homepage; Lite remains a separate no-install entry point. Product-site changes point to the unchanged approved installer.
+
+## 2026-12-21 — Living recovery checkpoint
+
+Private Beta 2 Living candidate built against 48480e0. Both editions load the same pinned media from their own URL. Studio and Lite synthetic Program qualification passed; no production deployment or Twitch transmission.
+
+## Public Beta 3 — Living PC
+
+Public Beta 3 is prepared from Beta 2 with a first-party built-in Living pack. The previous public Beta 2 tag and asset remain available.

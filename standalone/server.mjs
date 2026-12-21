@@ -78,7 +78,9 @@ const server=http.createServer(async(req,res)=>{
  const u=new URL(req.url,'http://'+host+':'+port),p=u.pathname;
  if(req.method==='GET'&&p.startsWith('/living-assets/')){
   const name=p.slice('/living-assets/'.length);
-  const base=path.join(root,'living-assets'),file=path.join(base,name);
+  // Prefer shipped first-party files. Keep older private sidecar installations compatible.
+  const bundled=path.join(root,'public','living-assets'),legacy=path.join(root,'living-assets');
+  const base=await lstat(path.join(bundled,'manifest.json')).then(()=>bundled,e=>{if(e.code==='ENOENT')return legacy;throw e}),file=path.join(base,name);
   try{const realBase=await realpath(base),manifest=JSON.parse(await readFile(path.join(realBase,'manifest.json'),'utf8')),allowed=new Set(['manifest.json',...Object.keys(manifest.files||{})]);if(!allowed.has(name)||name.includes('/')||name.includes('\\'))return json(res,404,{error:'Not found'});const realFile=await realpath(file);if(!realFile.startsWith(realBase+path.sep)||realFile===realBase)return json(res,404,{error:'Not found'});const info=await lstat(realFile);if(!info.isFile()||info.isSymbolicLink())return json(res,404,{error:'Not found'});const bytes=await readFile(realFile);const type=name==='manifest.json'?'application/json':name.endsWith('.webm')?'video/webm':'image/webp';res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});res.end(bytes);return}catch(e){if(e.code==='ENOENT'||e.code==='ELOOP'||e.code==='ENOTDIR'||e instanceof SyntaxError)return json(res,404,{error:'Not found'});throw e}
  }
  if(p==='/api/motion'){

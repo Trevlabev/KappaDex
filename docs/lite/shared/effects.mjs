@@ -1,5 +1,6 @@
 import confetti from './vendor-confetti.mjs';
 import platform from './platform.mjs';
+import {loadBundledLivingClip} from './living-interface.mjs';
 import {readBundledHoldingClip} from './holding-presets.mjs';
 import {cleanPopupSettings,popupKind,popupText,popupSpecs,cleanCatchBatch,cleanCatchEvent,cleanStartingCountdown,startingRemainingMs,startingClockText,isIdleClipKey} from './model.mjs';
 
@@ -95,10 +96,16 @@ export async function saveMotionClip(kind,file,{ifAbsent=false}={}){if(!file||fi
  if(platform.desktop){const r=await platform.request(motionURL(kind),{method:'PUT',headers:{'Content-Type':clip.type,...(ifAbsent?{'If-None-Match':'*'}:{})},body:clip});if(!r.ok)throw Error((await r.json()).error||'Could not store animation')}else await clipStore('readwrite',s=>ifAbsent?s.add(clip,kind):s.put(clip,kind));return metadata;
 }
 export async function removeMotionClip(kind){if(platform.desktop){const r=await platform.request(motionURL(kind),{method:'DELETE'});if(!r.ok)throw Error('Could not remove animation')}else await clipStore('readwrite',s=>s.delete(kind))}
+// A local override wins; the original included derivative is the default, not an import.
+export async function readProductionMotionClip(kind){
+ try{const custom=await readMotionClip(kind);if(custom)return custom}catch{/* use bundled effect */}
+ try{return await loadBundledLivingClip(kind)}catch{return null}
+}
 function playProductionClip(popup,icon,kind,duration,started){
  if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||popup.dataset.compact==='true')return;
  void (async()=>{let url,video,observer,timer,disposed=false;const dispose=()=>{if(disposed)return;disposed=true;observer?.disconnect();clearTimeout(timer);if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}if(url)URL.revokeObjectURL(url);delete icon.dataset.media};
- try{const clip=await readMotionClip(kind);if(!clip||!popup.isConnected||performance.now()-started>duration*.5)return;
+ try{const clip=await readProductionMotionClip(kind);
+ if(!clip||!popup.isConnected||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||performance.now()-started>duration*.5)return;
  url=URL.createObjectURL(clip);video=document.createElement('video');video.className='kd-production-motion';video.muted=true;video.playsInline=true;video.autoplay=false;video.preload='auto';
  video.addEventListener('loadedmetadata',()=>{if(disposed||!popup.isConnected||popup.dataset.compact==='true'){dispose();return}if(Number.isFinite(video.duration)&&video.duration>0){video.playbackRate=Math.max(.1,Math.min(8,video.duration/(duration/1000)));video.currentTime=Math.min(video.duration-.01,Math.max(0,(performance.now()-started)/duration*video.duration))}void video.play().catch(dispose)},{once:true});
  video.addEventListener('playing',()=>{if(popup.isConnected)icon.dataset.media='playing';else dispose()},{once:true});

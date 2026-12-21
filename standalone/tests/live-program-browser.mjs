@@ -8,6 +8,7 @@ import http from 'node:http';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {fixture} from './rejuv-collision-fixture.mjs';
+const livingProof=process.env.KD_LIVING_BUNDLE_PROOF==='1';
 const lite=process.argv.includes('--lite'),recordEvidence=process.env.KD_PROGRAM_RECORD_PROOF==='1';
 const dir=await mkdtemp(join(tmpdir(),'kd-program-browser-'));
 const url='http://127.0.0.1:'+(lite?'4389':'4288')+(lite?'/lite/':'');
@@ -17,7 +18,7 @@ const child=lite?null:spawn(process.execPath,['server.mjs'],{cwd:new URL('..',im
 const webroot=fileURLToPath(new URL('../../docs/lite/',import.meta.url));
 const web=lite?http.createServer(async(req,res)=>{
  const file=resolve(webroot,new URL(req.url,url).pathname.slice('/lite/'.length)||'index.html');
- const types={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.ttf':'font/ttf','.webm':'video/webm','.bin':'application/octet-stream','.mp4':'video/mp4'};
+ const types={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.ttf':'font/ttf','.webm':'video/webm',...(livingProof?{'.webp':'image/webp','.json':'application/json'}:{}),'.bin':'application/octet-stream','.mp4':'video/mp4'};
  try{
   if(!file.startsWith(webroot)||!types[extname(file)])throw Error('Unknown fixture asset');
   const body=await readFile(file);res.writeHead(200,{'Content-Type':types[extname(file)],'Cache-Control':'no-store'});res.end(body);
@@ -72,6 +73,7 @@ try{
  }
 
  await page.locator('#workspace-nav [data-workspace=archive]').click();
+ if(livingProof){await wait(page,()=>{const i=document.querySelector('.kd-living-console img');return i?.complete&&i.naturalWidth>0&&!i.closest('[hidden]')});phases('Bundled Field Unit decoded on first launch with no manual import');}
  await page.locator('#kd-link-archive-open').click();
  await page.evaluate(([one,two,three])=>{
   const stamp=Date.now();window.kdSavedFixture=1;
@@ -186,6 +188,7 @@ try{
  for(const p of [program,overlay])await p.locator('.kd-catch[data-kind=caught]').waitFor({timeout:6500});
  assert.deepEqual(await program.evaluate(()=>{const h=window.kdProgramHealth();return [h.catchReceived,h.catchQueued,h.catchDropped,h.catchRendered]}),[1,1,0,1]);
  assert.equal(await page.locator('.kd-runtime-notice .kd-catch[data-kind=caught]').count(),0,'A routed direct catch must not open a private popup instead');
+ if(livingProof){await wait(program,()=>{const v=document.querySelector('.kd-catch [data-media=playing] video');return v?.videoWidth>0&&!v.paused});phases('Real bundled Relay clip decoded in Program for the same caught event');}
  const catchId=await program.locator('.kd-catch').getAttribute('data-event-id');
  assert.ok(catchId);
  assert.equal(await overlay.locator('.kd-catch').getAttribute('data-event-id'),catchId);
@@ -249,6 +252,30 @@ try{
  for(const part of ['data:image/png;base64,','acTL'])assert.equal(await card.evaluate((img,key)=>key==='acTL'?atob(img.src.split(',')[1]).includes(key):img.src.startsWith(key),part),true);
  assert.deepEqual(await clean(),sent,'Collection art must not become a publishing write');
  console.log('PASS Collection resolves the same exact animated local artwork, with real decoded pixels and no publishing mutation.');
+
+ if(livingProof){
+  await page.evaluate(()=>{document.querySelector('#kd-live-mode').checked=false;document.querySelector('#kd-pc-archive').click();});
+  await wait(page,()=>document.querySelector('#kd-trainer-box')?.dataset.livingPack==='true');
+  await page.locator('#kd-pc-box').selectOption('0');
+  await page.locator('#kd-trainer-box').waitFor({state:'visible'});
+
+  const member=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).draft.party[0].instanceId,draftKey);
+  await page.evaluate(()=>{document.querySelector('#kd-pc-slot').value='0';document.querySelector('#kd-pc-deposit').click();});
+  await wait(page,({key,member})=>JSON.parse(localStorage.getItem(key)).draft.pc.some(p=>p.instanceId===member),{key:draftKey,member});
+  await wait(page,()=>{const v=document.querySelector('#kd-trainer-box video[data-kind="deposited"]');return v?.videoWidth>0&&!v.paused});
+  assert.equal(await program.locator('.kd-catch[data-kind=deposited]').count(),0,'a private PC transfer cannot publish its own effect');
+  await page.evaluate(()=>document.querySelector('#publish').click());
+  await wait(program,()=>{const v=document.querySelector('.kd-catch[data-kind="deposited"] [data-media=playing] video');return v?.videoWidth>0&&!v.paused});
+  await program.locator('.kd-catch[data-kind=deposited]').waitFor({state:'detached',timeout:8000});
+  await page.evaluate(member=>document.querySelector('[data-pc-id="'+member+'"]').click(),member);
+  await wait(page,({key,member})=>JSON.parse(localStorage.getItem(key)).draft.party[0]?.instanceId===member,{key:draftKey,member});
+  await wait(page,()=>{const v=document.querySelector('#kd-trainer-box video[data-kind="withdrawn"]');return v?.videoWidth>0&&!v.paused});
+  assert.equal(await program.locator('.kd-catch[data-kind=withdrawn]').count(),0);
+  await page.evaluate(()=>document.querySelector('#publish').click());
+  await wait(program,()=>{const v=document.querySelector('.kd-catch[data-kind="withdrawn"] [data-media=playing] video');return v?.videoWidth>0&&!v.paused});
+  const latest=await clean();assert.equal(latest.state.party[0].instanceId,member);
+  phases('PC deposit and withdrawal decode distinct tray clips; only explicit Publish displays the same transfer in Program');
+ }
 
  await program.close();
  assert.deepEqual(errors,[]);

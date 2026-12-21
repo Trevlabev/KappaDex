@@ -618,3 +618,11 @@ Windows Studio now routes a fresh, uniquely resolved committed KappaLink catch i
 
 ### Public beta site · 2026-12-20
 Added a direct Windows Setup.exe hero action before Lite and updated product copy to match the available beta workflows.
+
+## 2026-12-21 — Living recovery checkpoint
+
+Private Beta 2 Living bundles nine verified Field Unit, Relay, Dock, Meridian and event derivatives. User motion overrides retain precedence; missing or invalid assets fall back to the procedural popup.
+
+## Public Beta 3 — Living PC
+
+Public Beta 3 includes default Field Unit, Relay and PC Dock/Meridian artwork plus distinct deposit and withdrawal clips in Studio and Lite.

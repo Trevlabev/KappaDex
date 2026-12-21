@@ -612,3 +612,11 @@ For the private structural candidate, use at least 75 seconds on a copied Advent
 
 ### Public beta download discovery · 2026-12-20
 Homepage Windows-first release link and Edition, Tour, Setup, First Run and Support copy updated; live readback is the separate deployment gate.
+
+## 2026-12-21 — Living recovery checkpoint
+
+Public promotion remains gated on specific media rights, current installer source convergence and Windows acceptance. Third-party game sprites stay in the authorized local artwork path.
+
+## Public Beta 3 — Living PC
+
+Keep platform and accessibility qualification in the regular beta cycle. Full interactive GLB choreography and third-party artwork redistribution are outside this release.

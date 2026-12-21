@@ -723,3 +723,11 @@ The physical-creator VOD exhibited repeated interruptions beginning near 0:57; n
 
 ### Public beta site · 2026-12-20
 Static marketing audit, homepage release URL and action order, and deterministic shared Lite check passed. This is a site-only change and does not requalify the installer, devices or Twitch.
+
+## 2026-12-21 — Living recovery checkpoint
+
+Verified 392 runtime, 86 native and 8 Lite state tests, Go archive checks, clean and repeat installation with a Linux stub, Studio and Lite browser qualification and decoded H.264 Program proof. Eight environment-dependent unit cases skipped total. Actual Windows execution and direct Twitch were not attempted.
+
+## Public Beta 3 — Living PC
+
+Verify the canonical checks, release-asset checksum and deployed Lite assets before stating the rollout is live. No Twitch output was started.

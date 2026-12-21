@@ -1,6 +1,7 @@
 // Generated Lite is the canonical desktop frontend plus a single browser adapter.
 // Run from any directory. This is also the Cloudflare Pages build step.
 import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -28,6 +29,22 @@ for(const name of shared){
 }
 for(const name of ['index.html','overlay.html'])sync(name,Buffer.from(shell(readFileSync(join(source,name),'utf8'),name==='overlay.html')));
 sync('twitch-auth.html',readFileSync(join(source,'twitch-auth.html')));
+// First-party package only. Emit no extra file from source or the Lite destination.
+const media='living-assets',mediaSource=join(source,media);
+const manifestBytes=readFileSync(join(mediaSource,'manifest.json'));
+const mediaSpec=JSON.parse(manifestBytes.toString('utf8'));
+if(mediaSpec.format!==1||!mediaSpec.files||Object.keys(mediaSpec.files).length!==11)throw Error('Invalid bundled Living manifest');
+if(write)mkdirSync(join(target,media),{recursive:true});
+sync(media+'/manifest.json',manifestBytes);
+for(const [name,v] of Object.entries(mediaSpec.files)){
+ if(!/^[a-zA-Z0-9_-]+\.(webp|webm)$/.test(name))throw Error('Invalid Living asset filename');
+ const bytes=readFileSync(join(mediaSource,name));
+ if(bytes.length!==v.bytes||createHash('sha256').update(bytes).digest('hex')!==v.sha256)throw Error('Living checksum mismatch: '+name);
+ sync(media+'/'+name,bytes);
+}
+const expectedMedia=new Set(['manifest.json',...Object.keys(mediaSpec.files)]);
+for(const path of [mediaSource,join(target,media)])if(existsSync(path)&&readdirSync(path).some(n=>!expectedMedia.has(n)))throw Error('Unlisted bundled Living file');
+
 const extras=readdirSync(sharedDir).filter(n=>!shared.includes(n));
 if(extras.length)throw Error('Unexpected Lite shared files: '+extras.join(', '));
 console.log('Lite canonical files: '+(shared.length+3)+'; '+(write?'updated ':'drift ')+drift);

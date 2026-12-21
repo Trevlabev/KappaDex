@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "files": {
+    "Dock.webp": {
+      "sha256": "4d75ac9527c6ba40219687400e7fbc11ec24040ca99ca288a1947da5dcfb20ae",
+      "bytes": 4808,
+      "type": "image/webp"
+    },
+    "Field02.webm": {
+      "sha256": "7796aaf723599bdc6c9d1f7484a19a1978e7b78c10d8d1f9472b57222b9fccbe",
+      "bytes": 315825,
+      "type": "video/webm"
+    },
+    "Field02.webp": {
+      "sha256": "dd0820ef779b97fc045159257fc19758c503a64d33b02d294cdb7be20c1d428b",
+      "bytes": 26038,
+      "type": "image/webp"
+    },
+    "Meridian.webp": {
+      "sha256": "2ed5a185458595b90770eaf2400d7cb9d4506d77bc2c1135065976f572637e8f",
+      "bytes": 35158,
+      "type": "image/webp"
+    },
+    "Relay.webm": {
+      "sha256": "a6679dc5ba81553cc68647e05dcf38e4d693954c7ba76a577b0a2ebd1bb02153",
+      "bytes": 786640,
+      "type": "video/webm"
+    },
+    "Relay.webp": {
+      "sha256": "25b6bf3ee809b6edf4ac9b9f5499567e3b1f4048e8af21843c7f8d8735a408a2",
+      "bytes": 13496,
+      "type": "image/webp"
+    },
+    "pc-deposited.webm": {
+      "sha256": "ccf980cbcecaa6cb14b16cbf465ddecf56f4b1407af7430dba3b1e2c2431146a",
+      "bytes": 31636,
+      "type": "video/webm"
+    },
+    "pc-withdrawn.webm": {
+      "sha256": "63a543ffc63efcaf5197caf04c9750710b4c03a9a28d23a8c4f2c3dbf9e7a5a5",
+      "bytes": 32200,
+      "type": "video/webm"
+    },
+    "popup-badge.webm": {
+      "sha256": "7b6848ee835545b36c186e0b47fb07099c31c63f447089f474f7a76eaf1b361b",
+      "bytes": 173200,
+      "type": "video/webm"
+    },
+    "popup-encountered.webm": {
+      "sha256": "580ed68722fc6bb1cdb56ffbfd48cbb22e49b3723b3325b27b5984f68f1809be",
+      "bytes": 139558,
+      "type": "video/webm"
+    },
+    "popup-recovered.webm": {
+      "sha256": "26741cae115d03d6d02630885baeb6e136d4ab274def09d95d5d28d924ebd79e",
+      "bytes": 120740,
+      "type": "video/webm"
+    }
+  }
+}

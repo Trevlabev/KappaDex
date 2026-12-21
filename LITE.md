@@ -496,3 +496,11 @@ Lite shares the Twitch heartbeat and bounded reconnect fix. The Windows FFmpeg c
 
 ### Unreleased structural artwork
 Adventure Collection uses the same verified private artwork resolution as the roster UI, supports exact local two-frame assets, and does not write derived art to the project or output. Native timed PCM and the encoder worker are only for Studio; browser recording routing is unchanged.
+
+## 2026-12-21 — Living recovery checkpoint
+
+Private preview uses the exact same verified Living inventory as Studio. Shared modules resolve assets relative to their installation prefix; manual local artwork import remains available. The public Pages build is unchanged.
+
+## Public Beta 3 — Living PC
+
+Default Living assets are served relative to the Lite app. PC deposit and withdrawal share the same original assets and publication rules as Studio.
