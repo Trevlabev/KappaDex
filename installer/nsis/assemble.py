@@ -30,7 +30,7 @@ def main():
         # Retain version-pinned runtime and its licenses, replacing only tracked app code.
         for row in sorted(d.infolist(),key=lambda i:i.filename):
             n=row.filename
-            if row.is_dir() or n in mapping or n.startswith(('resources/app/','resources/standalone/','resources/adapters/')):continue
+            if row.is_dir() or n=='KAPPADEX-BUILD.json' or n in mapping or n.startswith(('resources/app/','resources/standalone/','resources/adapters/')):continue
             if n.startswith('resources/') and '/native-process-audio/' not in n:raise SystemExit('Unexpected runtime resource '+n)
             write(result,n,d.read(row))
         for n,source in sorted(mapping.items()):

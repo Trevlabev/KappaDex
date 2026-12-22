@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Game connection
+
+Lite shares the new connection controls, private validation/import/backup and synchronization logic. When the browser supports a permissioned file handle, Lite saves the handle privately and restores the watcher while that permission remains granted. A browser without a persistent file-picker grant can still import a save copy, and will request the file again for future reads. Browser origin storage permissions, not an app-level checkbox, control reconnection. The web page does not write adapters into the game installation. On Lite, **Connect KappaLink** reads an existing `KappaLink` telemetry folder with browser permission; installing and repairing the Ruby adapter remain native Windows actions. The Program composition and Twitch transport are unchanged.
+
 ## 2026-12-21 · Cinematic startup parity
 
 Lite uses the same static first-paint curtain, poster, verified original Field Unit motion, bounded cleanup and accessibility behavior as Studio. The separate Program shell has no startup curtain. No change to streaming or hosted relay prerequisites.

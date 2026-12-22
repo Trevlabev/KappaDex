@@ -166,23 +166,24 @@ export function decodeLive(payload,key,signal){
   worker.postMessage({kind:'runtime',bytes,key},[bytes]);
  });
 }
-export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}){
+export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{},primary=null){
  const make=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node};
  const panel=make('details',''),connect=make('button','Connect live folder'),stop=make('button','Disconnect live');
- const setup=make('button','Install KappaLink and connect'),reconnect=make('button','Reconnect installed KappaLink');
+ const setup=make('button','Connect KappaLink'),reconnect=make('button','Reconnect installed KappaLink');
  setup.type=reconnect.type='button';setup.hidden=reconnect.hidden=!native;
  setup.setAttribute('id','kd-link-live-install');reconnect.setAttribute('id','kd-link-live-reconnect');
- const status=make('p','Save-only mode'),view=make('div',''),log=make('ol','');
- status.setAttribute('role','status');
+ const status=make('p','Not connected'),view=make('div',''),log=make('ol','');
+ status.setAttribute('role','status');status.id='kd-link-live-status';
  connect.type=stop.type='button';stop.disabled=true;
  connect.setAttribute('id','kd-link-live-connect');stop.setAttribute('id','kd-link-live-disconnect');
  panel.setAttribute('id','kd-link-runtime');
- const controls=make('div','');controls.className='kd-link-actions actions';controls.append(setup,reconnect,stop);
+ const controls=make('div','');controls.className='kd-link-actions actions';controls.append(reconnect,stop);
  const manual=make('details','');manual.append(make('summary','Manual live connection'),make('p','If KappaLink is already installed, select its snapshot folder.'),connect);
  if(!native)manual.open=true;
  const heading=make('summary','Live preview without saving');heading.id='kd-link-live-setup';
  panel.append(heading,
-  make('p','Play follows the paired game’s live party. Enable Auto-publish eligible actions to send trusted changes to Program. Save in-game to commit Adventure history.'),controls,status,manual,view,log);
+  make('p','Play follows the paired game’s live party. Enable Auto-publish eligible actions to send trusted changes to Program. Save in-game to commit Adventure history.'),controls,manual,view,log);
+ if(primary){const action=native?setup:connect;action.className='primary';primary.append(action,status);if(!native){manual.hidden=true;connect.textContent='Connect KappaLink';}}else controls.prepend(setup),panel.append(status);
  const motion=make('div',''),stage=make('div','');
  motion.setAttribute('data-private-motion','');stage.setAttribute('data-private-motion-stage','');
  motion.setAttribute('style','position:relative;overflow:hidden;pointer-events:none');
@@ -234,11 +235,20 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
  parent.append(panel);
  const receipts=new Map();
  let active=null,attempted=false,authorizedFolder=null;
+ const setState=(state,message)=>{
+  if(status.dataset.state!==state)status.dataset.state=state;
+  if(status.textContent!==message)status.textContent=message;
+ };
+ if(native){
+  const forget=make('button','Forget game folder');forget.type='button';
+  forget.onclick=async()=>{if(await native.forget?.().then(x=>x?.status==='forgotten').catch(()=>false)){pref(false);attempted=true;clear('Not connected — game folder forgotten.');}else setState('attention','Attention required: the remembered folder could not be removed. Retry when setup is idle.');};
+  controls.append(forget);
+ }
  const pref=on=>{try{localStorage.setItem('kd-live-native-reconnect-v1',on?'yes':'no')}catch{}};
  function clear(message){
   authorizedFolder=null;onRuntimeParty(null);
   if(active)trace('runtime.connection',{result:'disconnected',reason:message.startsWith('Review')?'baseline':message.startsWith('Pair')?'pairing':message.startsWith('Unsafe')?'source-unsafe':message.startsWith('Disconnected')?'operator':'other'});active?.abort();active=null;stop.disabled=true;connect.disabled=setup.disabled=reconnect.disabled=false;
-  cancelMotion();view.replaceChildren();log.replaceChildren();indicator.hidden=true;status.textContent=message;
+  cancelMotion();view.replaceChildren();log.replaceChildren();indicator.hidden=true;setState(message.startsWith('Attention required')?'attention':'idle',message);
  }
  function show(result,o,actions=[],routed=null){
   const {changes,missed,aligned}=result;
@@ -286,7 +296,8 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
   }
   while(log.childElementCount>12)log.lastChild.remove();
   const message='Receiving · '+(result.held?result.held+' protected records excluded · ':'')+(result.limited?'Safe private preview · disputed slots unchanged':aligned?'Tracked fields match save':'Provisional · '+result.baselineChanges.length+' differences from save')+' · Last 12 differences';
-  if(status.textContent!==message)status.textContent=message;
+  setState('connected','Connected — receiving live updates. '+message);
+  setup.disabled=connect.disabled=false;
   const receipt=result.limited||result.held?'Live · records held':aligned?'Live · matches save':'Live · unsaved changes';
   if(indicator.textContent!==receipt)indicator.textContent=receipt;
   indicator.hidden=false;
@@ -297,36 +308,52 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
   clear(message);const controller=active=new AbortController();
   connect.disabled=setup.disabled=reconnect.disabled=true;stop.disabled=false;return controller;
  };
- stop.onclick=()=>{pref(false);attempted=true;clear('Disconnected · save-only mode');};
+ stop.onclick=()=>{pref(false);attempted=true;clear('Not connected — live updates paused.');};
  async function startNative(mode,quiet=false){
-  if(!native){if(!quiet)clear('Native KappaLink setup requires Windows Studio.');return;}
-  const controller=begin(mode==='install'?'Choose a private copy of the game folder…':'Checking the installed adapter…');
+  if(!native){if(!quiet)clear('Attention required: automatic installation requires Windows Studio.');return;}
+  const controller=begin(mode==='install'?'Installing — select the Rejuvenation installation folder.':'Checking your saved KappaLink setup…');
+  setState(mode==='install'?'installing':'checking',status.textContent);
+  const unlisten=native.onSetupPhase?.(phase=>{
+   if(controller.signal.aborted)return;
+   if(phase==='repairing')setState(phase,'Repairing the KappaLink installation…');
+   if(phase==='updating')setState(phase,'Updating the verified KappaLink adapter…');
+   if(phase==='installing')setState(phase,'Installing KappaLink…');
+  });
   try{
    const r=mode==='install'?await native.install('14.0.27'):await native.resume();
    if(controller.signal.aborted)return;
    if(!['installed','ready'].includes(r?.status)){
-    if(quiet&&r?.status==='unconfigured')return clear('Save-only mode');
-    const messages={unsupported:'This game folder or Studio build does not support automatic setup.',conflict:'An existing adapter or folder was left unchanged. Use Connect live folder for a manual installation.',cancelled:'Installation canceled. No changes were requested.',version:'Pair a supported Rejuvenation 14.0.27 save.',busy:'Finish the active Program operation before installing.',unconfigured:'No saved setup. Choose Install KappaLink and connect.'};
-    return clear(messages[r?.status]||'Could not open KappaLink setup.');
+    if(quiet&&r?.status==='unconfigured')return clear('Not connected');
+    if(r?.status==='cancelled'){
+     if(mode==='install'&&localStorage.getItem('kd-live-native-reconnect-v1')==='yes')return startNative('resume',true);
+     return clear('Not connected — no folder selected.');
+    }
+    const detail=r?.stage==='different-root'?'Forget the old game folder in live connection details first.':r?.stage==='existing-adapter-not-verified'?'The existing adapter was left unchanged. Move it aside only if you want to replace it, then reconnect.':r?.stage==='unowned-telemetry'?'An existing KappaLink folder could not be associated with a verified adapter. Keep a backup of it before reconnecting.':null;
+    const messages={unsupported:'Select the Rejuvenation root containing Rejuvenation.exe, Data and patch, not Mods. If it is protected, use a writable game installation.',conflict:'Check the saved game folder, its adapter and permissions, then select Connect KappaLink.',version:'KappaLink requires Rejuvenation 14.0.27.',busy:'Stop the active Program recording or stream before changing KappaLink setup.',unconfigured:'Select Connect KappaLink to choose the game folder.'};
+    return clear('Attention required: '+(detail||messages[r?.status]||'KappaLink setup could not be completed. Check folder permissions and retry.'));
    }
-   pref(true);window.dispatchEvent(new Event('kd-game-artwork-ready'));if(!paired())return clear('Game folder and sprite source ready. Pair a Rejuvenation 14.0.27 save to enable live updates.');status.textContent='KappaLink ready. Start or restart Rejuvenation, load the paired adventure, and enter a map.';
+   pref(true);window.dispatchEvent(new Event('kd-game-artwork-ready'));
+   setState('waiting',paired()?'KappaLink is installed. Restart Rejuvenation to begin receiving live updates.':'KappaLink is installed. Connect Game Save to pair it, then restart Rejuvenation.');
+   setup.disabled=false;
    receive(controller,async()=>{
     const q=await native.read();if(q?.status==='frame'&&q.bytes instanceof Uint8Array)return q.bytes;
-    if(q?.status==='blocked')throw Error('Unsafe snapshot. Reconnect the game.');
+    if(q?.status==='blocked')throw Error('Unsafe snapshot');
     throw Object.assign(Error('Waiting for the game'),{name:'NotFoundError'});
    },true);
-  }catch{if(!controller.signal.aborted)clear('Could not open KappaLink setup. No game save was changed.')}
+  }catch{if(!controller.signal.aborted)clear('Attention required: could not open KappaLink setup. No game save was changed.')}
+  finally{unlisten?.()}
  }
  setup.onclick=()=>{attempted=true;void startNative('install')};
  reconnect.onclick=()=>{attempted=true;void startNative('resume')};
  connect.onclick=async()=>{
-  if(!context().binding)return clear('First import or restore a paired save.');
+
   if(typeof showDirectoryPicker!=='function')return clear('Live folder access unavailable here. Use a browser with a directory picker or continue with saves.');
-  const controller=begin('Choose the adapter folder…');let dir;
+  const controller=begin('Choose the KappaLink telemetry folder…');let dir;
   try{dir=await showDirectoryPicker({mode:'read'})}catch{if(!controller.signal.aborted)clear('Folder selection cancelled.');return}
   if(controller.signal.aborted)return;
   if(dir.name!=='KappaLink')return clear('Choose the KappaLink folder only.');
-  authorizedFolder=dir;
+  authorizedFolder=dir;connect.disabled=false;
+  setState('waiting','KappaLink folder selected — waiting for a paired save and fresh game updates.');
   receive(controller,async()=>{
    const file=await (await dir.getFileHandle('live.kdl')).getFile();
    if(file.size>liveAdapter.maxBytes+129)throw Error('Oversized snapshot');
@@ -335,15 +362,21 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
  };
  function receive(controller,read,nativeSource){
   const {signal}=controller;
-  trace('runtime.connection',{result:'connected'});const session=liveSession(receipts);
-  let last=null,expiry;
+  const session=liveSession(receipts);
+  let last=null,expiry,hasReceived=false;
   signal.addEventListener('abort',()=>{clearTimeout(expiry);session.reset()},{once:true});
-  const unavailable=()=>{onRuntimeParty(null);if(!status.textContent.startsWith('No fresh'))trace('runtime.connection',{result:'waiting'});
+  const unavailable=()=>{
+   onRuntimeParty(null);
+   if(status.dataset.state==='connected')trace('runtime.connection',{result:'waiting'});
    cancelMotion();view.replaceChildren();log.replaceChildren();
-   indicator.textContent='Live feed stale · retrying';indicator.hidden=false;status.textContent='No fresh snapshot. Return to the map or check adapter version and folder. Retrying…';
+   indicator.textContent='Live feed stale · retrying';indicator.hidden=!hasReceived;
+   setState(hasReceived?'reconnecting':'waiting',!paired()?'KappaLink is ready. Connect Game Save to pair it.':
+    hasReceived?'Reconnecting — waiting for fresh updates from Rejuvenation.':
+    nativeSource?'KappaLink is installed. Restart Rejuvenation to begin receiving live updates.':'Waiting for fresh updates from Rejuvenation.');
   };
   async function poll(){
    try{
+    if(!paired()){if(hasReceived||status.dataset.state!=='waiting')unavailable();return;}
     const bytes=await read();
     if(signal.aborted)return;
     const frame=unpackLive(bytes);
@@ -361,6 +394,7 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
     const current=context();
     if(source.binding!==current.binding||source.saved!==current.saved)return;
     const result=session.accept(frame,o,current);
+    if(!hasReceived){trace('runtime.connection',{result:'connected'});hasReceived=true;}
     last={session:frame.session,seq:frame.seq,source:current.binding.source};
     clearTimeout(expiry);
     expiry=setTimeout(unavailable,Math.max(0,frame.time+liveAdapter.ttl-Date.now()));
@@ -374,15 +408,16 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
     if(e.name==='NotFoundError'||e.name==='NotReadableError'||e.message==='Expired heartbeat')unavailable();
     else if(e.message==='Game reloaded'){clearTimeout(expiry);session.reset();last=null;unavailable();}
     else if(nativeSource&&['Review saved baseline','Review edited roster','Review paired roster'].includes(e.message)){unavailable();status.textContent=e.message+' · waiting for paired save; live connection will retry.';}
-    else clear((['Game reloaded','Review saved baseline','Review edited roster','Resolve identity collisions','Unsupported version','Pair this trainer first','Ambiguous individual','Save counter reversed','Incompatible adapter'].includes(e.message)?e.message:'Live read stopped')+'. Verify the paired save and reconnect.');
+    else clear('Attention required: '+(['Unsafe snapshot','Game reloaded','Review saved baseline','Review edited roster','Resolve identity collisions','Unsupported version','Pair this trainer first','Ambiguous individual','Save counter reversed','Incompatible adapter'].includes(e.message)?e.message:'Live read stopped')+'. Verify the paired save and reconnect.');
    }finally{
     if(!signal.aborted)setTimeout(()=>{if(!signal.aborted)poll()},400);
    }
   }
   poll();
  };
- const stopLive=()=>{attempted=false;clear('Save-only mode');};
- stopLive.resumeIfPaired=()=>{if(attempted||active||!native||!paired())return;attempted=true;try{if(localStorage.getItem('kd-live-native-reconnect-v1')!=='no')void startNative('resume',true)}catch{}};
+ const stopLive=()=>{if(active)return;clear('Not connected');};
+ stopLive.restore=()=>{if(attempted||active||!native)return;attempted=true;try{if(localStorage.getItem('kd-live-native-reconnect-v1')!=='no')void startNative('resume',true)}catch{}};
+ stopLive.resumeIfPaired=()=>{if(paired())stopLive.restore();};
  stopLive.lineage=async digest=>{
   if(!/^[0-9a-f]{64}$/.test(digest))return null;
   const dir=authorizedFolder;
@@ -392,6 +427,6 @@ export function mountLive(parent,context,trace,native=null,onRuntimeParty=()=>{}
   const text=await file.text();
   return authorizedFolder===dir?text:null;
  };
- stopLive.setAvailable=on=>{panel.hidden=!on;if(!on)panel.open=false;};
+ stopLive.setAvailable=on=>{panel.hidden=!on&&!native;if(!on&&!native)panel.open=false;};
  return stopLive;
 }

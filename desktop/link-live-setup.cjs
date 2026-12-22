@@ -62,65 +62,81 @@ function createLiveSetup({profile,adapter,legacyProfile=null}){
  };
  const readRegistry=async()=>{await selectRegistry();let source=registry;
   if(!await entry(source)){if(!legacyProfile||!await entry(legacyProfile))return null;const dir=await selectedDirectory(localPath(legacyProfile));source=path.join(dir,'kappalink-live-setup-v1.json');if(!await entry(source))return null;}
-  const r=JSON.parse((await bytes(source,8192)).toString('utf8'));if(r.version!==VERSION||r.sha!==SHA&&!PREVIOUS.has(r.sha))throw Error('unsupported record');return r};
+  const r=JSON.parse((await bytes(source,8192)).toString('utf8'));if(source===registry&&r.forgotten===true&&Object.keys(r).length===1)return {forgotten:true,source};if(r.version!==VERSION||r.sha!==SHA&&!PREVIOUS.has(r.sha))throw Error('unsupported record');return {...r,source}};
  async function checked(root){
   const x=await inspected(root);await directory(x.mods);x.rootIdentity=await directory(x.root);x.spoolIdentity=await directory(x.spool);
   if(sum(normalized(await bytes(x.dest,32768)))!==SHA)throw Error('changed adapter');
   return x;
  }
- const resume=async()=>{
-  if(busy)return result('busy');active=null;busy=true;
-  try{const p=await readRegistry();if(!p)return result('unconfigured');active=await checked(p.root);return result('ready');}
-  catch{return result('conflict')}finally{busy=false}
+ async function remember(prior,root,forget=false){
+  const record=forget?{forgotten:true}:{version:VERSION,sha:SHA,root};
+  if(prior?.source!==registry){
+   await fs.writeFile(registry,JSON.stringify(record),{flag:'wx',mode:0o600});return;
+  }
+  if(!forget&&!prior.forgotten&&prior.sha===SHA&&canonical(prior.root,root))return;
+  const temporary=registry+'.'+randomUUID()+'.tmp';
+  await fs.writeFile(temporary,JSON.stringify(record),{flag:'wx',mode:0o600});
+  try{await fs.rename(temporary,registry)}finally{await fs.rm(temporary,{force:true})}
+ }
+ const install=async(root,{version,consent=false,onPhase}={})=>{
+  if(consent!==true)return result('denied');if(version!==VERSION)return result('version');
+  return configure(root,onPhase);
  };
- const install=async(root,{version,consent=false}={})=>{
-  if(consent!==true)return result('denied');if(version!==VERSION)return result('version');if(busy)return result('busy');busy=true;
-  let x,backup,installDone=false,spoolDone=false,stage='adapter-read';
+ const resume=({onPhase}={})=>configure(null,onPhase);
+ async function configure(root,onPhase){
+  if(busy)return result('busy');busy=true;active=null;
+  const restoring=root===null;
+  let x,backup,installDone=false,spoolDone=false,stage='profile';
   try{
-   // Windows source checkouts may translate line endings. Only normalize CRLF,
-   // then independently pin and install the exact canonical source bytes.
-   const payload=Buffer.from((await bytes(adapter,32768)).toString('utf8').replace(/\r\n/g,'\n'));
-   if(sum(payload)!==SHA)return result('unsupported','adapter-checksum');
-   stage='game-layout';x=await inspected(root);stage='profile';const prior=await readRegistry();
+   const record=await readRegistry(),prior=record?.forgotten?null:record;
+   if(restoring&&!prior)return result('unconfigured');
+   stage='game-layout';x=await inspected(restoring?prior.root:root);
+   if(prior&&!canonical(await selectedDirectory(prior.root),x.root))return result('conflict','different-root');
+   stage='adapter-checksum';
+   const payload=normalized(await bytes(adapter,32768));
+   if(sum(payload)!==SHA)return result('unsupported',stage);
    stage='prepare-install';
-   if(prior&&!canonical(await selectedDirectory(prior.root),x.root))return result('conflict');
-   const managedUpgrade=PREVIOUS.has(prior?.sha);
-   if(!prior&&(await entry(x.dest)||await entry(x.spool))){
-    // Explicit folder authorization can recover a known current adapter
-    // without overwriting the adapter, its snapshots, or any other mods.
-    try{const recovered=await checked(x.root);await fs.writeFile(registry,JSON.stringify({version:VERSION,sha:SHA,root:x.root}),{flag:'wx',mode:0o600});active=recovered;return result('ready')}
-    catch{return result('conflict','existing-adapter-not-verified')}
+   const mods=await entry(x.mods),spool=await entry(x.spool);
+   if(mods)await directory(x.mods);
+   if(spool)await directory(x.spool);
+   const dest=mods&&await entry(x.dest);
+   let oldSha=null;
+   if(dest){
+    if(!dest.isFile()||dest.isSymbolicLink())return result('conflict','existing-adapter-not-verified');
+    oldSha=sum(normalized(await bytes(x.dest,32768)));
+    if(oldSha!==SHA&&!PREVIOUS.has(oldSha))return result('conflict','existing-adapter-not-verified');
+   }else if(spool&&!prior){
+    return result('conflict','unowned-telemetry');
    }
-   if(!await entry(x.mods))await fs.mkdir(x.mods);
+   const action=oldSha&&oldSha!==SHA?'updated':prior&&(!dest||!spool)||dest&&!spool?'repaired':!dest?'installed':'reused';
+   if(action!=='reused')onPhase?.({repaired:'repairing',updated:'updating',installed:'installing'}[action]);
+   if(!mods)await fs.mkdir(x.mods);
    await directory(x.mods);await directory(x.patch);await directory(x.root);
-   if(await entry(x.dest)){
-    if(!prior)return result('conflict');
-    const priorBytes=await bytes(x.dest,32768),oldSha=sum(normalized(priorBytes));
-    if(oldSha===SHA){try{active=await checked(x.root);return result('ready')}catch{return result('conflict')}}
-    if(!PREVIOUS.has(oldSha))return result('conflict');
-    // Explicitly authorized, byte-identified upgrade. A non-.rb backup is
-    // retained so Rejuvenation cannot execute both versions.
+   if(oldSha&&oldSha!==SHA){
     stage='back-up-adapter';backup=path.join(x.mods,'KappaLink-'+randomUUID()+'.bak');
-    if((await entry(x.dest))?.isSymbolicLink()||sum(normalized(await bytes(x.dest,32768)))!==oldSha)return result('conflict');
+    if(sum(normalized(await bytes(x.dest,32768)))!==oldSha)return result('conflict','existing-adapter-not-verified');
     await fs.rename(x.dest,backup);
     if(sum(normalized(await bytes(backup,32768)))!==oldSha)throw Error('previous adapter changed');
-   }else if((prior||await entry(x.spool))&&!managedUpgrade)return result('conflict');
-   if(!await entry(x.spool)){await fs.mkdir(x.spool,{mode:0o700});spoolDone=true;}
+   }
+   if(!spool){await fs.mkdir(x.spool,{mode:0o700});spoolDone=true;}
    await directory(x.spool);
-   // Exclusive file creation: never replace an existing mod, even on a race.
-   stage='write-adapter';const f=await fs.open(x.dest,'wx',0o600);installDone=true;
-   try{await f.writeFile(payload);await f.sync()}finally{await f.close()}
-   stage='remember-setup';try{if(!prior)await fs.writeFile(registry,JSON.stringify({version:VERSION,sha:SHA,root:x.root}),{flag:'wx',mode:0o600});}
-   catch{throw Error('cannot remember setup')}
-   stage='verify-install';active=await checked(x.root);return result('installed');
+   if(oldSha!==SHA){
+    stage='write-adapter';
+    const f=await fs.open(x.dest,'wx',0o600);installDone=true;
+    try{await f.writeFile(payload);await f.sync()}finally{await f.close()}
+   }
+   stage='verify-install';const verified=await checked(x.root);
+   stage='remember-setup';await remember(record,x.root);
+   active=verified;
+   return {status:restoring||oldSha===SHA?'ready':'installed',action};
   }catch{
    if(installDone&&x)try{await directory(x.mods);if(sum(await bytes(x.dest,32768))===SHA)await fs.unlink(x.dest)}catch{}
    if(backup&&x)try{await directory(x.mods);if(!await entry(x.dest)&&PREVIOUS.has(sum(normalized(await bytes(backup,32768)))))await fs.copyFile(backup,x.dest,constants.COPYFILE_EXCL)}catch{}
    if(spoolDone&&x)try{await directory(x.spool);await fs.rmdir(x.spool)}catch{}
-   return result(installDone?'unavailable':'unsupported',stage);
+   return result(restoring?'conflict':installDone?'unavailable':'unsupported',stage);
   }finally{busy=false}
- };
- const forget=async()=>{if(busy)return result('busy');busy=true;active=null;try{await selectRegistry();if(await entry(registry)){await bytes(registry,8192);await fs.unlink(registry)}return result('forgotten')}catch{return result('blocked')}finally{busy=false}};
+ }
+ const forget=async()=>{if(busy)return result('busy');busy=true;active=null;try{const record=await readRegistry();await remember(record,null,true);return result('forgotten')}catch{return result('blocked')}finally{busy=false}};
  const read=async()=>{
   if(!active)return result('unconfigured');if(busy||reading)return result('waiting');
   const x=active;reading=true;
@@ -154,7 +170,7 @@ function createLiveSetup({profile,adapter,legacyProfile=null}){
   if(!key||typeof key.species!=='string'||!/^[a-zA-Z0-9_]{1,48}$/.test(key.species)||!Number.isInteger(key.form)||key.form<0||key.form>255||typeof key.shiny!=='boolean'||Object.keys(key).some(k=>!['species','form','shiny','female','presentation'].includes(k))||('female' in key&&typeof key.female!=='boolean')||('presentation' in key&&key.presentation!=='party'))return result('unsupported');
   if(busy)return result('waiting');
   try{
-   const reg=await readRegistry();if(!reg)return result('unconfigured');
+   const reg=await readRegistry();if(!reg||reg.forgotten)return result('unconfigured');
    const x=await inspected(reg.root),rootId=await directory(x.root);
    if(key.presentation==='party'){
     if(key.female===true)return result('missing'); // Sheet has no attested gender axis.
@@ -202,7 +218,7 @@ function createLiveSetup({profile,adapter,legacyProfile=null}){
  const lineage=async digest=>{
   if(busy||typeof digest!=='string'||!/^[a-f0-9]{64}$/.test(digest))return null;
   try{
-   const reg=await readRegistry();if(!reg)return null;
+   const reg=await readRegistry();if(!reg||reg.forgotten)return null;
    const x=await checked(reg.root);
    const raw=await bytes(path.join(x.spool,digest+'.kdi'),131072);
    if(!sameObject(x.spoolIdentity,await directory(x.spool)))return null;

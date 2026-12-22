@@ -80,8 +80,7 @@ try{
   window.showOpenFilePicker=async()=>[{getFile:async()=>new File([new Uint8Array([one,two,three][window.kdSavedFixture-1])],'synthetic.rxdata',{lastModified:stamp+window.kdSavedFixture})}];
  },[[...initial],[...afterSave],[...afterCatch]]);
  await page.locator('#kd-link-watch').click();
- await page.locator('#kd-link-apply-watch').click();
- await wait(page,()=>document.querySelector('#kd-link-status')?.textContent.startsWith('Roster imported'));
+ await wait(page,()=>document.querySelector('#kd-link-auto')?.checked);
  await page.locator('#publish').click();await wait(page,()=>document.documentElement.dataset.publishedRevision==='1');
  const sent=await clean(),incoming=sent.state.pc[0].instanceId;
  await overlay.goto(outputUrl);await wait(overlay,()=>document.documentElement.dataset.revision==='1');
@@ -94,9 +93,9 @@ try{
  },[[...initial],[...swapped],[...afterSave]]);
  const runtime=page.locator('#kd-link-runtime');
  await runtime.locator(':scope > summary').click();
- if(!(await runtime.locator('details').first().evaluate(e=>e.open)))await runtime.locator('details summary').first().click();
- await runtime.getByRole('button',{name:'Connect live folder',exact:true}).click();
- await runtime.getByText(/Tracked fields match save/).waitFor();
+ if(!lite&&!(await runtime.locator('details').first().evaluate(e=>e.open)))await runtime.locator('details summary').first().click();
+ await page.locator('#kd-link-live-connect').click();
+ await wait(page,()=>document.querySelector('#kd-link-live-status')?.textContent.includes('Tracked fields match save'));
  await page.locator('#workspace-nav [data-workspace=live]').click();
  await page.evaluate(()=>{window.kdFixtureFrame=2});
  await wait(page,id=>document.querySelector('#quick-party .quick-mon')?.dataset.member===id,incoming);

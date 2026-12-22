@@ -1,3 +1,9 @@
+## 2026-12-21 ET · Frictionless game connection (beta preview)
+
+- Added **Connect Game Save** and **Set Up Live Updates → Connect KappaLink** side by side. A successful file selection now imports privately, saves a recoverable checkpoint, and watches future saves without a second confirmation. Native file selection cancellation leaves the prior watcher intact.
+- Repaired a missing managed KappaLink installation without deleting or replacing unrelated mods, stale snapshots, saves, or unknown adapter files. A recognized historical adapter is backed up before replacement. Existing installs are reused. A new profile can recover an approved older profile, and Forget prevents migration from silently re-enabling it.
+- The installation UI now distinguishes installing, repairing, updating, waiting for the game, receiving, reconnecting and actionable failures. It waits for genuine fresh game telemetry and never creates a placeholder `live.kdl`.
+
 ## 2026-12-21 · Cinematic Beta Preview download
 
 - Publish the verified single Windows Setup.exe as [Cinematic Beta Preview 1](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.4-preview.1), surface the direct preview installer in README and website, retain the established Beta 3 fallback. Physical Windows acceptance remains pending.

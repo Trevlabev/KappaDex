@@ -208,3 +208,48 @@ test('explicit selection recovers a byte-verified CRLF adapter without overwriti
  const next=path.join(path.dirname(profile),'new-profile');await fs.mkdir(next);
  assert.equal((await createLiveSetup({profile:next,legacyProfile:profile,adapter}).resume()).status,'ready');
 });
+
+for(const missing of ['both','adapter','telemetry'])test('managed recovery restores missing '+missing+' without manufacturing telemetry',async t=>{
+ const {root,profile,adapter,setup}=await fixture(t),mod=path.join(root,'patch','Mods','KappaLink.rb'),spool=path.join(root,'KappaLink');
+ await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'installed');
+ await fs.writeFile(path.join(path.dirname(mod),'Unrelated.rb'),'unrelated');
+ if(missing!=='telemetry')await fs.unlink(mod);
+ if(missing!=='adapter')await fs.rmdir(spool);
+ const restarted=createLiveSetup({profile,adapter});
+ await expectSetup(restarted.resume(),'ready');
+ assert.equal(await fs.readFile(mod,'utf8'),await fs.readFile(adapter,'utf8'));
+ assert.deepEqual(await fs.readdir(spool),[]);
+ await expectSetup(restarted.read(),'waiting');
+ await expectSetup(restarted.install(root,{version:'14.0.27',consent:true}),'ready');
+ assert.deepEqual((await fs.readdir(path.dirname(mod))).sort(),['KappaLink.rb','Unrelated.rb']);
+});
+
+test('legacy profile migrates a verified install; Forget prevents importing it again',async t=>{
+ const {root,profile,adapter,setup}=await fixture(t);
+ await expectSetup(setup.install(root,{version:'14.0.27',consent:true}),'installed');
+ const next=path.join(path.dirname(profile),'new');await fs.mkdir(next);
+ const opts={profile:next,legacyProfile:profile,adapter},manager=createLiveSetup(opts);
+ await fs.unlink(path.join(root,'patch','Mods','KappaLink.rb'));await fs.rmdir(path.join(root,'KappaLink'));
+ await expectSetup(manager.resume(),'ready');
+ assert.equal(JSON.parse(await fs.readFile(path.join(next,'kappalink-live-setup-v1.json'),'utf8')).root,root);
+ await expectSetup(manager.forget(),'forgotten');
+ await expectSetup(createLiveSetup(opts).resume(),'unconfigured');
+});
+
+test('recognized historical adapter upgrades once with a non-executable exact backup',async t=>{
+ const old=process.env.KD_HISTORICAL_ADAPTER;
+ if(!old)return t.skip('Provide the canonical 987f75d historical fixture with KD_HISTORICAL_ADAPTER');
+ const {root,profile,adapter}=await fixture(t),spool=path.join(root,'KappaLink'),mods=path.join(root,'patch','Mods'),dest=path.join(mods,'KappaLink.rb');
+ const bytes=await fs.readFile(old);assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),'26db80458524e1a7d71a68cf437bf3598de2ed8670017645752844ee7bc3af82');
+ await fs.mkdir(mods);await fs.mkdir(spool);await fs.writeFile(dest,bytes);
+ await fs.writeFile(path.join(mods,'unrelated.rb'),'keep');
+ await fs.writeFile(path.join(profile,'kappalink-live-setup-v1.json'),JSON.stringify({version:'14.0.27',sha:'26db80458524e1a7d71a68cf437bf3598de2ed8670017645752844ee7bc3af82',root}));
+ const manager=createLiveSetup({profile,adapter}),phases=[];
+ assert.deepEqual(await manager.resume({onPhase:p=>phases.push(p)}),{status:'ready',action:'updated'});
+ assert.deepEqual(phases,['updating']);assert.deepEqual(await fs.readFile(dest),await fs.readFile(adapter));
+ const entries=await fs.readdir(mods),backups=entries.filter(x=>x.endsWith('.bak'));
+ assert.equal(backups.length,1);assert.deepEqual(await fs.readFile(path.join(mods,backups[0])),bytes);
+ assert.deepEqual(await manager.resume(),{status:'ready',action:'reused'});
+ assert.deepEqual(await fs.readdir(mods),entries);
+ await expectSetup(manager.read(),'waiting');
+});

@@ -151,8 +151,9 @@ async function rehearseAutoSync(browser,url,lite){
   await page.addInitScript(bytes=>{let current=new File([Uint8Array.from(bytes)],'synthetic.rxdata',{lastModified:1});window.__kdTestAdvanceSave=(next,stamp)=>{current=new File([Uint8Array.from(next)],'synthetic.rxdata',{lastModified:stamp})};window.showOpenFilePicker=async()=>[{getFile:async()=>current}]},Array.from(version(first)));
   await page.goto(url);await page.waitForFunction(l=>document.querySelector('#connection')?.textContent===(l?'Browser storage ready':'Local server connected'),lite);
   await page.locator('#workspace-nav [data-workspace=archive]').click();await page.locator('#kd-link-archive-open').click();await page.locator('#kd-rejuv-link').waitFor({state:'visible'});
-  const published=await publicState();await page.locator('#kd-link-watch').click();await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.includes('Observed save'));
-  assert.equal(await page.locator('#kd-link-stop').isDisabled(),false);await page.locator('#kd-link-apply-watch').click();await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.startsWith('Roster imported'));
+  const published=await publicState();await page.locator('#kd-link-watch').click();await page.waitForFunction(()=>document.querySelector('#kd-link-auto').checked);
+  await page.locator('.kd-link-advanced').first().locator(':scope > summary').click();
+  assert.equal(await page.locator('#kd-link-stop').isDisabled(),false);
   const initial=(await saved()).draft;await page.locator('#kd-link-pairing > summary').click();assert.ok(await page.locator('#kd-link-auto').isChecked());
   await page.evaluate(bytes=>window.__kdTestAdvanceSave(bytes,2),Array.from(version(advanced)));await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.startsWith('Known linked roster saved locally'));
   assert.match(await page.locator('#kd-link-receipt').textContent(),/Lv. 5 → 6/);
@@ -183,7 +184,7 @@ async function rehearseObservedEvolution(browser,url,lite){
  const open=async()=>{await page.locator('#workspace-nav [data-workspace=archive]').click();await page.locator('#kd-link-archive-open').click();await page.locator('#kd-rejuv-link').waitFor({state:'visible'})};
  try{
   await page.addInitScript(bytes=>{let current=new File([Uint8Array.from(bytes)],'synthetic.rxdata',{lastModified:1});window.__kdTestAdvanceEvolution=(next,stamp)=>{current=new File([Uint8Array.from(next)],'synthetic.rxdata',{lastModified:stamp})};window.showOpenFilePicker=async()=>[{getFile:async()=>current}]},Array.from(version(first)));
-  await page.goto(url);await page.waitForFunction(l=>document.querySelector('#connection')?.textContent===(l?'Browser storage ready':'Local server connected'),lite);await open();await page.locator('#kd-link-watch').click();await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.includes('Observed save'));
+  await page.goto(url);await page.waitForFunction(l=>document.querySelector('#connection')?.textContent===(l?'Browser storage ready':'Local server connected'),lite);await open();await page.locator('.kd-link-advanced').first().locator(':scope > summary').click();await page.locator('#kd-link-watch-review').click();await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.includes('Observed save'));
   const expand=async target=>{const list=await target.locator('xpath=ancestor::details').all();for(const d of list){if(!await d.evaluate(e=>e.open))await d.locator(':scope > summary').click();}};
  await expand(page.locator('#kd-link-catalog'));await page.locator('#kd-link-catalog').setInputFiles({name:'mons.dat',mimeType:'application/octet-stream',buffer:evolutionCatalogFixture});await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.includes('species: 2 rows'));await page.locator('#kd-link-evolution-catalog').check();
   await page.locator('#kd-link-apply').click();await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.startsWith('Roster imported'));const identity=(await saved()).draft.party[0].instanceId;
@@ -215,8 +216,8 @@ async function rehearseRuntime(browser,url,lite){
   assert.ok(await page.locator('#kd-link-import-step').isHidden());
   assert.ok(await page.locator('#kd-link-sync-step').isHidden());
   assert.ok(await page.locator('#kd-link-debug-export').isHidden());
-  assert.ok(await page.locator('#kd-link-live-connect').isHidden());
-  assert.ok(await page.locator('.kd-link-guide').evaluate(e=>e.getBoundingClientRect().height < 330));
+  assert.ok(await page.locator('#kd-link-live-connect').isVisible());
+  assert.ok(await page.locator('.kd-link-guide').evaluate(e=>e.getBoundingClientRect().height < 390));
   const bytes=version(first,'14.0.27');
   await page.locator('#kd-link-save').setInputFiles({name:'synthetic.rxdata',mimeType:'application/octet-stream',buffer:bytes});
   await page.waitForFunction(()=>document.querySelector('#kd-link-status').textContent.startsWith('Observed save'));
@@ -234,11 +235,11 @@ async function rehearseRuntime(browser,url,lite){
   },[[...bytes],[...version(advanced,'14.0.27')]]);
   const root=page.locator('#kd-link-runtime');
   await root.locator('summary').first().click();
-  assert.equal(await root.locator('#kd-link-live-install').isHidden(),true);
-  await root.getByRole('button',{name:'Connect live folder',exact:true}).click();
-  await root.getByText(/Tracked fields match save/).waitFor();
+  assert.equal(await page.locator('#kd-link-live-install').isVisible(),false);
+  await page.locator('#kd-link-live-connect').click();
+  await page.waitForFunction(()=>document.querySelector('#kd-link-live-status').textContent.includes('Tracked fields match save'));
   await page.evaluate(()=>window.frameIndex++);
-  await root.getByText(/Provisional/).waitFor();
+  await page.waitForFunction(()=>document.querySelector('#kd-link-live-status').textContent.includes('Provisional'));
   await root.getByRole('button',{name:'Disconnect live',exact:true}).click();
   assert.equal(await root.locator('li').count(),0);
   assert.deepEqual(await state(),before);

@@ -24,6 +24,12 @@ contextBridge.exposeInMainWorld('kdNativeLink',Object.freeze({
 if(process.platform==='win32')contextBridge.exposeInMainWorld('kdNativeLive',Object.freeze({
  install:version=>ipcRenderer.invoke('link:live-install',version),
  resume:()=>ipcRenderer.invoke('link:live-resume'),
+ forget:()=>ipcRenderer.invoke('link:live-forget'),
+ onSetupPhase:listener=>{
+  const notify=(_event,phase)=>{if(['repairing','updating','installing'].includes(phase))listener(phase)};
+  ipcRenderer.on('link:live-setup-phase',notify);
+  return ()=>ipcRenderer.removeListener('link:live-setup-phase',notify);
+ },
  read:()=>ipcRenderer.invoke('link:live-read'),
  lineage:digest=>ipcRenderer.invoke('link:live-lineage',digest),
  sprite:key=>ipcRenderer.invoke('link:game-sprite',key)

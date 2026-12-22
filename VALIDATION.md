@@ -1,3 +1,9 @@
+## 2026-12-21 ET · Rejuvenation onboarding fixtures
+
+Base before this change: `cb42b6efc4f4ba0105f2b4327bf4ae8f5deb5a57`. Three missing-component cases reproduced as registry-related conflicts; the recovery fixtures require a valid current adapter and an empty revived telemetry directory, without manufactured samples. Native fixtures cover exact historical adapter upgrade, current adapter reuse, legacy migration and Forget, unowned telemetry, unknown adapter protection, read-only save inputs, and repeat selection. The historical fixture is the `KappaLink.rb` Git blob at `987f75d6ad38b5baaf1a343484990d5660f781f2`, passed via `KD_HISTORICAL_ADAPTER`; it is not distributed in the application.
+
+The controller and browser tests distinguish native-picker stubs from the real Node setup manager, save source, Marshal decoder, shared draft transaction and actual Chromium UI. Rehearsals cover a stale frame, fresh heartbeat, game reload, editor reload with saved pairing, subsequent save, preserved identity/design, and non-public historical import. Lite uses a genuine browser FileSystemHandle in its isolated origin. Packaged/served hashes and physical acceptance are distinct from these local fixtures; no real game or public Twitch broadcast was used.
+
 ## 2026-12-21 · Cinematic Field Unit startup
 
 [CONFIRMED] Authored GLB Open movement rendered by Blender 4.3.2 Cycles: 704 × 704, 60 VP9 frames at 24 fps, 2.500 seconds, 1,432,878 bytes; FFmpeg decoded every frame without error. Cinematic SHA-256 f4f1df3c65e582cbe83d977d389c740f89102e5e6bf22c162a6e7925d8e96237. Focused Node tests 18/18; Lite state and static audit passed, generated shared drift zero. Static shell and mocked lifecycle cover normal completion, early skip, media failure and reduced motion. Local Chromium executable missing; actual browser and Windows creator acceptance not established by these tests. No real broadcast.

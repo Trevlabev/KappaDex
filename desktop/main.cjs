@@ -104,17 +104,18 @@ ipcMain.handle('link:live-install',async(event,version)=>{
  if(selectingLive||starting||active)return {status:'busy'};
  selectingLive=true;
  try{
-  const chosen=await dialog.showOpenDialog(main,{title:'Select a private copy of the Rejuvenation 14.0.27 game folder',properties:['openDirectory']});
+  const chosen=await dialog.showOpenDialog(main,{title:'Select the Pokémon Rejuvenation installation folder',buttonLabel:'Connect KappaLink',properties:['openDirectory']});
   if(chosen.canceled||chosen.filePaths.length!==1)return {status:'cancelled'};
-  const answer=await dialog.showMessageBox(main,{type:'question',title:'Install local KappaLink adapter?',message:'Install the bundled KappaLink adapter into this game folder?',detail:'Close Rejuvenation before continuing. This adds one mod and a private snapshot folder and lets Studio read exact front sprites from this game folder for private previews. Studio backs up its older verified adapter here before updating it. Other mods, original scripts and saves will not be changed. Use a private test copy outside cloud-sync folders. Restart the game after installation.',buttons:['Cancel','Install KappaLink'],defaultId:0,cancelId:0,noLink:true});
-  if(answer.response!==1)return {status:'cancelled'};
   requireEditor(event);
   if(starting||active)return {status:'busy'};
-  return await liveManager().install(chosen.filePaths[0],{version,consent:true});
+  return await liveManager().install(chosen.filePaths[0],{version,consent:true,onPhase:phase=>{try{requireEditor(event);event.sender.send('link:live-setup-phase',phase)}catch{}}});
  }catch{return {status:'unavailable'}}finally{selectingLive=false}
 });
 ipcMain.handle('link:live-resume',event=>{
- requireEditor(event);return process.platform==='win32'&&!test&&!dev?liveManager().resume():{status:'unsupported'};
+ requireEditor(event);return process.platform==='win32'&&!test&&!dev?liveManager().resume({onPhase:phase=>{try{requireEditor(event);event.sender.send('link:live-setup-phase',phase)}catch{}}}):{status:'unsupported'};
+});
+ipcMain.handle('link:live-forget',event=>{
+ requireEditor(event);return process.platform==='win32'&&!test&&!dev?liveManager().forget():{status:'unsupported'};
 });
 ipcMain.handle('link:game-sprite',async(event,key)=>{
  requireEditor(event);
@@ -225,18 +226,10 @@ if(!app.requestSingleInstanceLock()){app.quit()}else{
    try{
     const before=await mainEval("fetch('/api/state').then(r=>r.json()).then(d=>JSON.stringify({revision:d.revision,state:d.state}))");
     await waitMain("!!document.querySelector('#kd-link-native-watch')&&!document.querySelector('#kd-link-native-watch').disabled&&document.querySelector('#kd-save-readiness')?.textContent==='Draft saved locally'",'Native Link controls or private draft not ready');
-    await mainEval("document.querySelector('#kd-link-native-watch').click();true");
-    await waitMain("document.querySelector('#kd-link-status')?.textContent.includes('Observed save')&&!document.querySelector('#kd-link-apply').disabled",'Native Link preview did not load');
-    trace('Synthetic native save observed');
-    const acceptedOneImport=await mainEval(`(async()=>{const old=window.confirm;let confirmations=0;
-     try{window.confirm=message=>{if(typeof message==='string'&&message.startsWith('Import observed party and PC into this EMPTY adventure draft?')){confirmations++;return true}return false};
-      const control=document.querySelector('#kd-link-apply-watch');if(!control||control.hidden||control.disabled||typeof control.onclick!=='function')throw Error('Watched import control not available');
-      await control.onclick();return confirmations;
-     }finally{window.confirm=old}
-    })()`);
-    if(acceptedOneImport!==1)throw Error('Synthetic watched import did not complete its expected private confirmation');
-    trace('Synthetic watched import confirmation completed');
-    await waitMain("document.querySelector('#kd-link-status')?.textContent.includes('Native source acknowledged')",'Native Link private save or acknowledgement failed');
+    await mainEval("window.kdOnboardingConfirmations=0;window.kdOriginalConfirm=window.confirm;window.confirm=()=>{window.kdOnboardingConfirmations++;return false};document.querySelector('#kd-link-native-watch').click();true");
+    await waitMain("document.querySelector('#kd-link-auto')?.checked&&localStorage.getItem('kd-link-save-resume-v1')==='yes'",'Native selection did not automatically import, remember and enable sync');
+    if(await mainEval('window.confirm=window.kdOriginalConfirm;window.kdOnboardingConfirmations')!==0)throw Error('Native save connection requested redundant confirmation');
+    trace('Synthetic native save selected, imported, remembered and enabled without confirmation');
     const saved=await mainEval("(()=>{const d=JSON.parse(localStorage.getItem('kappadex-draft-v1'));return {history:d?.draft?.linkEvidence?.history?.length,party:d?.draft?.party?.filter(p=>p.instanceId).length,pc:d?.draft?.pc?.length,dirty:d?.dirty,pending:d?.pendingCatchIds?.length}})()");
     if(saved.history!==1||saved.party!==2||saved.pc!==1||saved.dirty!==true||saved.pending!==0)throw Error('Native Link private draft did not match fixture');
     await waitMain("document.querySelector('#kd-link-status')?.textContent.includes('accepted save unchanged')&&document.querySelector('#kd-link-apply').disabled",'Native Link repeated read not suppressed',150);

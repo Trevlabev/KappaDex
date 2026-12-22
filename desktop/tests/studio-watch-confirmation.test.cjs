@@ -1,14 +1,16 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{readFileSync}=require('node:fs'),vm=require('node:vm');
 const main=readFileSync(require('node:path').join(__dirname,'../main.cjs'),'utf8');
-test('installed self-test confirmation stays scoped across asynchronous watched import',async()=>{
- const code=main.match(/const acceptedOneImport=await mainEval\(`([\s\S]*?)`\);/)?.[1];assert.ok(code);
+test('installed self-test rejects any redundant confirmation during automatic import',()=>{
+ const start=main.match(/await mainEval\("(window.kdOnboardingConfirmations=0;[^"]+)"\);/)?.[1];
+ const finish=main.match(/await mainEval\('(window.confirm=window.kdOriginalConfirm;[^']+)'\)/)?.[1];
+ assert.ok(start&&finish);
  const original=()=>{throw Error('The native modal would block this test')},window={confirm:original};
- const document={querySelector:()=>({onclick:async()=>{
-  await new Promise(r=>setTimeout(r,30));
-  assert.equal(window.confirm('Unrelated permission?'),false);
-  assert.equal(window.confirm('Import observed party and PC into this EMPTY adventure draft? Extra detail.'),true);
- }})};
- assert.equal(await vm.runInNewContext(code,{document,window}),1);assert.equal(window.confirm,original);
+ let clicked=false;
+ const context={document:{querySelector:()=>({click:()=>{clicked=true}})},window};
+ vm.runInNewContext(start,context);assert.equal(clicked,true);
+ assert.equal(window.confirm('Redundant confirmation?'),false);
+ assert.equal(vm.runInNewContext(finish,context),1);
+ assert.equal(window.confirm,original);
 });
 test('the installed watcher test advances a valid synthetic save without altering any source identity',async()=>{
  const raw=Buffer.from(main.match(/const linkFixture=Buffer.from\('([^']+)'/)[1],'base64'),nextFixture=Buffer.from(raw);

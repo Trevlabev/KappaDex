@@ -1,3 +1,9 @@
+## 2026-12-21 ET · Two-action Rejuvenation onboarding
+
+KappaDex Studio now treats native save selection as authorization to validate and privately import, keep the slot paired on this device, and watch future saves. The import keeps the broadcast design, first makes an Adventure backup, never overwrites an unrelated roster, and does not turn imported history into public effects. Live setup is a second prominent action. Authorization comes from the OS game-root picker; it is not a general renderer path API. Existing manual, pause, forget and recovery commands remain available.
+
+Adapter bytes stay pinned to the verified Rejuvenation 14.0.27 Ruby source (`3df17a7edc8a453a41e6663d508db524b841d4e662f1fa5f3ee8647fe9c89b98`). Installation, actual heartbeat reception and reconnecting are separate states. This source increment does not alter native media, Twitch transport, Program delivery, layouts, or the existing release pointers.
+
 ## 2026-12-21 · Cinematic Field Unit startup
 
 Shared startup-only increment from main 1cd8eb7. The original Field Unit now opens in a centered full-screen presentation before operator workspace reveal; no change to gameplay, save schema, Program or native audio. New private Windows candidate must retain public Beta 3 designation until physical acceptance.

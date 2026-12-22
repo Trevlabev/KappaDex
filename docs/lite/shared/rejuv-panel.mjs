@@ -7,6 +7,17 @@ import {planWatchedRoster,pairImportedSnapshot,rejuvCollisionReview,prepareIniti
 import {rejuvSpriteRect,readStableRejuvSave} from './rejuv-link.mjs';
 const maxFile=32*1024*1024, maxCatalog=96*1024*1024, watchIntervalMs=2200;
 const checkpointKey='kappadex-rejuv-private-pairing-v1';
+const savePreference='kd-link-save-resume-v1';
+// A browser grant is a local FileSystemHandle, never a path or copied save.
+async function browserSaveHandle(mode,value){
+ const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('kappadex-game-connection',1);r.onupgradeneeded=()=>r.result.createObjectStore('grants');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+ try{return await new Promise((resolve,reject)=>{
+  const t=db.transaction('grants',mode==='get'?'readonly':'readwrite'),s=t.objectStore('grants');
+  const r=mode==='get'?s.get('save'):mode==='clear'?s.delete('save'):s.put(value,'save');
+  t.oncomplete=()=>resolve(r.result);t.onabort=t.onerror=()=>reject(t.error);
+ })}finally{db.close()}
+}
+
 const el=(tag,text,attrs={})=>{const x=document.createElement(tag);if(text!==null)x.textContent=text;for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);return x};
 const names={'mons.dat':'species','moves.dat':'moves','abil.dat':'abilities','items.dat':'items','natures.dat':'natures','types.dat':'types','mapinfos.rxdata':'maps','maps.dat':'encounters','fields.dat':'fields','pokedexes.dat':'regions'};
 const desc=p=>p.box===null?`Party ${p.slot+1}`:`Box ${p.box+1} · ${p.slot+1}`;
@@ -59,17 +70,23 @@ export function observedMotionKind(e){
  if(!/^(Party [1-6]|Box (?:[1-9]|[1-4]\d|50) · slot (?:[1-9]|[12]\d|30))$/.test(e.previousPlacement)||e.previousPlacement!==e.observedPlacement)return null;
  return level(e.previousLevel)&&level(e.level)>level(e.previousLevel)?'level-up':null;
 }
-export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>onRuntimeParty({events}),onBootstrap,getDraft,canWrite,getReviewContext,onStatus=()=>{},onCapture=null,onBasePreviews,onNewAdventure=null,nativeLink=null,nativeLive=null,readPrivateMotion=null,queueReviewedTransfer=null,previewEvolution=null,beginAutoEvolution=null,publishAutoEvolution=null,beginAutoCatch=null,publishAutoCatch=null}){
+export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>onRuntimeParty({events}),onBootstrap,getDraft,canWrite,getReviewContext,onStatus=()=>{},onCapture=null,onBasePreviews,onNewAdventure=null,backupAdventure=null,nativeLink=null,nativeLive=null,readPrivateMotion=null,queueReviewedTransfer=null,previewEvolution=null,beginAutoEvolution=null,publishAutoEvolution=null,beginAutoCatch=null,publishAutoCatch=null}){
  const panel=el('details',null,{id:'kd-rejuv-link',class:'kd-rejuv-link'});panel.append(el('summary','Connect your game · Pokémon Rejuvenation'));panel.open=true;
  const body=el('div',null,{class:'kd-link-body'});panel.append(body);root.append(panel);
  const guide=el('section',null,{class:'kd-link-guide','aria-label':'Game connection setup'});body.append(guide);
  const banner=el('div',null,{id:'kd-link-guide-state',class:'kd-link-guide-state',role:'status','aria-live':'polite'});guide.append(banner);
  const status=el('p','Choose a local save to begin.',{id:'kd-link-status',role:'status'});guide.append(status);
  const section=(label,id)=>{const n=el('section',null,{class:'kd-link-step',id,'aria-label':label});guide.append(n);return n};
- const sourceStep=section('Game save','kd-link-source-step');
+ const gateway=el('div',null,{class:'kd-link-gateway'});
+ guide.append(gateway);
+ const sourceStep=section('Game save','kd-link-source-step'),liveStep=section('Set Up Live Updates','kd-link-live-step');
+ gateway.append(sourceStep,liveStep);
+ sourceStep.append(el('h4','Game Save'),el('p','Choose your Rejuvenation save. KappaDex imports it privately and updates your adventure whenever you save.'));
+ liveStep.append(el('h4','Set Up Live Updates'),el('p',nativeLive?'Choose the Rejuvenation installation folder to sync live without saving.':'Sync without saving by selecting your existing KappaLink telemetry folder.'));
+ sourceStep.append(banner,status);
  const importStep=section('Adventure pairing','kd-link-import-step');const importHint=el('p','',{id:'kd-link-import-hint'});importStep.append(importHint);
  const syncStep=section('Synchronization','kd-link-sync-step');const syncHint=el('p','',{id:'kd-link-sync-hint'});
- const advanced=el('details',null,{class:'kd-link-advanced'});advanced.append(el('summary','Connection options, artwork & diagnostics'));body.append(advanced);
+ const advanced=el('details',null,{class:'kd-link-advanced'});advanced.append(el('summary','Connection options, artwork & diagnostics'),syncStep);body.append(advanced);
  const captureStep=advanced;
  const summary=el('div',null,{id:'kd-link-receipt'});guide.append(summary);const debugRow=el('div',null,{class:'actions kd-link-actions'});advanced.append(debugRow);mountDebugExportButton(debugRow,'kd-link-debug-export');
 
@@ -153,7 +170,7 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
  }
  panel.addEventListener('toggle',()=>{if(!panel.open)resetSummary()});
  window.addEventListener('pagehide',resetSummary);
- const setStatus=t=>{status.textContent=t;refreshGuide()};const key=crypto.getRandomValues(new Uint8Array(32));let watchRetry=false,evolutionCatalogVersion=null,nativeActive=false,nativeSelecting=false,nativeTicket=null,nativeApplied=false,polling=false,current=null,catalog={},catalogSizes={},changes=null,handle=null,timer=null,lastSignature='',history=[],logs=[],busy=false,epoch=0,watchEpoch=0,cropEpoch=0,worker=null,workerCancel=null,spoilers=false,cropReady=false,binding=null,choices=new Map();
+ const setStatus=t=>{status.textContent=t;refreshGuide()};const key=crypto.getRandomValues(new Uint8Array(32));let onboarding=false,oneTimeConnect=false,watchRetry=false,evolutionCatalogVersion=null,nativeActive=false,nativeSelecting=false,nativeTicket=null,nativeApplied=false,polling=false,current=null,catalog={},catalogSizes={},changes=null,handle=null,timer=null,lastSignature='',history=[],logs=[],busy=false,epoch=0,watchEpoch=0,cropEpoch=0,worker=null,workerCancel=null,spoilers=false,cropReady=false,binding=null,choices=new Map();
  const pendingRuntimeJournal=new Map();
  const stopLive=mountLive(guide,()=>({saved:current,binding,draft:getDraft(),catalog,key}),traceNote,nativeLive,(frame,capture)=>{
   if(frame?.captures?.length&&binding&&!frame.limited)for(const c of frame.captures){
@@ -175,20 +192,32 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
    }
   }
   return onRuntimeParty(frame,capture);
- });
+ },liveStep);
  const row=(parent=advanced)=>{const x=el('div',null,{class:'actions kd-link-actions'});parent.append(x);return x};
  const btn=(parent,text,id,fn)=>{const x=el('button',text,{type:'button',id});x.onclick=fn;parent.append(x);return x};
  const input=(parent,label,id,attrs={})=>{const l=el('label',label),x=el('input',null,{id,...attrs});l.append(x);parent.append(l);return x};
  const select=(parent,label,id,opts)=>{const l=el('label',label),x=el('select',null,{id});for(const [value,text] of opts)x.append(el('option',text,{value}));l.append(x);parent.append(l);return x};
 
- const action=row(sourceStep);const watch=btn(action,nativeLink?'Browser file watcher (alternative)':'Connect save','kd-link-watch',async()=>{if(busy)return;try{if(typeof showOpenFilePicker!=='function')throw Error('File watching unavailable here. Use Select save copy again after saving.');const [picked]=await showOpenFilePicker({multiple:false,types:[{description:'Game save',accept:{'application/octet-stream':['.rxdata','.dat','.bin']}}]});if(!picked)return;stopWatch();if(binding&&!confirm('Is this the same linked game save lineage? Cancel clears the session pairing; no existing records are changed.'))resetBinding();auto.checked=false;current=null;changes=null;history=[];lastSignature='';handle=picked;stop.disabled=false;render();await poll();if(handle){timer=setInterval(()=>void poll(),watchIntervalMs);setStatus(status.textContent+' · Watching every 5 s (private)')}}catch(e){if(e.name!=='AbortError')setStatus(e.message)}});
- const nativeWatch=nativeLink?btn(action,'Connect save','kd-link-native-watch',()=>void selectNative()):null;
- if(nativeWatch){nativeWatch.setAttribute('class','primary');advanced.append(watch);}else watch.setAttribute('class','primary');
+ const action=row(sourceStep);
+ async function watchBrowser(connect){
+  if(busy)return;
+  if(typeof showOpenFilePicker!=='function'){oneTimeConnect=connect;saveInput.click();return}
+  try{
+   const [picked]=await showOpenFilePicker({multiple:false,types:[{description:'Game save',accept:{'application/octet-stream':['.rxdata','.dat','.bin']}}]});
+   if(!picked)return;
+   stopWatch();current=null;changes=null;history=[];lastSignature='';handle=picked;onboarding=connect;stop.disabled=false;
+   setStatus(connect?'Importing adventure…':'Reading a private observation…');await poll();if(handle&&!timer)timer=setInterval(()=>void poll(),watchIntervalMs);
+  }catch(e){if(e.name!=='AbortError')setStatus('Attention required: '+e.message)}
+ }
+ const watch=btn(action,'Connect Game Save','kd-link-watch',()=>watchBrowser(true));
+ btn(advanced,'Inspect and watch a save','kd-link-watch-review',()=>watchBrowser(false));
+ const nativeWatch=nativeLink?btn(action,'Connect Game Save','kd-link-native-watch',()=>void selectNative()):null;
+ if(nativeWatch){nativeWatch.className='primary';advanced.append(watch);watch.textContent='Use browser file picker';}else watch.className='primary';
  async function checkNow(){if(busy||polling)return;if(nativeActive)return pollNative();if(handle)return poll();}
- const check=btn(action,'Check now','kd-link-check-now',()=>void checkNow());check.hidden=true;
- const stop=btn(action,'Stop watching','kd-link-stop',()=>{try{localStorage.setItem('kd-link-save-resume-v1','no')}catch{}stopWatch();auto.checked=false;setStatus('Watching stopped. Existing observation remains private.')});stop.disabled=true;
- const singleRead=el('details',null,{class:'kd-link-optional'});singleRead.append(el('summary','Open save once'));const canWatch=!!nativeLink||typeof showOpenFilePicker==='function';(canWatch?advanced:sourceStep).append(singleRead);singleRead.open=!canWatch;watch.hidden=!canWatch;const saveInput=input(singleRead,'Select a save file','kd-link-save',{type:'file',accept:'.rxdata,.dat,.bin'});
- const clear=btn(advanced,'Clear private Link data','kd-link-clear',()=>{epoch++;stopWatch();workerCancel?.();key.set(crypto.getRandomValues(new Uint8Array(32)));resetBinding();let cleared=true;try{localStorage.removeItem(checkpointKey)}catch{cleared=false}current=null;catalog={};catalogSizes={};changes=null;history=[];logs=[];spoilers=false;spoiler.checked=false;cropReady=false;canvas.width=0;canvas.height=0;asset.value='';saveInput.value='';dataInput.value='';logInput.value='';downloadCrop.disabled=true;render();setStatus(cleared?'Private session data and saved pairing cleared. Accepted adventure observations remain in the project.':'Private session cleared; local saved pairing could not be removed.')});
+ const check=btn(advanced,'Check now','kd-link-check-now',()=>void checkNow());check.hidden=true;
+ const stop=btn(advanced,'Disconnect save watcher','kd-link-stop',()=>{try{localStorage.setItem(savePreference,'no')}catch{}stopWatch();auto.checked=false;setStatus('Watching stopped. Existing observation remains private.')});stop.disabled=true;
+ const singleRead=el('details',null,{class:'kd-link-optional'});singleRead.append(el('summary','Open save once'));advanced.append(singleRead);const saveInput=input(singleRead,'Select a save file','kd-link-save',{type:'file',accept:'.rxdata,.dat,.bin'});
+ const clear=btn(advanced,'Clear private Link data','kd-link-clear',()=>{epoch++;stopWatch();workerCancel?.();key.set(crypto.getRandomValues(new Uint8Array(32)));resetBinding();let cleared=true;try{localStorage.removeItem(checkpointKey);forgetSaveGrant()}catch{cleared=false}current=null;catalog={};catalogSizes={};changes=null;history=[];logs=[];spoilers=false;spoiler.checked=false;cropReady=false;canvas.width=0;canvas.height=0;asset.value='';saveInput.value='';dataInput.value='';logInput.value='';downloadCrop.disabled=true;render();setStatus(cleared?'Private session data and saved pairing cleared. Accepted adventure observations remain in the project.':'Private session cleared; local saved pairing could not be removed.')});
  const info=el('div',null,{id:'kd-link-info'});importStep.append(info);
  const filters=row(inspect),q=input(filters,'Find observed Pokémon','kd-link-query',{type:'search',maxlength:'128'}),loc=select(filters,'Location','kd-link-location',[['all','All'],['party','Party'],['pc','PC']]),sort=select(filters,'Sort','kd-link-sort',[['placement','Placement'],['iv','IV total'],['level','Level'],['name','Name']]);
  const roster=el('div',null,{id:'kd-link-roster',class:'kd-link-results'});inspect.append(roster);const changesBox=el('details',null,{id:'kd-link-changes'});inspect.append(changesBox);
@@ -251,33 +280,66 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
  btn(reconcileBox,'Clear session pairing (keeps adventure)','kd-link-unbind',()=>{resetBinding();render();setStatus('Pairing cleared. Adventure unchanged; use the individual inspector to archive explicitly absent records, then review pairing again.');});
  const remember=input(syncOptions,'Remember this adventure pairing on this device (optional)','kd-link-remember',{type:'checkbox'});remember.checked=false;
  panel.addEventListener('kd-link-draft-loaded',async()=>{
-  if(!nativeLive||binding||busy)return;
-  const generation=epoch;
+  stopLive.restore();
+  if(binding||busy)return;
+  const generation=epoch,watch=watchEpoch;busy=true;
   try{
    const raw=localStorage.getItem(checkpointKey);if(!raw)return;
    const restored=await restoreRejuvCheckpoint(getDraft(),raw);
-   if(epoch!==generation||binding||rejuvRosterFingerprint(getDraft())!==restored.binding.expected)return;
+   if(epoch!==generation||watch!==watchEpoch||binding||rejuvRosterFingerprint(getDraft())!==restored.binding.expected)return;
    key.set(restored.key);binding=restored.binding;remember.checked=true;
    rememberStatus.textContent='Remembered pairing restored on this device.';
-   render();setStatus('Remembered pairing restored. No draft or published changes.');
-   if(nativeLink?.resume&&localStorage.getItem('kd-link-save-resume-v1')!=='no'){
+   render();setStatus('Remembered pairing restored.');
+   if(localStorage.getItem(savePreference)==='no')return;
+   if(nativeLink?.resume){
     const resume=await nativeLink.resume(binding.source);
-    if(epoch!==generation||!binding)return;
-    if(resume?.status==='selected'){nativeActive=true;setAuto(true);await pollNative();if(epoch===generation&&nativeActive)timer=setInterval(()=>void pollNative(),watchIntervalMs);}
+    if(epoch!==generation||watch!==watchEpoch||!binding)return;
+    if(resume?.status!=='selected'){setStatus('Attention required: saved file unavailable. Choose Connect Game Save to reselect it.');return}
+    nativeActive=true;
+   }else{
+    const grant=await browserSaveHandle('get').catch(()=>null);
+    if(epoch!==generation||watch!==watchEpoch||!binding)return;
+    if(!grant||await grant.queryPermission({mode:'read'})!=='granted'){setStatus('Attention required: this browser needs you to select the save again.');return}
+    if(epoch!==generation||watch!==watchEpoch)return;
+    handle=grant;
    }
+   setAuto(true);
   }catch{/* Another adventure or edited roster must not inherit this pairing. */}
+  finally{
+   busy=false;
+   if(generation===epoch&&watch===watchEpoch&&(nativeActive||handle)&&!timer){
+    const run=nativeActive?pollNative:poll;
+    void run();timer=setInterval(()=>void run(),watchIntervalMs);
+   }
+  }
  });
- const rememberStatus=el('p','Pairing is session-only unless explicitly saved.',{role:'status'});syncOptions.append(rememberStatus);
- async function saveCheckpoint(){if(!remember.checked||!binding)return;const snapshot=binding,generation=epoch;try{const c=await createRejuvCheckpoint(getDraft(),snapshot,key);if(epoch!==generation||binding!==snapshot||!remember.checked||rejuvRosterFingerprint(getDraft())!==snapshot.expected)return;localStorage.setItem(checkpointKey,JSON.stringify(c));rememberStatus.textContent='Pairing saved privately on this device.';
-  if(nativeActive&&auto.checked&&nativeLink?.remember){try{if((await nativeLink.remember(snapshot.source))?.status==='remembered')localStorage.setItem('kd-link-save-resume-v1','yes')}catch{}}
- }catch(e){rememberStatus.textContent='Pairing checkpoint not saved: '+e.message;remember.checked=false;}}
+ const rememberStatus=el('p','Pairing is remembered locally when you connect a save.',{role:'status'});syncOptions.append(rememberStatus);
+ async function saveCheckpoint(){
+  if(!remember.checked||!binding)return false;
+  const snapshot=binding,generation=epoch,watch=watchEpoch;
+  try{
+   const c=await createRejuvCheckpoint(getDraft(),snapshot,key);
+   if(epoch!==generation||watch!==watchEpoch||binding!==snapshot||!remember.checked||rejuvRosterFingerprint(getDraft())!==snapshot.expected)return false;
+   localStorage.setItem(checkpointKey,JSON.stringify(c));
+   rememberStatus.textContent='Pairing saved privately on this device.';
+   return true;
+  }catch(e){rememberStatus.textContent='Pairing checkpoint not saved: '+e.message;return false;}
+ }
+ async function rememberConnectedSave(){
+  remember.checked=true;
+  if(!await saveCheckpoint())throw Error('Adventure saved, but local pairing could not be remembered.');
+  if(nativeActive&&((await nativeLink.remember(binding.source))?.status!=='remembered'))throw Error('Adventure saved, but Studio could not remember the selected file.');
+  if(handle)await browserSaveHandle('set',handle);
+  if(nativeActive||handle)localStorage.setItem(savePreference,'yes');
+ }
+ function forgetSaveGrant(){void browserSaveHandle('clear').catch(()=>{});void nativeLink?.forget?.().catch(()=>{});}
  remember.onchange=()=>{if(remember.checked){if(!binding||!confirm('Store the private matching key and opaque identity mapping on this device? When native save sync is enabled, KappaDex will also remember your selected file and reconnect read-only. It is not part of published graphics or exported observations. Clear private data to remove it.')){remember.checked=false;return;}
   // Remember is explicit one-time consent. Preserve a deliberate earlier
   // opt-out from automatic writes; otherwise enable this verified watcher.
   try{if(nativeActive&&localStorage.getItem('kd-link-save-resume-v1')!=='no'){setAuto(true);localStorage.setItem('kd-link-save-resume-v1','yes')}}catch{}
-  void saveCheckpoint()}else{try{localStorage.removeItem(checkpointKey);void nativeLink?.forget?.().catch(()=>{});rememberStatus.textContent='Saved pairing removed; this session remains linked.'}catch{rememberStatus.textContent='Could not remove saved pairing.'}}};
+  void (nativeActive||handle?rememberConnectedSave().catch(e=>setStatus(e.message)):saveCheckpoint())}else{try{localStorage.removeItem(checkpointKey);forgetSaveGrant();rememberStatus.textContent='Saved pairing removed; this session remains linked.'}catch{rememberStatus.textContent='Could not remove saved pairing.'}}};
  btn(syncOptions,'Restore remembered pairing','kd-link-restore-pairing',async()=>{if(busy)return;const generation=epoch;busy=true;try{const raw=localStorage.getItem(checkpointKey);if(!raw)throw Error('No saved private pairing on this device.');const result=await restoreRejuvCheckpoint(getDraft(),raw);if(epoch!==generation||rejuvRosterFingerprint(getDraft())!==result.binding.expected)throw Error('Draft changed during restore.');if(!confirm('Restore this exact roster pairing? Select the same game save lineage again. Automatic synchronization remains off.'))return;stopWatch();auto.checked=false;current=null;changes=null;history=[];lastSignature='';choices.clear();key.set(result.key);binding=result.binding;remember.checked=true;rememberStatus.textContent='Private pairing restored. Select the same save lineage.';render();setStatus('Pairing restored; no draft or published changes.');}catch(e){setStatus(e.message)}finally{busy=false}});
- btn(advanced,'Forget saved pairing','kd-link-forget-pairing',()=>{try{localStorage.removeItem(checkpointKey);void nativeLink?.forget?.().catch(()=>{});remember.checked=false;rememberStatus.textContent='Saved pairing removed. Session unchanged.'}catch(e){setStatus('Could not remove saved pairing: '+e.message)}});
+ btn(advanced,'Forget saved pairing','kd-link-forget-pairing',()=>{try{localStorage.removeItem(checkpointKey);forgetSaveGrant();remember.checked=false;rememberStatus.textContent='Saved pairing removed. Session unchanged.'}catch(e){setStatus('Could not remove saved pairing: '+e.message)}});
  const bulk=el('details',null,{id:'kd-link-bulk'});bulk.append(el('summary','Fill linked roster with private game icons'),el('p','Select the local Graphics/Icons/Pokemon folder and load the matching mons.dat catalog. Exact numeric dex and form mappings only; no generic fallback. This assigns private artwork to draft records, not the public application bundle. Explicit publication later may display it on your stream.'));advanced.append(bulk);
  const folder=input(bulk,'Local Pokémon icon folder','kd-link-icon-folder',{type:'file',webkitdirectory:'',multiple:''});const rights=input(bulk,'I verified this folder, game build and my permitted use of these assets','kd-link-icon-verified',{type:'checkbox'});
  const evolutionMotion=input(bulk,'Automatically preview catalog-consistent evolution observations privately in this watch session','kd-link-evolution-motion',{type:'checkbox'});
@@ -300,8 +362,8 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
   if(nativeApplied||!ticket)throw Error('Wait for a fresh native save observation before applying.');
   let stoppedForReceipt=false;busy=true;try{const receipt=await completeNativeReview({ticket,save,acknowledge:token=>nativeLink.acknowledge(token),stop:()=>{if(generation===watchEpoch){stoppedForReceipt=true;stopWatch()}}});if(generation===watchEpoch&&binding===paired){nativeApplied=true;nativeTicket=null;render();setStatus(receipt.acknowledged?message+' Native source acknowledged.':message+' Watch stopped: acknowledgement unavailable. Review the saved draft before reconnecting.');if(receipt.acknowledged){void saveCheckpoint();return accepted;}}else if(stoppedForReceipt&&!receipt.acknowledged&&epoch===savedEpoch&&binding===paired){render();setStatus(message+' Watch stopped: acknowledgement unavailable. Review the saved draft before reconnecting.');}}finally{busy=false}
  }
- async function autoSyncObserved(){return traceStep('link.review',{call:planAutoSync,classify:v=>({result:v===false?'blocked':v?'ok':'ignored',automatic:true})});}
- async function planAutoSync(){
+ async function autoSyncObserved(options){return traceStep('link.review',{call:()=>planAutoSync(options),classify:v=>({result:v===false?'blocked':v?'ok':'ignored',automatic:true})});}
+ async function planAutoSync({historical=false}={}){
  if(!auto.checked||!binding||!current)return;
  try{
   if(!canWrite()){watchRetry=true;setStatus('New save detected · waiting for the draft to be ready. Save the draft or resolve a storage or revision conflict.');return false;}
@@ -309,8 +371,8 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
   const expectedContext=getReviewContext?.();
   if(!expectedContext)throw Error('Private draft context unavailable.');
   const before=structuredClone(getDraft()),source=current,originalBinding=binding,watch=watchEpoch,sourceEpoch=epoch,authVersion=evolutionCatalogVersion;
-  const catchPermit=beginAutoCatch?.();
-  const permit=motionReady()&&evolutionMotion.checked&&evolutionBroadcast.checked?beginAutoEvolution?.():null;
+  const catchPermit=historical?null:beginAutoCatch?.();
+  const permit=!historical&&motionReady()&&evolutionMotion.checked&&evolutionBroadcast.checked?beginAutoEvolution?.():null;
   let plan=planWatchedRoster(before,source,catalog,originalBinding,evolutionCatalogVersion,{addClearNew:!choices.size}),presentation=null;
   if(plan.partial){
    if(choices.size)throw Error('Manual review in progress. Finish staged choices first.');
@@ -399,13 +461,14 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
   const watching=!!(nativeActive||handle),linked=!!binding,obs=!!current;
   const stale=linked&&rejuvRosterFingerprint(getDraft())!==binding.expected;
   const needsReview=obs&&linked&&(stale||current.trainerIdentity!==binding.source||current.saveCount!==binding.saveCount);
-  const state=!watching?(obs?'Save loaded · not watching':linked?'Pairing restored · choose the same save':'Not connected'):!obs?'Waiting for readable save':!linked?'Save found · connect adventure':stale?'Adventure changed · review required':auto.checked&&binding?.partialSave?'Sync on · uncertain records held for later':auto.checked?'Watching · automatic private updates':needsReview?'Review required · automatic updates off':'Watching · automatic updates off';
-  banner.textContent=state+(linked?' · last accepted save '+binding.saveCount:'');
-  banner.setAttribute('data-state',watching&&linked&&auto.checked&&!stale?'active':needsReview?'review':'idle');
+  const attention=status.textContent.startsWith('Attention required')||status.textContent.startsWith('Auto-sync paused')||stale;
+  const state=attention?'Attention required':onboarding?'Importing adventure':watching&&auto.checked&&polling?'Synchronizing':watching&&linked&&auto.checked?'Connected — automatic synchronization enabled':watching||linked?'Connected — automatic synchronization off':'Not connected';
+  if(banner.textContent!==state)banner.textContent=state;
+  banner.setAttribute('data-state',watching&&linked&&auto.checked&&!stale?'active':attention?'review':'idle');
   importStep.hidden=!obs;syncStep.hidden=!linked;stopLive.setAvailable(linked&&obs);
   status.hidden=!obs&&status.textContent==='Choose a local save to begin.';
   stop.hidden=!watching&&!nativeSelecting;
-  if(nativeWatch)nativeWatch.textContent=watching?'Change save':'Connect save';else watch.textContent=watching?'Change save':'Connect save';
+  const mainSave=nativeWatch||watch;mainSave.textContent=watching&&linked?'Change Game Save':'Connect Game Save';
   const d=getDraft();const occupied=!!(d?.party?.some(p=>p.instanceId||p.name||p.nickname||p.image)||d?.pc?.length||d?.pendingCaptures?.length||d?.adventureEvents?.length||d?.archivedPokemon?.length||d?.linkEvidence||d?.hallOfFame?.length||d?.journal?.length||d?.encounterLog?.length||d?.adventureSessions?.length||d?.adventureMilestones?.length||d?.encounters||d?.shiny||d?.milestones||d?.catchEvent||d?.catchBatch?.length);
   importHint.hidden=linked;importHint.textContent=occupied?'Link the existing roster or start a separate adventure.':'Import your party and PC to get started.';
   apply.hidden=linked||occupied;applyWatch.hidden=apply.hidden||!watching;applyWatch.disabled=busy||apply.disabled;check.hidden=!watching;check.disabled=busy||polling;
@@ -421,19 +484,102 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
   updateDebugState('link',{watching,paired:linked,automatic:auto.checked,review:!!needsReview,busy,native:!!nativeLink,observedSave:current?.saveCount,acceptedSave:binding?.saveCount,party:current?.party?.length,stored:current?.storage?.length,identityCollisions:current?current.party.length+current.storage.length-new Set([...current.party,...current.storage].map(p=>p.identity)).size:undefined,unresolvedHeld:binding?.held?.size,version:current?.version,result:debugResult(status.textContent)});
   onStatus(status.textContent,state);
  }
- function stopWatch(){if(auto.checked)traceNote('link.preference',{automatic:false,result:'stopped'});watchRetry=false;disarmPreview();resetSummary();disarmEvolutionCatalog();auto.checked=false;auto.disabled=true;watchEpoch++;if(timer)clearInterval(timer);timer=null;handle=null;const wasNative=nativeActive||nativeSelecting;nativeActive=false;nativeSelecting=false;nativeTicket=null;nativeApplied=false;if(wasNative)void nativeLink.stop().catch(()=>{});stop.disabled=true}
+ function stopWatch(){onboarding=false;if(auto.checked)traceNote('link.preference',{automatic:false,result:'stopped'});watchRetry=false;disarmPreview();resetSummary();disarmEvolutionCatalog();auto.checked=false;auto.disabled=true;watchEpoch++;if(timer)clearInterval(timer);timer=null;handle=null;const wasNative=nativeActive||nativeSelecting;nativeActive=false;nativeSelecting=false;nativeTicket=null;nativeApplied=false;if(wasNative)void nativeLink.stop().catch(()=>{});stop.disabled=true}
  function parse(bytes,kind,lineage=null){return new Promise((resolve,reject)=>{const w=new Worker(new URL('./rejuv-worker.mjs',import.meta.url),{type:'module'});worker=w;const finish=()=>{clearTimeout(timeout);w.terminate();if(worker===w){worker=null;workerCancel=null}};const timeout=setTimeout(()=>{finish();reject(Error('Parsing timed out; file was not imported.'))},20000);workerCancel=()=>{finish();reject(Error('Private read cancelled.'))};w.onerror=()=>{finish();reject(Error('Local parser failed to start.'))};w.onmessage=e=>{finish();e.data.ok?resolve(e.data.value):reject(Error(e.data.error))};w.postMessage({kind,bytes,key,lineage},[bytes])})}
- function acceptObservation(obs,digest,mode){if(Array.isArray(obs?.runtimeActions))onGameplayEvents(obs.runtimeActions.map(e=>({...e,eventId:e.eventId||e.id})));resetSummary();if(evolutionCatalogVersion!==null&&evolutionCatalogVersion!==obs.version)disarmEvolutionCatalog();changes=compareObservations(current,obs);current=obs;choices.clear();lastSignature=digest;history.push({saveCount:obs.saveCount,mapId:obs.mapId,badges:obs.badges,party:obs.party.length,pc:obs.storage.length,frames:obs.progress?.playFrames});if(history.length>100)history.shift();render();setStatus('Observed save '+val(obs.saveCount)+' · private '+mode+' · '+changes.status+' · save-based, not live telemetry');}
- async function selectNative(){if(busy||nativeSelecting)return;stopWatch();auto.checked=false;const generation=watchEpoch;nativeSelecting=true;busy=true;stop.disabled=false;nativeWatch.disabled=true;try{const result=await nativeLink.select();if(generation!==watchEpoch)return;if(result?.status!=='selected'){setStatus(result?.status==='cancelled'?'Native file selection cancelled.':'Native save selection unavailable.');stopWatch();return}if(binding&&!confirm('Is this the same linked game save lineage? Cancel clears pairing; existing records are unchanged.'))resetBinding();current=null;changes=null;history=[];lastSignature='';nativeSelecting=false;nativeActive=true;render();setStatus('Native save selected · pair or review, then optionally enable automatic draft updates.');}catch{if(generation===watchEpoch){stopWatch();setStatus('Native selection failed. Use Select save copy instead.')}}finally{busy=false;nativeWatch.disabled=false}if(nativeActive&&generation===watchEpoch){await pollNative();if(nativeActive&&generation===watchEpoch)timer=setInterval(()=>void pollNative(),watchIntervalMs);}}
- async function pollNative(){if(!nativeActive||busy||polling)return;const generation=watchEpoch;busy=true;polling=true;try{const hex=Array.from(key,x=>x.toString(16).padStart(2,'0')).join(''),result=await nativeLink.preview(hex);if(generation!==watchEpoch||!nativeActive)return;if(result?.status==='preview'){nativeTicket=result.ticket;if(result.digest!==lastSignature){nativeApplied=false;acceptObservation(result.observation,result.digest,'native watch');await autoSyncObserved()}else if(watchRetry&&auto.checked){await autoSyncObserved()}else refreshGuide();return}nativeTicket=null;render();if(result?.status==='unchanged'){nativeApplied=true;setStatus('Native watch · accepted save unchanged. Nothing published.');return}if(['busy','unstable'].includes(result?.status)){setStatus('Native watch waiting for a stable save.');return}if(result?.status==='unavailable'){setStatus('Save temporarily unavailable · retrying without changing your draft.');return}if(['rejected','oversized'].includes(result?.status)){disarmPreview();auto.checked=false;setStatus('Native watch: '+result.status+' · automatic updates off; previous observation retained.');return}stopWatch();setStatus('Native watch stopped. Select the save again.');}catch{if(generation===watchEpoch){stopWatch();setStatus('Native watch unavailable. Use Select save copy instead.')}}finally{busy=false;polling=false;refreshGuide()}}
+ function acceptObservation(obs,digest,mode,{historical=false}={}){if(!historical&&Array.isArray(obs?.runtimeActions))onGameplayEvents(obs.runtimeActions.map(e=>({...e,eventId:e.eventId||e.id})));resetSummary();if(evolutionCatalogVersion!==null&&evolutionCatalogVersion!==obs.version)disarmEvolutionCatalog();changes=compareObservations(current,obs);current=obs;choices.clear();lastSignature=digest;history.push({saveCount:obs.saveCount,mapId:obs.mapId,badges:obs.badges,party:obs.party.length,pc:obs.storage.length,frames:obs.progress?.playFrames});if(history.length>100)history.shift();render();setStatus('Observed save '+val(obs.saveCount)+' · private '+mode+' · '+changes.status+' · save-based, not live telemetry');}
+ async function connectObservedSave(){
+  if(!canWrite()){
+   if(!handle&&!nativeActive)throw Error('The current adventure is still saving. Try selecting your save again.');
+   watchRetry=true;setStatus('Importing adventure — waiting for the current draft to finish saving.');
+   return;
+  }
+  onboarding=false;watchRetry=false;
+  const source=current,state=getDraft(),expected=getReviewContext?.(),watch=watchEpoch,generation=epoch;
+  const backup=async()=>{
+   await backupAdventure?.(state);
+   if(watch!==watchEpoch||generation!==epoch||source!==current||!canWrite())throw Error('The adventure changed while making a backup. Choose the save again.');
+  };
+  let accepted;
+  if(binding){
+   if(binding.source!==source.trainerIdentity||binding.observationVersion&&binding.observationVersion!==source.version||rejuvRosterFingerprint(state)!==binding.expected||source.saveCount<binding.saveCount)throw Error('This file does not match the current adventure. Select its original save or start a separate adventure.');
+   if(source.saveCount===binding.saveCount){
+    accepted=await saveReviewed(state,binding,0,expected,'Previously linked adventure reconnected.',{reconnect:true});
+   }else{
+    // An advance first seen during onboarding is historical; do not replay
+    // it as a new live catch or generate an assumed capture.
+    const plan=planWatchedRoster(state,source,catalog,binding,null,{addClearNew:false});
+    if(plan.partial)throw Error('The newer save differs from this adventure. Review the changes before connecting.');
+    await backup();accepted=await saveReviewed(plan.next,plan.binding,plan.changes,expected,'Previously linked adventure brought up to date.');
+   }
+  }else if(state.linkEvidence){
+   const paired=pairImportedSnapshot(state,source,catalog);
+   accepted=await saveReviewed(state,paired,0,expected,'Existing adventure reconnected.',{reconnect:true});
+  }else{
+   const plan=prepareInitialRoster(state,source,catalog);
+   await backup();accepted=await saveReviewed(plan.next,plan.paired,0,expected,'Adventure imported privately.');
+  }
+  if(!accepted)throw Error('Could not confirm the save connection; reopen the adventure and reconnect.');
+  setAuto(true);
+  try{
+   await rememberConnectedSave();
+   setStatus(auto.checked?'Connected — automatic synchronization enabled.':'Adventure imported. This browser needs you to select the file again after saving.');
+  }catch(e){setStatus('Attention required: '+e.message+' Sync can continue while this window is open.');}
+ }
+ async function selectNative(){
+  if(busy||nativeSelecting)return;
+  const watch=watchEpoch;nativeSelecting=true;busy=true;nativeWatch.disabled=true;
+  const previous=status.textContent;
+  try{
+   const picked=await nativeLink.select();
+   if(watch!==watchEpoch)return;
+   if(picked?.status==='cancelled'){setStatus(previous);return}
+   if(picked?.status!=='selected'){setStatus('Attention required: could not open that file. Select a readable Rejuvenation save.');return}
+   watchEpoch++;if(timer)clearInterval(timer);timer=null;handle=null;watchRetry=false;
+   auto.checked=false;nativeActive=true;nativeTicket=null;nativeApplied=false;
+   current=null;changes=null;history=[];lastSignature='';onboarding=true;
+   stop.disabled=false;setStatus('Importing adventure…');
+  }catch{setStatus('Attention required: could not open the selected save.')}
+  finally{busy=false;nativeSelecting=false;nativeWatch.disabled=false;refreshGuide()}
+  if(onboarding&&nativeActive){const generation=watchEpoch;await pollNative();if(nativeActive&&generation===watchEpoch&&!timer)timer=setInterval(()=>void pollNative(),watchIntervalMs);}
+ }
+ async function pollNative(){
+  if(!nativeActive||busy||polling)return;
+  const generation=watchEpoch;busy=true;polling=true;
+  try{
+   const hex=Array.from(key,x=>x.toString(16).padStart(2,'0')).join(''),result=await nativeLink.preview(hex);
+   if(generation!==watchEpoch||!nativeActive)return;
+   if(result?.status==='preview'){
+    nativeTicket=result.ticket;
+    if(result.digest!==lastSignature){
+     const firstRead=!current;
+     nativeApplied=false;acceptObservation(result.observation,result.digest,'native watch',{historical:onboarding||firstRead||!auto.checked});
+     if(onboarding)await connectObservedSave();
+     else if(firstRead&&auto.checked&&binding?.source===current.trainerIdentity&&binding.saveCount===current.saveCount){
+      if((await nativeLink.acknowledge(nativeTicket))?.status==='acknowledged'){nativeApplied=true;nativeTicket=null;}
+      else throw Error('Could not confirm the remembered save. Select the file again.');
+     }else await autoSyncObserved({historical:firstRead});
+    }else if(watchRetry&&onboarding)await connectObservedSave();
+    else if(watchRetry&&auto.checked)await autoSyncObserved();
+    return;
+   }
+   nativeTicket=null;
+   if(result?.status==='unchanged'){nativeApplied=true;if(!status.textContent.startsWith('Attention required'))setStatus('Native watch · accepted save unchanged. Nothing published.');return}
+   if(['busy','unstable','unavailable'].includes(result?.status)){setStatus('Synchronizing — waiting for a stable, readable save.');return}
+   if(['rejected','oversized'].includes(result?.status)){onboarding=false;disarmPreview();auto.checked=false;setStatus('Attention required: the save is unsupported, damaged, or too large. Existing adventure unchanged.');return}
+   stopWatch();setStatus('Attention required: the save watcher stopped. Select your save again.');
+  }catch(e){
+   if(generation===watchEpoch){onboarding=false;auto.checked=false;setStatus('Attention required: '+e.message);}
+  }finally{busy=false;polling=false;renderPairing()}
+ }
  async function readSave(file,watching=false,snapshot=null){return traceStep('link.file',{call:()=>readObservation(file,watching,snapshot)});}
- async function readObservation(file,watching=false,snapshot=null){if(busy)return;const generation=epoch,watchGeneration=watchEpoch;busy=true;watch.disabled=true;try{const bytes=snapshot?snapshot.bytes:await fileBytes(file);const digest=snapshot?snapshot.digest:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');if(epoch!==generation||(watching&&watchGeneration!==watchEpoch))return;if(digest===lastSignature){if(watching&&watchRetry&&auto.checked)await autoSyncObserved();return;}let lineage=null;
+ async function readObservation(file,watching=false,snapshot=null){if(busy)return;const generation=epoch,watchGeneration=watchEpoch;busy=true;watch.disabled=true;try{const bytes=snapshot?snapshot.bytes:await fileBytes(file);const digest=snapshot?snapshot.digest:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');if(epoch!==generation||(watching&&watchGeneration!==watchEpoch))return;if(digest===lastSignature){if(watching&&watchRetry&&onboarding)await connectObservedSave();else if(watching&&watchRetry&&auto.checked)await autoSyncObserved();return;}let lineage=null;
  try{lineage=await stopLive.lineage(digest)}catch{}
  if(epoch!==generation||(watching&&watchGeneration!==watchEpoch))return;
- const obs=await parse(bytes,'save',lineage);if(epoch!==generation||(watching&&watchGeneration!==watchEpoch))return;acceptObservation(obs,digest,watching?'watch':'import');if(watching)await autoSyncObserved()}catch(e){if(epoch===generation&&(!watching||watchGeneration===watchEpoch)){if(watching){disarmPreview();auto.checked=false;}setStatus('Read failed; previous observation retained. '+e.message)}}finally{busy=false;watch.disabled=typeof showOpenFilePicker!=='function';refreshGuide()}}
+ const obs=await parse(bytes,'save',lineage);if(epoch!==generation||(watching&&watchGeneration!==watchEpoch))return;const firstRead=!current;acceptObservation(obs,digest,watching?'watch':'import',{historical:onboarding||firstRead||!auto.checked});if(onboarding)await connectObservedSave();else if(watching&&(!firstRead||!binding||obs.saveCount!==binding.saveCount||obs.trainerIdentity!==binding.source))await autoSyncObserved({historical:firstRead})}catch(e){if(epoch===generation&&(!watching||watchGeneration===watchEpoch)){onboarding=false;if(watching){disarmPreview();auto.checked=false;}setStatus('Attention required: '+e.message)}}finally{busy=false;watch.disabled=false;refreshGuide()}}
  async function poll(){if(!handle||busy||polling)return;const h=handle,generation=watchEpoch;const active=()=>handle===h&&generation===watchEpoch;polling=true;try{const snapshot=await readStableRejuvSave(h,{active});if(!active()||!snapshot)return;await readSave(null,true,snapshot)}catch(e){if(!active())return;stopWatch();setStatus('Watch stopped: local save unavailable or unsafe. Select it again.')}finally{polling=false;refreshGuide()}}
- saveInput.onchange=async()=>{const f=saveInput.files[0];if(!f||busy)return;stopWatch();auto.checked=false;await readSave(f);saveInput.value=''};
- async function loadCatalog(files){if(busy)return;disarmEvolutionCatalog();auto.checked=false;const generation=epoch;busy=true;watch.disabled=true;const outcomes=[];try{if(files.length>20)throw Error('Select at most 20 local data files.');for(const f of files){if(epoch!==generation)break;const kind=names[f.name.toLowerCase()];if(!kind){outcomes.push('Unsupported filename: '+f.name);continue}try{const sum=Object.values(catalogSizes).reduce((a,b)=>a+b,0)-(catalogSizes[kind]||0)+f.size;if(sum>maxCatalog)throw Error('Catalog input budget exceeded');const value=await parse(await fileBytes(f),kind);if(epoch!==generation)break;catalog[kind]=value;catalogSizes[kind]=f.size;outcomes.push(kind+': '+value.length+' rows')}catch(e){outcomes.push(kind+': '+e.message)}}if(epoch===generation){render();setStatus(outcomes.join(' · ')||'No catalog imported.')}}catch(e){if(epoch===generation)setStatus(e.message)}finally{busy=false;watch.disabled=typeof showOpenFilePicker!=='function';dataInput.value='';dataFolder.value=''}}
+ saveInput.addEventListener('cancel',()=>{oneTimeConnect=false});
+ saveInput.onchange=async()=>{const f=saveInput.files[0];if(!f||busy)return;const connect=oneTimeConnect;oneTimeConnect=false;stopWatch();auto.checked=false;onboarding=connect;await readSave(f);saveInput.value=''};
+ async function loadCatalog(files){if(busy)return;disarmEvolutionCatalog();auto.checked=false;const generation=epoch;busy=true;watch.disabled=true;const outcomes=[];try{if(files.length>20)throw Error('Select at most 20 local data files.');for(const f of files){if(epoch!==generation)break;const kind=names[f.name.toLowerCase()];if(!kind){outcomes.push('Unsupported filename: '+f.name);continue}try{const sum=Object.values(catalogSizes).reduce((a,b)=>a+b,0)-(catalogSizes[kind]||0)+f.size;if(sum>maxCatalog)throw Error('Catalog input budget exceeded');const value=await parse(await fileBytes(f),kind);if(epoch!==generation)break;catalog[kind]=value;catalogSizes[kind]=f.size;outcomes.push(kind+': '+value.length+' rows')}catch(e){outcomes.push(kind+': '+e.message)}}if(epoch===generation){render();setStatus(outcomes.join(' · ')||'No catalog imported.')}}catch(e){if(epoch===generation)setStatus(e.message)}finally{busy=false;watch.disabled=false;dataInput.value='';dataFolder.value=''}}
  dataInput.onchange=()=>void loadCatalog([...dataInput.files]);dataFolder.onchange=()=>{const files=[...dataFolder.files];if(files.length>20000){setStatus('Select the game Data directory, not the entire installation.');dataFolder.value='';return;}const selected=files.filter(f=>Object.hasOwn(names,f.name.toLowerCase()));if(new Set(selected.map(f=>f.name.toLowerCase())).size!==selected.length){setStatus('Duplicate supported catalog filenames; select only the exact game Data folder.');dataFolder.value='';return;}void loadCatalog(selected)};
  logInput.onchange=async()=>{const generation=epoch;try{const next=[];if(logInput.files.length>50)throw Error('Select at most 50 battle logs.');for(const f of [...logInput.files]){if(f.size>2_000_000)throw Error('Log exceeds 2 MB');next.push({name:f.name.slice(0,128),...summarizeBattleLog(await f.text())})}if(epoch!==generation)return;logs=next;render();setStatus(logs.length+' private logs summarized; wins are not inferred from ambiguous names.')}catch(e){setStatus(e.message)}finally{logInput.value=''}};
  for(const x of [q,loc,sort,refQuery,refKind])x.addEventListener('input',render);
@@ -446,5 +592,5 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
  const kind=refKind.value,query=refQuery.value.trim().toLowerCase();if(!spoilers){references.append(el('p','Reference search hidden until you explicitly reveal spoiler-prone data.'));return}const list=(catalog[kind]||[]).filter(r=>JSON.stringify(r).toLowerCase().includes(query));textRows(references,kind,list,r=>JSON.stringify(r),50);
  }
  panel.addEventListener('kd-link-adventure-changed',()=>{epoch++;stopWatch();workerCancel?.();resetBinding();current=null;changes=null;lastSignature='';history=[];render();setStatus('New adventure ready. Choose a save to connect.');});
- panel.addEventListener('kd-link-refresh',refreshGuide);window.addEventListener('pagehide',()=>{epoch++;stopWatch();workerCancel?.()},{once:true});watch.disabled=typeof showOpenFilePicker!=='function';render();return panel;
+ panel.addEventListener('kd-link-refresh',refreshGuide);window.addEventListener('pagehide',()=>{epoch++;stopWatch();workerCancel?.()},{once:true});watch.disabled=false;render();return panel;
 }

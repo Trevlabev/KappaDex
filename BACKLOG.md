@@ -1,3 +1,8 @@
+## 2026-12-21 ET · Game connection release gate
+
+- Two-action save and KappaLink setup: implemented for Studio, with shared Lite save onboarding and permissioned watching. Real Windows consumer check remains: cancel then choose the save, delete the disposable managed mod/telemetry directories, select the actual game root, restart Rejuvenation and verify catch → Program → save without duplicate or review.
+- Keep existing public replacement pointers until the exact Windows installer has physical acceptance. The hosted Lite-to-Twitch transport remains a separate unresolved infrastructure/acceptance gate; this increment does not change media or Twitch.
+
 ## 2026-12-21 · Cinematic startup acceptance
 
 The owner-directed full-screen Field Unit opening is implemented in the shared shell. Confirm the exact visual on Trevor/Anthony’s actual Windows Studio display and Lite browser; retain previous public installer designation pending Windows acceptance. No additional relay or broadcast work is implied.
