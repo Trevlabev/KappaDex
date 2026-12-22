@@ -808,6 +808,8 @@ body:not(.overlay)[data-draft=conflict] #publish{background:#77500b;border-color
 .kd-catch-pokemon.strip img{width:136px;max-width:none;object-fit:fill}
 .kd-catch[data-compact=true] .kd-catch-identity{max-width:100%;width:100%}
 .kd-catch[data-compact=true] .kd-catch-pokemon{display:none}
+.kd-catch[data-compact=true][data-kind=caught] .kd-catch-pokemon{display:block;width:26px;height:26px;flex-basis:26px;animation:none}
+.kd-catch[data-compact=true][data-kind=caught] .kd-catch-pokemon.strip img{width:52px}
 .kd-catch[data-shiny=true] .kd-catch-star{background:#ffe17a}
 .kd-catch[data-shiny=true] .kd-catch-star:nth-child(3n){background:#f6c1ef}
 @keyframes kd-capture-v21{

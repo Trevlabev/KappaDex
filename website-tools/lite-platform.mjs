@@ -1,3 +1,4 @@
+import {withoutCatchArtwork} from './gameplay-delivery.mjs';
 // Browser-local projects. Optional Twitch uses the browser adapter; no local server or persisted credentials.
 import {cleanState,defaults,cleanPokemon,cleanCatchEvent} from './model.mjs';
 import {createProgramLiveState,createDeliveryJournal,createLivePacketCursor,samePublication,PARTY_TTL,CATCH_TTL} from './program-live-state.mjs';
@@ -18,7 +19,17 @@ export function createLitePlatform({storage=()=>globalThis.localStorage,listen=(
  const journal=createDeliveryJournal(now);
  function loadDelivery(){journal.restore(JSON.parse(storage().getItem(DELIVERY)||'[]'));return journal}
  function changeDelivery(task){
-  return lock(()=>{const j=loadDelivery(),r=task(j);if(r.changed)storage().setItem(DELIVERY,encode(j.snapshot()));return r});
+  return lock(()=>{
+   const j=loadDelivery(),r=task(j);
+   if(r.changed){
+    const rows=j.snapshot();
+    try{storage().setItem(DELIVERY,encode(rows))}catch(e){
+     if(e?.name!=='QuotaExceededError'||!rows.some(row=>row.event.image))throw e;
+     storage().setItem(DELIVERY,encode(rows.map(row=>({...row,event:withoutCatchArtwork(row.event)}))));
+    }
+   }
+   return r;
+  });
  }
  const notify=()=>{for(const fn of listeners)fn()};
  async function releaseLiveOutput(){

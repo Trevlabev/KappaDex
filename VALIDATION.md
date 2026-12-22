@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Catch artwork regression
+
+Synthetic pending-delivery test failed before the fix (artwork was stripped), then passed with size bounds, recovery and expiry checks. The shared browser Program rehearsal asserts decoded, animated artwork beside the name in the editor, Program and independent Overlay, and retains exact-once handling across save and receiver reopen. Only synthetic sprite images are used; physical Windows acceptance remains separate.
+
 ## 2026-12-21 ET · Rejuvenation onboarding fixtures
 
 Base before this change: `cb42b6efc4f4ba0105f2b4327bf4ae8f5deb5a57`. Three missing-component cases reproduced as registry-related conflicts; the recovery fixtures require a valid current adapter and an empty revived telemetry directory, without manufactured samples. Native fixtures cover exact historical adapter upgrade, current adapter reuse, legacy migration and Forget, unowned telemetry, unknown adapter protection, read-only save inputs, and repeat selection. The historical fixture is the `KappaLink.rb` Git blob at `987f75d6ad38b5baaf1a343484990d5660f781f2`, passed via `KD_HISTORICAL_ADAPTER`; it is not distributed in the application.

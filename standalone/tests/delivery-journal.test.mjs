@@ -34,3 +34,19 @@ test('recovery retains pending work across revisions and restart, never replays 
  assert.equal(second.acknowledge(restart,example.id,'program').changed,false);
  assert.equal(second.admit({...restart,state:{...pub.state,title:'Another Adventure'}},example).accepted,false);
 });
+test('pending catches retain only bounded inline sprite artwork until rendered or expired',()=>{
+ let t=1000;const first=createDeliveryJournal(()=>t),second=createDeliveryJournal(()=>t);
+ const image='data:image/png;base64,YQ==';
+ assert.equal(first.admit(pub,{...example,image,artFrames:2,artSource:'/private/folder'}).accepted,true);
+ second.restore(JSON.parse(JSON.stringify(first.snapshot())));
+ const [pending]=second.live(pub);
+ assert.equal(pending.event.image,image);
+ assert.equal(pending.event.artFrames,2);
+ assert.equal(pending.event.artSource,undefined);
+ second.acknowledge(pub,example.id,'program');assert.equal(second.live(pub)[0].event.image,image);
+ second.acknowledge(pub,example.id,'overlay');assert.equal(second.snapshot()[0].event.image,undefined);
+ const secondId='24829312-1931-8e11-a301-41ac129cc817';
+ first.admit(pub,{...example,id:secondId,image:'data:image/png;base64,'+'A'.repeat(40000)});
+ assert.equal(first.live(pub).find(r=>r.event.id===secondId).event.image,undefined);
+ t+=120001;assert.equal(first.snapshot()[0].event.image,undefined);
+});

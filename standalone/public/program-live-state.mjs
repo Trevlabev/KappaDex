@@ -1,7 +1,7 @@
 // An accepted publication is the sole authority. This store projects only
 // transient presentation onto it; it never writes Adventure or design data.
 import {cleanPokemon,cleanCatchEvent,occupiedPokemon,holdingScenes,onAir} from './model.mjs';
-import {programEvent,deliverySurface,deliveryId,DELIVERY_MS} from './gameplay-delivery.mjs';
+import {programEvent,deliverySurface,deliveryId,DELIVERY_MS,CATCH_ART_BUDGET,withoutCatchArtwork} from './gameplay-delivery.mjs';
 import {catchPlacement} from './effects.mjs';
 export const PARTY_TTL=5500,CATCH_TTL=6000;
 export const samePublication=(a,b)=>a?.instance===b?.instance&&a?.revision===b?.revision;
@@ -21,7 +21,16 @@ const scoped=(r,pub)=>{
 };
 export function createDeliveryJournal(now=Date.now){
  let rows=new Map();
- const snapshot=()=>[...rows.values()];
+ // Keep the receipt independent from its optional presentation. Only retain
+ // a bounded window of thumbnails while a receiver still needs the event.
+ function snapshot(){
+  const t=now();let budget=CATCH_ART_BUDGET;
+  return [...rows.values()].reverse().map(r=>{
+   if(!r.event.image)return r;
+   if(r.rendered.length===2||t-r.admitted>DELIVERY_MS||r.event.image.length>budget)return {...r,event:withoutCatchArtwork(r.event)};
+   budget-=r.event.image.length;return r;
+  }).reverse();
+ }
  function restore(items){
   rows=new Map();
   for(const x of (Array.isArray(items)?items.slice(-2048):[])){
@@ -50,7 +59,9 @@ export function createDeliveryJournal(now=Date.now){
   const row=rows.get(id);
   if(!row||!scoped(row,pub))return failure(404,'unknown-render-receipt');
   if(row.rendered.includes(surface))return ok();
-  row.rendered=[...row.rendered,surface];return ok(false,true);
+  row.rendered=[...row.rendered,surface];
+  if(row.rendered.length===2)row.event=withoutCatchArtwork(row.event);
+  return ok(false,true);
  }
  function live(pub){
   if(holdingScenes.includes(pub.state.scene)||!pub.state.decor.catchAlerts)return [];

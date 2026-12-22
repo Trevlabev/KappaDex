@@ -1,6 +1,6 @@
 import {mountLivingWorkspace} from './living-workspace.mjs';
 import {mountLivingInterface} from './living-interface.mjs';
-import {presentationKind,DELIVERY_VERSION,DELIVERY_MS} from './gameplay-delivery.mjs';
+import {presentationKind,DELIVERY_VERSION,DELIVERY_MS,CATCH_ART_LIMIT} from './gameplay-delivery.mjs';
 import {stableGameplayEventId} from './gameplay-event-id.mjs';
 import {createGameplayEventOutbox} from './gameplay-event-outbox.mjs';
 import {askLocalInput} from './input-dialog.mjs';
@@ -218,6 +218,20 @@ function pumpLinkCaptures(frame){
  sendLiveCatches({...frame,captures:[...queuedLinkCaptures.values()]});
 }
 const gameplayOutbox=createGameplayEventOutbox({max:64,retries:2,scope:()=>serverInstance+':'+rev,send:async(event,scope)=>{if(!$('kd-live-mode')?.checked||scope!==serverInstance+':'+rev||outputBlock(runtimeParty))return false;const [instance,revision]=scope.split(':');const response=await platform.request('/api/live-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({instance,revision:Number(revision),writer:liveWriter,event}),signal:AbortSignal.timeout(2500)});const result=await response.json();if(scope!==serverInstance+':'+rev)return false;if(response.ok&&result.accepted){liveCatchReceipts.add(event.id);return true}noteOutput(result.reason==='catch-buffer-full'?'event-buffer-full':result.reason,'blocked',response.status);return [400,422].includes(response.status)},onDrop:(_item,reason)=>noteOutput(reason==='scope'?'revision-changed':'offline','blocked')});
+// Resolve the acquisition itself, not an arbitrary party slot or its nickname.
+// As with Program party, only use exact local art. Missing art must not lose a catch.
+async function catchThumbnail(subject){
+ if(!subject?.name)return {};
+ let timer;
+ try{
+  if(subject.image&&subject.image.length<=CATCH_ART_LIMIT)return {image:subject.image,artFrames:subject.artFrames};
+  const image=await Promise.race([
+   localPartySprite({...subject,image:''}),
+   new Promise(resolve=>{timer=setTimeout(()=>resolve(''),1500)})
+  ]);
+  return image&&image.length<=CATCH_ART_LIMIT?{image,artFrames:1}:{};
+ }catch{return {}}finally{clearTimeout(timer)}
+}
 function sendLiveCatches(frame){
  const routed=new Set();
  if(!frame?.captures?.length||!$('kd-live-mode')?.checked)return routed;
@@ -227,9 +241,11 @@ function sendLiveCatches(frame){
  for(const c of frame.captures??[]){
   if(!c.memberId)continue;
   if(liveCatchReceipts.has(c.memberId)||liveCatchPending.has(c.memberId)){routed.add(c.memberId);continue;}
-  const popup=cleanCatchEvent({id:c.memberId,kind:'caught',name:c.name,shiny:c.shiny,ball:ballName(c),at:c.at,assumedCaught:c.confirmed!==true,deliveryVersion:DELIVERY_VERSION});
-  if(!popup)continue;
+  const event=cleanCatchEvent({id:c.memberId,kind:'caught',name:c.name,shiny:c.shiny,ball:ballName(c),at:c.at,assumedCaught:c.confirmed!==true,deliveryVersion:DELIVERY_VERSION});
+  if(!event)continue;
   const pending=Promise.resolve().then(async()=>{try{
+   const subject=artworkSubject({name:c.name,shiny:c.shiny},{observation:{...c,species:c.name},presentation:'party'});
+   const popup={...event,...await catchThumbnail(subject)};
    if(!$('kd-live-mode')?.checked||scope.instance!==serverInstance||scope.revision!==rev||outputBlock(runtimeParty))return;
    const response=await platform.request('/api/live-catch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...scope,event:popup}),signal:AbortSignal.timeout(2500)});
    const result=await response.json();
@@ -1043,7 +1059,9 @@ async function publishAutoCatch(permit,accepted,ids,consent){
  let admitted=0;
  for(const {id,member:p} of unsent){
   if(!current()||JSON.stringify(draft)!==JSON.stringify(accepted))break;
-  const event=cleanCatchEvent({id,kind:'caught',name:p.name,shiny:p.shiny,ball:ballName(p),at:Date.now(),assumedCaught:true,deliveryVersion:DELIVERY_VERSION});
+  const art=await catchThumbnail(artworkSubject(p,{evidence:linkMember(accepted,p.instanceId),presentation:'party'}));
+  if(!current()||JSON.stringify(draft)!==JSON.stringify(accepted))break;
+  const event=cleanCatchEvent({id,kind:'caught',name:p.name,shiny:p.shiny,ball:ballName(p),at:Date.now(),assumedCaught:true,deliveryVersion:DELIVERY_VERSION,...art});
   if(!event)continue;
   try{
    const response=await platform.request('/api/live-catch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({instance:permit.instance,revision:permit.revision,writer:liveWriter,event}),signal:AbortSignal.timeout(2500)});

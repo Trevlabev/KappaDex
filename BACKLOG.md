@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Catch artwork Windows acceptance
+
+On the next private Windows Setup, catch one Pokémon with known local artwork before saving, ideally with a full party so it goes directly to the PC. Check the little sprite beside its name in Program and no replay after saving. Retain the previous public installer until exact Windows acceptance.
+
 ## 2026-12-21 ET · Game connection release gate
 
 - Two-action save and KappaLink setup: implemented for Studio, with shared Lite save onboarding and permissioned watching. Real Windows consumer check remains: cancel then choose the save, delete the disposable managed mod/telemetry directories, select the actual game root, restart Rejuvenation and verify catch → Program → save without duplicate or review.

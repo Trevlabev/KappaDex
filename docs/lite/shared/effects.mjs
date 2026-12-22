@@ -59,7 +59,7 @@ export function catchPlacement(layout,options={}){
   const r={x,y,w,h,compact:false};if(safe(r)&&blocks.every(([,b])=>!overlap(r,b)))return r;
  }
  }
- // Compact typography-only fallback on a graphic rail. Never overlap capture.
+ // Compact identity-only fallback on a graphic rail. Never overlap capture.
  const captures=blocks.filter(([k])=>['game','camera','chat','party'].includes(k)).map(([,r])=>r);
  for(const rail of [layout?.footer,layout?.header]){
   if(!valid(rail)||rail.w<320||rail.h<38)continue;

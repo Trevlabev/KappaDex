@@ -192,6 +192,14 @@ try{
  assert.equal(await program.evaluate(()=>window.kdProgramHealth().catchDropped),0);
  assert.equal(await page.locator('.kd-runtime-notice .kd-catch[data-kind=caught]').count(),0,'A routed direct catch must not open a private popup instead');
  if(livingProof){await wait(program,()=>{const v=document.querySelector('.kd-catch [data-media=playing] video');return v?.videoWidth>0&&!v.paused});phases('Real bundled Relay clip decoded in Program for the same caught event');}
+ for(const [p,target] of [[page,'#preview'],[program,'#output'],[overlay,'#output']]){
+  await p.waitForFunction(selector=>{
+   const popup=document.querySelector(selector+' > .kd-catch[data-kind=caught]');
+   const sprite=popup?.querySelector('.kd-catch-identity .kd-catch-pokemon img');
+   return sprite?.complete&&sprite.naturalWidth>0&&popup.textContent.includes('FIXTUREMON')&&
+     sprite.src.startsWith('data:image/png;base64,')&&atob(sprite.src.split(',')[1]).includes('acTL');
+  },target,{timeout:3500}).catch(()=>{throw Error('PC-only realtime catch is missing its decoded animated sprite next to the name in '+target+' ('+p.url()+')')});
+ }
  const catchId=await program.locator('.kd-catch').getAttribute('data-event-id');
  assert.ok(catchId);
  assert.equal(await overlay.locator('.kd-catch').getAttribute('data-event-id'),catchId);
@@ -201,6 +209,16 @@ try{
   const popup=p.locator(where+' > .kd-catch');
   assert.equal(await popup.evaluate(e=>getComputedStyle(e).visibility),'visible');
   await popup.evaluate(e=>e.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=3300}));
+  const placement=await popup.evaluate(e=>{
+   const art=e.querySelector('.kd-catch-pokemon');
+   const name=e.querySelector('.kd-catch-copy');
+   const full=art.getBoundingClientRect().width>0&&Number(getComputedStyle(art).opacity)>0&&art.getBoundingClientRect().right<=name.getBoundingClientRect().left;
+   const prior=e.dataset.compact;e.dataset.compact='true';
+   const compact=getComputedStyle(art).display!=='none'&&art.offsetWidth===26;
+   e.dataset.compact=prior;
+   return {full,compact};
+  });
+  assert.deepEqual(placement,{full:true,compact:true},'Catch artwork remains visible alongside its text, including compact Program rails');
   const box=await popup.boundingBox(),clip={x:Math.ceil(box.x),y:Math.ceil(box.y),width:Math.floor(box.width)-2,height:Math.floor(box.height)-2};
   const withPopup=await p.screenshot({clip});
   await popup.evaluate(e=>e.style.visibility='hidden');
@@ -253,6 +271,7 @@ try{
  assert.equal(await program.evaluate(()=>window.kdProgramHealth().catchRendered),2);
  await program.locator('.kd-catch').waitFor({state:'detached',timeout:7500});
  assert.deepEqual(await clean(),sent,'Saving an already announced catch must not publish it again or publish unrelated data');
+ phases('The catch sprite is decoded next to the name on all three surfaces');
  phases('Two distinct unsaved catches across a skipped heartbeat render in Program and independent overlay, are recorded before the save, do not replay on open, and reconcile exactly once on save');
  await page.locator('#workspace-nav [data-workspace=archive]').click();
  await page.locator('#kd-collection-search').fill('fixturemon');

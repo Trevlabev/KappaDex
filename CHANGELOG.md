@@ -1,3 +1,8 @@
+## 2026-12-21 ET · Live catch artwork
+
+- Restore the small Pokémon sprite next to the catch name in Program and the independent overlay, including compact layouts and catches sent directly to the PC. Use exact local form and palette when available; missing artwork never blocks the alert.
+- Keep bounded catch thumbnails only while delivery is pending; no save format, game adapter, or native media changes.
+
 ## 2026-12-21 ET · Frictionless game connection (beta preview)
 
 - Added **Connect Game Save** and **Set Up Live Updates → Connect KappaLink** side by side. A successful file selection now imports privately, saves a recoverable checkpoint, and watches future saves without a second confirmation. Native file selection cancellation leaves the prior watcher intact.

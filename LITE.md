@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Catch artwork parity
+
+The shared Studio/Lite compositor places a compact Pokémon sprite next to a catch when the exact sprite is available from the local library. The thumbnail is attached to the same pending catch delivery as its text, including PC-only catches. If the browser is short of storage space, the receipt can be saved without the thumbnail. This does not add or change the Twitch transmission service.
+
 ## 2026-12-21 ET · Game connection
 
 Lite shares the new connection controls, private validation/import/backup and synchronization logic. When the browser supports a permissioned file handle, Lite saves the handle privately and restores the watcher while that permission remains granted. A browser without a persistent file-picker grant can still import a save copy, and will request the file again for future reads. Browser origin storage permissions, not an app-level checkbox, control reconnection. The web page does not write adapters into the game installation. On Lite, **Connect KappaLink** reads an existing `KappaLink` telemetry folder with browser permission; installing and repairing the Ruby adapter remain native Windows actions. The Program composition and Twitch transport are unchanged.

@@ -14,6 +14,7 @@ const twitchClientId=process.env.KAPPADEX_TWITCH_CLIENT_ID??'edfkjoqlh6ew1839org
 const twitch=createTwitchSession({clientId:twitchClientId});
 const audience=createTwitchAudience({session:twitch,clientId:twitchClientId});
 setInterval(()=>{void twitch.validate().then(()=>audience.status())},60000).unref();
+import {CATCH_ART_LIMIT} from './public/gameplay-delivery.mjs';
 import {createProgramLiveState,createDeliveryJournal,PARTY_TTL} from './public/program-live-state.mjs';
 import {defaults,cleanState,ArchiveCapacityError,exactQuery,safeVariants,popupKinds,isIdleClipKey} from './public/model.mjs';
 const require=createRequire(import.meta.url),{buildIndex,searchIndex}=require('../sprite-library.js');
@@ -174,7 +175,7 @@ const server=http.createServer(async(req,res)=>{
  }
  if((req.method==='POST'&&(p==='/api/live-catch'||p==='/api/live-event'))||(req.method==='PUT'&&p==='/api/live-party')){
   if(req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']?.split(';')[0].trim()!=='application/json')return json(res,403,{error:'Same-origin JSON required'});
-  const kind=p==='/api/live-event'?'event':p.endsWith('catch')?'catch':'party',field=kind==='party'?'party':'event',limit=kind==='party'?3000000:2048;
+  const kind=p==='/api/live-event'?'event':p.endsWith('catch')?'catch':'party',field=kind==='party'?'party':'event',limit=kind==='party'?3000000:kind==='catch'?2048+CATCH_ART_LIMIT:2048;
   let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>limit)return json(res,413,{error:'Output request too large'});chunks.push(chunk)}
   const body=JSON.parse(Buffer.concat(chunks).toString()),keys=[field,'instance','revision','writer',...(kind==='party'?['mode']:[])];
   if(!body||!Object.hasOwn(body,field)||Object.keys(body).some(k=>!keys.includes(k))||

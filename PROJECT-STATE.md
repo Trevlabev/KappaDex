@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Catch identity artwork
+
+Live and save-detected catches use the same exact local artwork lookup and shared popup renderer in Studio and Lite. Previously the live producer sent no image and the durable admission sanitizer discarded all artwork. The correction carries form/palette evidence for the caught Pokémon itself, including catches sent directly to the PC. No change to KappaLink Ruby installation, Adventure data, audio, or public Windows download pointers.
+
 ## 2026-12-21 ET · Two-action Rejuvenation onboarding
 
 KappaDex Studio now treats native save selection as authorization to validate and privately import, keep the slot paired on this device, and watch future saves. The import keeps the broadcast design, first makes an Adventure backup, never overwrites an unrelated roster, and does not turn imported history into public effects. Live setup is a second prominent action. Authorization comes from the OS game-root picker; it is not a general renderer path API. Existing manual, pause, forget and recovery commands remain available.

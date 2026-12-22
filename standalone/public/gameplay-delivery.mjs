@@ -2,6 +2,10 @@
 // never interpreted by the renderer's legacy "missing kind means caught" rule.
 import {cleanCatchEvent,popupKinds,activeSessionReference,cleanState} from './model.mjs';
 export const DELIVERY_VERSION=1, DELIVERY_MS=120000;
+export const CATCH_ART_LIMIT=32*1024, CATCH_ART_BUDGET=320*1024;
+export function withoutCatchArtwork(event){
+ const {image,artFrames,...metadata}=event;return metadata;
+}
 export const deliverySurface=v=>v==='program'||v==='overlay';
 export const deliveryId=v=>typeof v==='string'&&/^[0-9a-f-]{36}$/.test(v);
 export function linkedIndividualId(identity){
@@ -22,7 +26,8 @@ export function presentationKind(source){
 }
 export function programEvent(raw){
  if(!raw||!popupKinds.includes(raw.kind))return null;
- const e=cleanCatchEvent({...raw,image:'',previousImage:'',artFrames:1});
+ const keepArt=raw.kind==='caught'&&typeof raw.image==='string'&&raw.image.length<=CATCH_ART_LIMIT;
+ const e=cleanCatchEvent({...raw,image:keepArt?raw.image:'',previousImage:''});
  return e&&raw.deliveryVersion===DELIVERY_VERSION?{...e,deliveryVersion:DELIVERY_VERSION}:null;
 }
 export function recordRuntimeAcquisitions(state,rows,{delivery=false,now=Date.now()}={}){

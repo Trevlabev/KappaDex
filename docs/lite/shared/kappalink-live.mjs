@@ -126,9 +126,11 @@ export function liveSession(receipts=new Map()){
    const baselineChanges=difference(trusted(persisted),current);
    // A continuous, trusted first appearance in party OR PC is provisional.
    // Never announce initial pairing, held identities, eggs, or recovered gaps.
+   const capture=(p,at,confirmed=false)=>({memberId:nextIds.get(p.identity),name:p.species,
+    form:p.form,female:p.female===true,shiny:p.shiny===true,ball:p.ball,at,confirmed});
    const captures=seenLive.size<20000&&last?.o&&!missed&&frame.time-last.time<=liveAdapter.ttl?
     rows(current).filter(p=>!p.egg&&!baseline.has(p.identity)&&!seenLive.has(p.identity))
-     .slice(0,6).map(p=>({memberId:nextIds.get(p.identity),name:p.species,shiny:!!p.shiny,ball:p.ball,at:frame.time})):[];
+     .slice(0,6).map(p=>capture(p,frame.time)):[];
    const actions=consume(frame,o,nextIds);
    // KappaLink's committed-catch receipt is stronger evidence than an
    // uninterrupted snapshot difference. Resolve it to the same unique
@@ -139,7 +141,7 @@ export function liveSession(receipts=new Map()){
      if(a.kind!=='caught'||a.time<last.time-250||frame.time-a.time>liveAdapter.ttl||!a.instanceId)continue;
      const p=byId.get(a.instanceId);
      if(!p||p.egg||p.runtimeId!==a.individual||p.species!==a.species||baseline.has(p.identity))continue;
-     const value={memberId:a.instanceId,name:p.species,shiny:!!p.shiny,ball:p.ball,at:a.time,confirmed:true};
+     const value=capture(p,a.time,true);
      const existing=captures.findIndex(c=>c.memberId===a.instanceId);
      if(existing>=0)captures[existing]=value;
      else if(captures.length<6)captures.push(value);
