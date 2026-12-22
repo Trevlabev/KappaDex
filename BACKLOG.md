@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Public KappaDex Studio Beta 1.0
+
+The physical Beta 1.0 launch/Replay gate is closed; the owner also confirmed Twitch audio on that build. Keep Beta 3 for rollback. Native direct Twitch transmission in Lite is still separate, and no new browser-hosted relay was added.
+
 ## 2026-12-21 ET · Beta 1.0 candidate / replay artwork
 
 Before publishing the Beta 1.0 Windows download: install the exact candidate, start it, and use Play → Replay with a linked Pokémon whose sprite appears on the party card. Confirm the sprite renders beside the name in Program. Leave public download pointers intact until Windows acceptance.

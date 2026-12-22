@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Public KappaDex Studio Beta 1.0
+
+Published Studio Beta 1.0 (`v1.0.0-beta.4`), with the accepted Windows setup, simpler KappaLink onboarding, and animated local sprites on both new and replayed capture announcements. The maintainer confirmed Twitch audio on the release build.
+
 ## 2026-12-21 ET · Beta 1.0 candidate / replay artwork
 
 Capture announcements replay with the same local sprite as live catches. This also applies when sending a popup for a selected party member, or retrying an effect for the original known Pokémon. Replay does not register a new catch.

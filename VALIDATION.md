@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Public KappaDex Studio Beta 1.0
+
+Owner acceptance: the exact Beta 1.0 Windows candidate passed Replay and Twitch audio in actual use. Installer verification confirmed 249/249 extracted payload files, and the published asset digest matches the private candidate receipt. The earlier regression was reproduced and passed on Studio and Lite with synthetic sprites. No additional Windows hardware or browser-to-Twitch acceptance is inferred.
+
 ## 2026-12-21 ET · Beta 1.0 candidate / replay artwork
 
 The real Play Replay button failed the pre-fix Program browser test: the announcement appeared without the animated icon. After addressing the authoring path, Studio and Lite tests confirmed decoded artwork in Program and independent Overlay, a staged effect with no unsolicited publication, and unchanged Party, PC and Adventure history. The fixture uses a nicknamed Pokémon whose artwork is not embedded in the roster.

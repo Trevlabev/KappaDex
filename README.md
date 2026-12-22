@@ -4,7 +4,7 @@
 
 KappaDex is a free Pokémon creator companion from GreenKappa Labs. Play your game, manage your party and PC, record your adventure, and put your gameplay, camera, Pokémon graphics and animations on stream.
 
-**[Open KappaDex Lite — no download](https://kappadex.site/lite/)** · [Download Windows Studio Setup.exe (gameplay preview)](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-beta.4-preview.3/KappaDex-Studio-Setup.exe) · [Twitch Creator Dashboard](https://dashboard.twitch.tv/)
+**[Open KappaDex Lite — no download](https://kappadex.site/lite/)** · [Download Windows Studio Beta 1.0](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-beta.4/KappaDex-Studio-Beta-1.0-Setup.exe) · [Twitch Creator Dashboard](https://dashboard.twitch.tv/)
 
 ## Start here: choose how to stream
 
@@ -14,7 +14,7 @@ KappaDex is a free Pokémon creator companion from GreenKappa Labs. Play your ga
 | Stream and record directly from a Windows app | **Option B: KappaDex Studio** |
 | Keep using my existing OBS setup | **Option C: OBS** |
 
-You do not need Git, coding, a KappaDex account or an AI subscription to use the creator workflows. Twitch requires your own account. KappaDex is in public beta. The maintainer verified the promoted Beta 3 Windows Studio installer on their PC. The gameplay convergence preview is available for testing; physical Windows acceptance is pending. Check your own devices and Twitch output before going live.
+You do not need Git, coding, a KappaDex account or an AI subscription to use the creator workflows. Twitch requires your own account. KappaDex is in public beta. The maintainer tested the Windows Studio Beta 1.0 release on their PC. Check your own devices and Twitch output before going live.
 
 ## Option A — Stream from your browser (try this first)
 
@@ -49,9 +49,9 @@ The standalone Windows Studio app includes the native desktop runtime. You do no
 
 ### 1. Install
 
-**[Download KappaDex Studio Setup.exe (Windows x64 preview)](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-beta.4-preview.3/KappaDex-Studio-Setup.exe)**
+**[Download KappaDex Studio Beta 1.0 (Windows x64)](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-beta.4/KappaDex-Studio-Beta-1.0-Setup.exe)**
 
-Gameplay Convergence Beta Preview 3 (`v1.0.0-beta.4-preview.3`) is the NSIS installer with the full-screen Field Unit startup, remembered KappaLink pairing, and the revised gameplay-to-Program pipeline. It is a single 187.8 MB Setup.exe, unsigned, with archive integrity verified. Windows installation, upgrade, uninstall and hardware acceptance are pending. [Release notes and SHA-256](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.4-preview.3).
+KappaDex Studio Beta 1.0 (`v1.0.0-beta.4`) is a single unsigned Windows x64 Setup.exe. It includes the full-screen Field Unit opening, one-step game save and live connection, and animated local sprites for live and replayed catch announcements. [Release notes and SHA-256](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.4).
 
 **Established fallback:** [Download Public Beta 3 Setup.exe](https://github.com/Trevlabev/KappaDex/releases/download/v1.0.0-beta.3/KappaDex-Studio-Beta-3-Setup.exe). No ZIP extraction or GitHub sign-in is needed for either installer. [Qualification record](RELEASE-QUALIFICATION.md).
 

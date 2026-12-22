@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Public KappaDex Studio Beta 1.0
+
+Studio Beta 1.0 is the public Windows prerelease, tag `v1.0.0-beta.4` at `b3bc22303f87bab1b4b714fa34544118ae97702a`. Published the exact installer accepted on physical Windows. Main carries the current download links; the tag is the authority for package source. The earlier public Beta 3 installer remains available as fallback.
+
 ## 2026-12-21 ET · Beta 1.0 candidate / replay artwork
 
 The Beta 1.0 release candidate (application version 1.0.0-beta.4) closes the manual Replay artwork gap. Party-card Replay and named-party popup creation now use the same exact local artwork resolver as new catches, while a skipped-effect retry matches the original individual only. No acquisition or roster edits are made by Replay.

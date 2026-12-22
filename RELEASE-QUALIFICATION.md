@@ -1,3 +1,9 @@
+## 2026-12-21 ET · Public KappaDex Studio Beta 1.0
+
+Public Windows prerelease [KappaDex Studio Beta 1.0](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.4), pinned to `b3bc22303f87bab1b4b714fa34544118ae97702a`. The ZIP-free, unsigned Windows x64 NSIS installer (3.11-1, 187,811,387 bytes) is byte-identical to the candidate accepted by the maintainer. Application version `1.0.0-beta.4`; SHA-256 `17ab73611e48d5ba5cd8bc0a088e5b89314ec3887c01c0b67bdeabab3e7c0981`.
+
+The maintainer confirmed the physical Windows build worked including capture replay sprites and continued Twitch audio. Headless Studio/Lite confirmed exact local artwork in Program and Overlay for live catches and explicit Replay, with no duplicate acquisition or roster change. All 249 extracted installer paths matched SHA-256; no rebuild followed acceptance. This is a public beta, not a claim that every Windows hardware combination, uninstall sequence, or browser-to-Twitch workflow is qualified. Public Beta 3 remains the rollback download.
+
 ## 2026-12-21 ET · Game Connection Beta Preview 4 — private Windows acceptance
 
 - Canonical application source `50b8801f21b6fa3ab622fa3042cba3542793a28d`; frontend `kd-connect-20261221.4`; embedded Studio `1.0.0-rc.2`. The original Ruby adapter remains unchanged.
