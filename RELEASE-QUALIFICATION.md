@@ -1,3 +1,10 @@
+## 2026-12-21 ET · Game Connection Beta Preview 4 — private Windows acceptance
+
+- Canonical application source `50b8801f21b6fa3ab622fa3042cba3542793a28d`; frontend `kd-connect-20261221.4`; embedded Studio `1.0.0-rc.2`. The original Ruby adapter remains unchanged.
+- Automated: 513 passed, zero failures or skips. Focused Chromium rehearsals covered one-step save import and backup, persistent save pairing, stale and fresh telemetry, automatic game/app reconnect, no historical effects, preserved identity and design. Lite passed the browser-handle and Program checks; six served frontend files were verified byte-for-byte against generated main.
+- NSIS 3.11-1 built one unsigned Windows x64 Setup.exe (187,810,301 bytes); all 249 extracted payload files passed. SHA-256 `99a3a620ab2cbbee7b7bb5352e2b258cd89ece715afabeebefb20e3524a25169`. The exact archive's Chromium onboarding and FFmpeg Program playback tests passed. One initial concurrent Program run sampled different current popup IDs on Program and Overlay; the isolated exact-payload rerun passed both distinct captures, no replay at save and decoded H.264 catch pixels. No physical Windows application behavior is inferred from those tests.
+- The installer and exact source are archived privately; GitHub release is an unpublished draft. Current README and site Windows download pointers remain intact. The next gate is physical install/startup, an automatic save import, repair of the disposable game folder, fresh live telemetry after game restart, and one live catch through Program and then save without replay. No public replacement or public Twitch session was authorized by the automated evidence.
+
 ## 2026-12-17 UTC · Trainer motion and placement
 
 Candidate against 42f28a3. Require existing four hosted workflows before main. Studio installer requested privately with no public redesignation. Real Windows operator and game acceptance remain separate.
