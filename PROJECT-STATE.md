@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Beta 1.0 candidate / replay artwork
+
+The Beta 1.0 release candidate (application version 1.0.0-beta.4) closes the manual Replay artwork gap. Party-card Replay and named-party popup creation now use the same exact local artwork resolver as new catches, while a skipped-effect retry matches the original individual only. No acquisition or roster edits are made by Replay.
+
 ## 2026-12-21 ET · Catch identity artwork
 
 Live and save-detected catches use the same exact local artwork lookup and shared popup renderer in Studio and Lite. Previously the live producer sent no image and the durable admission sanitizer discarded all artwork. The correction carries form/palette evidence for the caught Pokémon itself, including catches sent directly to the PC. No change to KappaLink Ruby installation, Adventure data, audio, or public Windows download pointers.

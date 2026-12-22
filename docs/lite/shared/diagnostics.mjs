@@ -1,8 +1,8 @@
 import {startTrace,stopTrace,traceEnabled,subscribeTrace,traceSnapshot,traceNote} from './debug-trace.mjs';
 // Read-only local diagnostics. Update the explicit frontend marker on each
 // diagnostic-affecting release; this is not a Git commit or provider deployment ID.
-export const FRONTEND_BUILD='kd-catch-art-20261221.5';
-export const APP_VERSION='1.0.0-rc.2';
+export const FRONTEND_BUILD='kd-catch-replay-20261221.6';
+export const APP_VERSION='1.0.0-beta.4';
 const finite=n=>Number.isFinite(n)&&n>=0?n:null;
 // Browser video-element counters only. They do not measure encoder/network drops or source latency.
 export function playbackQuality(video){

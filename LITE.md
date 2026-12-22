@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Beta 1.0 candidate / replay artwork
+
+Replay now uses the same exact local sprite resolver in both Studio and Lite. This change neither alters browser game-folder permissions nor adds Twitch transmission.
+
 ## 2026-12-21 ET · Catch artwork parity
 
 The shared Studio/Lite compositor places a compact Pokémon sprite next to a catch when the exact sprite is available from the local library. The thumbnail is attached to the same pending catch delivery as its text, including PC-only catches. If the browser is short of storage space, the receipt can be saved without the thumbnail. This does not add or change the Twitch transmission service.

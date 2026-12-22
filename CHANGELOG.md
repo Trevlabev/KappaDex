@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Beta 1.0 candidate / replay artwork
+
+Capture announcements replay with the same local sprite as live catches. This also applies when sending a popup for a selected party member, or retrying an effect for the original known Pokémon. Replay does not register a new catch.
+
 ## 2026-12-21 ET · Live catch artwork
 
 - Restore the small Pokémon sprite next to the catch name in Program and the independent overlay, including compact layouts and catches sent directly to the PC. Use exact local form and palette when available; missing artwork never blocks the alert.

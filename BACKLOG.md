@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Beta 1.0 candidate / replay artwork
+
+Before publishing the Beta 1.0 Windows download: install the exact candidate, start it, and use Play → Replay with a linked Pokémon whose sprite appears on the party card. Confirm the sprite renders beside the name in Program. Leave public download pointers intact until Windows acceptance.
+
 ## 2026-12-21 ET · Catch artwork Windows acceptance
 
 On the next private Windows Setup, catch one Pokémon with known local artwork before saving, ideally with a full party so it goes directly to the PC. Check the little sprite beside its name in Program and no replay after saving. Retain the previous public installer until exact Windows acceptance.

@@ -1,3 +1,7 @@
+## 2026-12-21 ET · Beta 1.0 candidate / replay artwork
+
+The real Play Replay button failed the pre-fix Program browser test: the announcement appeared without the animated icon. After addressing the authoring path, Studio and Lite tests confirmed decoded artwork in Program and independent Overlay, a staged effect with no unsolicited publication, and unchanged Party, PC and Adventure history. The fixture uses a nicknamed Pokémon whose artwork is not embedded in the roster.
+
 ## 2026-12-21 ET · Catch artwork regression
 
 Synthetic pending-delivery test failed before the fix (artwork was stripped), then passed with size bounds, recovery and expiry checks. The shared browser Program rehearsal asserts decoded, animated artwork beside the name in the editor, Program and independent Overlay, and retains exact-once handling across save and receiver reopen. Only synthetic sprite images are used; physical Windows acceptance remains separate.

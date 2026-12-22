@@ -307,6 +307,34 @@ try{
   phases('PC deposit and withdrawal decode distinct tray clips; only explicit Publish displays the same transfer in Program');
  }
 
+
+ // The actual Replay button uses the saved party, not the live-catch lane.
+ await page.evaluate(()=>{document.querySelector('#kd-link-live-disconnect').click();
+  const mode=document.querySelector('#kd-live-mode');mode.checked=false;mode.dispatchEvent(new Event('change',{bubbles:true}));
+ });
+ await page.locator('#workspace-nav [data-workspace=live]').click();
+ const replay=page.getByRole('button',{name:/^Replay capture announcement slot/}).first();
+ await replay.waitFor({state:'visible'});
+ const beforeReplay=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).draft,draftKey);
+ assert.ok(beforeReplay.party.some(p=>p.name==='FIXTUREMON'&&p.nickname&&p.nickname!==p.name&&!p.image));
+ const revisionBeforeReplay=(await clean()).revision;
+ await replay.click();
+ await wait(page,key=>JSON.parse(localStorage.getItem(key)).draft.catchBatch.some(e=>e.kind==='caught'),draftKey);
+ assert.equal((await clean()).revision,revisionBeforeReplay,'Replay queues without auto-publishing a dirty draft');
+ await page.evaluate(()=>document.querySelector('#publish').click());
+ for(const p of [program,overlay]){
+  await p.locator('.kd-catch[data-kind=caught]').waitFor({timeout:7000});
+  await p.waitForFunction(()=>{
+   const popup=document.querySelector('.kd-catch[data-kind=caught]');
+   const image=popup?.querySelector('.kd-catch-identity .kd-catch-pokemon img');
+   return popup?.textContent.includes('FIXTUREMON')&&image?.complete&&image.naturalWidth>0&&atob(image.src.split(',')[1]).includes('acTL');
+  },null,{timeout:3000}).catch(()=>{throw Error('Manual Replay lost the exact local animated sprite on '+p.url())});
+ }
+ const afterReplay=(await clean()).state;
+ assert.deepEqual(afterReplay.party,beforeReplay.party);
+ assert.deepEqual(afterReplay.pc,beforeReplay.pc);
+ assert.deepEqual(afterReplay.adventureEvents,beforeReplay.adventureEvents);
+ phases('Manual Replay renders the exact animated sprite without creating another catch or changing roster');
  await program.close();
  assert.deepEqual(errors,[]);
  console.log('PASS actual Program popup and independent overlay render the published linked icons without auto-publish; Program animates, follows authorized live movement, restores published icons on opt-out, and does not modify the Adventure');

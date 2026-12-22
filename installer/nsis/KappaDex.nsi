@@ -43,7 +43,7 @@ VIAddVersionKey "LegalCopyright" "GreenKappa Labs"
 !define MUI_HEADERIMAGE_BITMAP "branding/wizard-small.bmp"
 !define MUI_HEADERIMAGE_UNBITMAP "branding/wizard-small.bmp"
 !define MUI_WELCOMEPAGE_TITLE "Welcome to KappaDex Studio"
-!define MUI_WELCOMEPAGE_TEXT "Set up the KappaDex Studio cinematic preview on this computer. The wizard installs the application only. Your adventures, artwork, settings and recordings stay where they are."
+!define MUI_WELCOMEPAGE_TEXT "Set up KappaDex Studio on this computer. The wizard installs the application only. Your adventures, artwork, settings and recordings stay where they are."
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_FUNCTION LaunchStudio
 !define MUI_FINISHPAGE_RUN_TEXT "Open KappaDex Studio"
