@@ -1848,3 +1848,30 @@ body[data-workspace=live] #live-party-panel #quick-party .quick-mon[data-occupie
 #kd-link-live-status[data-state=connected]{color:#205e44}
 #kd-link-live-status[data-state=attention]{color:#725019}
 @media(max-width:680px){.kd-link-guide .kd-link-gateway{grid-template-columns:minmax(0,1fr)}}
+
+/* Shared moderated chat composition. The synthetic rehearsal remains a
+   private draft presentation and receives its own clearly marked title. */
+.kd-twitch-program-chat{justify-content:flex-start;container-type:inline-size}
+.kd-twitch-program-chat>strong{flex:0 0 auto}
+.kd-twitch-chat-messages{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:0;flex:1;overflow:hidden}
+.kd-twitch-chat-messages>p{flex:0 0 auto;font-size:clamp(16px,6.5cqw,26px);line-height:1.3;max-height:3.9em;overflow:hidden}
+.kd-twitch-chat-messages .kd-chat-empty{opacity:.65;font-weight:500}
+[data-audience-state=rehearsal] .kd-twitch-program-chat{border:3px dashed var(--accent,#a970ff)}
+#kd-chat-rehearsal[aria-pressed=true]{outline:2px solid var(--accent,#a970ff)}
+
+/* Chat is part of the authored scene rather than a fixed developer panel.
+   The contrast variables derive from its validated theme surface. */
+.kd-twitch-program-chat{color:var(--chat-text,#fff);padding:16px}
+.kd-twitch-program-chat>strong,.kd-twitch-program-chat b{color:var(--chat-accent,#fff)}
+.kd-twitch-chat-messages>p{color:inherit;font-size:clamp(16px,min(var(--chat-font,24px),8cqw),36px)}
+.stage[data-chat-style=cards] .kd-twitch-chat-messages>p{background:color-mix(in srgb,var(--chat-text,#fff) 8%,var(--surface,#20242b));border:1px solid color-mix(in srgb,var(--chat-text,#fff) 20%,var(--surface,#20242b));border-radius:12px;padding:8px 12px}
+.stage[data-chat-style=minimal] .kd-twitch-program-chat{padding:10px;gap:3px}
+.stage[data-chat-style=minimal] .kd-twitch-program-chat>strong{font-size:14px;letter-spacing:.08em}
+.stage[data-chat-style=minimal] .kd-twitch-chat-messages{gap:4px}
+.kd-private-chat-tools{display:flex;flex-wrap:wrap;align-items:end;gap:6px;margin:8px 0}
+.kd-private-chat-tools button,.kd-private-chat-tools select{min-height:36px}
+.kd-private-chat-tools label{font-size:12px;margin:0}
+body:not(.overlay):has(> #workspace-nav) #inspector #kd-chat-messages .kd-timeline-copy p, #kd-chat-messages .kd-timeline-copy p{font-size:var(--private-chat-font,14px);line-height:1.4}
+.kd-chat-user-color{display:inline-block;width:.7em;height:.7em;border:1px solid currentColor;border-radius:50%;margin-right:.35em}
+.kd-chat-badges{display:inline-flex;gap:4px;flex-wrap:wrap;margin-left:5px}
+.kd-chat-badges small{border:1px solid var(--line);border-radius:5px;padding:2px 4px;font-size:10px;color:inherit}

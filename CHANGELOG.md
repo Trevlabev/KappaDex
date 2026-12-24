@@ -692,3 +692,13 @@ The website and README distinguish the still-promoted Public Beta 3 download fro
 - Map explicit presentation actions; leave raw battle/throw/breakout and unsupported actions private.
 - Keep admitted, unrendered events available to eligible receivers across routine revision changes and restart, with a bounded local expiry; rendered receipts prevent replay on reopening.
 - Reduce repeated native Link setup prompts through the remembered-pairing consent path, and retry transient baseline changes without disconnecting unrelated output.
+
+### Unreleased — broadcast reliability incident candidate
+- Preserve sanitized encoder failure category and exit code across worker finalization, with bounded retry of transient Program capture failure.
+- Distinguish unbound/stale Twitch notification receipt from validated messages in shared operator diagnostics. Clear stale transport error after successful reconnect; keep four-subscription moderation gate. No changes to adventure data or release designation.
+
+### Private 1.0.0-beta.5 broadcast convergence candidate
+- Preserve native first causal stream failure, bounded transient capture retries, and correct previously dropped out-of-order PCM gaps.
+- Share authorized, redacted chat rendering between Preview and Program; add private explicit rehearsal with no publish side effects, draft-controlled chat styles and readable text.
+- Improve private reader with optional safe color and badge labels, scroll pause/unread, font size and clear receipt/rejection telemetry.
+- Keep current public Beta 4 installer, supported browser relay restrictions and schema-1 default fingerprints; full qualification and founder physical acceptance remain separate.

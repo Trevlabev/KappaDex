@@ -35,13 +35,13 @@ if(!isMainThread){
     parentPort.close();
    }
   }catch(e){
-   if(m.kind==='stop'){snapshot();parentPort.postMessage({kind:'failed',error:workerData.mode==='record'?e.message:'Native stream output failed'});parentPort.close()}
+   if(m.kind==='stop'){snapshot();parentPort.postMessage({kind:'failed',error:workerData.mode==='record'?e.message:(encoder.status().error||'Native stream output failed (encoder-exit).')});parentPort.close()}
    else parentPort.postMessage({kind:'ack',id:m.id,ok:false});
   }
  });
  void (async()=>{
   try{encoder=await createNativeOutput({...workerData,capture});snapshot();statusTimer=setInterval(snapshot,125);statusTimer.unref();parentPort.postMessage({kind:'ready',preset:encoder.preset})}
-  catch(e){parentPort.postMessage({kind:'failed',error:workerData.mode==='record'?e.message:'Native stream encoder could not start'});parentPort.close()}
+  catch(e){parentPort.postMessage({kind:'failed',error:workerData.mode==='record'?e.message:'Native stream encoder could not start (encoder-start).'});parentPort.close()}
  })();
 }else{
  function createProgramEncoderWorker({capture,...options}){

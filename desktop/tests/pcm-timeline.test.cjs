@@ -30,3 +30,10 @@ test('an uncontested timeline is bit exact, real silence is not stored as stale 
  assert.equal(out.missing,0);
  assert.deepEqual(out.bytes,data);
 });
+test('out-of-order PCM fills unoccupied earlier samples without replacing accepted audio',{timeout:1000},()=>{
+ const q=createPcmTimeline({fade:0,limit:64});
+ assert.equal(q.add(buf(6,7,8),5),true);
+ assert.equal(q.add(buf(1,2,3),0),true);
+ assert.equal(q.add(buf(99,4,5,99),2),true);
+ const r=q.read(8);assert.equal(r.missing,0);assert.deepEqual(left(r.bytes),[1,2,3,4,5,6,7,8]);assert.equal(q.stats().overlap,2);
+});

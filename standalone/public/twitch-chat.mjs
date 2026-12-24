@@ -36,7 +36,10 @@ export function createTwitchChatIntake({broadcasterId, readerId, subscriptionId,
     const expiry=ts+maxAgeMs;
     seenFrames.set(m.message_id,expiry); seenMessages.set(e.message_id,expiry);
     // Explicit allowlist. Text is untrusted plain text, never markup. No raw payload retained.
-    const entry=Object.freeze({messageId:e.message_id, broadcasterId, viewerId:e.chatter_user_id, login:e.chatter_user_login, displayName:e.chatter_user_name, text:e.message.text, timestamp:m.message_timestamp});
+    const color=typeof e.color==='string'&&/^#[a-f0-9]{6}$/i.test(e.color)?e.color:null;
+    const allowedBadges=new Set(['broadcaster','moderator','vip','subscriber','founder','staff','admin','global_mod','partner','turbo']);
+    const badges=Array.isArray(e.badges)?[...new Set(e.badges.slice(0,32).map(b=>b?.set_id).filter(b=>allowedBadges.has(b)))].slice(0,8):[];
+    const entry=Object.freeze({messageId:e.message_id, broadcasterId, viewerId:e.chatter_user_id, login:e.chatter_user_login, displayName:e.chatter_user_name, text:e.message.text, timestamp:m.message_timestamp,...(color?{color}:{}),...(badges.length?{badges:Object.freeze(badges)}:{})});
     if (messages.length === capacity) { messages.shift(); dropped++; }
     messages.push(entry);
     return {accepted:true, entry};

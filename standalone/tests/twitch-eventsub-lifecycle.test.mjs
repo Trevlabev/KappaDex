@@ -78,3 +78,14 @@ test('a stale keepalive cannot turn a scheduler grace window into an indefinite 
  assert.equal(f.c.status().keepaliveTimeouts,1);
  assert.equal(f.c.status().watchdogDeferrals,1);
 });
+
+test('receipt counters distinguish unbound and stale frames from accepted notifications without exposing text',()=>{
+ const f=fixture();ready(f);
+ f.send(1,'notification',notification(sub('wrong')),meta);
+ f.send(1,'notification',notification(),{...meta,message_timestamp:'2000-01-01T00:00:00Z'});
+ f.send(1,'notification',notification(),meta);
+ const s=f.c.status();
+ assert.equal(s.rawChatNotifications,3);assert.equal(s.unboundChatNotifications,1);
+ assert.equal(s.staleChatNotifications,1);assert.equal(s.chatNotifications,1);
+ assert.equal(f.c.snapshot().length,1);assert.ok(!JSON.stringify(s).includes('fixture'));
+});

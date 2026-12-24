@@ -21,7 +21,7 @@ function safeReconnect(value){
 }
 export function createEventSubLifecycle({readerId,broadcasterId=readerId,clock=()=>performance.now(),wallNow=Date.now,maxRetries=3,onEvent=()=>{}}={}){
   if(!uid(readerId)||!uid(broadcasterId)||typeof clock!=='function'||typeof wallNow!=='function'||!Number.isInteger(maxRetries)||maxRetries<0||maxRetries>5)throw new TypeError('Invalid EventSub configuration');
-  let state='idle',active=null,pending=null,intake=null,subscriptions=new Map(),generation=0,retries=0,retryStreak=0,gaps=0,retryAt=0,moderationFailure=null,keepaliveTimeouts=0,watchdogDeferrals=0,keepalivesSeen=0,chatNotifications=0,rejectedNotifications=0;
+  let state='idle',active=null,pending=null,intake=null,subscriptions=new Map(),generation=0,retries=0,retryStreak=0,gaps=0,retryAt=0,moderationFailure=null,keepaliveTimeouts=0,watchdogDeferrals=0,keepalivesSeen=0,chatNotifications=0,rejectedNotifications=0,rawChatNotifications=0,unboundChatNotifications=0,staleChatNotifications=0,acceptedChatNotifications=0,disabledChatNotifications=0,receivedFrames=0,malformedFrames=0;const rejectionCounts=Object.create(null);
   const closeAction=s=>({kind:'close',generation:s.generation});
   function closeSockets(){const actions=[active,pending].filter(Boolean).map(closeAction);active=null;pending=null;subscriptions.clear();return actions}
   function finish(next){onEvent({kind:'loss'});const actions=closeSockets();intake?.close();intake=null;retryAt=0;state=next;return actions}
@@ -69,13 +69,16 @@ export function createEventSubLifecycle({readerId,broadcasterId=readerId,clock=(
   }
   function failed(gen,{fatal=false}={}){if(![active,pending].some(s=>s?.generation===gen))return [];return fatal?finish('failed'):retry()}
   function receive(gen,raw){const actions=pulse(false);const socket=[active,pending].find(s=>s?.generation===gen);if(!socket)return actions;
-    const malformed=()=>{moderationFailure='unreadable-eventsub-frame';return [...actions,...finish('failed')]};
+    receivedFrames++;const malformed=()=>{malformedFrames++;moderationFailure='unreadable-eventsub-frame';return [...actions,...finish('failed')]};
     if(typeof raw!=='string'||raw.length>65536||new TextEncoder().encode(raw).byteLength>65536)return malformed();
     let obj;try{obj=JSON.parse(raw)}catch{return malformed()}const m=obj?.metadata,p=obj?.payload;
     if(!m||typeof m!=='object'||!['session_welcome','session_keepalive','session_reconnect','notification','revocation'].includes(m.message_type))return malformed();
     const type=m?.subscription_type,sub=p?.subscription;
+    const chatFrame=m.message_type==='notification'&&(type===TYPE||sub?.type===TYPE);
+    if(chatFrame)rawChatNotifications++;
     const bound=matches(sub,socket.sessionId,type)&&subscriptions.get(type)===sub.id&&m.subscription_version==='1',boundModeration=type!==TYPE&&bound&&m.message_type==='notification';
     if(!id(m?.message_id)||!fresh(m.message_timestamp,wallNow())){
+      if(chatFrame)staleChatNotifications++;
       if(boundModeration||bound&&m.message_type==='revocation'){moderationFailure='invalid-moderation-frame';return [...actions,...finish('failed')]}
       return actions
     }
@@ -87,6 +90,7 @@ export function createEventSubLifecycle({readerId,broadcasterId=readerId,clock=(
     }
     if(boundModeration&&sub.status!=='enabled'){moderationFailure='invalid-moderation-status';return [...actions,...finish('failed')]}
     if(socket!==active){
+      if(chatFrame)unboundChatNotifications++;
       if(state==='subscribing'&&m.message_type==='revocation'&&matches(p?.subscription,socket.sessionId,m.subscription_type)&&subscriptions.get(m.subscription_type)===p.subscription.id&&m.subscription_version==='1')return [...actions,...finish('revoked')];
       // No chat is exposed during partial subscriptions; the final readiness watermark rejects older frames.
       if(state==='subscribing'&&m.message_type==='notification'){
@@ -105,14 +109,15 @@ export function createEventSubLifecycle({readerId,broadcasterId=readerId,clock=(
       const s=p?.session;if(s?.id!==socket.sessionId||s.status!=='reconnecting'||!safeReconnect(s.reconnect_url))return [...actions,...retry()];
       return [...actions,...connect(s.reconnect_url,true)]
     }
-    if(!matches(sub,socket.sessionId,type)||sub.id!==subscriptions.get(type)||m.subscription_version!=='1')return actions;
+    if(!bound){if(chatFrame)unboundChatNotifications++;return actions;}
     if(m.message_type==='revocation')return [...actions,...finish('revoked')];
+    if(chatFrame&&sub.status!=='enabled'){disabledChatNotifications++;return actions;}
     if(m.message_type==='notification'&&sub.status==='enabled'){
       liveness(socket,m.message_timestamp);
-      if(type===TYPE){chatNotifications++;const result=intake.ingest(raw);if(!result.accepted)rejectedNotifications++;if(result.accepted)onEvent({kind:'message',entry:result.entry});else if(result.reason==='dedupe-capacity'){moderationFailure=result.reason;return [...actions,...finish('failed')]}}
+      if(type===TYPE){chatNotifications++;const result=intake.ingest(raw);if(!result.accepted){rejectedNotifications++;const reason=['wrong-subscription','shared-chat-unsupported','invalid-fields','stale-or-future','duplicate','moderated','dedupe-capacity'].includes(result.reason)?result.reason:'other';rejectionCounts[reason]=(rejectionCounts[reason]||0)+1;}if(result.accepted){acceptedChatNotifications++;onEvent({kind:'message',entry:result.entry});}else if(result.reason==='dedupe-capacity'){moderationFailure=result.reason;return [...actions,...finish('failed')]}}
       else {const result=intake.moderate(type,p.event,m.message_timestamp,m.message_id);if(!result.accepted){moderationFailure=result.reason;return [...actions,...finish('failed')]}if(!result.duplicate)onEvent({kind:'moderation',type,messageId:p.event.message_id,viewerId:p.event.target_user_id})}
     }
     return actions
   }
-  return Object.freeze({start,stop,tick,receive,subscribed,failed,snapshot:()=>state==='connected'||state==='handover'?intake?.snapshot()??[]:[],status:()=>({state,retries,retryStreak,gaps,keepaliveTimeouts,watchdogDeferrals,keepalivesSeen,chatNotifications,rejectedNotifications,moderationReady:state==='connected'||state==='handover',moderationFailure,subscriptionCount:subscriptions.size,buffered:intake?.status().size??0,dropped:intake?.status().dropped??0,...(intake?.moderationStatus()??{moderatedRemoved:0,suppressed:0})})});
+  return Object.freeze({start,stop,tick,receive,subscribed,failed,snapshot:()=>state==='connected'||state==='handover'?intake?.snapshot()??[]:[],status:()=>({state,retries,retryStreak,gaps,keepaliveTimeouts,watchdogDeferrals,keepalivesSeen,chatNotifications,rejectedNotifications,rawChatNotifications,unboundChatNotifications,staleChatNotifications,acceptedChatNotifications,disabledChatNotifications,receivedFrames,malformedFrames,chatRejections:{...rejectionCounts},moderationReady:state==='connected'||state==='handover',moderationFailure,subscriptionCount:subscriptions.size,buffered:intake?.status().size??0,dropped:intake?.status().dropped??0,...(intake?.moderationStatus()??{moderatedRemoved:0,suppressed:0})})});
 }

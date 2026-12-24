@@ -11,3 +11,12 @@ test('recording failure retains actual bounded encoder diagnostic instead of exi
  assert.ok((await fs.stat(file+'.partial.mkv')).isFile());await assert.rejects(fs.stat(file),{code:'ENOENT'});
  }finally{await fs.rm(dir,{recursive:true,force:true})}
 });
+
+test('stream stderr classification emits only fixed categories, never secrets',()=>{
+ const {streamFailureCategory}=require('../native-output.cjs');
+ const secret='rtmps://fixture.invalid/app/live_PRIVATE';
+ assert.equal(streamFailureCategory(secret+': Connection reset by peer'),'transport');
+ assert.equal(streamFailureCategory(secret+' NetStream.Publish.BadName'),'ingest-auth');
+ assert.equal(streamFailureCategory(secret+' Error while opening encoder'),'encoder');
+ assert.equal(streamFailureCategory(secret),null);
+});

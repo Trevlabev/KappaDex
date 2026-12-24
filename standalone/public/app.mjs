@@ -85,6 +85,14 @@ const labels={starting:'Starting soon',intermission:'Be right back',ending:'Stre
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let desk=null,pendingLive=null,libraryGeneration=-1,previewMode='draft',operatorMonitor='composition',previewKey='',activeSlot=0;const positionLocks=new Set();const spriteCache=new Map();let browserIndex=null,browserFiles=new Map(),browserGeneration=0;const spriteUrls=new Map();
 let draft=platform.initial(),live=platform.initial(),rev=-1,base=-1,dirty=false,online=false,busy=false,serverInstance='',baseFingerprint='',liveFingerprint='',storageFailed=false,selected='camera',scale=1,drag=null,saveTimer,toastTimer,results=[],searchToken=0,assignmentToken=0,searchTimer,editGroup=null;
+let audiencePreview=null,chatRehearsal=false;
+const rehearseChat=document.createElement('button');rehearseChat.id='kd-chat-rehearsal';rehearseChat.type='button';rehearseChat.textContent='Rehearse chat';rehearseChat.setAttribute('aria-pressed','false');rehearseChat.title='Private synthetic chat in the draft only. Never sent to Program.';rehearseChat.hidden=true;$('preview-mode').append(rehearseChat);
+const canPreviewChat=()=>wrap.dataset.operatorMonitor!=='game';
+function clearChatRehearsal(){if(chatRehearsal){chatRehearsal=false;rehearseChat.setAttribute('aria-pressed','false');rehearseChat.textContent='Rehearse chat';audiencePreview?.setRehearsal(false);}}
+const customizeChat=document.createElement('button');customizeChat.id='kd-chat-customize';customizeChat.type='button';customizeChat.textContent='Chat style';customizeChat.hidden=true;customizeChat.onclick=()=>desk?.openChatDisplay();$('preview-mode').append(customizeChat);
+rehearseChat.onclick=()=>{if(!audiencePreview||!canPreviewChat()||previewMode!=='draft'||!stage.querySelector('[data-part="chat"]'))return;chatRehearsal=!chatRehearsal;rehearseChat.setAttribute('aria-pressed',String(chatRehearsal));rehearseChat.textContent=chatRehearsal?'Stop rehearsal':'Rehearse chat';audiencePreview.setRehearsal(chatRehearsal)};
+if(platform.twitch)void import('./twitch-panel.mjs').then(m=>{audiencePreview=m.mountAudiencePreview(stage,()=>online,canPreviewChat,platform.request);preview()});
+
 const previewPopups=createPopupQueue(wrap);let previousPublished=null;
 const history=createPartyHistory(12),layoutHistory=createPartyHistory(20);let adventureHistoryDirty=false;
 function layoutButtons(){$("layout-undo").disabled=!layoutHistory.canUndo;$("layout-redo").disabled=!layoutHistory.canRedo}
@@ -376,6 +384,8 @@ function preview(){
   if(box&&p&&!p.image){const img=privateSpriteElement(artwork[i]);if(img){box.replaceChildren(img);if(box.classList.contains('empty-mark')){box.classList.replace('empty-mark','art-box');box.removeAttribute('aria-hidden')}else box.classList.remove('projected-placeholder');box.dataset.sprite='true';box.removeAttribute('aria-label')}}
  }
  media.attachPreview();capture.attachPreview();previewKey=key}if(!idlePreview)idlePreview=mountIdleMedia(stage,{preview:true});idlePreview.sync();syncStartingMedia(stage,true);syncStartingCountdown(stage,state.startingCountdown);syncCountdownControls();syncStartingControls();
+ const previewHasChat=!!stage.querySelector('[data-part="chat"]'),canRehearse=!!audiencePreview&&mode==='draft'&&canPreviewChat()&&previewHasChat;
+ rehearseChat.hidden=customizeChat.hidden=!canRehearse;if(!canRehearse)clearChatRehearsal();audiencePreview?.apply();
  scale=fitPreview();positionCatch(wrap,state.layouts[state.scene]);if(previewPopups.active)previewPopups.update(previewMotionContext());document.querySelector('.stage-indicator').textContent=wrap.dataset.operatorMonitor==='game'?'PRIVATE GAME INPUT':mode==='live'?'PUBLISHED REVISION '+rev:roster?'LIVE GAME PARTY · PRIVATE PREVIEW':'EDITING PREVIEW';document.querySelectorAll('[data-preview]').forEach(b=>{b.classList.toggle('active',b.dataset.preview===mode);b.setAttribute('aria-pressed',String(b.dataset.preview===mode))})
 }
 $('preview-mode').onclick=e=>{const mode=e.target.dataset.preview;if(mode==='draft'||mode==='live'){previewMode=mode;preview()}};
@@ -436,7 +446,7 @@ async function init(){
  try{const data=await fetchState();apply(data);all()}catch(e){all();toast('Offline: saved draft retained. '+e.message)}
  $('kd-rejuv-link')?.dispatchEvent(new Event('kd-link-draft-loaded'));
  void warmHoldingPresets(['starting-soon','be-right-back'].filter(k=>k==='starting-soon'?draft.decor.startingMedia||live.decor.startingMedia:draft.decor.intermissionMedia||live.decor.intermissionMedia));
- const events=platform.events();events.onopen=()=>{traceNote('output.state',{result:'connected'});resetPublishedPreview();online=false;status()};events.onerror=()=>{traceNote('output.error',{result:'disconnected'});resetPublishedPreview();online=false;status()};events.onmessage=e=>{try{const d=JSON.parse(e.data);if(busy){pendingLive=d}else if(!online||d.instance!==serverInstance||d.revision!==rev)apply(d)}catch(err){toast(err.message)}};await search('')
+ const events=platform.events();events.onopen=()=>{traceNote('output.state',{result:'connected'});resetPublishedPreview();online=false;audiencePreview?.clear();status()};events.onerror=()=>{traceNote('output.error',{result:'disconnected'});resetPublishedPreview();online=false;audiencePreview?.clear();status()};events.onmessage=e=>{try{const d=JSON.parse(e.data);if(busy){pendingLive=d}else if(!online||d.instance!==serverInstance||d.revision!==rev)apply(d)}catch(err){toast(err.message)}};await search('')
 }
 $('save-draft').onclick=()=>{clearTimeout(saveTimer);if(persist())toast('Draft saved locally. Published output unchanged.');else toast('Could not save draft. Export a backup before closing.');};
 $('publish-settings').onclick=()=>$('publish').click();

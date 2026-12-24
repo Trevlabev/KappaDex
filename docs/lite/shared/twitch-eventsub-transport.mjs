@@ -15,7 +15,7 @@ export function createEventSubTransport({clientId,readerId,broadcasterId=readerI
   const sockets=new Map();let pinnedToken=null,timer=null,lastFailure=null;
   function authorization(){try{const a=getAuthorization();return a?.userId===readerId&&typeof a.token==='string'&&a.token.length>0&&a.token.length<=2048&&!/[\s\u0000-\u001f\u007f]/u.test(a.token)&&Number.isFinite(a.deadline)&&a.deadline>wallNow()?a:null}catch{return null}}
   function close(gen){const record=sockets.get(gen);if(!record)return;sockets.delete(gen);record.abort?.abort();try{record.socket.close()}catch{/* stale callbacks are ignored */}}
-  function clean(){if(!terminal.has(lifecycle.status().state))return;for(const gen of sockets.keys())close(gen);if(timer!==null){clearIntervalFn(timer);timer=null}pinnedToken=null}
+  function clean(){const state=lifecycle.status().state;if(state==='connected')lastFailure=null;if(!terminal.has(state))return;for(const gen of sockets.keys())close(gen);if(timer!==null){clearIntervalFn(timer);timer=null}pinnedToken=null}
   function stop(reason='operator-stop'){lastFailure=reason;dispatch(lifecycle.stop());return status()}
   function current(){const a=authorization();if(!a||a.token!==pinnedToken){stop('authorization-lost');return null}return a}
   function fail(gen,reason,fatal=false){lastFailure=reason;dispatch(lifecycle.failed(gen,{fatal}))}

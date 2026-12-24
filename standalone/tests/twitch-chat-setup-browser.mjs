@@ -11,6 +11,7 @@ try{
  for(let i=0;i<60;i++){try{if((await fetch(url+'/api/state')).ok)break}catch{}await new Promise(r=>setTimeout(r,50))}
  browser=await chromium.launch({headless:true,...(process.env.KD_CHROMIUM?{executablePath:process.env.KD_CHROMIUM}:{})});
  const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(9000);
+ let messages=[{messageId:'test',displayName:'Fixture',text:'Local chat test',timestamp:new Date().toISOString(),color:'#39ff99',badges:['moderator','subscriber','invalid-badge']}];
  let starts=0, status={supported:true,state:'idle',subscriptionCount:0,moderationReady:false};
  await page.route('**/api/twitch/**',route=>{
   const path=new URL(route.request().url()).pathname;
@@ -19,7 +20,7 @@ try{
    starts++;status=starts===1?{...status,state:'failed',lastFailure:'subscription-rejected'}:{supported:true,state:'connected',subscriptionCount:4,moderationReady:true};
    return route.fulfill({json:status});
   }
-  if(path==='/api/twitch/chat/snapshot')return route.fulfill({json:{status,messages:status.moderationReady?[{messageId:'test',displayName:'Fixture',text:'Local chat test',timestamp:new Date().toISOString()}]:[]}});
+  if(path==='/api/twitch/chat/snapshot')return route.fulfill({json:{status,messages:status.moderationReady?messages:[]}});
   return route.abort();
  });
  await page.goto(url);
@@ -38,6 +39,10 @@ try{
  assert.equal(starts,2,'opening the reader must not start another subscription');
  assert.equal(await page.locator('#kd-twitch-dock #kd-chat-open-channel').getAttribute('href'),'https://www.twitch.tv/fixture');
  assert.match(await page.locator('#kd-chat-status').textContent(),/1 message received/);
+ assert.equal(await page.locator('#kd-chat-messages .kd-chat-user-color').count(),1);assert.equal(await page.locator('#kd-chat-messages .kd-chat-badges small').count(),2);assert.doesNotMatch(await page.locator('#kd-chat-messages').innerText(),/invalid-badge/);
+ await page.locator('#kd-chat-follow').click();messages.push({messageId:'test2',displayName:'Second Fixture',text:'Another moderated test',timestamp:new Date().toISOString()});await page.getByRole('button',{name:'Refresh chat',exact:true}).click();await page.getByText('Another moderated test',{exact:true}).waitFor();await page.locator('#kd-chat-unread').filter({hasText:'1 new'}).waitFor();
+ messages=messages.filter(m=>m.messageId!=='test2');await page.getByRole('button',{name:'Refresh chat',exact:true}).click();await page.getByText('Another moderated test',{exact:true}).waitFor({state:'detached'});assert.equal(await page.locator('#kd-chat-unread').isVisible(),false);await page.locator('#kd-chat-follow').click();
+ await page.locator('#kd-chat-font-size').selectOption('18');assert.equal(await page.locator('#kd-chat-messages .kd-timeline-copy p').evaluate(e=>getComputedStyle(e).fontSize),'18px');
  const d=await page.evaluate(async()=> (await import('/diagnostics.mjs')).debugReport().current.twitch);
  assert.equal(d.chatReady,true);assert.equal(d.subscriptions,4);assert.ok(!JSON.stringify(d).includes('fixture'));
  console.log('PASS signed-in operator can start/retry private chat in one place; partial failure is actionable, all four subscriptions unlock messages, and debug facts are private and redacted');

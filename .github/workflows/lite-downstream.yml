@@ -10,6 +10,7 @@ on:
       - 'website-tools/lite-test.mjs'
       - 'standalone/tests/lite-browser.mjs'
       - 'standalone/tests/live-program-browser.mjs'
+      - 'standalone/tests/twitch-preview-program-browser.mjs'
       - '.github/workflows/lite-downstream.yml'
   pull_request:
     paths:
@@ -17,6 +18,7 @@ on:
       - 'website-tools/**'
       - 'standalone/tests/lite-browser.mjs'
       - 'standalone/tests/live-program-browser.mjs'
+      - 'standalone/tests/twitch-preview-program-browser.mjs'
       - '.github/workflows/lite-downstream.yml'
   workflow_dispatch:
 permissions:
@@ -51,6 +53,7 @@ jobs:
         run: |
           node tests/lite-browser.mjs
           node tests/live-program-browser.mjs --lite
+          node tests/twitch-preview-program-browser.mjs --lite
       - name: Save browser evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -115,3 +118,4 @@ jobs:
         run: |
           node tests/lite-browser.mjs
           node tests/live-program-browser.mjs --lite
+          node tests/twitch-preview-program-browser.mjs --lite

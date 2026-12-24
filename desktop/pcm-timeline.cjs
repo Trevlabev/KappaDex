@@ -2,20 +2,33 @@
 // source frame number, not by IPC arrival. Never play a burst after its slot.
 function createPcmTimeline({limit=72000,fade=144,startFrame=0}={}){
  if(!Number.isSafeInteger(startFrame)||startFrame<0)throw Error('Invalid PCM origin');
- let cursor=startFrame,spans=[],last=[0,0],silentRun=0,fadeIn=0,seen=false,late=0,overlap=0,rejected=0,discarded=0;
+ let cursor=startFrame,spans=[],last=[0,0],silentRun=0,fadeIn=0,seen=false,late=0,overlap=0,rejected=0,discarded=0,reordered=0;
+ const MAX_SPANS=1024;
  function add(bytes,offset){
   if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length%4||!Number.isSafeInteger(offset)||offset<0||offset>Number.MAX_SAFE_INTEGER-bytes.length/4)return false;
   let start=offset,end=offset+bytes.length/4;
   late+=Math.max(0,Math.min(end,cursor)-start);
   start=Math.max(start,cursor);if(end<=start)return true;
   if(end>cursor+limit){rejected+=end-start;return false}
-  const prev=spans.at(-1);
-  if(prev&&start<prev.end){overlap+=Math.min(end,prev.end)-start;start=Math.min(end,prev.end)}
-  if(start<end)spans.push({start,end,bytes:bytes.subarray((start-offset)*4)});
+  // Accept earlier batches that fill an unoccupied media interval. The old
+  // append-only logic counted a gap as overlap whenever a later batch arrived
+  // first, manufacturing silence even with all samples available before read.
+  const outOfOrder=spans.length&&start<spans.at(-1).end;
+  const additions=[];let pos=start,duplicate=0;
+  const addSpan=(a,b)=>{if(a<b)additions.push({start:a,end:b,bytes:bytes.subarray((a-offset)*4,(b-offset)*4)})};
+  for(const span of spans){
+   if(span.end<=pos)continue;if(span.start>=end)break;
+   if(span.start>pos){addSpan(pos,Math.min(end,span.start));pos=span.start;}
+   const stop=Math.min(end,span.end);if(stop>pos){duplicate+=stop-pos;pos=stop;}if(pos>=end)break;
+  }
+  addSpan(pos,end);const accepted=additions.reduce((n,s)=>n+s.end-s.start,0);
+  overlap+=duplicate;
+  if(spans.length+additions.length>MAX_SPANS){rejected+=accepted;return false;}
+  if(accepted){if(outOfOrder)reordered+=accepted;spans.push(...additions);if(outOfOrder)spans.sort((a,b)=>a.start-b.start);}
   return true;
  }
  function read(n){
-  if(!Number.isSafeInteger(n)||n<0)throw Error('Invalid PCM span');
+  if(!Number.isSafeInteger(n)||n<0||n>limit)throw Error('Invalid PCM span');
   const bytes=Buffer.alloc(n*4),valid=new Uint8Array(n),until=cursor+n;
   let count=0;
   for(const s of spans){
@@ -52,6 +65,6 @@ function createPcmTimeline({limit=72000,fade=144,startFrame=0}={}){
   discarded+=spans.reduce((n,s)=>n+s.end-s.start,0);
   spans=[];last=[0,0];silentRun=0;fadeIn=0;seen=false;
  }
- return {add,read,clear,stats:()=>({late,overlap,rejected,discarded,buffered:spans.reduce((n,s)=>n+s.end-s.start,0)})};
+ return {add,read,clear,stats:()=>({late,overlap,rejected,discarded,reordered,buffered:spans.reduce((n,s)=>n+s.end-s.start,0)})};
 }
 module.exports={createPcmTimeline};

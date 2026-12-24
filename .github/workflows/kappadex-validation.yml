@@ -52,6 +52,8 @@ jobs:
         run: |
           ruby --disable-gems -v
           npm test
+      - name: Native loopback broadcast recovery and timing
+        run: node --test --test-concurrency=1 desktop/tests/pcm-timeline.test.cjs desktop/tests/av-broadcast-recovery.test.cjs
 
   relay-https-acceptance:
     runs-on: ubuntu-24.04
@@ -92,6 +94,7 @@ jobs:
           node tests/private-sprites-browser.mjs
           node tests/live-program-browser.mjs
           node tests/twitch-chat-setup-browser.mjs
+          node tests/twitch-preview-program-browser.mjs
       - name: Save rendered screenshots
         if: always()
         uses: actions/upload-artifact@v4
