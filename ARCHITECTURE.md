@@ -10,3 +10,25 @@ Desktop/Lite convergence (2026-12-10): canonical shared browser-safe modules in 
 
 ## Canonical frontend ownership — 2026-12-10
 `standalone/public/` owns app shell, controllers, styles, renderer, schema, graphics and effects. `platform.mjs` defines desktop runtime services; `website-tools/lite-platform.mjs` implements browser-local equivalents. Generator emits the canonical shell and shared frontend plus browser adapter into docs/lite. Desktop integrations dynamically mount only in desktop; browser output is local and not a bridge to OBS. See LITE.md for validation, migration, release limits and rollback.
+
+
+## Native and Program authority convergence — 2026-12-24 ET (candidate)
+The native output host must own a single immutable session lease (native WebContents owner + random session ID); the renderer observes and requests transitions but cannot stop a replacement lease, claim successful output based on UI status, or strand a worker when its host closes. Native worker failure finalizes through the same host authority, with a terminal receipt separate from current session state. Reservation spans delayed native startup and cancellation; graceful close is bounded by a host fallback.
+
+One local publication queue owns committed state, Program admission and render receipts. A legacy event is validated without mutating its projection, then its receipt is atomically persisted, then the projection is advanced. Modern journals stage on a copy, persist before install, and enforce the same live writer lease as roster mutations. Publication revision is checked within the common queue; pending requests are bounded. Failed persistence cannot create a successful in-memory receipt or visible event. Generated Lite receives the shared controller changes but not the Node host or IPC implementation.
+
+The dev-only source parser gate scans authored JS and inline HTML for syntax and statically non-callable callees, including the valid-syntax Beta 6 missing-concatenation regression. This is not proof of semantic correctness; integration exercises and hardware acceptance remain separate.
+
+Program monitor identity/transport and presentation are separate failure domains: an inaccessible or replaced window detaches, but a transient status/preflight/render exception retries without dropping an existing transport, clearing its media, or orphaning its Stop control.
+
+Native audio route clearing now has a fail-closed retry boundary: a rejected clear discards queued PCM, then a later fresh packet may trigger a bounded-rate retry (250 ms). No samples buffered before a confirmed clear are replayed; old session IDs remain fenced.
+
+
+### Bounded media and authentication recovery (2026-12-24 candidate)
+Native status reads are observational, not lifecycle authority. Temporary status IPC rejection retries without issuing a stop; native progress watchdog independently terminates a worker with no actual encoded-frame progression. "Twitch connecting" is distinct from local encoded progress, neither establishes Twitch ingest acceptance. Recording tail flush is bounded to the lookahead buffer and reports omitted uncaptured time after host suspension instead of synthesizing arbitrary silent duration. Worker stop deadlines cover actual mode-specific verification/remux work, and terminal telemetry remains available during finalization.
+
+Desktop device authorization and Lite PKCE share one validation-age policy: validate early at 45 minutes; temporary provider failure retries at 60-second intervals only within the original verified hour; definite invalid identity or the hourly deadline immediately withholds authorization. No automatic refresh, expanded scopes, persisted token, or public chat opt-in. Source: https://dev.twitch.tv/docs/authentication/validate-tokens/ . A browser qualification now feeds the actual desktop audience coordinator and EventSub transport with local provider fixtures, exercising private reader, explicit new-message publication, real Preview and Program, moderation and continuity loss end to end.
+
+Capture selection is a transaction: validate a live replacement first, attach its lifecycle listeners, publish the new owned source, then release superseded tracks. An invalid picker result or failed presentation does not retire an accepted source. Browser save picker results are likewise generation-bound and cannot revive a stopped watcher.
+
+The conventional NSIS packager defines every compile-time input, generated include, payload wildcard and output using one native absolute host path contract. Installer runtime paths remain Windows paths; generated include files no longer depend on Windows interpreting Unix slash paths.

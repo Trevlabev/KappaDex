@@ -32,7 +32,7 @@ jobs:
       - name: Native audio and save-source regression (synthetic)
         shell: pwsh
         run: |
-          node --test desktop/tests/pcm-timeline.test.cjs desktop/tests/display-audio.test.cjs desktop/tests/av-encoder-failure.test.cjs desktop/tests/studio-self-test-failure.test.cjs desktop/tests/studio-self-test-cleanup.test.cjs desktop/tests/studio-watch-confirmation.test.cjs desktop/tests/link-native-observation.test.cjs desktop/tests/link-live-setup.test.cjs desktop/tests/av-recovery-startup.test.cjs desktop/native-process-audio/pcm.test.cjs desktop/native-process-audio/probe.test.cjs desktop/tests/link-save-source.test.cjs desktop/tests/link-session.test.cjs desktop/tests/link-draft-transaction.test.mjs
+          node --test desktop/tests/output-session.test.cjs desktop/tests/pcm-timeline.test.cjs desktop/tests/display-audio.test.cjs desktop/tests/av-encoder-failure.test.cjs desktop/tests/studio-self-test-failure.test.cjs desktop/tests/studio-self-test-cleanup.test.cjs desktop/tests/studio-watch-confirmation.test.cjs desktop/tests/link-native-observation.test.cjs desktop/tests/link-live-setup.test.cjs desktop/tests/av-recovery-startup.test.cjs desktop/native-process-audio/pcm.test.cjs desktop/native-process-audio/probe.test.cjs desktop/tests/link-save-source.test.cjs desktop/tests/link-session.test.cjs desktop/tests/link-draft-transaction.test.mjs
           if ($LASTEXITCODE -ne 0) { throw 'Native foundation regression failed' }
       - uses: actions/setup-go@v5
         with:
@@ -90,7 +90,7 @@ jobs:
           Remove-Item (Join-Path $resources 'default_app.asar') -ErrorAction SilentlyContinue
           $application = Join-Path $resources 'app'
           New-Item -ItemType Directory -Force -Path $application,(Join-Path $resources 'standalone') | Out-Null
-          Copy-Item desktop/main.cjs,desktop/display-audio.cjs,desktop/preload.cjs,desktop/encoder.cjs,desktop/mux.cjs,desktop/native-output.cjs,desktop/pcm-timeline.cjs,desktop/program-encoder-worker.cjs,desktop/link-save-source.cjs,desktop/link-session.cjs,desktop/link-live-setup.cjs,desktop/link-native-observation.cjs,desktop/link-observation-worker.cjs,desktop/package.json $application
+          Copy-Item desktop/main.cjs,desktop/output-session.cjs,desktop/display-audio.cjs,desktop/preload.cjs,desktop/encoder.cjs,desktop/mux.cjs,desktop/native-output.cjs,desktop/pcm-timeline.cjs,desktop/program-encoder-worker.cjs,desktop/link-save-source.cjs,desktop/link-session.cjs,desktop/link-live-setup.cjs,desktop/link-native-observation.cjs,desktop/link-observation-worker.cjs,desktop/package.json $application
           Copy-Item standalone/public (Join-Path $resources 'standalone') -Recurse
           Copy-Item standalone/private-living (Join-Path $resources 'standalone/private-living') -Recurse
           Copy-Item standalone/*.mjs,standalone/package.json (Join-Path $resources 'standalone')
@@ -104,6 +104,8 @@ jobs:
           Compress-Archive -Path "$stage/*" -DestinationPath dist/KappaDex-Studio-Windows-x64.zip
           $sha = (Get-FileHash dist/KappaDex-Studio-Windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
           @{version=$version;commit=$env:GITHUB_SHA;sha256=$sha;edition='studio'} | ConvertTo-Json | Set-Content dist/build-manifest.json -Encoding ascii
+          python installer/nsis/build-paths.test.py
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS compiler path contract failed' }
           choco install nsis --version=3.11 --yes --no-progress
           if ($LASTEXITCODE -ne 0) { throw 'Pinned NSIS installation failed' }
           $nsisRoot = Join-Path ${env:ProgramFiles(x86)} 'NSIS'

@@ -1,3 +1,6 @@
+## 2026-12-24 ET · Structural convergence candidate
+Shared Program event preparation, token-aware native output UI and KappaLink polling are regenerated from canonical source. The native session/host transaction layers are Desktop-only, not independent Lite frontends. Direct Lite Twitch media relay remains separate from chat and requires provider acceptance. No deployment or new public Windows download is claimed for this private source checkpoint.
+
 ## 2026-12-21 ET · Beta 1.0 candidate / replay artwork
 
 Replay now uses the same exact local sprite resolver in both Studio and Lite. This change neither alters browser game-folder permissions nor adds Twitch transmission.
@@ -554,3 +557,6 @@ Actual canonical sync now succeeds with checksum-pinned models and all existing 
 One generated frontend adds professional chat appearance, safe static Twitch emotes (opt-in), and explicit intermission chat; private reader and Program projection use the same redacted provider admission. The new Program opt-in follows the reader dock. Browser OAuth, moderation, stale-frame rejection and no automatic publication on loss remain enforced. Native PCM clock recovery is Studio-only; direct Lite relay remains its existing separately qualified capability. Production deployment and authenticated acceptance are distinct from local test evidence.
 
 Beta.7 shares the corrected status formatting and exact version marker, but native encoder status polling is Windows Studio-specific. No change to Lite relay, Twitch authorization, or one-source capture semantics.
+
+
+The shared OAuth validation-age policy and native status strings are regenerated alongside canonical code. 107 canonical generated files plus 5 pinned models. No broader OAuth scopes/credential persistence or provider transmission is implied by the synthetic chat fixture.

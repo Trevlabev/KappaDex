@@ -1,3 +1,8 @@
+## 2026-12-24 ET · Whole-product reliability convergence
+- Private candidate corrects native output ownership and Program transaction authority; do not publish another isolated symptom installer. Preserve the accepted public Beta and private Beta 7 until integrated review and physical qualification.
+- Continue audit of authored source and architecture, particularly capture/device lifecycle, Twitch EventSub/preview/Program parity, sustained native A/V and reconnect, KappaLink/Adventure integrity, browser storage, installer and security boundaries. Distinguish parser findings, actual runtime defects and provider/hardware-dependent conditions.
+- Reproduce real Windows game share, desktop/mic audio and Twitch chat + video end to end; actual provider and device behavior remain acceptance gates.
+
 ## 2026-12-21 ET · Public KappaDex Studio Beta 1.0
 
 The physical Beta 1.0 launch/Replay gate is closed; the owner also confirmed Twitch audio on that build. Keep Beta 3 for rollback. Native direct Twitch transmission in Lite is still separate, and no new browser-hosted relay was added.

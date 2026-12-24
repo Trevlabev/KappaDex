@@ -1,11 +1,12 @@
+import {createTwitchValidationWindow,transientValidationStatus} from './public/twitch-auth-policy.mjs';
 // Twitch public-client authorization. No secrets on disk or in browser state.
 const ID='https://id.twitch.tv/oauth2/';
 const SCOPES='user:read:chat';
 const GRANT='urn:ietf:params:oauth:grant-type:device_code';
 export function createTwitchSession({clientId='',request=globalThis.fetch,now=Date.now}={}){
  const configured=/^[a-zA-Z0-9]{10,80}$/.test(clientId);
- let device=null,session=null,working=false,lastStart=-Infinity,message='',lastValidation=0,generation=0,operation=null;
- const expire=()=>{if(device&&now()>=device.deadline){device=null;message='Authorization expired. Connect again.'}if(session&&now()>=session.deadline){session=null;message='Session expired. Connect again.'}};
+ let device=null,session=null,working=false,lastStart=-Infinity,message='',generation=0,operation=null;const validation=createTwitchValidationWindow(now);
+ const expire=()=>{if(device&&now()>=device.deadline){device=null;message='Authorization expired. Connect again.'}if(session&&(now()>=session.deadline||!validation.fresh())){session=null;validation.reset();message='Session expired or hourly verification unavailable. Connect again.'}};
  function status(){
   expire();
   return {configured,state:session?'connected':device?'pending':configured?'disconnected':'unconfigured',
@@ -23,6 +24,7 @@ export function createTwitchSession({clientId='',request=globalThis.fetch,now=Da
  }
  async function verify(token){
   const r=await call('validate',null,token);
+  if(transientValidationStatus(r.code))throw Error('Twitch validation temporarily unavailable');
   if(!r.ok||r.data.client_id!==clientId||!/^\d{1,30}$/.test(r.data.user_id||'')||!/^[a-zA-Z0-9_]{1,25}$/.test(r.data.login||'')||!Array.isArray(r.data.scopes)||!r.data.scopes.includes(SCOPES)||!Number.isFinite(r.data.expires_in)||r.data.expires_in<=0)return null;
   return {token,login:r.data.login,userId:r.data.user_id,deadline:now()+r.data.expires_in*1000};
  }
@@ -57,19 +59,25 @@ export function createTwitchSession({clientId='',request=globalThis.fetch,now=Da
    device=null;
    if(typeof r.data.access_token!=='string'||!r.data.access_token||r.data.access_token.length>2048){message='No valid access token returned.';return}
    const verified=await verify(r.data.access_token);if(g!==generation)return;session=verified;
-   lastValidation=now();message=session?'Account verified. Private chat can now connect; video transmission is separate.':'Token validation failed. Connect again.';
+   if(session)validation.confirm();message=session?'Account verified. Private chat can now connect; video transmission is separate.':'Token validation failed. Connect again.';
   });
  }
  async function validate(){
-  expire();if(!session||now()-lastValidation<45*60*1000)return status();
+  expire();if(!session||!validation.due())return status();
   return exclusive(async g=>{
-   lastValidation=now();
-   const prior=session;try{const verified=await verify(prior.token);if(g!==generation||session!==prior||now()>=prior.deadline)return;session=verified;if(!session)message='Authorization no longer valid. Connect again.'}
-   catch{if(g===generation){session=null;message='Unable to validate Twitch session. Connect again.'}}
+   const prior=session;
+   try{
+    const verified=await verify(prior.token);
+    if(g!==generation||session!==prior)return;
+    if(now()>=prior.deadline||!validation.fresh()||!verified||verified.userId!==prior.userId){session=null;validation.reset();message='Authorization no longer valid. Connect again.';return;}
+    session=verified;validation.confirm();message='Account verified. Private chat can now connect; video transmission is separate.';
+   }catch{
+    if(g===generation&&session===prior){expire();if(session){validation.retry();message='Twitch verification temporarily unavailable; retrying before the hourly deadline.'}}
+   }
   });
  }
- function disconnect(){generation++;operation?.abort();device=null;session=null;message='Disconnected locally. You can revoke access in Twitch settings.';return status()}
+ function disconnect(){generation++;operation?.abort();device=null;session=null;validation.reset();message='Disconnected locally. You can revoke access in Twitch settings.';return status()}
  // Internal server-only credential accessor; never serialize or expose via a route.
- function getAuthorization(){expire();return session?{userId:session.userId,token:session.token,deadline:session.deadline}:null}
+ function getAuthorization(){expire();return session?{userId:session.userId,token:session.token,deadline:Math.min(session.deadline,validation.deadline())}:null}
  return {status,start,check,validate,disconnect,getAuthorization};
 }

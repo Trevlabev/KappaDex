@@ -1,3 +1,6 @@
+## 2026-12-24 ET · Structural convergence candidate (not released)
+Base main: `9f43c02da6d81a9b97bc1bdc71ab883e2026fdd6` (private Beta 7). Native session ownership, terminal failure handling, durable Program admission and synchronized live writer ownership were corrected as one candidate. Authored source parser added. Fixed the autosync fixture's dependence on arbitrary settling delays by waiting on the real polling promise, including explicit stop-during-ACK exercise. Source only; public Windows Beta 4 remains unchanged. Full source coverage, actual Windows audio device and Twitch ingest/chat acceptance are not yet complete.
+
 ## 2026-12-21 ET · Public KappaDex Studio Beta 1.0
 
 Studio Beta 1.0 is the public Windows prerelease, tag `v1.0.0-beta.4` at `b3bc22303f87bab1b4b714fa34544118ae97702a`. Published the exact installer accepted on physical Windows. Main carries the current download links; the tag is the authority for package source. The earlier public Beta 3 installer remains available as fallback.
@@ -788,3 +791,10 @@ The Beta.5 physical broadcast reported missing microphone audio and chat. The su
 ## 2026-12-24 ET · Beta.7 sustained native status correction
 
 Physical Beta.6 diagnostic 06:41:25 confirms recording began at trace 5318ms and automatically issued stop at 5821ms (503ms), before any operator stop. The Twitch attempt captured mic/game signal with zero source-clock rejected/late/underflow frames, but stopped before its first 650ms-lookahead output frame. The new status warning was accidentally followed by a string invocation rather than concatenation; the broad status catch treated that presentation TypeError as reason to finish the native session. This is a confirmed Beta.6 source regression, not evidence of Twitch ingest failure. Beta.7 separates native status health from presentation, guards overlapping and obsolete polls, retains actual errors and makes warning rendering pure and tested. It does not change capture routing, audio mixing, clock repair or Twitch authorization. Trevor reported Windows sound returned after closing and reopening everything; its transient cause remains unconfirmed.
+
+Follow-up candidate: transient native audio-clear acknowledgment failure previously blocked every subsequent PCM packet until another route reset. Bounded fresh-packet retry restores delivery only after confirmed clear; actual regression test reproduced prior indefinite loss.
+
+
+Current structural candidate further corrects temporary status-read failures, native encoder progress authority, bounded recording finalization and Twitch validation continuity. These remain candidate source changes; no new Windows installer or promotion yet. Actual browser transport fixture uses synthetic OAuth/provider frames, not live Twitch. Physical Windows/Twitch acceptance remains separate.
+
+Beta 8 integrated local candidate passed complete Studio and Lite actual browser suites, 435 runtime tests, local native FFmpeg/RTMP including historical 57s boundary, all applicable foundation tests including exact historical adapter, and a synthetic NSIS compiler fixture. Main source integration is a development checkpoint, separate from Windows distribution promotion and genuine provider/hardware acceptance.

@@ -13,16 +13,16 @@ try{
  browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required']});
  const context=await browser.newContext({bypassCSP:true,viewport:{width:1280,height:850}});
  await context.addInitScript(()=>{
-  window.recordingProbe={start:[],finish:0};window.statusPolls=0;window.fixtureNativeFailed=false;window.audioProbe={active:false,received:0,clears:0,hold:false,peak:0,clipped:0,frames:0};
+  window.recordingProbe={start:[],finish:0};window.statusPolls=0;window.fixtureLease=null;window.fixtureNativeFailed=false;window.audioProbe={active:false,received:0,clears:0,hold:false,peak:0,clipped:0,frames:0};
   Object.defineProperty(window,'kdStudio',{value:{
    readiness:async()=>({ready:true}),
-   start:async options=>{window.recordingProbe.start.push(options.mode);if(audioProbe.hold)await new Promise(r=>window.releaseNativeStart=r);audioProbe.active=true;return{preset:{width:1280,height:720}};},
-   finish:async()=>{window.recordingProbe.finish++;audioProbe.active=false;if(window.fixtureNativeFailed)throw Error('Fixture encoder failure');return{mode:'record',bytes:1048576,path:'synthetic.mkv'};},
-   status:async()=>{window.statusPolls++;return {preset:{width:1280,height:720},frames:12,encodedFrames:25,audioAgeMs:10,audioFrames:16000,audioMissing:3200,...(window.fixtureNativeFailed?{failed:true,error:'Native encoder fixture failure'}:{})}},
-   audio:async buffer=>{if(!audioProbe.active)return false;const samples=new Int16Array(buffer);
+   start:async options=>{window.recordingProbe.start.push(options.mode);if(audioProbe.hold)await new Promise(r=>window.releaseNativeStart=r);audioProbe.active=true;window.fixtureLease='test-session-'+recordingProbe.start.length;return{sessionId:window.fixtureLease,preset:{width:1280,height:720}};},
+   finish:async sessionId=>{if(sessionId!==window.fixtureLease)return null;window.recordingProbe.finish++;audioProbe.active=false;if(window.fixtureNativeFailed)throw Error('Fixture encoder failure');return{mode:'record',bytes:1048576,path:'synthetic.mkv'};},
+   status:async sessionId=>{if(sessionId!==window.fixtureLease)return null;window.statusPolls++;return {preset:{width:1280,height:720},frames:12,encodedFrames:25,audioAgeMs:10,audioFrames:16000,audioMissing:3200,...(window.fixtureNativeFailed?{failed:true,error:'Native encoder fixture failure'}:{})}},
+   audio:async (buffer,offset,sessionId)=>{if(sessionId!==window.fixtureLease||!audioProbe.active)return false;const samples=new Int16Array(buffer);
    if(samples.some(x=>Math.abs(x)>100))audioProbe.received++;
    for(const x of samples){audioProbe.peak=Math.max(audioProbe.peak,Math.abs(x));if(Math.abs(x)===32767)audioProbe.clipped++;audioProbe.frames++}
-   return true},clearAudio:async()=>{audioProbe.clears++;return audioProbe.active}
+   return true},clearAudio:async sessionId=>{if(sessionId!==window.fixtureLease)return false;audioProbe.clears++;return audioProbe.active}
   }});
  });
  await context.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort());

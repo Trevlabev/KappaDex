@@ -1,14 +1,14 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('kdStudio',Object.freeze({
- audio:(bytes,offset)=>ipcRenderer.invoke('studio:audio',bytes,offset),
- clearAudio:()=>ipcRenderer.invoke('studio:audio-clear'),
+ audio:(bytes,offset,sessionId)=>ipcRenderer.invoke('studio:audio',bytes,offset,sessionId),
+ clearAudio:sessionId=>ipcRenderer.invoke('studio:audio-clear',sessionId),
  recover:()=>ipcRenderer.invoke('studio:recover'),
  clip:range=>ipcRenderer.invoke('studio:clip',range),
  start:(options)=>ipcRenderer.invoke('studio:start',options),
- finish:()=>ipcRenderer.invoke('studio:finish'),
+ finish:sessionId=>ipcRenderer.invoke('studio:finish',sessionId),
  readiness:()=>ipcRenderer.invoke('studio:readiness'),
  showLast:()=>ipcRenderer.invoke('studio:show-last'),
- status:()=>ipcRenderer.invoke('studio:status')
+ status:sessionId=>ipcRenderer.invoke('studio:status',sessionId)
 }));
 
 contextBridge.exposeInMainWorld('kdNativeLink',Object.freeze({

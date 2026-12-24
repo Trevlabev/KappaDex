@@ -20,3 +20,25 @@ test('stream stderr classification emits only fixed categories, never secrets',(
  assert.equal(streamFailureCategory(secret+' Error while opening encoder'),'encoder');
  assert.equal(streamFailureCategory(secret),null);
 });
+
+test('encoder which accepts input but makes no output progress fails at the native deadline',{skip:process.platform==='win32',timeout:10000},async()=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'kd-no-progress-'));let state;
+ try{
+  const script=path.join(dir,'fake-encoder');
+  await fs.writeFile(script,'#!'+process.execPath+'\nprocess.stdin.resume();process.stdin.on(\'end\',()=>process.exit(0));setInterval(()=>{},1000);\n',{mode:0o700});
+  state=await createNativeOutput({encoder:script,mode:'twitch',preset:'720p30',owner:1,target:'rtmp://127.0.0.1:1/fixture',progressTimeoutMs:1200,capture:async()=>Buffer.concat([Buffer.from([255,216]),Buffer.alloc(40)])});
+  await delay(1900);
+  assert.ok(state.status().frames>0,'fake encoder must actually accept input');
+  assert.equal(state.status().encodedFrames,0);
+  assert.equal(state.status().failed,true,'native host must detect absent encoded progress');
+  assert.equal(state.status().failureCode,'encoder-no-progress');
+  await assert.rejects(state.stop(),/encoder-no-progress/);
+ }finally{if(state&&!state.closing)await state.stop().catch(()=>{});await fs.rm(dir,{recursive:true,force:true})}
+});
+
+test('host stop deadline includes MKV verification and full MP4 remux plus verification budgets',()=>{
+ const {nativeStopTimeoutMs}=require('../native-output.cjs');
+ assert.equal(nativeStopTimeoutMs('twitch','mp4'),26000);
+ assert.ok(nativeStopTimeoutMs('record','mkv')>=15000+6000+25000);
+ assert.ok(nativeStopTimeoutMs('record','mp4')>=15000+6000+25000+120000+25000);
+});

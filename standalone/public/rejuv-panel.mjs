@@ -170,7 +170,7 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
  }
  panel.addEventListener('toggle',()=>{if(!panel.open)resetSummary()});
  window.addEventListener('pagehide',resetSummary);
- const setStatus=t=>{status.textContent=t;refreshGuide()};const key=crypto.getRandomValues(new Uint8Array(32));let onboarding=false,oneTimeConnect=false,watchRetry=false,evolutionCatalogVersion=null,nativeActive=false,nativeSelecting=false,nativeTicket=null,nativeApplied=false,polling=false,current=null,catalog={},catalogSizes={},changes=null,handle=null,timer=null,lastSignature='',history=[],logs=[],busy=false,epoch=0,watchEpoch=0,cropEpoch=0,worker=null,workerCancel=null,spoilers=false,cropReady=false,binding=null,choices=new Map();
+ const setStatus=t=>{status.textContent=t;refreshGuide()};const key=crypto.getRandomValues(new Uint8Array(32));let onboarding=false,oneTimeConnect=false,oneTimeSelectionEpoch=null,watchRetry=false,evolutionCatalogVersion=null,nativeActive=false,nativeSelecting=false,nativeTicket=null,nativeApplied=false,polling=false,current=null,catalog={},catalogSizes={},changes=null,handle=null,timer=null,lastSignature='',history=[],logs=[],busy=false,epoch=0,watchEpoch=0,cropEpoch=0,worker=null,workerCancel=null,spoilers=false,cropReady=false,binding=null,choices=new Map();
  const pendingRuntimeJournal=new Map();
  const stopLive=mountLive(guide,()=>({saved:current,binding,draft:getDraft(),catalog,key}),traceNote,nativeLive,(frame,capture)=>{
   if(frame?.captures?.length&&binding&&!frame.limited)for(const c of frame.captures){
@@ -200,15 +200,23 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
 
  const action=row(sourceStep);
  async function watchBrowser(connect){
-  if(busy)return;
-  if(typeof showOpenFilePicker!=='function'){oneTimeConnect=connect;saveInput.click();return}
-  try{
-   const [picked]=await showOpenFilePicker({multiple:false,types:[{description:'Game save',accept:{'application/octet-stream':['.rxdata','.dat','.bin']}}]});
-   if(!picked)return;
-   stopWatch();current=null;changes=null;history=[];lastSignature='';handle=picked;onboarding=connect;stop.disabled=false;
-   setStatus(connect?'Importing adventure…':'Reading a private observation…');await poll();if(handle&&!timer)timer=setInterval(()=>void poll(),watchIntervalMs);
-  }catch(e){if(e.name!=='AbortError')setStatus('Attention required: '+e.message)}
+  if(busy||polling||nativeSelecting)return;
+  const generation=watchEpoch,privateEpoch=epoch;
+  if(typeof showOpenFilePicker!=='function'){oneTimeConnect=connect;oneTimeSelectionEpoch=generation;saveInput.click();return}
+  let picked;
+  busy=true;watch.disabled=true;
+  try{[picked]=await showOpenFilePicker({multiple:false,types:[{description:'Game save',accept:{'application/octet-stream':['.rxdata','.dat','.bin']}}]})}
+  catch(e){if(generation===watchEpoch&&privateEpoch===epoch&&e.name!=='AbortError')setStatus('Attention required: '+e.message)}
+  finally{busy=false;watch.disabled=false;refreshGuide()}
+  if(!picked||generation!==watchEpoch||privateEpoch!==epoch)return;
+  // The browser picker is not a commit. Stop/clear/replacement invalidates
+  // its result even when the underlying OS dialog cannot be cancelled.
+  stopWatch();current=null;changes=null;history=[];lastSignature='';handle=picked;onboarding=connect;stop.disabled=false;
+  const selectedEpoch=watchEpoch;
+  setStatus(connect?'Importing adventure…':'Reading a private observation…');
+  await poll();if(handle===picked&&watchEpoch===selectedEpoch&&!timer)timer=setInterval(poll,watchIntervalMs);
  }
+
  const watch=btn(action,'Connect Game Save','kd-link-watch',()=>watchBrowser(true));
  btn(advanced,'Inspect and watch a save','kd-link-watch-review',()=>watchBrowser(false));
  const nativeWatch=nativeLink?btn(action,'Connect Game Save','kd-link-native-watch',()=>void selectNative()):null;
@@ -538,9 +546,9 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
    auto.checked=false;nativeActive=true;nativeTicket=null;nativeApplied=false;
    current=null;changes=null;history=[];lastSignature='';onboarding=true;
    stop.disabled=false;setStatus('Importing adventure…');
-  }catch{setStatus('Attention required: could not open the selected save.')}
+  }catch{if(watch===watchEpoch)setStatus('Attention required: could not open the selected save.')}
   finally{busy=false;nativeSelecting=false;nativeWatch.disabled=false;refreshGuide()}
-  if(onboarding&&nativeActive){const generation=watchEpoch;await pollNative();if(nativeActive&&generation===watchEpoch&&!timer)timer=setInterval(()=>void pollNative(),watchIntervalMs);}
+  if(onboarding&&nativeActive){const generation=watchEpoch;await pollNative();if(nativeActive&&generation===watchEpoch&&!timer)timer=setInterval(pollNative,watchIntervalMs);}
  }
  async function pollNative(){
   if(!nativeActive||busy||polling)return;
@@ -577,8 +585,8 @@ export function mountRejuvPanel({root,onRuntimeParty,onGameplayEvents=events=>on
  if(epoch!==generation||(watching&&watchGeneration!==watchEpoch))return;
  const obs=await parse(bytes,'save',lineage);if(epoch!==generation||(watching&&watchGeneration!==watchEpoch))return;const firstRead=!current;acceptObservation(obs,digest,watching?'watch':'import',{historical:onboarding||firstRead||!auto.checked});if(onboarding)await connectObservedSave();else if(watching&&(!firstRead||!binding||obs.saveCount!==binding.saveCount||obs.trainerIdentity!==binding.source))await autoSyncObserved({historical:firstRead})}catch(e){if(epoch===generation&&(!watching||watchGeneration===watchEpoch)){onboarding=false;if(watching){disarmPreview();auto.checked=false;}setStatus('Attention required: '+e.message)}}finally{busy=false;watch.disabled=false;refreshGuide()}}
  async function poll(){if(!handle||busy||polling)return;const h=handle,generation=watchEpoch;const active=()=>handle===h&&generation===watchEpoch;polling=true;try{const snapshot=await readStableRejuvSave(h,{active});if(!active()||!snapshot)return;await readSave(null,true,snapshot)}catch(e){if(!active())return;stopWatch();setStatus('Watch stopped: local save unavailable or unsafe. Select it again.')}finally{polling=false;refreshGuide()}}
- saveInput.addEventListener('cancel',()=>{oneTimeConnect=false});
- saveInput.onchange=async()=>{const f=saveInput.files[0];if(!f||busy)return;const connect=oneTimeConnect;oneTimeConnect=false;stopWatch();auto.checked=false;onboarding=connect;await readSave(f);saveInput.value=''};
+ saveInput.addEventListener('cancel',()=>{oneTimeConnect=false;oneTimeSelectionEpoch=null});
+ saveInput.onchange=async()=>{const f=saveInput.files[0];if(!f||busy)return;const connect=oneTimeConnect,selection=oneTimeSelectionEpoch;oneTimeConnect=false;oneTimeSelectionEpoch=null;if(selection!==null&&selection!==watchEpoch){saveInput.value='';return}stopWatch();auto.checked=false;onboarding=connect;await readSave(f);saveInput.value=''};
  async function loadCatalog(files){if(busy)return;disarmEvolutionCatalog();auto.checked=false;const generation=epoch;busy=true;watch.disabled=true;const outcomes=[];try{if(files.length>20)throw Error('Select at most 20 local data files.');for(const f of files){if(epoch!==generation)break;const kind=names[f.name.toLowerCase()];if(!kind){outcomes.push('Unsupported filename: '+f.name);continue}try{const sum=Object.values(catalogSizes).reduce((a,b)=>a+b,0)-(catalogSizes[kind]||0)+f.size;if(sum>maxCatalog)throw Error('Catalog input budget exceeded');const value=await parse(await fileBytes(f),kind);if(epoch!==generation)break;catalog[kind]=value;catalogSizes[kind]=f.size;outcomes.push(kind+': '+value.length+' rows')}catch(e){outcomes.push(kind+': '+e.message)}}if(epoch===generation){render();setStatus(outcomes.join(' · ')||'No catalog imported.')}}catch(e){if(epoch===generation)setStatus(e.message)}finally{busy=false;watch.disabled=false;dataInput.value='';dataFolder.value=''}}
  dataInput.onchange=()=>void loadCatalog([...dataInput.files]);dataFolder.onchange=()=>{const files=[...dataFolder.files];if(files.length>20000){setStatus('Select the game Data directory, not the entire installation.');dataFolder.value='';return;}const selected=files.filter(f=>Object.hasOwn(names,f.name.toLowerCase()));if(new Set(selected.map(f=>f.name.toLowerCase())).size!==selected.length){setStatus('Duplicate supported catalog filenames; select only the exact game Data folder.');dataFolder.value='';return;}void loadCatalog(selected)};
  logInput.onchange=async()=>{const generation=epoch;try{const next=[];if(logInput.files.length>50)throw Error('Select at most 50 battle logs.');for(const f of [...logInput.files]){if(f.size>2_000_000)throw Error('Log exceeds 2 MB');next.push({name:f.name.slice(0,128),...summarizeBattleLog(await f.text())})}if(epoch!==generation)return;logs=next;render();setStatus(logs.length+' private logs summarized; wins are not inferred from ambiguous names.')}catch(e){setStatus(e.message)}finally{logInput.value=''}};

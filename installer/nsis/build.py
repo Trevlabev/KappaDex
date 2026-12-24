@@ -9,6 +9,26 @@ def digest(p):
     with p.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
 def ns(s):
     return s.replace('$','$$').replace('/',chr(92))
+def host_path_definitions(root):
+    # All paths consumed by the compiler use the compiler host's native path
+    # representation. Runtime paths in generated uninstall macros stay Windows
+    # paths. The payload wildcard is appended using the same native separator.
+    if not root.is_absolute() or any(c in str(root) for c in ('$','"',chr(13),chr(10),'?','*')):
+        raise ValueError('Choose an absolute NSIS workspace path without control or NSIS metacharacters')
+    separator='\\' if isinstance(root,pathlib.PureWindowsPath) else '/'
+    work=root/'build'
+    return {
+        'KD_ICON':str(root/'branding'/'kappadex.ico'),
+        'KD_WIZARD_BMP':str(root/'branding'/'wizard.bmp'),
+        'KD_WIZARD_SMALL_BMP':str(root/'branding'/'wizard-small.bmp'),
+        'KD_FILES_NSH':str(work/'files.nsh'),
+        'KD_DIRSCHECK_NSH':str(work/'dirscheck.nsh'),
+        'KD_REMOVE_NSH':str(work/'remove.nsh'),
+        'KD_PAYLOAD_GLOB':str(work/'payload')+separator+'*',
+        'KD_OUTPUT':str(root/OUT),
+    }
+def payload_include_lines():
+    return ['  SetOutPath "$Work"','  File /r "${KD_PAYLOAD_GLOB}"']
 def safe(name):
     parts=name.rstrip('/').split('/')
     return all(re.fullmatch(r"[A-Za-z0-9_ .,@+~()'-]+",x) and x[-1] not in '. ' and not re.match(r'^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)',x,re.I) for x in parts)
@@ -64,7 +84,7 @@ def main():
     product_version='.'.join(n or '0' for n in version_match.groups())
     dirs=sorted([p.relative_to(payload).as_posix() for p in payload.rglob('*') if p.is_dir()],key=lambda n:(n.count('/'),n))
     def write(name,lines): (work/name).write_text('\n'.join(lines)+'\n',encoding='utf-8')
-    write('files.nsh',['  SetOutPath "$Work"','  File /r "build/payload/*"'])
+    write('files.nsh',payload_include_lines())
     write('dirscheck.nsh',[f'  !insertmacro CheckPayloadDir "{ns(d)}"' for d in dirs])
     write('remove.nsh',[f'  Delete "$Work\\{ns(p)}"' for p in sorted(manifest)]+[f'  RMDir "$Work\\{ns(d)}"' for d in reversed(dirs)]+['  Delete "$Work\\.kappadex-wizard"','  Delete "$Work\\Uninstall.exe"','  RMDir "$Work"'])
     evidence=P/'evidence'; evidence.mkdir(exist_ok=True)
@@ -73,16 +93,17 @@ def main():
     if not ver.startswith('v3.11'): raise SystemExit(f'Expected NSIS 3.11, got {ver}')
     # Native Windows MakeNSIS uses slash options; Unix builds use hyphens.
     option = '/' if os.name == 'nt' else '-'
-    # Provide checked absolute native paths: Windows MakeNSIS File/MUI bitmap
-    # expansion failed on a tracked relative path with forward slashes.
-    brand_args=[]
-    for define,filename in [('KD_ICON','kappadex.ico'),('KD_WIZARD_BMP','wizard.bmp'),('KD_WIZARD_SMALL_BMP','wizard-small.bmp')]:
-        asset=(P/'branding'/filename).resolve()
-        if not asset.is_file(): raise SystemExit(f'Missing installer branding asset: {filename}')
-        brand_args.append(option+f'D{define}={asset}')
+    # A single absolute host path contract covers every compiler input, the
+    # generated includes and their File glob, plus the intended output.
+    paths=host_path_definitions(P)
+    for define,value in paths.items():
+        if define not in ('KD_PAYLOAD_GLOB','KD_OUTPUT') and not pathlib.Path(value).is_file():
+            raise SystemExit(f'Missing NSIS compiler input: {define}')
+    if not payload.is_dir(): raise SystemExit('Missing payload directory')
+    path_args=[option+f'D{define}={value}' for define,value in paths.items()]
     log_path=evidence/'compile.log'
     with log_path.open('w',encoding='utf-8',errors='replace') as log:
-        completed=subprocess.run([a.makensis,option+'V3',option+f'DPAYLOAD=studio-{payload_hash[:16]}',option+f'DRELEASE={a.release}',option+f'DPRODUCT_VERSION={product_version}',*brand_args,'KappaDex.nsi'],cwd=P,stdout=log,stderr=subprocess.STDOUT)
+        completed=subprocess.run([a.makensis,option+'V3',option+f'DPAYLOAD=studio-{payload_hash[:16]}',option+f'DRELEASE={a.release}',option+f'DPRODUCT_VERSION={product_version}',*path_args,str(P/'KappaDex.nsi')],cwd=P,stdout=log,stderr=subprocess.STDOUT)
     if completed.returncode:
         # CI must retain the actual compiler failure rather than only its exit code.
         print(log_path.read_text(encoding='utf-8',errors='replace')[-12000:])

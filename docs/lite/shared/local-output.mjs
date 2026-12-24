@@ -14,8 +14,8 @@ export function uniqueNativeAudio(inputs){const seen=new Set();return (Array.isA
 // Keep bounded pending PCM across a short IPC delay. A route
 // change discards waiting PCM and clears the native buffer before forwarding
 // the new route, so muted/holding audio can't be replayed from this queue.
-export function createNativePcmQueue({send,clear,onDrop=()=>{},limit=3}){
- let pending=[],busy=false,generation=0,needsClear=false,blocked=false;
+export function createNativePcmQueue({send,clear,onDrop=()=>{},limit=3,now=()=>performance.now(),clearRetryMs=250}){
+ let pending=[],busy=false,generation=0,needsClear=false,blocked=false,retryAt=0;
  async function drain(){
   if(busy)return;busy=true;
   try{
@@ -26,7 +26,7 @@ export function createNativePcmQueue({send,clear,onDrop=()=>{},limit=3}){
      let ok=false;try{ok=await clear()===true}catch{}
      if(ticket!==generation)continue;
      blocked=!ok;
-     if(blocked){onDrop(pending.length);pending=[];needsClear=false;}
+     if(blocked){onDrop(pending.length);pending=[];needsClear=false;retryAt=now()+clearRetryMs;}
     }else{
      const buffer=pending.shift();let ok=false;try{ok=await send(buffer)===true}catch{}
      if(!ok&&ticket===generation)onDrop(1);
@@ -35,8 +35,8 @@ export function createNativePcmQueue({send,clear,onDrop=()=>{},limit=3}){
   }finally{busy=false;}
  }
  return {
-  push(buffer){if(blocked&&!needsClear){onDrop(1);return;}if(pending.length>=limit){pending.shift();onDrop(1)}pending.push(buffer);void drain()},
-  reset(clearNative=false){generation++;pending=[];blocked=false;needsClear=clearNative;void drain()}
+  push(buffer){if(blocked&&!needsClear){if(now()<retryAt){onDrop(1);return;}needsClear=true;}if(pending.length>=limit){pending.shift();onDrop(1)}pending.push(buffer);void drain()},
+  reset(clearNative=false){generation++;pending=[];blocked=false;retryAt=0;needsClear=clearNative;void drain()}
  };
 }
 // Map the AudioContext sample clock to the encoder's shared monotonic epoch.
@@ -88,7 +88,7 @@ export function createRecordingMarkers({now=()=>performance.now(),limit=500}={})
   markMotion({kind,eventId,started}={}){if(!id||!auto||!Object.hasOwn(motionMarkerLabels,kind)||typeof eventId!=='string'||! /^[0-9a-f-]{36}$/i.test(eventId)||seen.has(eventId.toLowerCase())||!Number.isFinite(started)||started<start||started<autoSince)return null;elapsed();if(started>last||last-started>1000)return null;room();const offsetMs=Math.round(started-start);const row={label:'Program effect · '+motionMarkerLabels[kind],offsetMs,source:'program-effect',kind};markers.push(row);seen.add(eventId.toLowerCase());return {...row}},
   finish(){if(!id)throw Error('No active recording.');result={schema:1,recordingId:id,clock:'program-monotonic-estimate',elapsedMs:elapsed(),markers:markers.map(x=>({...x})).sort((a,b)=>a.offsetMs-b.offsetMs)};id=null;auto=false;seen.clear();return structuredClone(result)},
   cancel(){id=null;markers=[];result=null;auto=false;seen.clear()},
-  associateMedia(name,bytes){if(!result||id)throw Error('No finished recording.');if(typeof name!=='string'||!name||name.length>255||/[\\/\u0000-\u001f\u007f]/.test(name)||!Number.isSafeInteger(bytes)||bytes<1)throw Error('Invalid media identity.');result.media={name,bytes};return structuredClone(result)},
+  associateMedia(name,bytes,{tailOmittedMs=0}={}){if(!result||id)throw Error('No finished recording.');if(typeof name!=='string'||!name||name.length>255||/[\\/\u0000-\u001f\u007f]/.test(name)||!Number.isSafeInteger(bytes)||bytes<1)throw Error('Invalid media identity.');result.media={name,bytes};if(Number.isSafeInteger(tailOmittedMs)&&tailOmittedMs>0)result.media.tailOmittedMs=tailOmittedMs;return structuredClone(result)},
   result(){return result?structuredClone(result):null},get active(){return id!==null}
  };
 }
@@ -294,7 +294,7 @@ function mountBrowserRecording({stage,controls,owner,audioIssue,programAudio}){
 // presentation strings in one pure function, including simultaneous warnings.
 export function formatNativeOutputStatus(s,{mode='record',audioDrops=0,audioUnavailable=false,processingLost=false,silent=false,sourceClockRecovering=false,encoderFallback=false}={}){
  const num=(value,fallback='—')=>Number.isFinite(value)?value:fallback;
- const bits=[mode==='record'?'Recording':'Twitch encoding',num(s?.preset?.width)+'×'+num(s?.preset?.height),num(s?.frames)+' captured / '+num(s?.encodedFrames)+' encoded',num(s?.elapsed)+'s',num(s?.encoderFPS)+' fps','drops '+num(s?.dropped,0),'audio gaps '+num(audioDrops,0)];
+ const bits=[mode==='record'?'Recording':s?.encodedFrames>0?'Twitch encoding':'Twitch connecting',num(s?.preset?.width)+'×'+num(s?.preset?.height),num(s?.frames)+' captured / '+num(s?.encodedFrames)+' encoded',num(s?.elapsed)+'s',num(s?.encoderFPS)+' fps','drops '+num(s?.dropped,0),'audio gaps '+num(audioDrops,0)];
  if(Number.isFinite(s?.captureMissed))bits.push('capture pacing misses '+s.captureMissed);
  if(Number.isFinite(s?.audioReceived))bits.push('PCM '+s.audioReceived+' frames / missing '+num(s.audioMissing)+' samples');
  if(audioUnavailable)bits.push('audio unavailable; recording video');
@@ -318,7 +318,7 @@ function mountRecording({stage,controls,tracks}){
  const key=el('input','studio-key');key.type='password';key.placeholder='Twitch stream key';key.autocomplete='off';key.setAttribute('aria-label','Twitch stream key');
  const test=el('input','studio-test');test.type='checkbox';test.checked=true;const testLabel=document.createElement('label');testLabel.append(test,' Bandwidth test (not public)');
  const go=el('button','studio-go','Start Twitch output'),cancel=el('button','studio-cancel','Cancel');go.type=cancel.type='button';config.append(key,testLabel,go,cancel);const cueToggle=el('input','studio-cues');cueToggle.type='checkbox';try{cueToggle.checked=localStorage.getItem('kd-cues-enabled')==='yes'}catch{};cueToggle.onchange=()=>{cancelCues();try{localStorage.setItem('kd-cues-enabled',cueToggle.checked?'yes':'no')}catch{}};const cueStyle=selector('studio-cue-style',[['synth','Synthesized'],['kenney','Acquired cues']]);cueStyle.setAttribute('aria-label','Native Program event sound style');cueStyle.title='Acquired cues enter the encoder only when Event sounds is enabled. Selection is not persisted.';cueStyle.onchange=()=>cancelCues();const cueStatus=el('span','studio-cue-status','');cueStatus.setAttribute('role','status');const cueLabel=document.createElement('label');cueLabel.append(cueToggle,' Event sounds');const recover=el('button','studio-recover','Recover recording');recover.type='button';recover.onclick=async()=>{recover.disabled=record.disabled=stream.disabled=true;try{const r=await window.kdStudio.recover();status.textContent=r.canceled?'Recovery canceled':'Recovered '+(r.bytes/1048576).toFixed(1)+' MiB · '+r.path}catch(e){status.textContent='Recovery failed: '+e.message}finally{recover.disabled=record.disabled=stream.disabled=false}};controls.append(status,preset,format,codec,cueLabel,cueStyle,cueStatus,record,stream,stop,recover,config);
- const markers=createRecordingMarkers(),syncMarkers=markerControls(controls,markers,'kd-studio',stage);let running=false,starting=false,stopping=false,encoderFallback=false,ctx=null,source=null,processor=null,aux=null,timer=0,lastScene='',lastInputs=[],mixStats={},audioDrops=0,lastOutputMetrics=null,nativeOutputMode=null,mixNodes=[],peak=0,pcmBatches=0,lastPCM=0,nativeStatus=null,pcmGeneration=0,statusEpoch=0,statusPollBusy=false;const meter=el('meter','studio-audio-meter');meter.min=0;meter.max=1;meter.value=0;meter.setAttribute('aria-label','Native broadcast audio peak');const audioLabel=el('span','studio-audio-status','Audio signal not tested');controls.append(meter,audioLabel);const allowSilent=el('input','studio-allow-silent');allowSilent.type='checkbox';const silentLabel=document.createElement('label');silentLabel.append(allowSilent,' Allow silent output');controls.append(silentLabel);const voices=new Set();let cueObserver=null,startingNode=null,startingVideo=null;
+ const markers=createRecordingMarkers(),syncMarkers=markerControls(controls,markers,'kd-studio',stage);let running=false,starting=false,stopping=false,encoderFallback=false,ctx=null,source=null,processor=null,aux=null,timer=0,lastScene='',lastInputs=[],mixStats={},audioDrops=0,lastOutputMetrics=null,nativeOutputMode=null,mixNodes=[],peak=0,pcmBatches=0,lastPCM=0,nativeStatus=null,nativeSessionId=null,pcmGeneration=0,statusEpoch=0,statusPollBusy=false,statusReadUnavailable=false;const meter=el('meter','studio-audio-meter');meter.min=0;meter.max=1;meter.value=0;meter.setAttribute('aria-label','Native broadcast audio peak');const audioLabel=el('span','studio-audio-status','Audio signal not tested');controls.append(meter,audioLabel);const allowSilent=el('input','studio-allow-silent');allowSilent.type='checkbox';const silentLabel=document.createElement('label');silentLabel.append(allowSilent,' Allow silent output');controls.append(silentLabel);const voices=new Set();let cueObserver=null,startingNode=null,startingVideo=null;
  const inputCheck=el('div','studio-input-preflight');inputCheck.className='studio-input-preflight';
  const routeLabel=el('strong','studio-input-route');
  const inputRows=Object.fromEntries(['game','mic'].map(key=>{
@@ -339,7 +339,7 @@ function mountRecording({stage,controls,tracks}){
  }
  inputPreflight(null);
  let nativeClock=null,maxWorkletQueueMs=0;
- const pcmQueue=createNativePcmQueue({send:p=>window.kdStudio.audio(p.buffer,p.offset),clear:()=>window.kdStudio.clearAudio(),limit:24,onDrop:n=>{audioDrops+=n}});
+ const pcmQueue=createNativePcmQueue({send:p=>window.kdStudio.audio(p.buffer,p.offset,p.sessionId),clear:()=>window.kdStudio.clearAudio(nativeSessionId),limit:24,onDrop:n=>{audioDrops+=n}});
  const acquiredCues=createProgramCuePlayer({allowed:(detail,context,destination)=>running&&!stopping&&cueToggle.checked&&cueStyle.value==='kenney'&&ctx===context&&aux===destination&&!holdingScenes.includes(stage.dataset.scene)&&detail.popup.parentElement===stage.parentElement,report:t=>{cueStatus.textContent=t}});
  function gainInputs(){return (tracks.nativeAudio||[]).filter(p=>p.track.readyState==='live').map((p,i)=>({...p,role:p.role||(i===0?'mic':'game')}))}
  function audioPolicy(){return holdingScenes.includes(stage.dataset.scene)?stage.dataset.scene:'live'}
@@ -383,10 +383,10 @@ function mountRecording({stage,controls,tracks}){
  stage.addEventListener('kd-starting-media',()=>{if((running||starting)&&!stopping&&audioPolicy()!=='live'&&processor){pcmQueue.reset(running);updateAudio()}});
 
  function cancelCues(){acquiredCues.stop();cueStatus.textContent='';cueObserver?.disconnect();cueObserver=null;for(const o of voices)try{o.stop()}catch{}voices.clear()}
- function cleanup(){statusEpoch++;statusPollBusy=false;nativeClock=null;pcmQueue.reset();clearInterval(timer);cancelCues();disconnectInputs();try{aux?.disconnect();processor?.disconnect();processor?.port.close()}catch{}nativeStatus=null;meter.value=0;audioLabel.textContent='Audio signal not tested';if(ctx)void ctx.close().catch(()=>{});if(startingVideo){startingVideo.muted=true;startingNode=null;startingVideo=null;refreshStartingMedia(stage,true)}ctx=source=processor=aux=null;document.body.classList.remove('studio-recording');record.disabled=stream.disabled=recover.disabled=false;preset.disabled=format.disabled=codec.disabled=false;stop.disabled=true;allowSilent.disabled=false;allowSilent.checked=false;running=starting=stopping=false}
- async function finish(initialFailure=null){if(!running||stopping)return;programTrace('stop','started');stopping=true;pcmQueue.reset();cancelCues();clearInterval(timer);status.textContent='Finalizing output…';try{if(markers.active){try{markers.finish()}catch{markers.cancel()}}syncMarkers();try{const last=await window.kdStudio.status();if(last)lastOutputMetrics={...last,mode:nativeOutputMode,rendererAudioDrops:audioDrops,maxWorkletQueueMs,...nativeClock?.stats(),...mixStats}}catch{}const r=await window.kdStudio.finish();programTrace('finish',r?.ok===false?'failed':'ok');if(r?.mode!=='record')markers.cancel();else{try{markers.associateMedia(r.path.split(/[\\/]/).pop(),r.bytes)}catch{markers.cancel()}}syncMarkers();status.textContent=r?.mode==='record'?'Saved '+(r.bytes/1048576).toFixed(1)+' MiB · '+r.path:'Encoder stopped.'}catch(e){programTrace('finish','failed');markers.cancel();syncMarkers();status.textContent='Output stopped: '+(initialFailure||lastOutputMetrics?.error||e.message)}finally{cleanup()}}
+ function cleanup(){statusEpoch++;statusPollBusy=false;statusReadUnavailable=false;nativeSessionId=null;nativeClock=null;pcmQueue.reset();clearInterval(timer);cancelCues();disconnectInputs();try{aux?.disconnect();processor?.disconnect();processor?.port.close()}catch{}nativeStatus=null;meter.value=0;audioLabel.textContent='Audio signal not tested';if(ctx)void ctx.close().catch(()=>{});if(startingVideo){startingVideo.muted=true;startingNode=null;startingVideo=null;refreshStartingMedia(stage,true)}ctx=source=processor=aux=null;document.body.classList.remove('studio-recording');record.disabled=stream.disabled=recover.disabled=false;preset.disabled=format.disabled=codec.disabled=false;stop.disabled=true;allowSilent.disabled=false;allowSilent.checked=false;running=starting=stopping=false}
+ async function finish(initialFailure=null){if(!running||stopping)return;programTrace('stop','started');const lease=nativeSessionId;stopping=true;pcmQueue.reset();cancelCues();clearInterval(timer);status.textContent='Finalizing output…';try{if(markers.active){try{markers.finish()}catch{markers.cancel()}}syncMarkers();try{const last=await window.kdStudio.status(lease);if(last)lastOutputMetrics={...last,mode:nativeOutputMode,rendererAudioDrops:audioDrops,maxWorkletQueueMs,...nativeClock?.stats(),...mixStats}}catch{}const r=await window.kdStudio.finish(lease);programTrace('finish',r?.ok===false?'failed':'ok');if(r?.mode!=='record')markers.cancel();else{try{markers.associateMedia(r.path.split(/[\\/]/).pop(),r.bytes,{tailOmittedMs:r.tailOmittedMs})}catch{markers.cancel()}}syncMarkers();if(Number.isSafeInteger(r?.tailOmittedMs)&&r.tailOmittedMs>0)lastOutputMetrics={...lastOutputMetrics,recordingTailOmittedMs:r.tailOmittedMs};status.textContent=r?.mode==='record'?'Saved '+(r.bytes/1048576).toFixed(1)+' MiB · '+r.path+(r.tailOmittedMs>0?' · '+(r.tailOmittedMs/1000).toFixed(1)+'s uncaptured tail omitted':''):'Encoder stopped.'}catch(e){programTrace('finish','failed');markers.cancel();syncMarkers();status.textContent='Output stopped: '+(initialFailure||lastOutputMetrics?.error||e.message)}finally{cleanup()}}
  document.addEventListener('kd-motion-play',event=>{if(!running||stopping||!cueToggle.checked||!ctx||!processor||holdingScenes.includes(stage.dataset.scene)||event.target!==stage.parentElement)return;const d=event.detail;if(!d?.popup?.isConnected||d.popup.parentElement!==stage.parentElement)return;cancelCues();if(cueStyle.value==='kenney'){cueObserver=new MutationObserver(()=>{if(!d.popup.isConnected)cancelCues()});cueObserver.observe(d.popup.parentElement,{childList:true});void acquiredCues.play(d,ctx,aux);return}const notes=({caught:[523,659,784],shiny:[659,880,1047],evolved:[392,523,784],fainted:[330,262,196],recovered:[440,587,659],'level-up':[523,659,880],deposited:[523,392,262],withdrawn:[262,392,523],swapped:[440,587,440],escaped:[392,294],badge:[523,659,784,1047],memorial:[262,330]})[d.kind]||[440,554];const offset=d.kind==='caught'?d.duration*.5625/1000:.08,begin=ctx.currentTime+Math.max(.03,offset-(performance.now()-d.started)/1000);for(const [i,hz] of notes.entries()){const o=ctx.createOscillator(),gain=ctx.createGain(),t=begin+i*.115;o.type='sine';o.frequency.value=hz;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.055,t+.018);gain.gain.exponentialRampToValueAtTime(.0001,t+.21);o.connect(gain);gain.connect(aux);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();gain.disconnect()};o.start(t);o.stop(t+.23)}cueObserver=new MutationObserver(()=>{if(!d.popup.isConnected)cancelCues()});cueObserver.observe(d.popup.parentElement,{childList:true})});
- window.kdStartStudioRecording=()=>void start('record');window.kdStopStudioOutput=()=>void finish();window.kdStudioOutputInfo=()=>({active:starting||running,status:status.textContent,metrics:nativeStatus?{...nativeStatus,mode:nativeOutputMode,rendererAudioDrops:audioDrops,maxWorkletQueueMs,...nativeClock?.stats(),...mixStats}:null,lastMetrics:lastOutputMetrics,audioStatus:audioLabel.textContent});
+ window.kdStartStudioRecording=()=>void start('record');window.kdStopStudioOutput=()=>void finish();window.kdStudioOutputInfo=()=>({active:starting||running,status:status.textContent,metrics:nativeStatus?{...nativeStatus,mode:nativeOutputMode,rendererAudioDrops:audioDrops,statusReadUnavailable,maxWorkletQueueMs,...nativeClock?.stats(),...mixStats}:null,lastMetrics:lastOutputMetrics,audioStatus:audioLabel.textContent});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&running){e.preventDefault();void finish()}});
  async function start(mode){const phase=mode==='record'?'record':'stream';if(starting||running){programTrace(phase,'blocked');return;}let nativeAttempted=false,initiallyQuiet=false,audioUnavailable=false;programTrace(phase,'started');markers.cancel();syncMarkers();starting=true;record.disabled=stream.disabled=recover.disabled=preset.disabled=format.disabled=codec.disabled=true;status.textContent='Preparing native encoder…';audioDrops=0;mixStats={};lastOutputMetrics=null;
   try{const secret=key.value;key.value='';peak=0;pcmBatches=0;lastPCM=0;maxWorkletQueueMs=0;pcmQueue.reset();allowSilent.disabled=true;
@@ -405,7 +405,7 @@ function mountRecording({stage,controls,tracks}){
     const n=buffer.byteLength/4,queueMs=Math.max(0,(ctx.currentTime-(startFrame+n)/48000)*1000);
     maxWorkletQueueMs=Math.max(maxWorkletQueueMs,Math.round(queueMs));
     const placed=nativeClock.map(buffer,startFrame,performance.timeOrigin+performance.now()-queueMs);
-    if(placed)pcmQueue.push(placed);
+    if(placed&&nativeSessionId)pcmQueue.push({...placed,sessionId:nativeSessionId});
    };
    lastInputs=gainInputs();lastScene=audioPolicy();updateAudio(lastInputs);status.textContent='Checking broadcast audio — speak or play game audio';await new Promise(r=>setTimeout(r,1200));
    if(ctx.state!=='running'||pcmBatches<3)throw Error('Audio processing did not start. Reopen Program output and retry.');
@@ -421,18 +421,22 @@ function mountRecording({stage,controls,tracks}){
    status.textContent=mode==='record'?'Choose where to save the recording'+audioNotice:'Preparing Twitch encoder…';
    config.hidden=true;document.body.classList.add('studio-recording');await new Promise(r=>{let done=false;const finish=()=>{if(!done){done=true;r()}};setTimeout(finish,150);requestAnimationFrame(()=>requestAnimationFrame(finish))});
    nativeAttempted=true;const result=await window.kdStudio.start({mode,format:format.value,preset:preset.value,codec:codec.value,...(mode==='twitch'?{key:secret,test:test.checked}:{})});if(result.canceled){programTrace(phase,'cancelled');cleanup();status.textContent='Output canceled';return}
+   if(typeof result.sessionId!=='string'||!result.sessionId)throw Error('Missing native output session identity');nativeSessionId=result.sessionId;
    programTrace('encoder','ok');programTrace(phase,'ok');sceneChanged();
-   nativeClock=ctx?createNativePcmClock({epochMs:Number.isFinite(result.clockEpochMs)?result.clockEpochMs:performance.timeOrigin+performance.now()}):null;running=true;starting=false;nativeOutputMode=mode;if(mode==='record'){try{markers.begin(crypto.randomUUID())}catch{markers.cancel()}syncMarkers()}stop.disabled=false;encoderFallback=result.fallback===true;status.textContent='Encoding '+result.preset.width+' × '+result.preset.height+(encoderFallback?' · GPU unavailable, using CPU':'');
-   const pollEpoch=++statusEpoch;statusPollBusy=false;
+   nativeClock=ctx?createNativePcmClock({epochMs:Number.isFinite(result.clockEpochMs)?result.clockEpochMs:performance.timeOrigin+performance.now()}):null;running=true;starting=false;nativeOutputMode=mode;if(mode==='record'){try{markers.begin(crypto.randomUUID())}catch{markers.cancel()}syncMarkers()}stop.disabled=false;encoderFallback=result.fallback===true;status.textContent=(mode==='twitch'?'Twitch connecting · awaiting encoder progress · ':'Preparing recording · ')+result.preset.width+' × '+result.preset.height+(encoderFallback?' · GPU unavailable, using CPU':'');
+   const pollEpoch=++statusEpoch,pollLease=nativeSessionId;statusPollBusy=false;
    timer=setInterval(async()=>{
     if(stopping||!running||statusPollBusy||pollEpoch!==statusEpoch)return;
     statusPollBusy=true;
     try{
      // Native health controls lifecycle. A presentation exception must never
      // masquerade as an encoder exit or send an early stop command.
-     let s;try{s=await window.kdStudio.status()}catch{if(pollEpoch===statusEpoch&&running&&!stopping){programTrace('encoder','failed');void finish('Native encoder status unavailable');}return;}
+     let s;try{s=await window.kdStudio.status(pollLease)}catch{
+      if(pollEpoch===statusEpoch&&running&&!stopping){statusReadUnavailable=true;programTrace('encoder','waiting');status.textContent='Native status temporarily unavailable · output not stopped; retrying';}
+      return;
+     }
      if(pollEpoch!==statusEpoch||stopping||!running)return;
-     nativeStatus=s;
+     statusReadUnavailable=false;nativeStatus=s;
      if(s)lastOutputMetrics={...s,mode:nativeOutputMode,rendererAudioDrops:audioDrops,maxWorkletQueueMs,...nativeClock?.stats(),...mixStats};
      if(!s||s.failed){programTrace('encoder','failed');void finish(s?.error||'Encoder unavailable');return;}
      try{
@@ -440,10 +444,10 @@ function mountRecording({stage,controls,tracks}){
       const level=mixStats.mixOutPeakPercent/100||0;meter.value=Math.min(1,level);
       audioLabel.textContent=(level>.001?'Audio signal':'No audible signal')+' · '+(20*Math.log10(Math.max(.00001,level))).toFixed(1)+' dBFS';
       status.textContent=formatNativeOutputStatus(s,{mode,audioDrops,audioUnavailable,processingLost:performance.now()-lastPCM>1000,silent:meter.value<.001&&!holdingScenes.includes(stage.dataset.scene),sourceClockRecovering:!!nativeClock?.stats().sourceClockReanchors,encoderFallback});
-     }catch{status.textContent=(mode==='record'?'Recording':'Twitch encoding')+' · Output active; operator status display unavailable';}
+     }catch{status.textContent=(mode==='record'?'Recording':s?.encodedFrames>0?'Twitch encoding':'Twitch connecting')+' · Output active; operator status display unavailable';}
     }finally{if(pollEpoch===statusEpoch)statusPollBusy=false}
    },500);
-  }catch(e){programTrace(phase,'failed');if(nativeAttempted)try{await window.kdStudio.finish()}catch{}cleanup();status.textContent='Could not start: '+e.message}}
+  }catch(e){programTrace(phase,'failed');if(nativeAttempted&&nativeSessionId)try{await window.kdStudio.finish(nativeSessionId)}catch{}cleanup();status.textContent='Could not start: '+e.message}}
  record.onclick=()=>void start('record');stream.onclick=()=>{config.hidden=!config.hidden;if(!config.hidden)key.focus()};cancel.onclick=()=>{key.value='';config.hidden=true};go.onclick=()=>{
   if(!test.checked&&tracks.game&&!holdingScenes.includes(stage.dataset.scene)&&observedInput.game.state!=='signal'&&!window.confirm('No game audio signal was detected. Check Windows playback or the selected capture input. Start Twitch output anyway?'))return;
   void start('twitch');

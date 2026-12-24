@@ -42,3 +42,13 @@ test('disconnect during token validation cannot revive credentials',async()=>{
 });
 
 test('device polling throttling, explicit denial and used-code diagnostics are actionable and private',async()=>{const f=fixture();f.responses.push([200,device]);await f.session.start();f.advance(5000);f.responses.push([429,{message:'private-provider-detail'}]);const slow=await f.session.check();assert.match(slow.message,/slow down/);assert.equal(slow.retryIn,10);assert.ok(!JSON.stringify(slow).includes('private-provider-detail'));f.advance(10000);f.responses.push([400,{error:'access_denied'}]);assert.match((await f.session.check()).message,/denied/);f.responses.push([200,device]);await f.session.start();f.advance(5000);f.responses.push([400,{message:'invalid device code'}]);assert.match((await f.session.check()).message,/expired or was already used/);assert.equal(f.session.getAuthorization(),null)});
+
+test('routine live OAuth validation retries a temporary provider outage, but never exceeds last verified hour or keeps a rejected identity',async()=>{
+ const connect=async()=>{const f=fixture(),s=f.session;f.responses.push([200,device]);await s.start();f.advance(5000);f.responses.push([200,{access_token:'private-access-token'}],[200,{client_id:clientId,user_id:'123',login:'fixture',scopes:['user:read:chat'],expires_in:14400}]);assert.equal((await s.check()).state,'connected');return f};
+ let f=await connect(),s=f.session;
+ f.advance(45*60000);f.responses.push([503,{}]);assert.equal((await s.validate()).state,'connected');assert.ok(s.getAuthorization());
+ const requests=f.requests.length;await s.validate();assert.equal(f.requests.length,requests);
+ f.advance(60000);f.responses.push([401,{}]);assert.equal((await s.validate()).state,'disconnected');assert.equal(s.getAuthorization(),null);
+ f=await connect();s=f.session;f.advance(45*60000);f.responses.push([429,{}]);assert.equal((await s.validate()).state,'connected');
+ f.advance(15*60000);assert.equal(s.getAuthorization(),null,'hourly verification ceiling cannot be extended by retries');
+});

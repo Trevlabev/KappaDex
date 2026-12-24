@@ -54,4 +54,16 @@ test('native status presentation composes every warning and never invokes lifecy
  assert.match(formatNativeOutputStatus(status,{audioUnavailable:true}),/audio unavailable/);
  assert.match(formatNativeOutputStatus(status,{silent:true}),/audio currently silent/);
  assert.doesNotThrow(()=>formatNativeOutputStatus({}));
+ assert.match(formatNativeOutputStatus({...status,encodedFrames:0},{mode:'twitch'}),/^Twitch connecting/);
+});
+
+test('transient native clear failure fails closed, then recovers on fresh PCM without replay or a manual route change',async()=>{
+ const sent=[],drops=[];let time=0,attempts=0;
+ const q=createNativePcmQueue({send:async x=>{sent.push(x);return true},clear:async()=>++attempts>1,onDrop:n=>drops.push(n),now:()=>time,clearRetryMs:250});
+ q.reset(true);q.push(1);await settled();
+ for(let i=2;i<20;i++)q.push(i);await settled();
+ assert.equal(attempts,1,'avoid retry storms under audio packet cadence');assert.deepEqual(sent,[]);
+ time=250;q.push(20);await settled();q.push(21);await settled();
+ assert.equal(attempts,2);assert.deepEqual(sent,[20,21],'only new PCM crosses the confirmed clear');
+ assert.equal(drops.reduce((a,b)=>a+b,0),19);
 });

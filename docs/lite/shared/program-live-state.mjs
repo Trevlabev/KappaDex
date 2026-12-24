@@ -100,15 +100,22 @@ export function createProgramLiveState(now=Date.now){
    if(artOnly)art=next;else roster=next;
    return ok(true,changed);
   }
-  if(kind!=='catch'&&kind!=='event')return failure(400,'unknown-output-kind');
-  if(holdingScenes.includes(state.scene))return failure(200,'holding');
-  if(!state.decor.catchAlerts)return failure(200,'effects-disabled');
+  const prepared=prepareEvent(pub,body,kind);
+  prepared.commit?.();
+  return prepared.result;
+ }
+ // Validate without exposing the event until the caller has persisted its receipt.
+ function prepareEvent(pub,body,kind){
+  if(!samePublication(body,pub)||pub.revision<1)return {result:failure(409,'revision-changed')};
+  const t=now(),state=pub.state;
+  if(kind!=='catch'&&kind!=='event')return {result:failure(400,'unknown-output-kind')};
+  if(holdingScenes.includes(state.scene))return {result:failure(200,'holding')};
+  if(!state.decor.catchAlerts)return {result:failure(200,'effects-disabled')};
   const raw=body.event,event=cleanCatchEvent(raw&&{...raw,image:'',artFrames:1});
-  if(!event?.kind||kind==='catch'&&event.kind!=='caught'||kind==='catch'&&event.assumedCaught!==true||kind==='event'&&event.kind==='caught'||!state.decor.popups[event.kind]?.enabled||!catchPlacement(state.layouts[state.scene],state.decor.popups[event.kind])||t-event.at>CATCH_TTL||event.at-t>1000)return failure(400,'invalid-or-expired-event');
-  prune(t);if(receipts.has(event.id))return ok();
-  if(receipts.size>=256)return failure(429,'catch-buffer-full');
-  receipts.set(event.id,{instance:pub.instance,revision:pub.revision,at:t,event});
-  return ok(false,true);
+  if(!event?.kind||kind==='catch'&&event.kind!=='caught'||kind==='catch'&&event.assumedCaught!==true||kind==='event'&&event.kind==='caught'||!state.decor.popups[event.kind]?.enabled||!catchPlacement(state.layouts[state.scene],state.decor.popups[event.kind])||t-event.at>CATCH_TTL||event.at-t>1000)return {result:failure(400,'invalid-or-expired-event')};
+  prune(t);if(receipts.has(event.id))return {result:ok()};
+  if(receipts.size>=256)return {result:failure(429,'catch-buffer-full')};
+  return {result:ok(false,true),commit:()=>receipts.set(event.id,{instance:pub.instance,revision:pub.revision,at:now(),event})};
  }
  const partyActive=pub=>!!(current(roster,pub,now())||current(art,pub,now()));
  const projectionKey=pub=>{const t=now(),r=current(roster,pub,t)??current(art,pub,t);return r?.signature??null};
@@ -117,7 +124,7 @@ export function createProgramLiveState(now=Date.now){
   prune(t);
   return {...pub,state:onAir(r?{...pub.state,party:r.rows}:pub.state),liveCatches:[...receipts.values()].filter(x=>samePublication(x,pub)&&t-x.at<=CATCH_TTL).slice(-6).map(x=>x.event)};
  }
- return {write,project,partyActive,projectionKey};
+ return {write,prepareEvent,project,partyActive,projectionKey};
 }
 // Fences out a released/suspended writer's delayed messages and retries.
 export function createLivePacketCursor(){

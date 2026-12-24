@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'standalone/**'
+      - 'desktop/**'
+      - 'tools/code-audit/**'
       - 'adapters/rejuvenation/**'
       - 'installer/**'
       - '.github/workflows/windows-setup.yml'
@@ -13,6 +15,8 @@ on:
   pull_request:
     paths:
       - 'standalone/**'
+      - 'desktop/**'
+      - 'tools/code-audit/**'
       - 'adapters/rejuvenation/**'
       - 'installer/**'
       - '.github/workflows/windows-setup.yml'
@@ -31,6 +35,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Authored source parser and regression gate
+        run: |
+          npm ci --prefix tools/code-audit --ignore-scripts --no-audit --no-fund
+          npm test --prefix tools/code-audit
+          npm run audit --prefix tools/code-audit
       - name: Syntax checks
         working-directory: standalone
         run: |
@@ -53,7 +62,7 @@ jobs:
           ruby --disable-gems -v
           npm test
       - name: Native loopback broadcast recovery and timing
-        run: node --test --test-concurrency=1 desktop/tests/pcm-timeline.test.cjs desktop/tests/av-broadcast-recovery.test.cjs desktop/tests/av-source-clock.test.cjs
+        run: node --test --test-concurrency=1 desktop/tests/output-session.test.cjs desktop/tests/av-output-authority.test.cjs desktop/tests/av-encoder-failure.test.cjs desktop/tests/av-recovery-encoder.test.cjs desktop/tests/creator-recovery.test.cjs desktop/tests/pcm-timeline.test.cjs desktop/tests/av-broadcast-recovery.test.cjs desktop/tests/av-source-clock.test.cjs
 
   relay-https-acceptance:
     runs-on: ubuntu-24.04
@@ -96,6 +105,8 @@ jobs:
           node tests/live-program-browser.mjs
           node tests/twitch-chat-setup-browser.mjs
           node tests/twitch-preview-program-browser.mjs
+          node tests/twitch-actual-pipeline-browser.mjs
+          node tests/capture-source-transaction-browser.mjs
       - name: Save rendered screenshots
         if: always()
         uses: actions/upload-artifact@v4

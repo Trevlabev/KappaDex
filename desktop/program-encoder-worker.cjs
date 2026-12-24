@@ -29,13 +29,12 @@ if(!isMainThread){
    if(m.kind==='audio')parentPort.postMessage({kind:'ack',id:m.id,ok:encoder.addAudio(m.bytes,m.offset)});
    else if(m.kind==='clear')parentPort.postMessage({kind:'ack',id:m.id,ok:encoder.clearAudio()});
    else if(m.kind==='stop'){
-    clearInterval(statusTimer);
-    const result=await encoder.stop();snapshot();parentPort.postMessage({kind:'done',result});
+    const result=await encoder.stop();clearInterval(statusTimer);snapshot();parentPort.postMessage({kind:'done',result});
     if(frameRequest){clearTimeout(frameRequest.timer);frameRequest.reject(Error('Output stopped'));frameRequest=null}
     parentPort.close();
    }
   }catch(e){
-   if(m.kind==='stop'){snapshot();parentPort.postMessage({kind:'failed',error:workerData.mode==='record'?e.message:(encoder.status().error||'Native stream output failed (encoder-exit).')});parentPort.close()}
+   if(m.kind==='stop'){clearInterval(statusTimer);snapshot();parentPort.postMessage({kind:'failed',error:workerData.mode==='record'?e.message:(encoder.status().error||'Native stream output failed (encoder-exit).')});parentPort.close()}
    else parentPort.postMessage({kind:'ack',id:m.id,ok:false});
   }
  });
@@ -44,14 +43,16 @@ if(!isMainThread){
   catch(e){parentPort.postMessage({kind:'failed',error:workerData.mode==='record'?e.message:'Native stream encoder could not start (encoder-start).'});parentPort.close()}
  })();
 }else{
- function createProgramEncoderWorker({capture,...options}){
+ const {nativeStopTimeoutMs}=require('./native-output.cjs');
+ function createProgramEncoderWorker({capture,onFailure=()=>{},...options}){
   const worker=new Worker(__filename,{workerData:options}),requests=new Map();
   let id=0,failed=null,closing=false,finished=false,latest={},preset=null,clockEpochMs=null,stopPromise=null,started=false,readyResolve,readyReject,stopResolve,stopReject;
+  let failureNotified=false;const notifyFailure=()=>{if(!started||failureNotified)return;failureNotified=true;try{onFailure()}catch{}};
   const ready=new Promise((res,rej)=>{readyResolve=res;readyReject=rej});
   const startup=setTimeout(()=>{fail(Error('Native encoder worker startup timed out'));void worker.terminate()},10000);
   function fail(error){
    if(failed||finished)return;failed=error;clearTimeout(startup);
-   if(!started)readyReject(error);
+   if(!started)readyReject(error);else notifyFailure();
    stopReject?.(error);
    for(const res of requests.values()){clearTimeout(res.timer);res.resolve(false)}requests.clear();
   }
@@ -64,8 +65,8 @@ if(!isMainThread){
    });
   }
   worker.on('message',m=>{
-   if(m.kind==='status'){latest=m.status;return}
-   if(m.kind==='ready'){clearTimeout(startup);preset=m.preset;clockEpochMs=m.clockEpochMs;started=true;readyResolve(proxy);return}
+   if(m.kind==='status'){latest=m.status;if(latest.failed)notifyFailure();return}
+   if(m.kind==='ready'){clearTimeout(startup);preset=m.preset;clockEpochMs=m.clockEpochMs;started=true;readyResolve(proxy);if(latest.failed)notifyFailure();return}
    if(m.kind==='failed'){fail(Error(m.error));return}
    if(m.kind==='ack'){
     const p=requests.get(m.id);if(p){requests.delete(m.id);clearTimeout(p.timer);p.resolve(m.ok===true)}return;
@@ -101,7 +102,7 @@ if(!isMainThread){
     if(failed){void worker.terminate();return Promise.reject(failed)}
     closing=true;
     stopPromise=new Promise((resolve,reject)=>{
-     const timer=setTimeout(()=>{fail(Error('Native encoder worker stop timed out; partial recording may be recoverable'));void worker.terminate()},26000);
+     const timer=setTimeout(()=>{fail(Error('Native encoder worker stop timed out; partial recording may be recoverable'));void worker.terminate()},nativeStopTimeoutMs(options.mode,options.format));
      stopResolve=r=>{clearTimeout(timer);resolve(r)};
      stopReject=e=>{clearTimeout(timer);reject(e)};
      try{worker.postMessage({kind:'stop'})}catch{fail(Error('Could not stop native encoder worker'))}

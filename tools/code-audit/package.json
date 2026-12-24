@@ -1,0 +1,8 @@
+{
+  "name": "kappadex-code-audit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"test":"node --test audit.test.mjs", "audit":"node audit.mjs"},
+  "devDependencies": {"acorn":"8.19.2"}
+}

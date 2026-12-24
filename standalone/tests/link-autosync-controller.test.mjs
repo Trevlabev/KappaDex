@@ -37,13 +37,14 @@ async function harness(t,{native=true,ack='acknowledged',readPrivateMotion=null,
  const panel=mountRejuvPanel({root:new Element('root',ids),nativeLink:native?adapter:null,readPrivateMotion,queueReviewedTransfer,beginAutoCatch,publishAutoCatch,getDraft:()=>draft,canWrite:()=>!failReady,getReviewContext:()=>tx.getContext(),onBootstrap:(next,{expectedContext}={})=>tx.commitDraft(next,{expectedContext})});
  const el=id=>ids.get('kd-link-'+id);const wait=async pred=>{for(let n=0;n<200;n++){if(pred())return;await new Promise(r=>setTimeout(r,10))}throw Error('timeout: '+el('status').textContent)};
  const start=async()=>{if(native){el('native-watch').onclick();await wait(()=>timers.size>0)}else await el('watch').onclick();await wait(()=>el('auto').checked)};
- const tick=async()=>{const before=events.length;for(const f of [...timers.values()])f();if(native)await wait(()=>events.length>before);await new Promise(r=>setTimeout(r,native?40:430));};
+ let pendingTick=Promise.resolve();
+ const tick=async()=>{pendingTick=Promise.all([...timers.values()].map(f=>f()));if(ackWait){await wait(()=>events.includes('ack'));return}await pendingTick;};
  const apply=async()=>{assert.equal(el('auto').checked,true);assert.equal(draft.party[0].name,'SYNTHETIC');assert.equal(draft.linkEvidence.history.length,1)};
  const arm=()=>{assert.equal(el('auto').disabled,false);el('auto').checked=true;el('auto').onchange();assert.equal(el('auto').checked,true)};
  const change=(b=advanced,fn=o=>o)=>{chosen=b;mod++;transform=fn};
  const state=()=>JSON.parse(raw).draft;
  const privateOnly=()=>{assert.equal(JSON.stringify(live),originalPublic);assert.deepEqual(state().catchBatch,live.catchBatch);assert.deepEqual(state().catchEvent,live.catchEvent);assert.equal(state().shiny,live.shiny)};
- return {el,ids,events,timers,start,tick,apply,arm,change,state,privateOnly,getEnvelope:()=>JSON.parse(raw),queue:event=>{draft={...draft,catchEvent:event,catchBatch:[event]};pendingCatchIds=[event.id];raw=JSON.stringify(initial());},get stops(){return stopCount},get workers(){return workerCount},set readStatus(v){readStatus=v},set failWrite(v){failWrite=v},set failReady(v){failReady=v},set ackStatus(v){ackStatus=v},set ackWait(v){ackWait=v},set previewWait(v){previewWait=v},wait};
+ return {el,ids,events,timers,start,tick,apply,arm,change,state,privateOnly,getEnvelope:()=>JSON.parse(raw),queue:event=>{draft={...draft,catchEvent:event,catchBatch:[event]};pendingCatchIds=[event.id];raw=JSON.stringify(initial());},settled:()=>pendingTick,get stops(){return stopCount},get workers(){return workerCount},set readStatus(v){readStatus=v},set failWrite(v){failWrite=v},set failReady(v){failReady=v},set ackStatus(v){ackStatus=v},set ackWait(v){ackWait=v},set previewWait(v){previewWait=v},wait};
 }
 test('native save selection enables auto-sync uses actual parser and guarded save before ACK, preserves ID and public state',async t=>{const h=await harness(t);await h.start();assert.equal(h.el('auto').checked,true);await h.apply();const id=h.state().party[0].instanceId;h.arm();h.events.length=0;h.change();await h.tick();assert.deepEqual(h.events,['preview','persist','install','ack']);assert.equal(h.state().party[0].level,'6');assert.equal(h.state().party[0].instanceId,id);assert.equal(h.state().linkEvidence.history.length,2);h.privateOnly();h.events.length=0;await h.tick();assert.deepEqual(h.events,['preview']);assert.equal(h.state().linkEvidence.history.length,2)});
 test('native respects an explicit pause; re-enabling does not replay an already observed digest',async t=>{const h=await harness(t);await h.start();await h.apply();h.el('auto').checked=false;h.el('auto').onchange();h.change();await h.tick();assert.equal(h.state().party[0].level,'5');h.arm();await h.tick();assert.equal(h.state().party[0].level,'5');h.privateOnly()});
@@ -51,7 +52,7 @@ for(const [name,mut] of [['unknown identity',o=>({...o,party:o.party.map((p,i)=>
 test('native storage failure halts before acknowledgement',async t=>{const h=await harness(t);await h.start();await h.apply();h.arm();const before=h.state();h.events.length=0;h.failWrite=true;h.change();await h.tick();assert.equal(h.el('auto').checked,false);assert.deepEqual(h.events,['preview','persist','stop']);assert.deepEqual(h.state(),before);assert.equal(h.timers.size,0);h.privateOnly()});
 test('native acknowledgement failure retains committed state, disarms and halts',async t=>{const h=await harness(t);await h.start();await h.apply();h.arm();h.events.length=0;h.ackStatus='rejected';h.change();await h.tick();assert.deepEqual(h.events,['preview','persist','install','ack','stop']);assert.equal(h.state().party[0].level,'6');assert.equal(h.el('auto').checked,false);assert.equal(h.timers.size,0);assert.match(h.el('status').textContent,/acknowledgement unavailable/);h.privateOnly()});
 test('native unsafe read disarms, transient unstable does not write',async t=>{const h=await harness(t);await h.start();await h.apply();h.arm();h.readStatus='unstable';await h.tick();assert.equal(h.el('auto').checked,true);h.readStatus='rejected';await h.tick();assert.equal(h.el('auto').checked,false);assert.equal(h.state().linkEvidence.history.length,1);h.privateOnly()});
-test('native stop during ACK preserves stopped status and committed private state',async t=>{const h=await harness(t);await h.start();await h.apply();h.arm();h.events.length=0;let release;h.ackWait=new Promise(r=>release=r);h.change();await h.tick();assert.ok(h.events.includes('ack'));h.el('stop').onclick();release();await new Promise(r=>setTimeout(r,40));assert.match(h.el('status').textContent,/Watching stopped/);assert.equal(h.el('auto').checked,false);assert.equal(h.el('auto').disabled,true);assert.equal(h.state().party[0].level,'6');h.privateOnly()});
+test('native stop during ACK preserves stopped status and committed private state',async t=>{const h=await harness(t);await h.start();await h.apply();h.arm();h.events.length=0;let release;h.ackWait=new Promise(r=>release=r);h.change();await h.tick();assert.ok(h.events.includes('ack'));h.el('stop').onclick();release();await h.settled();assert.match(h.el('status').textContent,/Watching stopped/);assert.equal(h.el('auto').checked,false);assert.equal(h.el('auto').disabled,true);assert.equal(h.state().party[0].level,'6');h.privateOnly()});
 test('browser save selection uses same guarded private commit; Stop is reachable',async t=>{const h=await harness(t,{native:false});await h.start();assert.equal(h.el('stop').disabled,false);await h.apply();h.arm();h.events.length=0;h.change();await h.tick();assert.deepEqual(h.events,['persist','install']);assert.equal(h.state().party[0].level,'6');assert.equal(h.state().linkEvidence.history.length,2);h.el('stop').onclick();assert.equal(h.el('auto').checked,false);assert.equal(h.el('auto').disabled,true);assert.equal(h.timers.size,0);h.privateOnly()});
 test('browser unsupported saved version disarms without changing accepted draft',async t=>{const h=await harness(t,{native:false});await h.start();await h.apply();h.arm();const before=h.state();h.events.length=0;h.change(wrong);await h.tick();assert.equal(h.el('auto').checked,false);assert.match(h.el('status').textContent,/Unverified save version/);assert.deepEqual(h.state(),before);assert.deepEqual(h.events,[]);h.privateOnly()});
 test('private receipt follows commit and records same-box cell changes',async t=>{
@@ -192,4 +193,17 @@ test('watched update commits a normal save without consuming, altering, or publi
  assert.deepEqual(h.getEnvelope().pendingCatchIds,[graphic.id]);
  h.events.length=0;await h.tick();assert.deepEqual(h.events,['preview']);
  assert.deepEqual(h.getEnvelope().pendingCatchIds,[graphic.id]);
+});
+
+test('late browser save picker result cannot revive a disconnected watcher or import a replacement',async t=>{
+ const h=await harness(t,{native:false});await h.start();const before=h.state();
+ const picker=globalThis.showOpenFilePicker;let release;
+ globalThis.showOpenFilePicker=async()=>{await new Promise(r=>release=r);return picker()};
+ h.change(advanced);const pending=h.el('watch').onclick();await h.wait(()=>typeof release==='function');
+ h.el('stop').onclick();release();await pending;
+ assert.equal(h.timers.size,0,'a stale picker must not start a new watcher');
+ assert.equal(h.el('auto').checked,false);
+ assert.match(h.el('status').textContent,/Watching stopped/);
+ assert.deepEqual(h.state(),before,'stale replacement cannot alter the Adventure');
+ h.privateOnly();
 });

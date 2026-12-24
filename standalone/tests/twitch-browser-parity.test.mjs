@@ -26,3 +26,16 @@ test('failed provider exchange gives a distinct actionable status without echoin
  assert.match(out.message,/Twitch rejected the browser sign-in exchange/);
  assert.doesNotMatch(out.message,/provider-private-diagnostic-string/);
 });
+
+test('Lite shares bounded validation retry and ends authorization at the hard verification deadline',async()=>{
+ const b=bus(),n=networkFixture();let now=100000,validateCode=200,requests=0;
+ const request=(url,options)=>{
+  if(url==='https://id.twitch.tv/oauth2/validate'){requests++;if(validateCode!==200)return Promise.resolve(Response.json({}, {status:validateCode}));}
+  return n.request(url,options);
+ };
+ const s=createBrowserTwitchSession({redirectUri,channel:b.channel,request,now:()=>now});
+ const pending=await s.start();await callback(b,pending.verificationUrl);assert.equal((await s.check()).state,'connected');
+ now+=45*60000;validateCode=503;assert.equal((await s.validate()).state,'connected');const calls=requests;await s.validate();assert.equal(requests,calls);
+ now+=60000;validateCode=429;assert.equal((await s.validate()).state,'connected');
+ now+=14*60000;assert.equal(s.getAuthorization(),null,'no continued use past one hour without verification');
+});

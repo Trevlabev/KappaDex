@@ -1,3 +1,6 @@
+## 2026-12-24 ET · Structural convergence Beta 8 development candidate
+Source base `9f43c02da6d81a9b97bc1bdc71ab883e2026fdd6`, candidate application version `1.0.0-beta.8`, frontend `kd-structural-convergence-20261224.1`. Consolidates native output authority and progress, transactional capture replacement and Program delivery, Twitch auth/readiness, KappaLink selection fencing, recovery safety, and reproducible installer host paths. Local integrated regression gates passed; canonical development integration is allowed under AGENTS.md. Hosted Windows and physical acceptance remain mandatory before promotion. Public Beta 4 Windows artifact and download pointers remain unchanged. Do not equate actual loopback RTMP/Chromium fixtures with real Twitch or Windows hardware acceptance. Direct Lite-to-Twitch hosted media remains independently gated.
+
 ## 2026-12-21 ET · Public KappaDex Studio Beta 1.0
 
 Public Windows prerelease [KappaDex Studio Beta 1.0](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.4), pinned to `b3bc22303f87bab1b4b714fa34544118ae97702a`. The ZIP-free, unsigned Windows x64 NSIS installer (3.11-1, 187,811,387 bytes) is byte-identical to the candidate accepted by the maintainer. Application version `1.0.0-beta.4`; SHA-256 `17ab73611e48d5ba5cd8bc0a088e5b89314ec3887c01c0b67bdeabab3e7c0981`.

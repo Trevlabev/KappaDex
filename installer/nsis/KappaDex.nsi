@@ -9,16 +9,31 @@ ShowInstDetails show
 ShowUninstDetails show
 Name "KappaDex Studio"
 BrandingText "GreenKappa Labs"
-OutFile "KappaDex-Studio-Setup.exe"
+!ifndef KD_OUTPUT
+!error "Invoke the canonical installer/nsis/build.py."
+!endif
+OutFile "${KD_OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\GreenKappa Labs\KappaDex Studio"
 !ifndef KD_ICON
-!define KD_ICON "branding/kappadex.ico"
+!error "Invoke installer/nsis/build.py with the complete compiler host-path contract."
 !endif
 !ifndef KD_WIZARD_BMP
-!define KD_WIZARD_BMP "branding/wizard.bmp"
+!error "Missing compiler host-path definition: KD_WIZARD_BMP"
 !endif
 !ifndef KD_WIZARD_SMALL_BMP
-!define KD_WIZARD_SMALL_BMP "branding/wizard-small.bmp"
+!error "Missing compiler host-path definition: KD_WIZARD_SMALL_BMP"
+!endif
+!ifndef KD_FILES_NSH
+!error "Missing compiler host-path definition: KD_FILES_NSH"
+!endif
+!ifndef KD_DIRSCHECK_NSH
+!error "Missing compiler host-path definition: KD_DIRSCHECK_NSH"
+!endif
+!ifndef KD_REMOVE_NSH
+!error "Missing compiler host-path definition: KD_REMOVE_NSH"
+!endif
+!ifndef KD_PAYLOAD_GLOB
+!error "Missing compiler host-path definition: KD_PAYLOAD_GLOB"
 !endif
 Icon "${KD_ICON}"
 UninstallIcon "${KD_ICON}"
@@ -240,7 +255,7 @@ Section "KappaDex Studio application (required)" SecMain
   ${EndIf}
   StrCpy $Work $Stage
   DetailPrint "Installing the verified cinematic application and bundled runtime..."
-  !include "build/files.nsh"
+  !include "${KD_FILES_NSH}"
   ${If} ${Errors}
     Goto failed
   ${EndIf}
@@ -298,7 +313,7 @@ Section "KappaDex Studio application (required)" SecMain
     SetOutPath "$TEMP"
     ${If} $Stage != ""
     ${AndIf} $Work == $Stage
-      !include "build/remove.nsh"
+      !include "${KD_REMOVE_NSH}"
     ${EndIf}
     MessageBox MB_ICONSTOP "Setup could not finish. Close any running KappaDex Studio windows, then check that you have enough disk space and access to the folder. Your adventure data was not removed."
     SetErrorLevel 2
@@ -341,7 +356,7 @@ Section "Uninstall"
   ${If} $0 != 1
     Abort
   ${EndIf}
-  !include "build/dirscheck.nsh"
+  !include "${KD_DIRSCHECK_NSH}"
   ClearErrors
   FileOpen $1 "$Work\.kappadex-wizard" r
   ${If} ${Errors}
@@ -368,6 +383,6 @@ Section "Uninstall"
   ${If} $0 == "yes"
     Delete "$DESKTOP\KappaDex Studio (Cinematic).lnk"
   ${EndIf}
-  !include "build/remove.nsh"
+  !include "${KD_REMOVE_NSH}"
   DeleteRegKey HKCU "${KEY}"
 SectionEnd

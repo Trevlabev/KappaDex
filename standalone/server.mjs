@@ -31,7 +31,12 @@ let live=defaults(),revision=0;
 const stateFile=path.join(home,'live.json');
 try{const d=JSON.parse(await readFile(stateFile,'utf8'));live=cleanState(d.state);revision=Number.isSafeInteger(d.revision)&&d.revision>=0?d.revision:0;}catch(e){if(e.code!=='ENOENT'){console.error('Saved project cannot be loaded. Back up or repair '+stateFile);process.exit(1)}}
 const eventReceiptFile=path.join(home,'program-event-receipts.json');let eventReceipts=[];try{const saved=JSON.parse(await readFile(eventReceiptFile,'utf8'));if(Array.isArray(saved))eventReceipts=saved.filter(x=>typeof x==='string').slice(-2048)}catch(e){if(e.code!=='ENOENT')console.error('Program receipt journal unavailable; continuing without durable recovery.')}const eventReceiptSet=new Set(eventReceipts);
-async function rememberEventReceipt(id){if(eventReceiptSet.has(id))return;eventReceiptSet.add(id);eventReceipts.push(id);if(eventReceipts.length>2048){const old=eventReceipts.shift();eventReceiptSet.delete(old)}await atomicJson(eventReceiptFile,eventReceipts)}
+async function rememberEventReceipt(id){
+ if(eventReceiptSet.has(id))return;
+ const next=[...eventReceipts,id].slice(-2048);
+ await atomicJson(eventReceiptFile,next);
+ eventReceipts=next;eventReceiptSet.clear();for(const receipt of next)eventReceiptSet.add(receipt);
+}
 let library=null,files=new Map(),loading=false,libraryGeneration=0,libraryRoot=null,libraryError='No local pack installed.';
 async function loadLibrary(){
  if(loading)return;loading=true;libraryGeneration++;library=null;files=new Map();libraryRoot=null;
@@ -50,7 +55,7 @@ async function loadLibrary(){
  finally{loading=false}
 }
 await loadLibrary();
-const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/link-evidence.mjs':'link-evidence.mjs','/link-draft-transaction.mjs':'link-draft-transaction.mjs','/rejuv-link.mjs':'rejuv-link.mjs','/rejuv-intelligence.mjs':'rejuv-intelligence.mjs','/kappalink-live.mjs':'kappalink-live.mjs','/rejuv-panel.mjs':'rejuv-panel.mjs','/rejuv-worker.mjs':'rejuv-worker.mjs','/rejuv-link-MIT.txt':'rejuv-link-MIT.txt','/game-observation.mjs':'game-observation.mjs','/link-tools.mjs':'link-tools.mjs','/species-reference.mjs':'species-reference.mjs','/kappalink-ironmon.lua':'kappalink-ironmon.lua','/kappalink-ironmon.txt':'kappalink-ironmon.txt','/ironmon-LICENSE.txt':'ironmon-LICENSE.txt','/pokeapi-LICENSE.txt':'pokeapi-LICENSE.txt','/lucide-LICENSE.txt':'lucide-LICENSE.txt','/render.mjs':'render.mjs','/idle-media.mjs':'idle-media.mjs','/idle-hark-kat.webm':'idle-hark-kat.webm','/idle-hark-orbital.mp4':'idle-hark-orbital.mp4','/idle-hark-orbital.webm':'idle-hark-orbital.webm','/components.mjs':'components.mjs','/kenney-cues.mjs':'kenney-cues.mjs','/component-panel.mjs':'component-panel.mjs','/effects.mjs':'effects.mjs','/motion-package.mjs':'motion-package.mjs','/vendor-confetti.mjs':'vendor-confetti.mjs','/app.mjs':'app.mjs','/gameplay-event-id.mjs':'gameplay-event-id.mjs','/gameplay-delivery.mjs':'gameplay-delivery.mjs','/gameplay-event-outbox.mjs':'gameplay-event-outbox.mjs','/living-interface.mjs':'living-interface.mjs','/living-hardware.mjs':'living-hardware.mjs','/living-three.mjs':'living-three.mjs','/living-workspace.mjs':'living-workspace.mjs','/living-model-index.mjs':'living-model-index.mjs','/platform.mjs':'platform.mjs','/program-live-state.mjs':'program-live-state.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/pixelify-sans.ttf':'pixelify-sans.ttf','/pixelify-sans-OFL.txt':'pixelify-sans-OFL.txt','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/obs-stream.mjs':'obs-stream.mjs','/desk.mjs':'desk.mjs','/workspace-preferences.mjs':'workspace-preferences.mjs','/media.mjs':'media.mjs','/input-dialog.mjs':'input-dialog.mjs','/private-sprite-preview.mjs':'private-sprite-preview.mjs','/bulk-artwork.mjs':'bulk-artwork.mjs','/sprite-index.mjs':'sprite-index.mjs','/default-sprites.mjs':'default-sprites.mjs','/capture.mjs':'capture.mjs','/diagnostics.mjs':'diagnostics.mjs','/debug-trace.mjs':'debug-trace.mjs','/broadcast-transport.mjs':'broadcast-transport.mjs','/local-output.mjs':'local-output.mjs','/native-pcm-worklet.mjs':'native-pcm-worklet.mjs','/twitch-panel.mjs':'twitch-panel.mjs','/twitch-chat.mjs':'twitch-chat.mjs','/brand-mark.svg':'brand-mark.svg','/studio-mark.svg':'studio-mark.svg','/brand-icons.svg':'brand-icons.svg','/mascot.svg':'mascot.svg','/brand-tokens.css':'brand-tokens.css'};
+const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/link-evidence.mjs':'link-evidence.mjs','/link-draft-transaction.mjs':'link-draft-transaction.mjs','/rejuv-link.mjs':'rejuv-link.mjs','/rejuv-intelligence.mjs':'rejuv-intelligence.mjs','/kappalink-live.mjs':'kappalink-live.mjs','/rejuv-panel.mjs':'rejuv-panel.mjs','/rejuv-worker.mjs':'rejuv-worker.mjs','/rejuv-link-MIT.txt':'rejuv-link-MIT.txt','/game-observation.mjs':'game-observation.mjs','/link-tools.mjs':'link-tools.mjs','/species-reference.mjs':'species-reference.mjs','/kappalink-ironmon.lua':'kappalink-ironmon.lua','/kappalink-ironmon.txt':'kappalink-ironmon.txt','/ironmon-LICENSE.txt':'ironmon-LICENSE.txt','/pokeapi-LICENSE.txt':'pokeapi-LICENSE.txt','/lucide-LICENSE.txt':'lucide-LICENSE.txt','/render.mjs':'render.mjs','/idle-media.mjs':'idle-media.mjs','/idle-hark-kat.webm':'idle-hark-kat.webm','/idle-hark-orbital.mp4':'idle-hark-orbital.mp4','/idle-hark-orbital.webm':'idle-hark-orbital.webm','/components.mjs':'components.mjs','/kenney-cues.mjs':'kenney-cues.mjs','/component-panel.mjs':'component-panel.mjs','/effects.mjs':'effects.mjs','/motion-package.mjs':'motion-package.mjs','/vendor-confetti.mjs':'vendor-confetti.mjs','/app.mjs':'app.mjs','/gameplay-event-id.mjs':'gameplay-event-id.mjs','/gameplay-delivery.mjs':'gameplay-delivery.mjs','/gameplay-event-outbox.mjs':'gameplay-event-outbox.mjs','/living-interface.mjs':'living-interface.mjs','/living-hardware.mjs':'living-hardware.mjs','/living-three.mjs':'living-three.mjs','/living-workspace.mjs':'living-workspace.mjs','/living-model-index.mjs':'living-model-index.mjs','/platform.mjs':'platform.mjs','/program-live-state.mjs':'program-live-state.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/pixelify-sans.ttf':'pixelify-sans.ttf','/pixelify-sans-OFL.txt':'pixelify-sans-OFL.txt','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/obs-stream.mjs':'obs-stream.mjs','/desk.mjs':'desk.mjs','/workspace-preferences.mjs':'workspace-preferences.mjs','/media.mjs':'media.mjs','/input-dialog.mjs':'input-dialog.mjs','/private-sprite-preview.mjs':'private-sprite-preview.mjs','/bulk-artwork.mjs':'bulk-artwork.mjs','/sprite-index.mjs':'sprite-index.mjs','/default-sprites.mjs':'default-sprites.mjs','/capture.mjs':'capture.mjs','/diagnostics.mjs':'diagnostics.mjs','/debug-trace.mjs':'debug-trace.mjs','/broadcast-transport.mjs':'broadcast-transport.mjs','/local-output.mjs':'local-output.mjs','/native-pcm-worklet.mjs':'native-pcm-worklet.mjs','/twitch-panel.mjs':'twitch-panel.mjs','/twitch-chat.mjs':'twitch-chat.mjs','/twitch-auth-policy.mjs':'twitch-auth-policy.mjs','/brand-mark.svg':'brand-mark.svg','/studio-mark.svg':'studio-mark.svg','/brand-icons.svg':'brand-icons.svg','/mascot.svg':'mascot.svg','/brand-tokens.css':'brand-tokens.css'};
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8','.lua':'text/plain; charset=utf-8','.mp4':'video/mp4','.webm':'video/webm'};
 // Volatile presentation only. Never serialize telemetry into an Adventure,
  // revision, journal, queued effects, or Studio design.
@@ -85,7 +90,15 @@ function armProgramExpiry(){
 }
 const event=(broadcast)=>'data: '+JSON.stringify(data(broadcast))+'\n\n';
 function json(res,code,obj){res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
-let queue=Promise.resolve(),closing=false;
+let queue=Promise.resolve(),closing=false,pendingWrites=0;
+// One authority serializes publication, live writes and durable render receipts.
+function serializePublication(res,operation){
+ if(closing||pendingWrites>=128)return json(res,503,{error:'Publication writer unavailable'});
+ pendingWrites++;
+ const job=queue.then(operation);
+ queue=job.catch(()=>{}).finally(()=>{pendingWrites--});
+ return job;
+}
 const motionWrites=new Set();
 const server=http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://static-cdn.jtvnw.net/emoticons/v2/; media-src 'self' blob:; connect-src 'self' ws://127.0.0.1:4455 https://raw.githubusercontent.com/PokeAPI/sprites/; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
@@ -170,8 +183,10 @@ const server=http.createServer(async(req,res)=>{
   if(req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']?.split(';')[0]!=='application/json')return json(res,403,{error:'Same-origin JSON required'});
   let n=0;const chunks=[];for await(const chunk of req){n+=chunk.length;if(n>512)return json(res,413,{error:'Receipt too large'});chunks.push(chunk)}
   const body=JSON.parse(Buffer.concat(chunks).toString());
-  const result=await changeDelivery(journal=>journal.acknowledge(publication(),body?.id,body?.surface));
-  return json(res,result.status,{accepted:result.accepted,reason:result.reason});
+  return await serializePublication(res,async()=>{
+   const result=await changeDelivery(journal=>journal.acknowledge(publication(),body?.id,body?.surface));
+   return json(res,result.status,{accepted:result.accepted,reason:result.reason});
+  });
  }
  if((req.method==='POST'&&(p==='/api/live-catch'||p==='/api/live-event'))||(req.method==='PUT'&&p==='/api/live-party')){
   if(req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']?.split(';')[0].trim()!=='application/json')return json(res,403,{error:'Same-origin JSON required'});
@@ -181,6 +196,7 @@ const server=http.createServer(async(req,res)=>{
   if(!body||!Object.hasOwn(body,field)||Object.keys(body).some(k=>!keys.includes(k))||
     (body.writer!==undefined&&(typeof body.writer!=='string'||!/^[a-f0-9-]{36}$/i.test(body.writer)))||
     (body.mode!==undefined&&!['live','published-art'].includes(body.mode)))return json(res,400,{error:'Invalid output request'});
+  return await serializePublication(res,async()=>{
   if(body.instance!==instance||body.revision!==revision||revision<1)return json(res,409,{reason:'revision-changed',error:'Published revision changed'});
   const liveWrite=body.mode!=='published-art',owner=body.writer||'legacy',now=Date.now();
   if(liveWrite&&writerLease?.until>now&&writerLease.owner!==owner)return json(res,409,{reason:'writer-busy',error:'Another control room owns live output'});
@@ -190,23 +206,29 @@ const server=http.createServer(async(req,res)=>{
     if(body.instance!==instance||body.revision!==revision)return {accepted:false,status:409,reason:'revision-changed'};
     return journal.admit(publication(),body.event);
    });
+   if(result.accepted&&liveWrite)writerLease={owner,until:Date.now()+PARTY_TTL+1000};
    if(result.accepted&&result.changed)notifyParty();
    return json(res,result.status,{accepted:result.accepted,reason:result.reason,delivery:result.delivery});
   }
   if(kind==='event'&&typeof body.event?.id==='string'&&eventReceiptSet.has(body.event.id))return json(res,200,{accepted:true,recovered:true});
-  const result=program.write(publication(),body,p==='/api/live-event'?'event':kind);
-  if(kind==='event'&&result.accepted)try{await rememberEventReceipt(body.event.id)}catch{return json(res,503,{accepted:false,reason:'receipt-persistence-failed'})}
-  if(result.accepted&&liveWrite)writerLease=kind==='party'&&body.party===null?null:{owner,until:now+PARTY_TTL+1000};
+  const prepared=kind==='event'?program.prepareEvent(publication(),body,kind):null;
+  const result=prepared?.result??program.write(publication(),body,kind);
+  if(prepared&&result.accepted){
+   try{await rememberEventReceipt(body.event.id)}catch{return json(res,503,{accepted:false,reason:'receipt-persistence-failed'})}
+   prepared.commit?.();
+  }
+  if(result.accepted&&liveWrite)writerLease=kind==='party'&&body.party===null?null:{owner,until:Date.now()+PARTY_TTL+1000};
   if(result.changed)notifyParty();
   if(result.accepted&&kind==='party')armProgramExpiry();
   return json(res,result.status,{accepted:result.accepted,...(kind==='party'?{active:result.active}:{}),reason:result.reason});
+  });
  }
  if(req.method==='GET'&&p==='/api/state')return json(res,200,data(u.searchParams.get('broadcast')==='1'));
  if(req.method==='GET'&&p==='/api/events'){if(clients.size>=32)return json(res,503,{error:'Too many clients'});const broadcast=u.searchParams.get('broadcast')==='1';res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive'});res.write(event(broadcast));clients.set(res,broadcast);res.on('close',()=>clients.delete(res));return}
  if(req.method==='POST'&&p==='/api/library/reload'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});if(loading)return json(res,409,{error:'Library indexing is already running'});let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>1024)return json(res,413,{error:'Request too large'})}await loadLibrary();return json(res,200,{ready:!!library,generation:libraryGeneration,error:libraryError})}
  if(req.method==='GET'&&p==='/api/library'){const q=(u.searchParams.get('q')||'').slice(0,80),blind=u.searchParams.get('blind')!=='0';return json(res,200,{ready:!!library,loading,error:libraryError,generation:libraryGeneration,source:library?.sourceClass==='fan-game-unverified'?'Pokémon Rejuvenation artwork (unverified)':'local artwork (unverified)',speciesCount:library?.species.length||0,variantCount:library?.variantCount||0,results:library?safeVariants(exactQuery(library,q,blind,searchIndex),blind,u.searchParams.get('reveal')==='1',u.searchParams.get('palette')==='Shiny'?'Shiny':'Normal'):[]})}
  if(req.method==='GET'&&p==='/api/art'){const entry=files.get(u.searchParams.get('path'));if(!entry)return json(res,404,{error:'Unknown artwork'});const actual=await realpath(entry.abs);if(!libraryRoot||!actual.startsWith(libraryRoot+path.sep))return json(res,403,{error:'Artwork path changed'});const st=await stat(actual);if(!st.isFile()||st.size>1048576)return json(res,422,{error:'Invalid artwork size'});const buf=await readFile(actual);if(buf.length>1048576||buf.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')return json(res,422,{error:'Invalid PNG'});res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-store'});res.end(buf);return}
- if(req.method==='PUT'&&p==='/api/state'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4200000){json(res,413,{error:'Project too large'});return}chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString()),next=cleanState(body.state);if(!Number.isSafeInteger(body.revision)||body.revision<0)return json(res,400,{error:'Invalid revision'});const op=queue.then(async()=>{if(body.revision!==revision){json(res,409,{error:'Live state changed. Export draft and reload live first.'});return}const rev=revision+1;if(revision>0)await vault.save('Revision '+revision,live,'auto');await atomicJson(stateFile,{state:next,revision:rev});live=next;revision=rev;clearInterval(partyTimer);partyTimer=null;for(const [c,b] of clients){if(c.writableLength>5000000)c.end();else c.write(event(b))}json(res,200,data())});queue=op.catch(()=>{});await op;return}
+ if(req.method==='PUT'&&p==='/api/state'){if(req.headers.origin!=='http://'+req.headers.host||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Same-origin JSON required'});let n=0,chunks=[];for await(const chunk of req){n+=chunk.length;if(n>4200000){json(res,413,{error:'Project too large'});return}chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString()),next=cleanState(body.state);if(!Number.isSafeInteger(body.revision)||body.revision<0)return json(res,400,{error:'Invalid revision'});return await serializePublication(res,async()=>{if(body.revision!==revision){json(res,409,{error:'Live state changed. Export draft and reload live first.'});return}const rev=revision+1;if(revision>0)await vault.save('Revision '+revision,live,'auto');await atomicJson(stateFile,{state:next,revision:rev});live=next;revision=rev;clearInterval(partyTimer);partyTimer=null;for(const [c,b] of clients){if(c.writableLength>5000000)c.end();else c.write(event(b))}json(res,200,data())})}
  if(req.method==='GET'&&(p==='/holding-presets.mjs'||/^\/holding-(?:starting-(?:0[0-9]|1[01])|brb-(?:0[0-9]|1[0-8]))\.bin$/.test(p))){const bytes=await readFile(path.join(root,'public',p.slice(1)));res.writeHead(200,{'Content-Type':p.endsWith('.mjs')?'text/javascript; charset=utf-8':'application/octet-stream','Cache-Control':'no-cache'});res.end(bytes);return}
  if(req.method==='GET'&&Object.hasOwn(routes,p)){const f=routes[p];res.writeHead(200,{'Content-Type':mime[path.extname(f)],'Cache-Control':'no-store'});res.end(await readFile(path.join(root,'public',f)));return}
  return json(res,404,{error:'Not found'});

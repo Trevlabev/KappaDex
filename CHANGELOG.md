@@ -1,3 +1,10 @@
+## Structural convergence candidate — 2026-12-24 ET (unreleased)
+- Native host-owned session leases fence stale IPC, cancellation, lost renderer and automatic worker failure.
+- Program durable receipt-before-visibility; shared ordered publication/event/ACK queue with bounded pending work; modern events enforce the writer lease.
+- Authored JS/HTML parser regression gate catches valid-syntax non-callable status expressions; no runtime dependency.
+- Program monitor status/preflight faults no longer disconnect a running output; failure retains its connection and retries.
+- Autosync controller integration fixtures await actual poll completion instead of 40/430 ms sleeps. Lite shared modules regenerated.
+
 ## 2026-12-21 ET · Public KappaDex Studio Beta 1.0
 
 Published Studio Beta 1.0 (`v1.0.0-beta.4`), with the accepted Windows setup, simpler KappaLink onboarding, and animated local sprites on both new and replayed capture announcements. The maintainer confirmed Twitch audio on the release build.
@@ -715,3 +722,16 @@ The website and README distinguish the still-promoted Public Beta 3 download fro
 - Fixed Beta.6 operator status formatting which could trigger an automatic stop at the first 500 ms status poll. Keep presentation separate from verified native failure and reject obsolete/concurrent polls.
 - Strengthened actual Program browser fixtures: healthy recording and Twitch bridge must remain active through four or more status polls; diagnostics must describe live output and no stop IPC may occur before explicit shutdown.
 - Pass checked absolute native branding paths to MakeNSIS, addressing the observed Windows hosted CI relative bitmap file failure while retaining the same original assets and installer architecture. Physical Windows packaging CI remains gated.
+
+- Native PCM route reset recovers from transient clear failure, without forwarding pre-clear or stale samples.
+
+
+- Rejecting a read-only native status IPC no longer stops the encoder. Native encoded-progress deadline detects a process consuming input without encoding, and diagnostic status distinguishes connecting from local encoder progress.
+- Bound recording finalization after host suspend; report omitted uncaptured tail. Match worker finalization deadline to MKV verification/MP4 remux budgets.
+- Retain validated Twitch authorization through transient provider outages only within the original hourly verification window; shared policy for Desktop and Lite. Private reader states the actual authorized channel.
+- Add actual EventSub-to-Preview/Program browser integration fixture and native progress/suspend regressions to existing gates.
+
+- Invalid game-capture replacement retains the accepted source and Program; HDMI and display source share the adoption path. Late browser save-picker completion cannot revive a disconnected watcher.
+- Replace piecemeal NSIS relative paths with one checked host-native compiler path contract for branding, generated includes, payload glob and output.
+
+- Recording recovery requires actual Matroska input and local file/pipe protocols rather than auto-probing disguised playlists.
