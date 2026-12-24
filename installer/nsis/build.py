@@ -68,8 +68,15 @@ def main():
     (evidence/'payload-sha256.json').write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')
     ver=subprocess.check_output([a.makensis,'-VERSION']).decode().strip()
     if not ver.startswith('v3.11'): raise SystemExit(f'Expected NSIS 3.11, got {ver}')
-    with (evidence/'compile.log').open('w') as log:
-        subprocess.run([a.makensis,'-V3',f'-DPAYLOAD=studio-{payload_hash[:16]}',f'-DRELEASE={a.release}','KappaDex.nsi'],cwd=P,stdout=log,stderr=subprocess.STDOUT,check=True)
+    # Native Windows MakeNSIS uses slash options; Unix builds use hyphens.
+    option = '/' if os.name == 'nt' else '-'
+    log_path=evidence/'compile.log'
+    with log_path.open('w',encoding='utf-8',errors='replace') as log:
+        completed=subprocess.run([a.makensis,option+'V3',option+f'DPAYLOAD=studio-{payload_hash[:16]}',option+f'DRELEASE={a.release}','KappaDex.nsi'],cwd=P,stdout=log,stderr=subprocess.STDOUT)
+    if completed.returncode:
+        # CI must retain the actual compiler failure rather than only its exit code.
+        print(log_path.read_text(encoding='utf-8',errors='replace')[-12000:])
+        raise SystemExit(f'NSIS compilation failed ({completed.returncode})')
     exe=P/OUT
     with exe.open('rb') as f:
         assert f.read(2)==b'MZ'; f.seek(60); off=struct.unpack('<I',f.read(4))[0]; f.seek(off); assert f.read(4)==b'PE\0\0'
