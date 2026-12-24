@@ -11,8 +11,17 @@ Name "KappaDex Studio"
 BrandingText "GreenKappa Labs"
 OutFile "KappaDex-Studio-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\GreenKappa Labs\KappaDex Studio"
-Icon "branding/kappadex.ico"
-UninstallIcon "branding/kappadex.ico"
+!ifndef KD_ICON
+!define KD_ICON "branding/kappadex.ico"
+!endif
+!ifndef KD_WIZARD_BMP
+!define KD_WIZARD_BMP "branding/wizard.bmp"
+!endif
+!ifndef KD_WIZARD_SMALL_BMP
+!define KD_WIZARD_SMALL_BMP "branding/wizard-small.bmp"
+!endif
+Icon "${KD_ICON}"
+UninstallIcon "${KD_ICON}"
 !ifndef RELEASE
 !define RELEASE "1.0.0-beta.4-preview.1"
 !endif
@@ -39,12 +48,12 @@ VIAddVersionKey "LegalCopyright" "GreenKappa Labs"
 !endif
 
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEFINISHPAGE_BITMAP "branding/wizard.bmp"
-!define MUI_UNWELCOMEFINISHPAGE_BITMAP "branding/wizard.bmp"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${KD_WIZARD_BMP}"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "${KD_WIZARD_BMP}"
 !define MUI_HEADERIMAGE
 !define MUI_HEADERIMAGE_RIGHT
-!define MUI_HEADERIMAGE_BITMAP "branding/wizard-small.bmp"
-!define MUI_HEADERIMAGE_UNBITMAP "branding/wizard-small.bmp"
+!define MUI_HEADERIMAGE_BITMAP "${KD_WIZARD_SMALL_BMP}"
+!define MUI_HEADERIMAGE_UNBITMAP "${KD_WIZARD_SMALL_BMP}"
 !define MUI_WELCOMEPAGE_TITLE "Welcome to KappaDex Studio"
 !define MUI_WELCOMEPAGE_TEXT "Set up KappaDex Studio on this computer. The wizard installs the application only. Your adventures, artwork, settings and recordings stay where they are."
 !define MUI_FINISHPAGE_RUN

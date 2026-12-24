@@ -73,9 +73,16 @@ def main():
     if not ver.startswith('v3.11'): raise SystemExit(f'Expected NSIS 3.11, got {ver}')
     # Native Windows MakeNSIS uses slash options; Unix builds use hyphens.
     option = '/' if os.name == 'nt' else '-'
+    # Provide checked absolute native paths: Windows MakeNSIS File/MUI bitmap
+    # expansion failed on a tracked relative path with forward slashes.
+    brand_args=[]
+    for define,filename in [('KD_ICON','kappadex.ico'),('KD_WIZARD_BMP','wizard.bmp'),('KD_WIZARD_SMALL_BMP','wizard-small.bmp')]:
+        asset=(P/'branding'/filename).resolve()
+        if not asset.is_file(): raise SystemExit(f'Missing installer branding asset: {filename}')
+        brand_args.append(option+f'D{define}={asset}')
     log_path=evidence/'compile.log'
     with log_path.open('w',encoding='utf-8',errors='replace') as log:
-        completed=subprocess.run([a.makensis,option+'V3',option+f'DPAYLOAD=studio-{payload_hash[:16]}',option+f'DRELEASE={a.release}',option+f'DPRODUCT_VERSION={product_version}','KappaDex.nsi'],cwd=P,stdout=log,stderr=subprocess.STDOUT)
+        completed=subprocess.run([a.makensis,option+'V3',option+f'DPAYLOAD=studio-{payload_hash[:16]}',option+f'DRELEASE={a.release}',option+f'DPRODUCT_VERSION={product_version}',*brand_args,'KappaDex.nsi'],cwd=P,stdout=log,stderr=subprocess.STDOUT)
     if completed.returncode:
         # CI must retain the actual compiler failure rather than only its exit code.
         print(log_path.read_text(encoding='utf-8',errors='replace')[-12000:])

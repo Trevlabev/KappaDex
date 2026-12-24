@@ -91,6 +91,7 @@ jobs:
           node tests/browser-smoke.mjs
           node tests/new-adventure-browser.mjs
           node tests/native-recording-browser.mjs
+          node tests/native-mixer-browser.mjs
           node tests/private-sprites-browser.mjs
           node tests/live-program-browser.mjs
           node tests/twitch-chat-setup-browser.mjs

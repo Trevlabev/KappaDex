@@ -13,12 +13,12 @@ try{
  browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required']});
  const context=await browser.newContext({bypassCSP:true,viewport:{width:1280,height:850}});
  await context.addInitScript(()=>{
-  window.recordingProbe={start:[],finish:0};window.audioProbe={active:false,received:0,clears:0,hold:false,offsets:[]};
+  window.recordingProbe={start:[],finish:0};window.statusPolls=0;window.audioProbe={active:false,received:0,clears:0,hold:false,offsets:[]};
   Object.defineProperty(window,'kdStudio',{value:{
    readiness:async()=>({ready:true}),
    start:async options=>{window.recordingProbe.start.push(options.mode);audioProbe.offsets=[];if(audioProbe.hold)await new Promise(r=>window.releaseNativeStart=r);audioProbe.active=true;return{preset:{width:1280,height:720}};},
    finish:async()=>{window.recordingProbe.finish++;audioProbe.active=false;return{mode:'record',bytes:1048576,path:'synthetic.mkv'};},
-   status:async()=>({preset:{width:1280,height:720},frames:12,encodedFrames:25,audioAgeMs:10,audioFrames:16000,audioMissing:3200}),
+   status:async()=>{window.statusPolls++;return {preset:{width:1280,height:720},frames:12,encodedFrames:25,audioAgeMs:10,audioFrames:16000,audioMissing:3200}},
    audio:async (buffer,offset)=>{if(!audioProbe.active)return false;audioProbe.offsets.push({offset,frames:buffer.byteLength/4});if(new Int16Array(buffer).some(x=>Math.abs(x)>100))audioProbe.received++;return true},clearAudio:async()=>{audioProbe.clears++;return audioProbe.active}
   }});
  });
@@ -30,6 +30,7 @@ try{
  await program.waitForFunction(()=>recordingProbe.start.length===1);
  assert.deepEqual(await program.evaluate(()=>recordingProbe.start),['record']);
  assert.equal(await program.locator('#studio-allow-silent').isChecked(),false);
+ await program.waitForFunction(()=>statusPolls>=4);assert.equal(await program.evaluate(()=>recordingProbe.finish),0,'healthy recording must not automatically stop during status polling');assert.match(await program.locator('#studio-output-status').innerText(),/^Recording ·/);
  await editor.locator('#studio-stop-main').click();
  await editor.waitForFunction(()=>document.querySelector('#studio-record-status')?.textContent.startsWith('Saved '));
  assert.deepEqual(await program.evaluate(()=>recordingProbe),{start:['record'],finish:1});
@@ -54,10 +55,12 @@ try{
  await program.evaluate(()=>useTestRoute(.7,1));
  await program.waitForTimeout(100);
  await program.evaluate(()=>releaseNativeStart());
+ const pollBase=await program.evaluate(()=>statusPolls);
  await program.waitForFunction(()=>audioProbe.received>2,null,{timeout:3500});
  const offsets=await program.evaluate(()=>audioProbe.offsets);
  assert.ok(offsets.length>=3&&offsets.every(x=>Number.isSafeInteger(x.offset)&&x.offset>=0&&x.frames>0),'renderer must stamp the PCM before calling native IPC');
  assert.ok(offsets.slice(1).every((x,i)=>x.offset===offsets[i].offset+offsets[i].frames),'continuous renderer PCM must keep exact, contiguous sample positions');
+ await program.waitForFunction(base=>statusPolls>=base+4,pollBase);assert.equal(await program.evaluate(()=>recordingProbe.finish),1,'healthy Twitch encoder must survive at least four status updates');assert.match(await program.locator('#studio-output-status').innerText(),/^Twitch encoding ·/);
  assert.equal(await program.evaluate(()=>audioProbe.clears),0,'do not clear a native session that has not started');
  await program.evaluate(()=>useTestRoute(.5,2));
  await program.waitForFunction(()=>audioProbe.clears===1);

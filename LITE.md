@@ -552,3 +552,5 @@ Actual canonical sync now succeeds with checksum-pinned models and all existing 
 ### Beta.6 candidate (2026-12-24)
 
 One generated frontend adds professional chat appearance, safe static Twitch emotes (opt-in), and explicit intermission chat; private reader and Program projection use the same redacted provider admission. The new Program opt-in follows the reader dock. Browser OAuth, moderation, stale-frame rejection and no automatic publication on loss remain enforced. Native PCM clock recovery is Studio-only; direct Lite relay remains its existing separately qualified capability. Production deployment and authenticated acceptance are distinct from local test evidence.
+
+Beta.7 shares the corrected status formatting and exact version marker, but native encoder status polling is Windows Studio-specific. No change to Lite relay, Twitch authorization, or one-source capture semantics.

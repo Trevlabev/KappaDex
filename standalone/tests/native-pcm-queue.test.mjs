@@ -37,3 +37,21 @@ test('shared media clock prevents cumulative late PCM under seven-percent source
  assert.ok(newMissing>0,'true source deficit remains explicitly missing');
  console.log(JSON.stringify({oldLate:fixed.stats().late,newLate:recovered.stats().late,oldMissing,newMissing,clock:source.stats()}));
 });
+
+
+test('native status presentation composes every warning and never invokes lifecycle',async()=>{
+ const {formatNativeOutputStatus}=await import('../public/local-output.mjs');
+ const status={preset:{width:1280,height:720},frames:9,encodedFrames:8,elapsed:2,encoderFPS:30,dropped:0,captureMissed:1,audioReceived:48000,audioMissing:0,audioAgeMs:10};
+ for(const mode of ['record','twitch'])for(const sourceClockRecovering of [false,true])for(const encoderFallback of [false,true]){
+  const text=formatNativeOutputStatus(status,{mode,sourceClockRecovering,encoderFallback,audioDrops:0});
+  assert.match(text,mode==='record'?/^Recording/:/^Twitch encoding/);
+  assert.equal(text.includes('SOURCE CLOCK RECOVERING'),sourceClockRecovering);
+  assert.equal(text.includes('CPU fallback'),encoderFallback);
+  assert.match(text,/PCM 48000 frames \/ missing 0 samples/);
+ }
+ assert.match(formatNativeOutputStatus(status,{processingLost:true}),/AUDIO PROCESSING LOST/);
+ assert.match(formatNativeOutputStatus({...status,audioAgeMs:null}),/AUDIO DELIVERY LOST/);
+ assert.match(formatNativeOutputStatus(status,{audioUnavailable:true}),/audio unavailable/);
+ assert.match(formatNativeOutputStatus(status,{silent:true}),/audio currently silent/);
+ assert.doesNotThrow(()=>formatNativeOutputStatus({}));
+});

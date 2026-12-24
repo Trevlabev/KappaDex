@@ -709,3 +709,9 @@ The website and README distinguish the still-promoted Public Beta 3 download fro
 - Accept bounded opaque EventSub envelope IDs and RFC3339 nanosecond/offset timestamps; retain subscription, moderation, freshness, duplicate and user authorization gates. Split envelope rejection counters. Broadcast controls follow the operator's private chat dock.
 - Six customizable shared Twitch chat presets, optional badges/time/static emotes, expiry, flow/animation and rehearsal variants; explicit intermission visibility; starting and ending remain chat-free. No raw audience IDs or private messages in stored designs.
 - Pin and verify NSIS amd64 support for the Windows CI compiler; derive file/product version from actual application version. No public Setup replacement.
+
+## 1.0.0-beta.7 — private physical acceptance candidate
+
+- Fixed Beta.6 operator status formatting which could trigger an automatic stop at the first 500 ms status poll. Keep presentation separate from verified native failure and reject obsolete/concurrent polls.
+- Strengthened actual Program browser fixtures: healthy recording and Twitch bridge must remain active through four or more status polls; diagnostics must describe live output and no stop IPC may occur before explicit shutdown.
+- Pass checked absolute native branding paths to MakeNSIS, addressing the observed Windows hosted CI relative bitmap file failure while retaining the same original assets and installer architecture. Physical Windows packaging CI remains gated.
