@@ -1,4 +1,10 @@
-# Current qualification — 1.0.0-rc.2 / UI 08F (2026-12-12 ET)
+## 2026-12-24 ET · Public KappaDex Studio Beta 1.0 — Update 8
+
+The maintainer accepted Update 8 as definitive after successful extended playback and authorized publication on December 24. Published the exact approved Windows installer unchanged as [v1.0.0-beta.8](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.8), source `a471855ceabc76466e0db2d1e742f1f353d7ca4a`, tree `ac7687339c2da1feebda15d29d5f099533276dce`, embedded version `1.0.0-beta.8`, frontend `kd-structural-convergence-20261224.1`. NSIS 3.11 Windows x64, 187831484 bytes, SHA-256 `057a5f6b58bce15458c11c2739df39c5bd2530811c4cae9224c2346452268ddd`. GitHub asset digest matches the exact qualification artifact and retained private backup. No rebuild; no newer runtime corrections included. The previous Beta 4 remains the rollback download.
+
+[Exact installed Windows gate](https://github.com/Trevlabev/KappaDex/actions/runs/51538286284) and [exact runtime gate](https://github.com/Trevlabev/KappaDex/actions/runs/51538286282) passed: install/reinstall/removal, startup, native MKV/MP4 audio/video, recovery, synthetic local RTMP, KappaLink and Adventure preservation. The preceding identical shared frontend passed [Lite qualification](https://github.com/Trevlabev/KappaDex/actions/runs/51537407014); served diagnostics module verified against the exact shared bytes. Maintainer confirmed extended playback; no universal device or independent real-provider certification is implied. Direct hosted Lite-to-Twitch A/V is still independently gated. This is a public beta, not a final production certification. The installer is unsigned and excludes private Pokémon artwork.
+
+# Historical qualification — 1.0.0-rc.2 / UI 08F (2026-12-12 ET)
 [Release qualification record](RELEASE-QUALIFICATION.md) is the current evidence and decision authority. UI 08E application commit `aca44fdfe6bd3fc73ce8eb61ef93ab87c30b6697` matches the validated candidate tree. All three candidate workflows passed; main packaging and live deployment are not yet fully verified. Final promotion blocked pending physical acceptance and distribution validation. The older rc.1 record below is historical, not the current build.
 
 # Release candidate — 1.0.0-rc.1

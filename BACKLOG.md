@@ -1,3 +1,8 @@
+## 2026-12-24 ET · Public Beta 8 accepted and released
+- CLOSED: exact Beta 8 Windows qualification, maintainer extended-playback acceptance, publication of unchanged Setup.exe. [Release and checksum](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.8).
+- Preserve this accepted revision as the distribution authority; Beta 4 is rollback. No additional installer rebuild or speculative runtime changes as part of publication. Broader device/provider coverage and direct hosted Lite Twitch transmission remain separate work.
+- Continue independent structural research privately; any future replacement requires its own qualification and acceptance. Historical candidate tasks below are retained as records, not current release blockers.
+
 ## 2026-12-24 ET · Beta 8 qualification
 - Requalify exact corrected build on Windows after the retired encoder download was recovered; check same-run installer, audio/RTMP, install/reinstall, removal and Adventure preservation. Do not distribute unqualified Setup or bypass the upstream encoder consent/integrity gate.
 

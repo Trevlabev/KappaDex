@@ -1,8 +1,8 @@
 {
-  "version": 10,
+  "version": 11,
   "domain": "kappadex.site",
-  "sourceCommit": "319f15a682b5ec798ea1439dca3e45e6bbc467d8",
-  "homepageBlob": "6858331b864af374f8ab81c97e8d4216d8271578",
+  "sourceCommit": "a471855ceabc76466e0db2d1e742f1f353d7ca4a",
+  "homepageBlob": "762aa42fab991ea7ec2d2c4a1d7576f925e3fa68",
   "sections": 7,
   "scripts": 1,
   "inventory": {
