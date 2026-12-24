@@ -40,13 +40,13 @@ if(!isMainThread){
   }
  });
  void (async()=>{
-  try{encoder=await createNativeOutput({...workerData,capture});snapshot();statusTimer=setInterval(snapshot,125);statusTimer.unref();parentPort.postMessage({kind:'ready',preset:encoder.preset})}
+  try{encoder=await createNativeOutput({...workerData,capture});snapshot();statusTimer=setInterval(snapshot,125);statusTimer.unref();parentPort.postMessage({kind:'ready',preset:encoder.preset,clockEpochMs:encoder.clockEpochMs})}
   catch(e){parentPort.postMessage({kind:'failed',error:workerData.mode==='record'?e.message:'Native stream encoder could not start (encoder-start).'});parentPort.close()}
  })();
 }else{
  function createProgramEncoderWorker({capture,...options}){
   const worker=new Worker(__filename,{workerData:options}),requests=new Map();
-  let id=0,failed=null,closing=false,finished=false,latest={},preset=null,stopPromise=null,started=false,readyResolve,readyReject,stopResolve,stopReject;
+  let id=0,failed=null,closing=false,finished=false,latest={},preset=null,clockEpochMs=null,stopPromise=null,started=false,readyResolve,readyReject,stopResolve,stopReject;
   const ready=new Promise((res,rej)=>{readyResolve=res;readyReject=rej});
   const startup=setTimeout(()=>{fail(Error('Native encoder worker startup timed out'));void worker.terminate()},10000);
   function fail(error){
@@ -65,7 +65,7 @@ if(!isMainThread){
   }
   worker.on('message',m=>{
    if(m.kind==='status'){latest=m.status;return}
-   if(m.kind==='ready'){clearTimeout(startup);preset=m.preset;started=true;readyResolve(proxy);return}
+   if(m.kind==='ready'){clearTimeout(startup);preset=m.preset;clockEpochMs=m.clockEpochMs;started=true;readyResolve(proxy);return}
    if(m.kind==='failed'){fail(Error(m.error));return}
    if(m.kind==='ack'){
     const p=requests.get(m.id);if(p){requests.delete(m.id);clearTimeout(p.timer);p.resolve(m.ok===true)}return;
@@ -88,7 +88,7 @@ if(!isMainThread){
   worker.on('error',()=>fail(Error('Native encoder worker crashed')));
   worker.on('exit',code=>{if(!finished)fail(Error('Native encoder worker exited ('+code+')'))});
   const proxy={
-   owner:options.owner,get preset(){return preset},get closing(){return closing},
+   owner:options.owner,get preset(){return preset},get clockEpochMs(){return clockEpochMs},get closing(){return closing},
    status:()=>({...latest,...(failed?{failed:true,error:failed.message}:{})}),
    addAudio(bytes,offset){
     if(bytes instanceof ArrayBuffer)return send('audio',{bytes,offset},[bytes]);

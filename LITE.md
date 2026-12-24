@@ -548,3 +548,7 @@ Shared chat lifecycle and operator reader distinguish raw receipt, binding/times
 
 ### 2026-12-24 · Shared broadcast beta.5 candidate
 Actual canonical sync now succeeds with checksum-pinned models and all existing binary assets. Private chat, redacted audience projection and same Preview/Program renderer, draft chat styling, safe private rehearsal, and reader controls are shared. Existing direct Lite-to-Twitch media path remains explicitly separate from chat and requires a supported capture identity, explicitly authorized live relay and current operator consent; no hosted route or actual credential/media transmission was initiated. No new infrastructure. Actual generated Lite browser tests exercised paired Preview and Program, style publication, moderation/opt-out and existing animated gameplay. Physical/hosted qualification and provider readback remain separate.
+
+### Beta.6 candidate (2026-12-24)
+
+One generated frontend adds professional chat appearance, safe static Twitch emotes (opt-in), and explicit intermission chat; private reader and Program projection use the same redacted provider admission. The new Program opt-in follows the reader dock. Browser OAuth, moderation, stale-frame rejection and no automatic publication on loss remain enforced. Native PCM clock recovery is Studio-only; direct Lite relay remains its existing separately qualified capability. Production deployment and authenticated acceptance are distinct from local test evidence.

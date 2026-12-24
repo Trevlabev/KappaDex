@@ -1,5 +1,6 @@
 // Private local-server coordinator. No connection until explicit start.
 import {createEventSubTransport} from './twitch-eventsub-transport.mjs';
+import {chatPresentationMetadata} from './twitch-chat.mjs';
 const terminal=new Set(['stopped','failed','revoked']);
 // Read-only Twitch audience features. No viewer identifiers enter public output or project storage.
 const ready=s=>s?.moderationReady===true&&s.subscriptionCount===4&&['connected','handover'].includes(s.state);
@@ -47,7 +48,7 @@ export function createAudienceEngagement({now=Date.now,maxVoters=10000}={}){
   if(e.kind==='moderation')for(const [viewer,id] of highlights){if(e.type==='channel.chat.clear'||e.type==='channel.chat.clear_user_messages'&&viewer===e.viewerId||e.type==='channel.chat.message_delete'&&id===e.messageId)highlights.delete(viewer)}
   if(e.kind==='moderation'&&poll?.state==='open')for(const [viewer,v] of votes){if(e.type==='channel.chat.clear'||e.type==='channel.chat.clear_user_messages'&&viewer===e.viewerId||e.type==='channel.chat.message_delete'&&v.messageId===e.messageId){poll.counts[v.i]--;votes.delete(viewer)}}
  }
- function program(s,messages){sync(s);const chat=chatEnabled&&ready(s)?messages.filter(m=>eligible.has(m.messageId)).slice(-8).map(m=>({name:m.displayName.slice(0,40),text:m.text.slice(0,240)})):[];return {chatEnabled:chatEnabled&&ready(s),chat,poll:pollShown&&ready(s)?summary():null}}
+ function program(s,messages){sync(s);const chat=chatEnabled&&ready(s)?messages.filter(m=>eligible.has(m.messageId)).slice(-8).map(m=>{const text=m.text.slice(0,240);return {name:m.displayName.slice(0,40),text,...chatPresentationMetadata(m,text)}}):[];return {chatEnabled:chatEnabled&&ready(s),chat,poll:pollShown&&ready(s)?summary():null}}
  return Object.freeze({status,action,observe,sync,reset,program});
 }
 

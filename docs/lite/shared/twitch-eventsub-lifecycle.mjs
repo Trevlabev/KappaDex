@@ -1,7 +1,7 @@
 // KD-09B2 protocol coordinator. No socket, HTTP, token, timer, or project I/O.
 // A private, explicitly authorized transport must execute returned actions and
 // report callbacks with their original generation. Never expose actions to UI.
-import {createTwitchChatIntake} from './twitch-chat.mjs';
+import {createTwitchChatIntake,validEventFrameId,parseEventSubTimestamp} from './twitch-chat.mjs';
 const TYPE='channel.chat.message';
 const TYPES=Object.freeze(['channel.chat.clear','channel.chat.clear_user_messages','channel.chat.message_delete',TYPE]);
 const URL_BASE='wss://eventsub.wss.twitch.tv/ws';
@@ -14,7 +14,7 @@ const KEEPALIVE_GRACE_MS=1500, WATCHDOG_RECHECK_MS=1250, STABLE_CONNECTION_MS=60
 const MAX_NORMAL_PULSE_GAP_MS=1250;
 const nextDeadline=(now,ms)=>now+ms+KEEPALIVE_GRACE_MS;
 const seconds=v=>Number.isInteger(v)&&v>=10&&v<=600;
-const fresh=(v,now)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(v)&&Number.isFinite(Date.parse(v))&&Date.parse(v)>=now-600000&&Date.parse(v)<=now+30000;
+const envelopeRejection=(m,now)=>{if(!validEventFrameId(m?.message_id))return 'invalid-envelope-id';const ts=parseEventSubTimestamp(m?.message_timestamp);return !Number.isFinite(ts)?'invalid-envelope-timestamp':ts<now-600000?'stale-envelope':ts>now+30000?'future-envelope':null};
 function safeReconnect(value){
   if(typeof value!=='string'||value.length>4096||/[\s\\]/u.test(value))return false;
   try{const u=new URL(value);return u.protocol==='wss:'&&u.hostname==='eventsub.wss.twitch.tv'&&!u.port&&!u.username&&!u.password&&!u.hash&&['/','/ws'].includes(u.pathname)}catch{return false}
@@ -77,8 +77,9 @@ export function createEventSubLifecycle({readerId,broadcasterId=readerId,clock=(
     const chatFrame=m.message_type==='notification'&&(type===TYPE||sub?.type===TYPE);
     if(chatFrame)rawChatNotifications++;
     const bound=matches(sub,socket.sessionId,type)&&subscriptions.get(type)===sub.id&&m.subscription_version==='1',boundModeration=type!==TYPE&&bound&&m.message_type==='notification';
-    if(!id(m?.message_id)||!fresh(m.message_timestamp,wallNow())){
-      if(chatFrame)staleChatNotifications++;
+    const envelopeFailure=envelopeRejection(m,wallNow());
+    if(envelopeFailure){
+      if(chatFrame){staleChatNotifications++;rejectionCounts[envelopeFailure]=(rejectionCounts[envelopeFailure]||0)+1;}
       if(boundModeration||bound&&m.message_type==='revocation'){moderationFailure='invalid-moderation-frame';return [...actions,...finish('failed')]}
       return actions
     }

@@ -11,7 +11,7 @@ try{
   attempts++;if(attempts===1)return r.fulfill({status:404,headers:{'access-control-allow-origin':'*'}});
   return r.fulfill({contentType:'image/png',headers:{'access-control-allow-origin':'*'},body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNQb5z4HwAERQI5cRNBMgAAAABJRU5ErkJggg==','base64')});
  }return r.abort()});
- const result=await page.goto(url);assert.match(result.headers()['content-security-policy'],/img-src 'self' data: blob:;/);
+ const result=await page.goto(url);assert.match(result.headers()['content-security-policy'],/img-src 'self' data: blob: https:\/\/static-cdn\.jtvnw\.net\/emoticons\/v2\/;/);
  await page.waitForFunction(()=>document.querySelector('#connection')?.textContent==='Local server connected');
  await page.evaluate(async()=>{
   window.fixture=await import('/private-sprite-preview.mjs');const p={name:'Pikachu',instanceId:'fixture',nickname:'Should not leave device',formLabel:'Regular',shiny:false};const source={id:'fixture',name:'Pikachu',form:'Regular',sourceSpecies:'PIKACHU',sourceForm:0,egg:false};

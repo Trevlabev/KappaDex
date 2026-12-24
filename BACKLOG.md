@@ -675,3 +675,9 @@ P0 open: verify native stream termination and real private chat on installed Win
 
 ### 2026-12-24 · Integrated broadcast P0 continuity
 KD-09C sample-indexed gap handling and causal recovery tested locally; actual Windows/Twitch outage cause remains unknown until exact failing installer and redacted failure code from a fresh operator-authorized off-air rehearsal are available. KD-09B3 private reader, shared Preview/Program, configurable chat style and rehearsal implemented; live account notification receipt still required. Keep existing hosted-relay prerequisite and verify separately; no assumption of live browser direct RTMP. Next work: finish full browser/packaging gates; physical accepted rollback and candidate acceptance; improve coherent Control Room/mixer/scene workflow, event presentation and audience interaction without sacrificing authorization, draft isolation or existing Adventure integrity.
+
+### 2026-12-24 · Broadcast acceptance priorities
+
+- **P0 physical audio:** exercise actual microphone plus Windows game audio for at least 3 minutes and compare distinct listening intervals with local Program and Twitch output. A real source clock deficit remains distinguishable from IPC lateness; new counters report reanchors, unfilled source-clock frames and rejected source frames. Do not certify audible Twitch from synthetic RTMP alone.
+- **P0 physical chat:** send a test message after private-reader readiness and explicitly show chat on Program. Confirm receipt, admission, live projection and moderation; inspect differentiated envelope rejection counters if blocked. Retain safety: no pre-opt-in backlog or automatic publication after transport loss.
+- **P1 presentation:** validate presets/placement in actual gameplay and intermission, then remaining creator mixer and scene/widget ergonomics. Avoid another standalone symptom installer.

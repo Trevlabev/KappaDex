@@ -16,3 +16,16 @@ test('future/stale frames rejected; invalid options and closed session fail safe
 test('moderation tombstones and event ID deduplication have explicit bounded capacity',()=>{const i=make({dedupeCapacity:1});const at=new Date(T).toISOString();assert.equal(i.moderate('channel.chat.message_delete',{broadcaster_user_id:'123',target_user_id:'456',message_id:'msg-1'},at,'moderation-1').accepted,true);assert.equal(i.moderate('channel.chat.message_delete',{broadcaster_user_id:'123',target_user_id:'456',message_id:'msg-1'},at,'moderation-1').duplicate,true);assert.equal(i.ingest(JSON.stringify(frame())).reason,'moderated');assert.equal(i.moderate('channel.chat.message_delete',{broadcaster_user_id:'123',target_user_id:'456',message_id:'msg-2'},at,'moderation-2').reason,'moderation-capacity');i.close();assert.deepEqual(i.snapshot(),[])});
 test('moderation event ID reused with conflicting data fails closed rather than ignoring a second deletion',()=>{const i=make();const at=new Date(T).toISOString(),event={broadcaster_user_id:'123',target_user_id:'456',message_id:'msg-1'};assert.equal(i.moderate('channel.chat.message_delete',event,at,'moderation-1').accepted,true);assert.equal(i.moderate('channel.chat.message_delete',{...event,message_id:'msg-2'},at,'moderation-1').reason,'conflicting-moderation')});
 test('safe optional provider colors and selected badge labels remain private normalized metadata',()=>{const i=make(),f=frame();f.payload.event.color='#39ff99';f.payload.event.badges=[{set_id:'moderator',secret:'NEVER'},{set_id:'subscriber'},{set_id:'invalid'}];const r=send(i,f);assert.equal(r.accepted,true);assert.equal(r.entry.color,'#39ff99');assert.deepEqual(r.entry.badges,['moderator','subscriber']);assert.ok(!JSON.stringify(r.entry).includes('NEVER'));});
+
+test('emotes use exact original text spans; untrusted URLs, overlaps and raw fields are excluded',async()=>{
+ const {extractChatEmotes,cleanChatEmotes,chatPresentationMetadata}=await import('../public/twitch-chat.mjs');
+ const text='Hi Kappa!';const spans=[{start:3,end:8,id:'25'}];
+ const fragments=[{type:'text',text:'Hi '},{type:'emote',text:'Kappa',emote:{id:'25',url:'https://evil.invalid/x',owner_id:'secret'}},{type:'text',text:'!'}];
+ assert.deepEqual(extractChatEmotes(text,fragments),spans);
+ assert.deepEqual(extractChatEmotes('Hi altered!',fragments),[]);
+ assert.deepEqual(extractChatEmotes(text,fragments.map(f=>f.emote?{...f,emote:{id:'https://evil.invalid'}}:f)),[]);
+ assert.deepEqual(cleanChatEmotes(text,[...spans,{start:4,end:8,id:'26'}]),[]);
+ assert.deepEqual(cleanChatEmotes(text,[{start:3,end:80,id:'25'}]),[]);
+ assert.deepEqual(chatPresentationMetadata({emotes:spans,viewerId:'private',timestamp:new Date(T).toISOString(),color:'red',badges:['moderator','unknown']},text),{badges:['moderator'],emotes:spans,at:T});
+ assert.deepEqual(chatPresentationMetadata({emotes:spans},'Hi Ka'),{});
+});

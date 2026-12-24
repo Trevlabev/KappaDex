@@ -89,3 +89,21 @@ test('receipt counters distinguish unbound and stale frames from accepted notifi
  assert.equal(s.staleChatNotifications,1);assert.equal(s.chatNotifications,1);
  assert.equal(f.c.snapshot().length,1);assert.ok(!JSON.stringify(s).includes('fixture'));
 });
+
+test('opaque Twitch envelope ID and RFC3339 offset/nanoseconds pass the same authenticated admission and deduplication',()=>{
+ const f=fixture();ready(f);
+ const metadata={...meta,message_id:'AQID+opaque/id=42:notification',message_timestamp:'2026-12-12T15:00:00.070000001-05:00'};
+ const payload=notification();
+ // Use a current timestamp in the fixture clock, with the same UTC instant.
+ f.advance(70);
+ f.send(1,'notification',payload,metadata);
+ assert.equal(f.c.snapshot().length,1);assert.equal(f.c.status().acceptedChatNotifications,1);
+ f.send(1,'notification',payload,metadata);assert.equal(f.c.status().acceptedChatNotifications,1);
+ f.send(1,'notification',notification(sub(),'bad-id'),{...metadata,message_id:'invalid\ncontrol'});
+ f.send(1,'notification',notification(sub(),'bad-time'),{...metadata,message_id:'valid',message_timestamp:'2026-02-30T20:00:00Z'});
+ f.send(1,'notification',notification(sub(),'future'),{...metadata,message_id:'future',message_timestamp:'2026-12-13T20:00:00Z'});
+ assert.equal(f.c.status().chatRejections['invalid-envelope-id'],1);
+ assert.equal(f.c.status().chatRejections['invalid-envelope-timestamp'],1);
+ assert.equal(f.c.status().chatRejections['future-envelope'],1);
+ assert.equal(f.c.snapshot().length,1);
+});

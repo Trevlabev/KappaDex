@@ -702,3 +702,10 @@ The website and README distinguish the still-promoted Public Beta 3 download fro
 - Share authorized, redacted chat rendering between Preview and Program; add private explicit rehearsal with no publish side effects, draft-controlled chat styles and readable text.
 - Improve private reader with optional safe color and badge labels, scroll pause/unread, font size and clear receipt/rejection telemetry.
 - Keep current public Beta 4 installer, supported browser relay restrictions and schema-1 default fingerprints; full qualification and founder physical acceptance remain separate.
+
+## 1.0.0-beta.6 — private acceptance candidate, 2026-12-24
+
+- Reconcile timestamped mixed PCM with the actual native encoder epoch; preserve source-contiguous samples across ordinary IPC delay and recover a lagging source clock without replaying stale packets. Surface source deficit rather than concealing missing audio.
+- Accept bounded opaque EventSub envelope IDs and RFC3339 nanosecond/offset timestamps; retain subscription, moderation, freshness, duplicate and user authorization gates. Split envelope rejection counters. Broadcast controls follow the operator's private chat dock.
+- Six customizable shared Twitch chat presets, optional badges/time/static emotes, expiry, flow/animation and rehearsal variants; explicit intermission visibility; starting and ending remain chat-free. No raw audience IDs or private messages in stored designs.
+- Pin and verify NSIS amd64 support for the Windows CI compiler; derive file/product version from actual application version. No public Setup replacement.

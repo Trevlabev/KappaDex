@@ -106,7 +106,17 @@ jobs:
           @{version=$version;commit=$env:GITHUB_SHA;sha256=$sha;edition='studio'} | ConvertTo-Json | Set-Content dist/build-manifest.json -Encoding ascii
           choco install nsis --version=3.11 --yes --no-progress
           if ($LASTEXITCODE -ne 0) { throw 'Pinned NSIS installation failed' }
-          $compiler = Join-Path ${env:ProgramFiles(x86)} 'NSIS/MakeNSIS.exe'
+          $nsisRoot = Join-Path ${env:ProgramFiles(x86)} 'NSIS'
+          $compiler = Join-Path $nsisRoot 'MakeNSIS.exe'
+          # The upstream 3.11 Windows package lacks amd64 targets. Supply only
+          # the matching hash-pinned Debian 3.11-1 stubs/plugins used in our
+          # qualified Linux cross-compile; retain the Windows compiler.
+          if (!(Test-Path (Join-Path $nsisRoot 'Stubs/zlib-amd64-unicode'))) {
+            $support = Join-Path $env:RUNNER_TEMP 'nsis-common_3.11-1_all.deb'
+            Invoke-WebRequest 'https://deb.debian.org/debian/pool/main/n/nsis/nsis-common_3.11-1_all.deb' -OutFile $support
+            python installer/nsis/provision-amd64.py $support $nsisRoot
+            if ($LASTEXITCODE -ne 0) { throw 'Pinned NSIS amd64 support provisioning failed' }
+          }
           python installer/nsis/build.py dist/KappaDex-Studio-Windows-x64.zip --portable --payload-sha256 $sha --commit $env:GITHUB_SHA --release $version --makensis $compiler
           if ($LASTEXITCODE -ne 0) { throw 'NSIS packaging failed' }
           Copy-Item installer/nsis/KappaDex-Studio-Setup.exe dist/KappaDex-Studio-Setup.exe

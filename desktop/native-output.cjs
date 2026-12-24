@@ -168,8 +168,16 @@ async function createNativeOutput({encoder,mode,preset,codec='libx264',capture,t
  try{
   await new Promise((resolve,reject)=>{child.once('spawn',resolve);child.once('error',()=>reject(Error('Could not start native encoder')))});
   await write(header(width,height,fps));
- }catch(e){isolatedGameAudio?.close();child.kill();throw e}
- state.started=base=performance.now();
+ }catch(e){
+  // An encoder may fail before its initial mux header reaches stdin. Preserve
+  // the same bounded diagnostics as a post-start failure instead of losing
+  // the actual reason to a generic EPIPE.
+  isolatedGameAudio?.close();child.kill();
+  let startupTimer;try{await Promise.race([exited,new Promise(r=>{startupTimer=setTimeout(r,1000)})])}finally{clearTimeout(startupTimer)}
+  if(mode==='twitch')throw Error(streamFailureMessage(streamCategory||state.failureCode||'encoder-start'));
+  const detail=diagnostic();throw Error(detail?'Encoder startup failed: '+detail+'; partial recording preserved.':e.message+'; partial recording preserved.');
+ }
+ state.started=base=performance.now();state.clockEpochMs=performance.timeOrigin+base;
  void captureNext();
  timer=setTimeout(()=>{inflight=tick()},lookahead);
  state.stop=()=>stopPromise||(stopPromise=(async()=>{const stopAt=performance.now();

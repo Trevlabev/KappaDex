@@ -59,6 +59,9 @@ def main():
         e.seek(60); offset=struct.unpack('<I',e.read(4))[0]; e.seek(offset)
         if e.read(6)!=b'PE\0\0\x64\x86': raise SystemExit('Expected Windows x64 Electron runtime')
     app_version=json.loads((payload/'resources/app/package.json').read_text())['version']
+    version_match=re.fullmatch(r'(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?',app_version)
+    if not version_match or any(int(n)>65535 for n in version_match.groups() if n is not None): raise SystemExit('Invalid application version for Windows version metadata')
+    product_version='.'.join(n or '0' for n in version_match.groups())
     dirs=sorted([p.relative_to(payload).as_posix() for p in payload.rglob('*') if p.is_dir()],key=lambda n:(n.count('/'),n))
     def write(name,lines): (work/name).write_text('\n'.join(lines)+'\n',encoding='utf-8')
     write('files.nsh',['  SetOutPath "$Work"','  File /r "build/payload/*"'])
@@ -72,7 +75,7 @@ def main():
     option = '/' if os.name == 'nt' else '-'
     log_path=evidence/'compile.log'
     with log_path.open('w',encoding='utf-8',errors='replace') as log:
-        completed=subprocess.run([a.makensis,option+'V3',option+f'DPAYLOAD=studio-{payload_hash[:16]}',option+f'DRELEASE={a.release}','KappaDex.nsi'],cwd=P,stdout=log,stderr=subprocess.STDOUT)
+        completed=subprocess.run([a.makensis,option+'V3',option+f'DPAYLOAD=studio-{payload_hash[:16]}',option+f'DRELEASE={a.release}',option+f'DPRODUCT_VERSION={product_version}','KappaDex.nsi'],cwd=P,stdout=log,stderr=subprocess.STDOUT)
     if completed.returncode:
         # CI must retain the actual compiler failure rather than only its exit code.
         print(log_path.read_text(encoding='utf-8',errors='replace')[-12000:])

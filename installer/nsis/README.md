@@ -12,3 +12,7 @@ Maintainers use Python 3.11+ and NSIS 3.11 (compiler and stock MUI2 resources). 
 The distribution identifier is stable. Payload folders are keyed by hash. Ownership/drive/path checks are per user; runtime input is not a path to a user project. Custom destinations are dedicated install folders. The licensed first-party wizard graphics are supplied by GreenKappa Labs; do not bundle user Pokémon art.
 
 For the initial runtime donor, the offline archival path in `build.py` verifies the original 816437d Studio release and extracts its exact embedded portable ZIP. Future releases can use a direct verified portable ZIP without involving a Go installer. The existing public candidate remains public until physical acceptance.
+
+### Windows runner amd64 support
+
+The upstream NSIS 3.11 Windows distribution used by Chocolatey does not contain the amd64 Unicode stubs (CI job 159230858372 reported missing `Stubs/zlib-amd64-unicode`). Do not downgrade the installer target to hide that failure. The pinned Debian `nsis-common_3.11-1_all.deb` builds amd64 targets; this is the same package used in the verified Linux cross-compile. The Windows workflow provisions only its hash-verified amd64 stubs/plugins and preserves the upstream compiler. The helper rejects altered packages, unexpected PE architectures and conflicting existing files. This provisioning step was exercised against the exact local package; the Windows workflow must still compile and pass physical install/startup qualification.

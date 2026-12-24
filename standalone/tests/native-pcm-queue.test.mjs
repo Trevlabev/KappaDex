@@ -19,3 +19,21 @@ test('failed native clear cannot forward newly queued audio',async()=>{
  const sent=[],drops=[];const q=createNativePcmQueue({send:async x=>{sent.push(x);return true},clear:async()=>false,onDrop:n=>drops.push(n)});
  q.reset(true);q.push(1);await settled();q.push(2);await settled();assert.deepEqual(sent,[]);assert.deepEqual(drops,[1,1]);
 });
+
+test('shared media clock prevents cumulative late PCM under seven-percent source clock deficit',async()=>{
+ const {createNativePcmClock}=await import('../public/local-output.mjs');const {createPcmTimeline}=await import('../../desktop/pcm-timeline.cjs');
+ const source=createNativePcmClock({epochMs:100000}),fixed=createPcmTimeline(),recovered=createPcmTimeline();
+ const batch=2048,rate=.93,lookahead=650,wallEnd=132000,events=[];
+ for(let i=0;i<Math.floor(wallEnd*48*rate/batch);i++){const sent=(i+1)*batch/(48*rate);events.push({start:i*batch,end:sent,arrival:sent+((i%7)*17)})}
+ let index=0,oldMissing=0,newMissing=0;
+ for(let now=lookahead;now<wallEnd;now+=100/3){
+  while(index<events.length&&events[index].arrival<=now){const e=events[index++],buffer=new Int16Array(batch*2).fill(4200).buffer;fixed.add(Buffer.from(buffer),e.start);const m=source.map(buffer,e.start,100000+e.end);if(m)recovered.add(Buffer.from(m.buffer),m.offset);}
+  oldMissing+=fixed.read(1600).missing;newMissing+=recovered.read(1600).missing;
+ }
+ assert.ok(fixed.stats().late>2_000_000,'fixed sample-origin reproduction must discard millions');
+ assert.ok(recovered.stats().late<1600,'clock-mapped present audio must not age out');
+ assert.ok(newMissing<oldMissing/3,'recover most available source samples rather than permanently losing mic');
+ assert.ok(source.stats().sourceClockReanchors>0);
+ assert.ok(newMissing>0,'true source deficit remains explicitly missing');
+ console.log(JSON.stringify({oldLate:fixed.stats().late,newLate:recovered.stats().late,oldMissing,newMissing,clock:source.stats()}));
+});

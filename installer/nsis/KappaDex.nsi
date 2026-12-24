@@ -16,11 +16,14 @@ UninstallIcon "branding/kappadex.ico"
 !ifndef RELEASE
 !define RELEASE "1.0.0-beta.4-preview.1"
 !endif
-VIProductVersion "1.0.0.4"
+!ifndef PRODUCT_VERSION
+!define PRODUCT_VERSION "1.0.0.4"
+!endif
+VIProductVersion "${PRODUCT_VERSION}"
 VIAddVersionKey "ProductName" "KappaDex Studio"
 VIAddVersionKey "CompanyName" "GreenKappa Labs"
 VIAddVersionKey "FileDescription" "KappaDex Studio Windows Installer"
-VIAddVersionKey "FileVersion" "1.0.0.4"
+VIAddVersionKey "FileVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey "ProductVersion" "${RELEASE}"
 VIAddVersionKey "LegalCopyright" "GreenKappa Labs"
 

@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import http from 'node:http';
 import {chromium} from 'playwright';
 const lite=process.argv.includes('--lite'),dir=await mkdtemp(join(tmpdir(),'kd-chat-output-')),port=lite?4392:4293,origin='http://127.0.0.1:'+port,url=origin+(lite?'/lite/':'/'),root=resolve(fileURLToPath(new URL('../../docs/lite/',import.meta.url)));
-let projection={chatEnabled:false,chat:[],poll:null},writes=0,reads=0;
+let projection={chatEnabled:false,chat:[],poll:null},writes=0,reads=0,emoteReads=0;
 const child=lite?null:spawn(process.execPath,['server.mjs'],{cwd:new URL('..',import.meta.url),env:{...process.env,PORT:String(port),KAPPADEX_DATA_DIR:dir},stdio:['ignore','ignore','inherit','ipc']});
 const web=lite?http.createServer(async(req,res)=>{
  const path=new URL(req.url,origin).pathname;
@@ -26,7 +26,7 @@ try{
  if(child)for(let i=0;i<100;i++){try{if((await fetch(origin+'/api/state')).ok)break}catch{}await new Promise(r=>setTimeout(r,50))}
  browser=await chromium.launch({headless:true,...(process.env.KD_CHROMIUM?{executablePath:process.env.KD_CHROMIUM}:{}),args:['--no-sandbox']});
  const ctx=await browser.newContext({viewport:{width:1440,height:1000}}),p=await ctx.newPage(),o=await ctx.newPage(),errors=[];for(const q of [p,o])q.on('pageerror',e=>errors.push(e.message));
- await ctx.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+ await ctx.route('**/*',r=>{const u=r.request().url();if(u.startsWith(origin))return r.continue();if(u==='https://static-cdn.jtvnw.net/emoticons/v2/25/static/light/1.0'){emoteReads++;return r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jhXcAAAAASUVORK5CYII=','base64')})}return r.abort()});
  if(!lite)await ctx.route('**/api/twitch/**',r=>{const path=new URL(r.request().url()).pathname;if(r.request().method()!=='GET'&&path!=='/api/twitch/chat/snapshot')writes++;if(path==='/api/twitch/program'){reads++;return r.fulfill({json:projection})}if(path==='/api/twitch/status')return r.fulfill({json:{configured:true,state:'connected',login:'fixture',busy:false}});if(path==='/api/twitch/chat/snapshot')return r.fulfill({json:{status:{supported:true,state:'connected',subscriptionCount:4,moderationReady:true},messages:[{displayName:'PRIVATE',messageId:'private-message',text:'Private reader ONLY',timestamp:new Date().toISOString()}]}});return r.fulfill({json:{}})});
  await p.goto(url);await o.goto(lite?url+'overlay.html':origin+'/overlay');await p.locator('#connection').filter({hasText:lite?'Browser storage ready':'Local server connected'}).waitFor({timeout:15000});
  await p.locator('#workspace-nav [data-workspace="design"]').click();await p.locator('#preview-mode [data-preview="draft"]').click();await p.locator('#kd-chat-rehearsal').waitFor();await o.locator('#stage [data-part="chat"]').waitFor({state:'attached'});
@@ -34,6 +34,8 @@ try{
  assert.equal(await pp.count(),0);assert.equal(await op.count(),0);
  await p.locator('#kd-chat-rehearsal').click();await pp.getByText('CHAT REHEARSAL · PRIVATE').waitFor();assert.equal(await op.count(),0);assert.equal(await revision(),originalRev);
  if(process.env.KD_EVIDENCE_DIR)await p.screenshot({path:join(process.env.KD_EVIDENCE_DIR,(lite?'lite':'studio')+'-private-chat-rehearsal.png')});
+ await p.locator('#kd-chat-rehearsal-case').selectOption('burst');await pp.getByText('Rehearsal 8:',{exact:false}).waitFor();assert.equal(await pp.locator('.kd-twitch-chat-messages p').count(),8);assert.equal(await op.count(),0);assert.equal(emoteReads,0);
+ await p.locator('#kd-chat-rehearsal-case').selectOption('empty');await pp.getByText('Waiting for chat').waitFor();assert.equal(await op.count(),0);
  await p.locator('#kd-chat-rehearsal').click();await pp.waitFor({state:'detached'});
  projection={chatEnabled:true,chat:[{name:'Viewer fixture',text:'<img src=x onerror=alert(1)>'},{name:'Second viewer',text:'Great capture!'}],poll:null};
  await pp.getByText('Great capture!',{exact:false}).waitFor();await op.getByText('Great capture!',{exact:false}).waitFor();assert.equal(await pp.innerText(),await op.innerText());assert.equal(await pp.locator('img').count()+await op.locator('img').count(),0);assert.doesNotMatch(await pp.innerText(),/Private reader ONLY/);
@@ -48,6 +50,29 @@ try{
  await p.locator('#stage[data-chat-style=cards][data-chat-count="3"]').waitFor({state:'attached'});assert.equal(await o.locator('#stage').getAttribute('data-chat-style'),'panel');assert.equal(await pp.locator('.kd-twitch-chat-messages p').count(),3);assert.equal(await revision(),originalRev);
  p.on('dialog',d=>d.accept());await p.locator('#publish').click();await o.locator('#stage[data-chat-style=cards][data-chat-count="3"]').waitFor({state:'attached'});await o.waitForFunction(()=>{const rows=[...document.querySelectorAll('.kd-twitch-chat-messages p')];return rows.length===3&&rows.some(r=>r.textContent.includes('Field guide:'))&&rows.some(r=>r.textContent.includes('Great capture!'))});assert.equal(await op.locator('.kd-twitch-chat-messages p').count(),3);const publishedRev=await revision();assert.notEqual(publishedRev,originalRev);
  if(process.env.KD_EVIDENCE_DIR){await p.screenshot({path:join(process.env.KD_EVIDENCE_DIR,(lite?'lite':'studio')+'-chat-style-cards.png')});await o.screenshot({path:join(process.env.KD_EVIDENCE_DIR,(lite?'lite':'studio')+'-chat-style-program.png')})}
- projection={chatEnabled:false,chat:[],poll:null};await pp.waitFor({state:'detached'});await op.waitFor({state:'detached'});assert.equal(await revision(),publishedRev);assert.equal(writes,0);assert.ok(reads>0);assert.deepEqual(errors,[]);
+ // Exercise artist-facing presets, real emote image decode, expiry and draft-only changes.
+ await p.locator('#kd-chat-display-preset').selectOption('transparent');
+ await p.locator('#stage[data-chat-style=minimal][data-chat-transparent=true]').waitFor({state:'attached'});
+ assert.equal(await o.locator('#stage').getAttribute('data-chat-style'),'cards');
+ if(process.env.KD_EVIDENCE_DIR)await p.screenshot({path:join(process.env.KD_EVIDENCE_DIR,(lite?'lite':'studio')+'-chat-transparent.png')});
+ await p.locator('#kd-chat-display-preset').selectOption('lowerThird');
+ await p.locator('#kd-chat-display details summary').click();
+ await p.locator('#kd-chat-display-showEmotes').check();await p.locator('#kd-chat-display-showBadges').check();await p.locator('#kd-chat-display-showTime').check();
+ const now=Date.now();
+ projection={chatEnabled:true,chat:[{name:'Expired fixture',text:'Old message',at:now-181000},{name:'Field guide',text:'Hi Kappa!',at:now,badges:['moderator'],color:'#79bd89',emotes:[{start:3,end:8,id:'25'}]}],poll:null};
+ await pp.locator('img.kd-chat-emote').waitFor();await p.waitForFunction(()=>{const img=document.querySelector('#stage img.kd-chat-emote');return img?.complete&&img.naturalWidth>0});assert.equal(await pp.getByText('Old message').count(),0);assert.equal(await pp.locator('.kd-chat-badge-label').textContent(),'moderator');assert.equal(await pp.locator('time').count(),1);
+ assert.equal(await pp.locator('.kd-twitch-chat-messages').evaluate(e=>getComputedStyle(e).flexDirection),'row');assert.equal(await p.locator('#stage [data-part=chat]>.placeholder').evaluate(e=>getComputedStyle(e).display),'none');
+ assert.equal(await op.locator('img.kd-chat-emote').count(),0);assert.equal(await revision(),publishedRev);
+ await p.locator('#publish').click();await o.locator('#stage[data-chat-style=ticker]').waitFor({state:'attached'});await o.waitForFunction(()=>{const img=document.querySelector('#stage img.kd-chat-emote');return img?.complete&&img.naturalWidth>0});
+ assert.equal(await op.getByText('Old message').count(),0);assert.ok(emoteReads>0);
+ if(process.env.KD_EVIDENCE_DIR){await p.screenshot({path:join(process.env.KD_EVIDENCE_DIR,(lite?'lite':'studio')+'-chat-lowerthird.png')});await o.screenshot({path:join(process.env.KD_EVIDENCE_DIR,(lite?'lite':'studio')+'-chat-lowerthird-program.png')})}
+ const richRev=await revision();assert.notEqual(richRev,publishedRev);
+ await p.locator('#kd-chat-display-showIntermission').check();
+ await p.locator('#scenes [data-scene="intermission"]').click();await pp.getByText('Field guide:',{exact:false}).waitFor();assert.equal(await p.locator('#stage').getAttribute('data-chat-intermission'),'true');assert.equal(await o.locator('#stage').getAttribute('data-scene'),'balanced');
+ await p.locator('#publish').click();await o.locator('#stage[data-scene=intermission][data-chat-intermission=true]').waitFor({state:'attached'});await op.getByText('Field guide:',{exact:false}).waitFor();assert.equal(await o.locator('#stage [data-part=chat]').evaluate(e=>getComputedStyle(e).zIndex),'96');
+ if(process.env.KD_EVIDENCE_DIR)await o.screenshot({path:join(process.env.KD_EVIDENCE_DIR,(lite?'lite':'studio')+'-chat-intermission.png')});
+ await p.locator('#scenes [data-scene="starting"]').click();await pp.waitFor({state:'detached'});assert.match(await op.innerText(),/Field guide/);
+ await p.locator('#scenes [data-scene="intermission"]').click();await pp.getByText('Field guide:',{exact:false}).waitFor();const intermissionRev=await revision();assert.notEqual(intermissionRev,richRev);
+ projection={chatEnabled:false,chat:[],poll:null};await pp.waitFor({state:'detached'});await op.waitFor({state:'detached'});assert.equal(await revision(),intermissionRev);assert.equal(writes,0);assert.ok(reads>0);assert.deepEqual(errors,[]);
  console.log((lite?'Lite':'Studio')+' actual shared renderer: private rehearsal only, authorized projection parity, safe text, draft holding scene independent, moderation update and opt-out clear both, no writes.');
 }finally{await browser?.close();if(child&&child.exitCode===null){const done=new Promise(r=>child.once('exit',r));child.send('shutdown');await done}if(web)await new Promise(r=>web.close(r));await rm(dir,{recursive:true,force:true})}
