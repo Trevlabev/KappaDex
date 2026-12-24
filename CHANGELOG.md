@@ -1,3 +1,6 @@
+## Beta 8 distribution correction (unreleased)
+- Replace the expired daily FFmpeg build with a verified numbered upstream release; preserve prior compatible managed encoders and explicit acquisition consent. Report HTTP failure without retaining partial downloads.
+
 ## Structural convergence candidate — 2026-12-24 ET (unreleased)
 - Native host-owned session leases fence stale IPC, cancellation, lost renderer and automatic worker failure.
 - Program durable receipt-before-visibility; shared ordered publication/event/ACK queue with bounded pending work; modern events enforce the writer lease.

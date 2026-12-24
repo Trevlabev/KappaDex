@@ -1,3 +1,6 @@
+## 2026-12-24 ET · Beta 8 qualification
+- Requalify exact corrected build on Windows after the retired encoder download was recovered; check same-run installer, audio/RTMP, install/reinstall, removal and Adventure preservation. Do not distribute unqualified Setup or bypass the upstream encoder consent/integrity gate.
+
 ## 2026-12-24 ET · Whole-product reliability convergence
 - Private candidate corrects native output ownership and Program transaction authority; do not publish another isolated symptom installer. Preserve the accepted public Beta and private Beta 7 until integrated review and physical qualification.
 - Continue audit of authored source and architecture, particularly capture/device lifecycle, Twitch EventSub/preview/Program parity, sustained native A/V and reconnect, KappaLink/Adventure integrity, browser storage, installer and security boundaries. Distinguish parser findings, actual runtime defects and provider/hardware-dependent conditions.

@@ -1,3 +1,6 @@
+## 2026-12-24 ET · Beta 8 encoder distribution correction (unreleased)
+The exact Beta 8 Windows workflow built the NSIS x64 Setup, installed and reinstalled without altering the synthetic Adventure, and loaded Electron/local server. It then failed at consented encoder preparation because the rotating FFmpeg autobuild tag has disappeared (upstream API HTTP 404). Use a numbered release archive, GyanD 8.1.2, still available and fully SHA-256/size/ZIP CRC verified, retain a compatible existing managed encoder, and keep first-use consent and no binary redistribution. Exact corrected Windows qualification and physical acceptance remain mandatory.
+
 ## 2026-12-24 ET · Structural convergence candidate (not released)
 Base main: `9f43c02da6d81a9b97bc1bdc71ab883e2026fdd6` (private Beta 7). Native session ownership, terminal failure handling, durable Program admission and synchronized live writer ownership were corrected as one candidate. Authored source parser added. Fixed the autosync fixture's dependence on arbitrary settling delays by waiting on the real polling promise, including explicit stop-during-ACK exercise. Source only; public Windows Beta 4 remains unchanged. Full source coverage, actual Windows audio device and Twitch ingest/chat acceptance are not yet complete.
 

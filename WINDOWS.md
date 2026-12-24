@@ -1,3 +1,6 @@
+## Encoder acquisition (Beta 8 candidate)
+Studio retains compatible existing managed encoders and the explicit local override. New Windows encoder acquisition uses the versioned FFmpeg 8.1.2 essentials ZIP directly from GyanD/codexffmpeg, with user consent, pinned byte count and SHA-256 and runtime capability checks. The older rotating daily release was removed upstream. No GPL binary is redistributed in Setup; a new installation requires an available compatible local encoder or successful consented acquisition.
+
 # Windows portable distribution
 The x64 ZIP includes the official Node.js 24.23.0 LTS executable and its license, the local application and launch scripts. No npm install, admin privilege, global PATH changes, installer service, firewall rule, or paid dependency. The distribution is unsigned; Windows security policy may block downloaded executables, and users should not bypass administrator restrictions. ARM64 and native GUI installer are not provided. Use the browser on the same computer. Node.js archive provenance: https://nodejs.org/en/blog/release/v24.23.0 ; SHA-256 of upstream x64 ZIP: 7f8cb5585b380e593928948c25f94dedea987f5f5a8d51fbbf3b2a1511cc8772. The CI build checks that pinned hash and executable version; this is not a separate PGP verification. Source distribution remains available, with supported system Node.js required.
 
