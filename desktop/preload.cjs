@@ -34,3 +34,5 @@ if(process.platform==='win32')contextBridge.exposeInMainWorld('kdNativeLive',Obj
  lineage:digest=>ipcRenderer.invoke('link:live-lineage',digest),
  sprite:key=>ipcRenderer.invoke('link:game-sprite',key)
 }));
+
+contextBridge.exposeInMainWorld('kdNativeConduit',Object.freeze(Object.fromEntries(['discovery','connect','resume','disconnect','read'].map(method=>[method,()=>ipcRenderer.invoke('link:conduit-'+method)]))));

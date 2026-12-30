@@ -1,3 +1,7 @@
+## CONDUIT native content — source candidate
+
+Same catalog, graphics, source-sequence reconciliation and Adventure model as Studio; browser-native local file-handle pairing replaces automatic OS-path discovery. Where file handles are unavailable, explicit one-time snapshot import is silent. No native OBS or encoder parity implied. All first-party media are bundled and synchronized by the canonical tool.
+
 ## 2026-12-24 ET · Beta 8 shared frontend live
 The accepted Windows Beta 8 (`a471855ceabc76466e0db2d1e742f1f353d7ca4a`) and public Lite share frontend `kd-structural-convergence-20261224.1`. [Lite downstream gate](https://github.com/Trevlabev/KappaDex/actions/runs/51537407014) passed with no drift. Independently served `/lite/shared/diagnostics.mjs` SHA-256 `557a626867efb74c55fcab128f38147cfb212fec91eccf4bdf00b56dbbab0746` matched the canonical exact file. The encoder acquisition correction is Windows-only. Maintainer accepted the actual Windows build after extended playback; this does not certify a public hosted browser Twitch A/V relay. No private follow-on runtime changes are deployed.
 

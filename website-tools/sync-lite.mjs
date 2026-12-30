@@ -3,11 +3,11 @@
 import {readFileSync,writeFileSync,mkdirSync,readdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {join} from 'node:path';
+import {join,dirname} from 'node:path';
 import {models} from '../standalone/public/living-model-index.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 export const shared=['components.mjs','kenney-cues.mjs','model.mjs','link-evidence.mjs','link-draft-transaction.mjs','rejuv-link.mjs','rejuv-intelligence.mjs','rejuv-panel.mjs','kappalink-live.mjs','rejuv-worker.mjs','rejuv-link-MIT.txt','game-observation.mjs','link-tools.mjs','species-reference.mjs','input-dialog.mjs','private-sprite-preview.mjs','bulk-artwork.mjs','kappalink-ironmon.lua','kappalink-ironmon.txt','ironmon-LICENSE.txt','pokeapi-LICENSE.txt','lucide-LICENSE.txt','sprite-index.mjs','default-sprites.mjs','render.mjs','idle-media.mjs','idle-hark-kat.webm','idle-hark-orbital.mp4','idle-hark-orbital.webm','component-panel.mjs','effects.mjs','motion-package.mjs','vendor-confetti.mjs','app.mjs','living-interface.mjs','living-hardware.mjs','living-model-index.mjs','living-workspace.mjs','living-three.mjs','three-LICENSE.txt','desk.mjs','workspace-preferences.mjs','media.mjs','capture.mjs','diagnostics.mjs','debug-trace.mjs','broadcast-transport.mjs','local-output.mjs','native-pcm-worklet.mjs','overlay.mjs','style.css','pixelify-sans.ttf','pixelify-sans-OFL.txt','brand-tokens.css','brand-mark.svg','studio-mark.svg','brand-icons.svg','mascot.svg','platform.mjs','program-live-state.mjs','holding-presets.mjs','twitch-panel.mjs','twitch-chat.mjs','twitch-eventsub-lifecycle.mjs','twitch-eventsub-transport.mjs','twitch-audience.mjs','twitch-browser-session.mjs','twitch-browser-api.mjs','twitch-auth-callback.mjs',...['starting','brb'].flatMap(k=>Array.from({length:k==='starting'?12:19},(_,i)=>'holding-'+k+'-'+String(i).padStart(2,'0')+'.bin'))];
-shared.push('twitch-auth-policy.mjs','gameplay-event-id.mjs','gameplay-event-outbox.mjs','gameplay-delivery.mjs');
+shared.push('conduit.mjs','conduit-presentation.mjs','conduit-panel.mjs','twitch-auth-policy.mjs','gameplay-event-id.mjs','gameplay-event-outbox.mjs','gameplay-delivery.mjs');
 const source=join(root,'standalone/public'),target=join(root,'docs/lite'),sharedDir=join(target,'shared');
 const write=process.argv.includes('--write');
 function shell(html,overlay=false){
@@ -19,7 +19,7 @@ if(write)mkdirSync(sharedDir,{recursive:true});
 let drift=0;
 function sync(relative,bytes){
  const dest=join(target,relative);let current;try{current=readFileSync(dest)}catch{}
- if(!current||!bytes.equals(current)){drift++;if(write){writeFileSync(dest,bytes);console.log('Synced '+relative)}else console.error('Lite drift: '+relative)}
+ if(!current||!bytes.equals(current)){drift++;if(write){mkdirSync(dirname(dest),{recursive:true});writeFileSync(dest,bytes);console.log('Synced '+relative)}else console.error('Lite drift: '+relative)}
 }
 for(const name of shared){
  const bytes=readFileSync(name==='platform.mjs'?join(root,'website-tools/lite-platform.mjs'):join(source,name));
@@ -57,7 +57,21 @@ for(const [name,v] of Object.entries(models)){
 }
 for(const dir of [modelSource,modelTarget])if(existsSync(dir)&&readdirSync(dir).some(n=>!Object.hasOwn(models,n)))throw Error('Unlisted Living model file');
 
-const extras=readdirSync(sharedDir).filter(n=>!shared.includes(n));
+// Only first-party, explicitly manifest-listed CONDUIT assets cross to Lite.
+const conduitBase=join(source,'assets','awentities'),conduitManifest=readFileSync(join(conduitBase,'manifest.json')),conduitSpec=JSON.parse(conduitManifest);
+if(conduitSpec.game!=='awentities'||!conduitSpec.files||Object.keys(conduitSpec.files).length<1||Object.keys(conduitSpec.files).length>4000)throw Error('Invalid CONDUIT bundled manifest');
+const packRoot='shared/assets/awentities/';
+for(const file of ['catalog.json','manifest.json'])sync(packRoot+file,readFileSync(join(conduitBase,file)));
+for(const [name,v] of Object.entries(conduitSpec.files)){
+ if(name!=='catalog.json'&&(!/^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.(?:webp|png|svg|webm)$/.test(name)||name.split('/').includes('..')))throw Error('Invalid CONDUIT asset path');
+ const bytes=readFileSync(join(conduitBase,name));
+ if(bytes.length!==v.bytes||createHash('sha256').update(bytes).digest('hex')!==v.sha256)throw Error('CONDUIT checksum mismatch: '+name);
+ sync(packRoot+name,bytes);
+}
+const expectedConduit=new Set(['catalog.json','manifest.json',...Object.keys(conduitSpec.files)]);
+function verifyConduitTree(dir,relative=''){for(const entry of readdirSync(dir,{withFileTypes:true})){const name=(relative?relative+'/':'')+entry.name;if(entry.isDirectory()){verifyConduitTree(join(dir,entry.name),name);continue}if(!entry.isFile()||!expectedConduit.has(name))throw Error('Unlisted CONDUIT asset: '+name)}}
+verifyConduitTree(conduitBase);verifyConduitTree(join(target,packRoot));
+const extras=readdirSync(sharedDir).filter(n=>n!=='assets'&&!shared.includes(n));
 if(extras.length)throw Error('Unexpected Lite shared files: '+extras.join(', '));
 console.log('Lite canonical files: '+(shared.length+3)+' plus 5 pinned models; '+(write?'updated ':'drift ')+drift);
 if(drift&&!write)process.exitCode=1;

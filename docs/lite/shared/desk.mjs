@@ -1,3 +1,4 @@
+import {aweAssetUrl,aweAffinityIcons} from './conduit-presentation.mjs';
 import {traceStep,traceNote} from './debug-trace.mjs';
 import {askLocalInput} from './input-dialog.mjs';
 import {privateSpritePreview,privateSpriteElement,privateSpeciesLabel} from './private-sprite-preview.mjs';
@@ -68,6 +69,7 @@ export function mountDesk(api){
    if(privateSpritePreview(artwork)){const im=privateSpriteElement(artwork);if(p.artFrames===2)im.className='strip';art.append(im)}else art.textContent=card.dataset.occupied==='true'?'◉':'+';
    const meta=element('span',undefined,'quick-meta');
    meta.append(element('strong',privateSpeciesLabel(p)),element('small',[p.shiny?'Shiny':'',p.level?'Lv. '+p.level:'Slot '+(i+1),p.name&&p.status!=='Healthy'?p.status:''].filter(Boolean).join(' · ')));
+   if(p.awe){const icons=element('span',undefined,'kd-awe-affinity-row');for(const a of aweAffinityIcons(p)){const im=element('img');im.src=aweAssetUrl(a.icon);im.alt=a.name;im.title=a.name;icons.append(im)}meta.append(icons)}
    if(p.name||p.nickname){const line=element('small',undefined,'quick-vitals'),bar=element('span',undefined,'quick-hp-track'),fill=element('span');fill.dataset.tone=hpTone(p.hp);fill.style.width=(p.hp??0)+'%';bar.append(fill);line.append(bar,element('span',p.hp===null?'HP —':p.hp+'%'));line.title=(ballName(p)||'Capture ball not set')+' · '+p.status;meta.append(line)}
    edit.append(art,meta);card.append(edit);root.append(card);
   });
@@ -81,8 +83,8 @@ export function mountDesk(api){
   }
   if(occupied)identity.append(element('small',[p.formLabel,p.shiny?'Shiny':'',p.status,p.hp==null?'':p.hp+'% HP'].filter(Boolean).join(' · ')));
   context.append(identity);
-  if(observed){
-   identity.append(element('small','Live game view. Make party changes in the game.'));
+  if(observed||state.conduitLink){
+   identity.append(element('small','Linked game view. Make party changes in the game.'));
    if(focus)root.querySelector('[data-quick-key="'+focus+'"]')?.focus({preventScroll:true});
    return;
   }

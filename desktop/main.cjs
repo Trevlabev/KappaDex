@@ -5,10 +5,11 @@ const fs=require('node:fs');const fsp=require('node:fs/promises');const path=req
 const {getEncoder}=require('./encoder.cjs');
 const {createNativeObservationBridge}=require('./link-native-observation.cjs');
 const {createLiveSetup}=require('./link-live-setup.cjs');
+const {createConduitReader}=require('./link-conduit.cjs');
 const {chooseDisplayAudio}=require('./display-audio.cjs');
 const {createProgramEncoderWorker}=require('./program-encoder-worker.cjs');
 const {createNativeOutput,recoverRecording,verifyRecording,verifyAudibleRecording,preflightCodec,exportRecordingClip}=require('./native-output.cjs');
-const prepareEncoder=process.argv.includes('--prepare-encoder'),dev=process.argv.includes('--dev'),startupTest=process.argv.includes('--startup-test'),test=startupTest||process.argv.includes('--self-test'),port=test?4298:dev?4181:4180,origin='http://127.0.0.1:'+port;
+const prepareEncoder=process.argv.includes('--prepare-encoder'),dev=process.argv.includes('--dev'),conduitPreview=process.argv.includes('--conduit-preview'),startupTest=process.argv.includes('--startup-test'),test=startupTest||process.argv.includes('--self-test'),port=test?4298:conduitPreview?4182:dev?4181:4180,origin='http://127.0.0.1:'+port;
 const root=path.resolve(__dirname,'..'),preload=path.join(__dirname,'preload.cjs'),instance=randomUUID();
 let server,main,quitting=false,sessionDir,starting=false,exitCode=0,serverLog='',preparedEncoder=null,encoderPreparationError='',encoderTask=null,encoderPhase='idle',encoderPercent=0,lastRecording=null;
 const {createOutputSessionAuthority}=require('./output-session.cjs');
@@ -43,6 +44,7 @@ async function stopOwnedServer(){const p=server;if(!p)return;if(p.exitCode===nul
 async function startServer(){
  serverLog='';if(await health())throw Error('Close the existing KappaDex server on port '+port+' first. Studio will not take ownership of another process.');
  const env={...process.env,ELECTRON_RUN_AS_NODE:'1',PORT:String(port),KAPPADEX_INSTANCE:instance};
+ if(conduitPreview){env.KAPPADEX_DATA_DIR=path.join(app.getPath('userData'),'adventure-data');env.KAPPADEX_LIBRARY_DIR=path.join(env.KAPPADEX_DATA_DIR,'library-pack');}
  if(test){const marker=process.env.KAPPADEX_STUDIO_TEST_MARKER;const parent=marker?path.dirname(path.resolve(marker)):os.tmpdir();sessionDir=await fsp.mkdtemp(path.join(parent,'kd-studio-test-'));env.KAPPADEX_DATA_DIR=sessionDir;env.KAPPADEX_LIBRARY_DIR=path.join(sessionDir,'test-library');
  const catalog={schema:1,species:[],sprites:[]};
  for(const [id,png] of [['synthetic','iVBORw0KGgoAAAANSUhEUgAAABEAAAARCAYAAAA7bUf6AAAAJUlEQVR4nGM4wRX1X2TBr/+U0AyUGgCiGUZdMuqSUZeMuiTqPwAwvLvKQYyllQAAAABJRU5ErkJggg==']]){
@@ -97,9 +99,17 @@ function validateOptions(o){
  return o.mode;
 }
 function requireEditor(event){const frame=event.senderFrame,top=event.sender.mainFrame;if(!frame||!top||frame.routingId!==top.routingId||frame.processId!==top.processId||!local(frame.url)||new URL(frame.url).pathname!=='/'||event.sender!==main?.webContents)throw Error('Studio controls are restricted to the main workspace.')}
+// AWEntities is first-party and exports to its fixed Godot user-data path after opt-in.
+let conduitReader,conduitConnecting=false;
+const conduit=()=>conduitReader??=createConduitReader({grant:path.join(app.getPath('userData'),'kappalink-conduit-consent-v1.json')});
+for(const method of ['discovery','resume','disconnect','read'])ipcMain.handle('link:conduit-'+method,event=>{requireEditor(event);return conduit()[method]()});
+ipcMain.handle('link:conduit-connect',async event=>{
+ requireEditor(event);if(conduitConnecting)return {status:'busy'};conduitConnecting=true;
+ try{const result=await dialog.showMessageBox(main,{type:'question',title:'Connect AWEntities: IRREGULAR',message:'Allow KappaDex to read the opt-in local AWEntities gameplay snapshot?',detail:'Party, containment and committed gameplay events stay in the local private Adventure. This does not start a stream or publish graphics. Disconnect anytime.',buttons:['Cancel','Connect'],defaultId:0,cancelId:0,noLink:true});requireEditor(event);return await conduit().connect(result.response===1)}finally{conduitConnecting=false}
+});
 // Game path comes from an OS dialog, never from untrusted renderer arguments.
 let liveSetup=null, selectingLive=false;
-const liveManager=()=>liveSetup||(liveSetup=createLiveSetup({profile:app.getPath('userData'),legacyProfile:test||dev?null:path.join(app.getPath('appData'),'kappadex-studio'),adapter:path.join(root,'adapters','rejuvenation','KappaLink.rb')}));
+const liveManager=()=>liveSetup||(liveSetup=createLiveSetup({profile:app.getPath('userData'),legacyProfile:test||dev||conduitPreview?null:path.join(app.getPath('appData'),'kappadex-studio'),adapter:path.join(root,'adapters','rejuvenation','KappaLink.rb')}));
 ipcMain.handle('link:live-install',async(event,version)=>{
  requireEditor(event);
  if(process.platform!=='win32'||test||dev)return {status:'unsupported'};
@@ -176,7 +186,7 @@ ipcMain.handle('studio:audio',(event,bytes,offset,sessionId)=>{const owner=requi
 ipcMain.handle('studio:audio-clear',(event,sessionId)=>{const owner=requireOutput(event),s=outputSessions.workerFor(owner,sessionId);return s?s.clearAudio():false});
 ipcMain.handle('studio:finish',async(event,sessionId)=>{const owner=requireOutput(event);try{return await outputSessions.finish(owner,sessionId)}catch(e){noteTestFailure(e);throw e}});
 ipcMain.handle('studio:status',(event,sessionId)=>{const owner=requireOutput(event),status=outputSessions.status(owner,sessionId);if(status?.failed)noteTestFailure(status.error||'Native output failed');return status});
-app.setName('KappaDex Studio');if(dev)app.setPath('userData',path.join(app.getPath('appData'),'KappaDex Studio Dev'));if(test)app.setPath('userData',path.join(os.tmpdir(),'kd-studio-electron-test-'+process.pid));
+app.setName(conduitPreview?'KappaDex Studio CONDUIT Preview':'KappaDex Studio');if(conduitPreview)app.setPath('userData',path.join(app.getPath('appData'),'KappaDex Studio CONDUIT Preview'));if(dev&&!conduitPreview)app.setPath('userData',path.join(app.getPath('appData'),'KappaDex Studio Dev'));if(test)app.setPath('userData',path.join(os.tmpdir(),'kd-studio-electron-test-'+process.pid));
 if(!app.requestSingleInstanceLock()){app.quit()}else{
  app.on('second-instance',()=>{if(main&&!main.isDestroyed()){main.show();main.focus()}});
  app.on('web-contents-created',(_e,wc)=>protect(wc));

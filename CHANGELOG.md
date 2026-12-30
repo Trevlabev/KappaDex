@@ -1,3 +1,7 @@
+## CONDUIT — unreleased source
+
+- Native first-party AWEntities connection, authoritative roster and event synchronization, safe silent reconnect, automatic profile and offline sprite/affinity resolution, nine event motion layers and shared Lite import. No installer or external output changes.
+
 ## 2026-12-24 ET · Public KappaDex Studio Beta 1.0 — Update 8
 
 The maintainer accepted Update 8 as definitive after successful extended playback and authorized publication on December 24. Published the exact approved Windows installer unchanged as [v1.0.0-beta.8](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.8), source `a471855ceabc76466e0db2d1e742f1f353d7ca4a`, tree `ac7687339c2da1feebda15d29d5f099533276dce`, embedded version `1.0.0-beta.8`, frontend `kd-structural-convergence-20261224.1`. NSIS 3.11 Windows x64, 187831484 bytes, SHA-256 `057a5f6b58bce15458c11c2739df39c5bd2530811c4cae9224c2346452268ddd`. GitHub asset digest matches the exact qualification artifact and retained private backup. No rebuild; no newer runtime corrections included. The previous Beta 4 remains the rollback download.

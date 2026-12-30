@@ -1,3 +1,4 @@
+import {aweAssetUrl,aweEffectLabel,aweEventKinds} from './conduit-presentation.mjs';
 import confetti from './vendor-confetti.mjs';
 import platform from './platform.mjs';
 import {loadBundledLivingClip} from './living-interface.mjs';
@@ -101,10 +102,10 @@ export async function readProductionMotionClip(kind){
  try{const custom=await readMotionClip(kind);if(custom)return custom}catch{/* use bundled effect */}
  try{return await loadBundledLivingClip(kind)}catch{return null}
 }
-function playProductionClip(popup,icon,kind,duration,started){
+function playProductionClip(popup,icon,kind,duration,started,conduitKind=null){
  if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||popup.dataset.compact==='true')return;
  void (async()=>{let url,video,observer,timer,disposed=false;const dispose=()=>{if(disposed)return;disposed=true;observer?.disconnect();clearTimeout(timer);if(video){video.pause();video.removeAttribute('src');video.load();video.remove()}if(url)URL.revokeObjectURL(url);delete icon.dataset.media};
- try{const clip=await readProductionMotionClip(kind);
+ try{const clip=conduitKind&&aweEventKinds.includes(conduitKind)?await fetch(aweAssetUrl('assets/awentities/event-clips/'+conduitKind+'.webm'),{signal:AbortSignal.timeout(3000)}).then(r=>r.ok?r.blob():null).catch(()=>null):await readProductionMotionClip(kind);
  if(!clip||!popup.isConnected||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches||performance.now()-started>duration*.5)return;
  url=URL.createObjectURL(clip);video=document.createElement('video');video.className='kd-production-motion';video.muted=true;video.playsInline=true;video.autoplay=false;video.preload='auto';
  video.addEventListener('loadedmetadata',()=>{if(disposed||!popup.isConnected||popup.dataset.compact==='true'){dispose();return}if(Number.isFinite(video.duration)&&video.duration>0){video.playbackRate=Math.max(.1,Math.min(8,video.duration/(duration/1000)));video.currentTime=Math.min(video.duration-.01,Math.max(0,(performance.now()-started)/duration*video.duration))}void video.play().catch(dispose)},{once:true});
@@ -127,15 +128,30 @@ export function showCatch(container,event,theme,layout,settings){
  popup.style.setProperty('--capture-ball',colors[event.ball]||'#d85a57');
  icon.innerHTML='<span class="kd-catch-ring"></span><svg class="kd-catch-token" viewBox="0 0 120 120" aria-hidden="true"><path d="M10 60a50 50 0 0 0 100 0Z" fill="#fff8e7" stroke="#142126" stroke-width="6"/><g class="kd-capture-upper"><path d="M10 60a50 50 0 0 1 100 0Z" fill="var(--capture-ball)" stroke="#142126" stroke-width="6"/><path d="M29 35q12-15 28-14" stroke="#fff" stroke-opacity=".72" stroke-width="5" stroke-linecap="round" fill="none"/></g><g class="kd-capture-lock"><path d="M10 60h100" stroke="#142126" stroke-width="8"/><circle cx="60" cy="60" r="16" fill="#142126"/><circle class="kd-catch-latch" cx="60" cy="60" r="10" fill="#fff8e7"/></g></svg>';
  if(kind!=='caught'){const glyphs={encountered:'<circle cx="60" cy="60" r="37"/><path d="M86 86l22 22M60 35v50M35 60h50"/>',shiny:'<path d="M60 9l13 36 38 15-38 13-13 38-13-38-38-13 38-15z"/>',fainted:'<path d="M60 102L15 58Q-1 18 31 17Q49 17 60 37Q71 17 89 17Q121 18 105 58Z"/><path d="M60 37L44 55l25 9-15 19"/>',evolved:'<circle cx="60" cy="60" r="28"/><path d="M60 8v14M60 98v14M8 60h14M98 60h14M23 23l10 10M87 87l10 10M97 23L87 33M33 87L23 97"/>','level-up':'<path d="M22 55l38-35 38 35M22 87l38-35 38 35"/>',hatched:'<path d="M60 9C36 9 15 51 15 76c0 43 90 43 90 0C105 51 84 9 60 9Z"/><path d="M18 65l27-10 14 13 14-20 29 14"/>',recovered:'<path d="M47 15h26v32h32v26H73v32H47V73H15V47h32z"/>',escaped:'<path d="M12 25h60v70H12M46 60h65M88 37l23 23-23 23"/>'};icon.innerHTML='<span class="kd-catch-ring"></span><svg class="kd-event-glyph" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'+(glyphs[kind]||({deposited:'<rect x="21" y="22" width="78" height="76" rx="8"/><path d="M60 9v61m-18-18 18 18 18-18M37 88h46"/>',withdrawn:'<rect x="21" y="22" width="78" height="76" rx="8"/><path d="M60 85V25m-18 18 18-18 18 18"/>',swapped:'<path d="M16 39h88L81 16M104 39 81 62M104 82H16l23-23M16 82l23 23"/>','party-entry':'<path d="M60 16v88M16 60h88"/><circle cx="60" cy="60" r="43"/>',badge:'<path d="m60 10 30 15 15 35-15 35-30 15-30-15-15-35 15-35Z"/><path d="m39 60 14 14 29-29"/>',memorial:'<path d="M60 103V20M36 44h48"/><circle cx="60" cy="60" r="45"/>',gift:'<rect x="20" y="43" width="80" height="60" rx="5"/><path d="M60 43v60M14 43h92M60 43C15 43 22 10 45 18l15 25c45 0 38-33 15-25Z"/>',trade:'<path d="M16 40h88l-20-20M104 40 84 60M104 80H16l20-20M16 80l20 20"/>',starter:'<path d="m60 9 14 36 37 15-37 14-14 37-14-37-37-14 37-15Z"/>',damaged:'<path d="M67 12 28 65h27l-4 43 41-58H65Z"/>',status:'<circle cx="60" cy="60" r="44"/><path d="M60 31v35M60 88h.1"/>'})[kind]||glyphs.encountered)+'</svg>'}
+ if(event.aweEffect){
+  popup.dataset.conduit=event.aweEffect.kind;
+  icon.innerHTML='<span class="kd-catch-ring"></span><svg class="kd-awe-seal" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor"><path d="M60 4 116 60 60 116 4 60Z M60 20 100 60 60 100 20 60Z" stroke-width="2"/><path d="M12 12h26M12 12v26M108 12H82M108 12v26M12 108h26M12 108V82M108 108H82M108 108V82" stroke-width="3"/><circle cx="60" cy="60" r="12" stroke-width="2"/></svg>';
+  for(const a of event.aweEffect.member?.affinities||[]){const glyph=document.createElement('img');glyph.src=aweAssetUrl(a.icon);glyph.alt='';glyph.className='kd-awe-motion-glyph';icon.append(glyph)}
+ }
  for(let i=0;i<Math.min(20,(theme?.style==='emerald-signal'?Math.min(cfg.particles,8):cfg.particles)+(event.shiny===true?4:0));i++){const star=document.createElement('span');star.className='kd-catch-star';const angle=(i*36+12)*Math.PI/180;star.style.setProperty('--dx',Math.round(Math.cos(angle)*(72+(i%3)*12))+'px');star.style.setProperty('--dy',Math.round(Math.sin(angle)*(53+(i%3)*8))+'px');star.style.setProperty('--delay',Math.round(cfg.duration*((kind==='caught'?.5625:.14)+(i%3)*.0125))+'ms');star.style.setProperty('--star-size',(9+i%3*4)+'px');icon.append(star)}
- const copy=document.createElement('strong');copy.className='kd-catch-copy';const name=String(event.name).trim().slice(0,48);copy.textContent=kind==='caught'&&event.assumedCaught&&event.fromLive!==true?'Caught '+name+' (assumed from save)':kind==='evolved'&&event.observedEvolution===true?'Observed: '+String(event.previousName||'').slice(0,48)+' → '+name:popupText(kind,name)+(kind==='caught'&&event.shiny===true?' ✦':'');copy.style.setProperty('--catch-font',name.length>26?'28px':name.length>18?'35px':'46px');
+ const copy=document.createElement('strong');copy.className='kd-catch-copy';const name=String(event.name).trim().slice(0,48);copy.textContent=event.aweEffect?aweEffectLabel(event):kind==='caught'&&event.assumedCaught&&event.fromLive!==true?'Caught '+name+' (assumed from save)':kind==='evolved'&&event.observedEvolution===true?'Observed: '+String(event.previousName||'').slice(0,48)+' → '+name:popupText(kind,name)+(kind==='caught'&&event.shiny===true?' ✦':'');copy.style.setProperty('--catch-font',name.length>26?'28px':name.length>18?'35px':'46px');
+ if(event.aweEffect){
+  const labels={binding:'RESONANCE ESTABLISHED',starter:'PARTNER ATTUNED',evolution:'MANIFESTATION',containment:'CONTAINED',party_exchange:'PARTY UPDATED',battle_victory:'INCIDENT RESOLVED',boss_reveal:'HOSTILE MANIFESTATION',artifact_ritual:'RITUAL COMPLETE',realm_transition:'THRESHOLD CROSSED'};
+  copy.textContent='';const heading=document.createElement('small');heading.className='kd-awe-popup-heading';heading.textContent=labels[event.aweEffect.kind]||'DIRECTORATE';copy.append(heading);
+  if(event.aweEffect.member){const value=document.createElement('span');value.className='kd-awe-popup-name';value.textContent=event.aweEffect.previous&&event.previousName?event.previousName+' → '+name:name;copy.append(value);}
+ }
  const identity=document.createElement('div');identity.className='kd-catch-identity';
  if(typeof event.image==='string'&&event.image.length<=120000&&/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(event.image)){
   const art=document.createElement('span');art.className='kd-catch-pokemon'+(event.artFrames===2?' strip':'');const img=document.createElement('img');img.src=event.image;img.alt='';art.append(img);if(kind==='evolved'&&event.observedEvolution===true&&typeof event.previousImage==='string'&&event.previousImage.length<=120000&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(event.previousImage)){art.classList.add('kd-evolution-pair');const old=document.createElement('span');old.className='kd-evolution-before'+(event.previousArtFrames===2?' strip':'');const prior=document.createElement('img');prior.src=event.previousImage;prior.alt='';old.append(prior);art.prepend(old);}identity.append(art);
  }
+ if(event.aweEffect&&event.aweEffect.member){
+  const art=document.createElement('span');art.className='kd-catch-pokemon kd-awe-popup-art';const im=document.createElement('img');im.src=aweAssetUrl(event.aweEffect.member.sprite);im.alt='';art.append(im);
+  if(event.aweEffect.previous){art.classList.add('kd-evolution-pair');const old=document.createElement('span');old.className='kd-evolution-before';const prior=document.createElement('img');prior.src=aweAssetUrl(event.aweEffect.previous.sprite);prior.alt='';old.append(prior);art.prepend(old)}
+  identity.append(art);
+ }
  identity.append(copy);popup.append(icon,identity);container.append(popup);
  if(!positionCatch(container,layout))return false;
- playProductionClip(popup,icon,kind,cfg.duration,started);
+ playProductionClip(popup,icon,kind,cfg.duration,started,event.aweEffect?.kind);
  if(!container.hasAttribute('data-private-motion'))container.dispatchEvent(new CustomEvent('kd-motion-play',{bubbles:true,detail:{kind,duration:cfg.duration,started,popup,shiny:event.shiny===true}}));
  setTimeout(()=>popup.remove(),cfg.duration);return true;
 }

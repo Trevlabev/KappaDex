@@ -56,6 +56,7 @@ async function loadLibrary(){
 }
 await loadLibrary();
 const clients=new Map(),routes={'/':'index.html','/overlay':'overlay.html','/model.mjs':'model.mjs','/link-evidence.mjs':'link-evidence.mjs','/link-draft-transaction.mjs':'link-draft-transaction.mjs','/rejuv-link.mjs':'rejuv-link.mjs','/rejuv-intelligence.mjs':'rejuv-intelligence.mjs','/kappalink-live.mjs':'kappalink-live.mjs','/rejuv-panel.mjs':'rejuv-panel.mjs','/rejuv-worker.mjs':'rejuv-worker.mjs','/rejuv-link-MIT.txt':'rejuv-link-MIT.txt','/game-observation.mjs':'game-observation.mjs','/link-tools.mjs':'link-tools.mjs','/species-reference.mjs':'species-reference.mjs','/kappalink-ironmon.lua':'kappalink-ironmon.lua','/kappalink-ironmon.txt':'kappalink-ironmon.txt','/ironmon-LICENSE.txt':'ironmon-LICENSE.txt','/pokeapi-LICENSE.txt':'pokeapi-LICENSE.txt','/lucide-LICENSE.txt':'lucide-LICENSE.txt','/render.mjs':'render.mjs','/idle-media.mjs':'idle-media.mjs','/idle-hark-kat.webm':'idle-hark-kat.webm','/idle-hark-orbital.mp4':'idle-hark-orbital.mp4','/idle-hark-orbital.webm':'idle-hark-orbital.webm','/components.mjs':'components.mjs','/kenney-cues.mjs':'kenney-cues.mjs','/component-panel.mjs':'component-panel.mjs','/effects.mjs':'effects.mjs','/motion-package.mjs':'motion-package.mjs','/vendor-confetti.mjs':'vendor-confetti.mjs','/app.mjs':'app.mjs','/gameplay-event-id.mjs':'gameplay-event-id.mjs','/gameplay-delivery.mjs':'gameplay-delivery.mjs','/gameplay-event-outbox.mjs':'gameplay-event-outbox.mjs','/living-interface.mjs':'living-interface.mjs','/living-hardware.mjs':'living-hardware.mjs','/living-three.mjs':'living-three.mjs','/living-workspace.mjs':'living-workspace.mjs','/living-model-index.mjs':'living-model-index.mjs','/platform.mjs':'platform.mjs','/program-live-state.mjs':'program-live-state.mjs','/overlay.mjs':'overlay.mjs','/style.css':'style.css','/pixelify-sans.ttf':'pixelify-sans.ttf','/pixelify-sans-OFL.txt':'pixelify-sans-OFL.txt','/obs.mjs':'obs.mjs','/obs-panel.mjs':'obs-panel.mjs','/obs-stream.mjs':'obs-stream.mjs','/desk.mjs':'desk.mjs','/workspace-preferences.mjs':'workspace-preferences.mjs','/media.mjs':'media.mjs','/input-dialog.mjs':'input-dialog.mjs','/private-sprite-preview.mjs':'private-sprite-preview.mjs','/bulk-artwork.mjs':'bulk-artwork.mjs','/sprite-index.mjs':'sprite-index.mjs','/default-sprites.mjs':'default-sprites.mjs','/capture.mjs':'capture.mjs','/diagnostics.mjs':'diagnostics.mjs','/debug-trace.mjs':'debug-trace.mjs','/broadcast-transport.mjs':'broadcast-transport.mjs','/local-output.mjs':'local-output.mjs','/native-pcm-worklet.mjs':'native-pcm-worklet.mjs','/twitch-panel.mjs':'twitch-panel.mjs','/twitch-chat.mjs':'twitch-chat.mjs','/twitch-auth-policy.mjs':'twitch-auth-policy.mjs','/brand-mark.svg':'brand-mark.svg','/studio-mark.svg':'studio-mark.svg','/brand-icons.svg':'brand-icons.svg','/mascot.svg':'mascot.svg','/brand-tokens.css':'brand-tokens.css'};
+Object.assign(routes,{'/conduit.mjs':'conduit.mjs','/conduit-presentation.mjs':'conduit-presentation.mjs','/conduit-panel.mjs':'conduit-panel.mjs'});
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8','.lua':'text/plain; charset=utf-8','.mp4':'video/mp4','.webm':'video/webm'};
 // Volatile presentation only. Never serialize telemetry into an Adventure,
  // revision, journal, queued effects, or Studio design.
@@ -106,6 +107,19 @@ const server=http.createServer(async(req,res)=>{
  try{
  if(closing)return json(res,503,{error:'Local server is stopping'});
  const u=new URL(req.url,'http://'+host+':'+port),p=u.pathname;
+ if(req.method==='GET'&&p.startsWith('/assets/awentities/')){
+  const name=p.slice('/assets/awentities/'.length),base=path.join(root,'public','assets','awentities');
+  if(!/^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.(?:webp|png|svg|webm|json)$/.test(name)||name.split('/').includes('..'))return json(res,404,{error:'Not found'});
+  try{
+   const manifest=JSON.parse(await readFile(path.join(base,'manifest.json'),'utf8')),spec=Object.hasOwn(manifest.files||{},name)?manifest.files[name]:null;
+   if(!spec&&!['manifest.json','catalog.json'].includes(name))return json(res,404,{error:'Not found'});
+   const realBase=await realpath(base),file=await realpath(path.join(realBase,name));if(!file.startsWith(realBase+path.sep))return json(res,404,{error:'Not found'});
+   const info=await lstat(file);if(!info.isFile()||info.isSymbolicLink()||info.size>16*1024*1024||spec&&spec.bytes!==info.size)return json(res,404,{error:'Not found'});
+   const bytes=await readFile(file);if(spec&&createHash('sha256').update(bytes).digest('hex')!==spec.sha256)return json(res,422,{error:'Asset checksum mismatch'});
+   const type={'.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webm':'video/webm'}[path.extname(name)];
+   res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache'});res.end(bytes);return;
+  }catch(e){if(['ENOENT','ENOTDIR','ELOOP'].includes(e.code)||e instanceof SyntaxError)return json(res,404,{error:'Not found'});throw e}
+ }
  if(req.method==='GET'&&p.startsWith('/living-models/')){
   const name=p.slice('/living-models/'.length),spec=Object.hasOwn(livingModels,name)?livingModels[name]:null;
   if(!spec)return json(res,404,{error:'Not found'});

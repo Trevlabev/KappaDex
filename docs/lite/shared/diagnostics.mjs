@@ -1,7 +1,7 @@
 import {startTrace,stopTrace,traceEnabled,subscribeTrace,traceSnapshot,traceNote} from './debug-trace.mjs';
 // Read-only local diagnostics. Update the explicit frontend marker on each
 // diagnostic-affecting release; this is not a Git commit or provider deployment ID.
-export const FRONTEND_BUILD='kd-structural-convergence-20261224.1';
+export const FRONTEND_BUILD='kd-conduit-20261230.1';
 export const APP_VERSION='1.0.0-beta.8';
 const finite=n=>Number.isFinite(n)&&n>=0?n:null;
 // Browser video-element counters only. They do not measure encoder/network drops or source latency.

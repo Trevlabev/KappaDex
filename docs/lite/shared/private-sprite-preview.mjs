@@ -1,3 +1,4 @@
+import {aweArtwork} from './conduit-presentation.mjs';
 import {crc32} from './motion-package.mjs';
 import {traceNote} from './debug-trace.mjs';
 // Private previews only. Stored and published artwork are never changed.
@@ -27,6 +28,7 @@ export function privateArtworkIdentity(member,evidence){
 // Live observation is accepted only from the adapter's already-matched slot.
 export function artworkSubject(member,{evidence,observation,presentation}={}){
  if(!member)return null;
+ if(member.awe)return {...member,...(presentation?{presentation}:{})};
  const role=presentation?{presentation}:{};
  if(member.image)return {...member,...role};
  if(evidence?.unresolvedIdentity===true&&evidence.id===member.instanceId)return {...member,formLabel:'',artIdentityUnresolved:true,...role};
@@ -40,11 +42,11 @@ export function artworkSubject(member,{evidence,observation,presentation}={}){
 // Only artwork-relevant identity fields participate in the private preview cache.
 export function privateArtworkKey(p){return p&&!p.image?JSON.stringify([p.name,p.formLabel,p.shiny===true,p.female===true,p.presentation||'']):'';}
 export function privateBaseVariant(p){
- if(!p||p.image||!p.name||p.artIdentityUnresolved||p.name==='Egg'||!['','Source form 0','Base','Normal'].includes(p.formLabel||''))return null;
+ if(!p||p.awe||p.image||!p.name||p.artIdentityUnresolved||p.name==='Egg'||!['','Source form 0','Base','Normal'].includes(p.formLabel||''))return null;
  const s=index.get(key(p.name));return s?.variants.find(v=>p.shiny?v.preferredShiny:v.preferred)??null;
 }
-const candidate=p=>!!(p?.name&&p.name!=='Egg'&&!p.image&&!p.artIdentityUnresolved&&(enabled||local));
-export const privateSpritePreview=p=>p?.image||(candidate(p)?fallback:'');
+const candidate=p=>!!(!p?.awe&&p?.name&&p.name!=='Egg'&&!p.image&&!p.artIdentityUnresolved&&(enabled||local));
+export const privateSpritePreview=p=>aweArtwork(p)||(candidate(p)?fallback:'');
 export function exactLocalSprite(results,p){
  const exact=results?.filter(row=>[row.name,row.id].some(x=>key(x)===key(p.name)));
  if(exact?.length!==1)return null;
@@ -105,7 +107,7 @@ function preview(p){
  const t={p:{name:p.name,formLabel:p.formLabel,shiny:p.shiny,female:p.female===true,presentation:p.presentation},remote,path,promise,resolve,generation,controller:new AbortController(),attempt:0};tasks.set(path,t);queue.push(t);drain();return promise;
 }
 export function privateSpriteElement(p){
- const image=p?.image||'';
+ const image=aweArtwork(p)||'';
  if(!image&&!candidate(p))return null;
  const img=document.createElement('img');
  img.alt=image?'':'Looking for private artwork';img.referrerPolicy='no-referrer';img.loading='lazy';img.decoding='async';img.draggable=false;

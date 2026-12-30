@@ -1,3 +1,7 @@
+## CONDUIT — next acceptance
+
+- Native source/receiver, automatic profile, catalog, roster and effect integration implemented and locally tested. Verify exact installed Windows integration, macOS/Linux AWEntities feed where applicable, further game-aware archive/controls and real operator acceptance. Retain Beta 8 public download until explicitly approved.
+
 ## 2026-12-24 ET · Public Beta 8 accepted and released
 - CLOSED: exact Beta 8 Windows qualification, maintainer extended-playback acceptance, publication of unchanged Setup.exe. [Release and checksum](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.8).
 - Preserve this accepted revision as the distribution authority; Beta 4 is rollback. No additional installer rebuild or speculative runtime changes as part of publication. Broader device/provider coverage and direct hosted Lite Twitch transmission remain separate work.

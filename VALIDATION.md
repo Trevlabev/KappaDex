@@ -1,3 +1,7 @@
+## 2026-12-30 · CONDUIT local qualification
+
+126/126 native Godot telemetry, 13/13 consent UI, 1223/1223 continuous Episode Zero; 28 sanitized actual gameplay frames used for KappaDex reconciliation (all nine event kinds). Local rendered Desktop Chromium proof includes real native-frame starter, binding and containment, private draft persistence, explicit then automatic Program publication and dirty-draft blocking. 752 WebP/9 transparent WebM media decoded. Shared Desktop/Lite asset trees match. Initial existing native audio timing tests failed twice in concurrent environment; isolated retries passed. No physical Windows, live streaming or public installer acceptance claimed.
+
 ## 2026-12-24 ET · Public KappaDex Studio Beta 1.0 — Update 8
 
 The maintainer accepted Update 8 as definitive after successful extended playback and authorized publication on December 24. Published the exact approved Windows installer unchanged as [v1.0.0-beta.8](https://github.com/Trevlabev/KappaDex/releases/tag/v1.0.0-beta.8), source `a471855ceabc76466e0db2d1e742f1f353d7ca4a`, tree `ac7687339c2da1feebda15d29d5f099533276dce`, embedded version `1.0.0-beta.8`, frontend `kd-structural-convergence-20261224.1`. NSIS 3.11 Windows x64, 187831484 bytes, SHA-256 `057a5f6b58bce15458c11c2739df39c5bd2530811c4cae9224c2346452268ddd`. GitHub asset digest matches the exact qualification artifact and retained private backup. No rebuild; no newer runtime corrections included. The previous Beta 4 remains the rollback download.
