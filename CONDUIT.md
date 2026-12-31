@@ -19,3 +19,7 @@ Lite has equivalent catalog, graphics, Adventure transactions and event motion. 
 - Test fixtures are synthetic Godot gameplay observations, not private user saves.
 
 The optional private Studio launcher uses `--conduit-preview`, local port 4182 and a separate Electron/Adventure profile. It does not replace or reuse the accepted Beta 8's local project storage.
+
+## Beta 10 — AWEntities 0.158 stream-readiness preview
+
+The wire catalog version remains 0.116.0-alpha for compatibility with existing native producers. The bundled visual library was reconciled against exact AWEntities 0.158 source 5d2646d4e084bff577382bdae9a99d1890dacdaf. All 151 entity names and affinities match, 65 species have complete art, and four previously missing species now have canonical front/rear/icon plus 92 authored motion atlases. Two original evolution transitions and four updated Elsie/Theo actor and portrait assets are included. Existing source provenance per file remains intact. On an unchanged valid sequence, only canonical presentation metadata may refresh silently; private identity and customization remain, with no replay or auto-publication. Producer 126 checks, sharing 13, released consumer 7 and expanded candidate consumer 10 passed against 28 freshly generated 0.158 native frames. Physical Windows and broadcast rehearsal remain separate acceptance gates; Beta 8 remains the established default and Beta 9 rollback is retained.

@@ -494,26 +494,26 @@
     "affinityMotionAtlases": 15,
     "affinityVariants": 75,
     "bossFormAssets": 6,
-    "bytes": 37037481,
+    "bytes": 48038693,
     "canonicalSpecies": 151,
     "characterPortraits": 49,
-    "completeEntityArt": 61,
+    "completeEntityArt": 65,
     "demoSpecies": 30,
     "demoWithoutCompleteArt": [],
     "effectMotionAtlases": 47,
-    "entityMotionAtlases": 252,
+    "entityMotionAtlases": 344,
     "eventClipBytes": 8566451,
     "eventClips": 9,
-    "evolutionMotionAtlases": 6,
-    "files": 761,
+    "evolutionMotionAtlases": 8,
+    "files": 867,
     "fullMotionIncluded": true,
     "items": 13,
-    "missingEntityArt": 90,
+    "missingEntityArt": 86,
     "narrativeIllustrations": 4,
     "overworldActors": 17,
     "partialEntityArt": 0,
-    "sourceRevision": "38183b0deb168124ae8e19aeb791f3f833971fa5",
-    "staticEntityAssets": 183
+    "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+    "staticEntityAssets": 195
   },
   "entities": {
     "AWE-001": {
@@ -5692,20 +5692,337 @@
       "affinities": [
         "Memetic"
       ],
-      "back": null,
+      "back": "assets/awentities/entities/AWE-081-back.webp",
       "demo": false,
       "fallback": "assets/awentities/fallback.webp",
       "family": "FAM-031",
       "forms": {},
-      "front": null,
-      "icon": null,
+      "front": "assets/awentities/entities/AWE-081-front.webp",
+      "icon": "assets/awentities/entities/AWE-081-icon.webp",
       "id": "AWE-081",
-      "motion": {},
+      "motion": {
+        "back": {
+          "anticipation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-back-anticipation.webp"
+          },
+          "attack": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-back-attack.webp"
+          },
+          "bind_reaction": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-back-bind_reaction.webp"
+          },
+          "charge": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-back-charge.webp"
+          },
+          "collapse": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-back-collapse.webp"
+          },
+          "focus": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-back-focus.webp"
+          },
+          "guard": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-back-guard.webp"
+          },
+          "hit": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-back-hit.webp"
+          },
+          "idle": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-back-idle.webp"
+          },
+          "manifestation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 11,
+            "path": "assets/awentities/motion/entities/AWE-081-back-manifestation.webp"
+          },
+          "recovery": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-back-recovery.webp"
+          },
+          "victory": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-back-victory.webp"
+          }
+        },
+        "front": {
+          "anticipation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-front-anticipation.webp"
+          },
+          "attack": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-front-attack.webp"
+          },
+          "bind_reaction": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-front-bind_reaction.webp"
+          },
+          "charge": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-front-charge.webp"
+          },
+          "collapse": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-front-collapse.webp"
+          },
+          "focus": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-front-focus.webp"
+          },
+          "guard": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-front-guard.webp"
+          },
+          "hit": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-front-hit.webp"
+          },
+          "idle": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-front-idle.webp"
+          },
+          "manifestation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 11,
+            "path": "assets/awentities/motion/entities/AWE-081-front-manifestation.webp"
+          },
+          "recovery": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-front-recovery.webp"
+          },
+          "victory": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-081-front-victory.webp"
+          }
+        }
+      },
       "name": "Echolet",
       "spoilerTier": "registered",
       "stage": 0,
       "starter": false,
-      "status": "missing-source"
+      "status": "verified-art"
     },
     "AWE-082": {
       "actions": {},
@@ -5713,20 +6030,337 @@
         "Memetic",
         "Temporal"
       ],
-      "back": null,
+      "back": "assets/awentities/entities/AWE-082-back.webp",
       "demo": false,
       "fallback": "assets/awentities/fallback.webp",
       "family": "FAM-031",
       "forms": {},
-      "front": null,
-      "icon": null,
+      "front": "assets/awentities/entities/AWE-082-front.webp",
+      "icon": "assets/awentities/entities/AWE-082-icon.webp",
       "id": "AWE-082",
-      "motion": {},
+      "motion": {
+        "back": {
+          "anticipation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-back-anticipation.webp"
+          },
+          "attack": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-back-attack.webp"
+          },
+          "bind_reaction": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-back-bind_reaction.webp"
+          },
+          "charge": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-back-charge.webp"
+          },
+          "collapse": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-back-collapse.webp"
+          },
+          "focus": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-back-focus.webp"
+          },
+          "guard": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-back-guard.webp"
+          },
+          "hit": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-back-hit.webp"
+          },
+          "idle": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-back-idle.webp"
+          },
+          "manifestation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 11,
+            "path": "assets/awentities/motion/entities/AWE-082-back-manifestation.webp"
+          },
+          "recovery": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-back-recovery.webp"
+          },
+          "victory": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-back-victory.webp"
+          }
+        },
+        "front": {
+          "anticipation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-front-anticipation.webp"
+          },
+          "attack": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-front-attack.webp"
+          },
+          "bind_reaction": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-front-bind_reaction.webp"
+          },
+          "charge": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-front-charge.webp"
+          },
+          "collapse": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-front-collapse.webp"
+          },
+          "focus": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-front-focus.webp"
+          },
+          "guard": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-front-guard.webp"
+          },
+          "hit": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-front-hit.webp"
+          },
+          "idle": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-front-idle.webp"
+          },
+          "manifestation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 11,
+            "path": "assets/awentities/motion/entities/AWE-082-front-manifestation.webp"
+          },
+          "recovery": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-front-recovery.webp"
+          },
+          "victory": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12.0,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-082-front-victory.webp"
+          }
+        }
+      },
       "name": "Refrain",
       "spoilerTier": "registered",
       "stage": 1,
       "starter": false,
-      "status": "missing-source"
+      "status": "verified-art"
     },
     "AWE-083": {
       "actions": {
@@ -6079,20 +6713,311 @@
       "affinities": [
         "Memetic"
       ],
-      "back": null,
+      "back": "assets/awentities/entities/AWE-099-back.webp",
       "demo": false,
       "fallback": "assets/awentities/fallback.webp",
       "family": "FAM-040",
       "forms": {},
-      "front": null,
-      "icon": null,
+      "front": "assets/awentities/entities/AWE-099-front.webp",
+      "icon": "assets/awentities/entities/AWE-099-icon.webp",
       "id": "AWE-099",
-      "motion": {},
+      "motion": {
+        "back": {
+          "anticipation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-back-anticipation.webp"
+          },
+          "attack": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.8,
+            "fps": 15,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-back-attack.webp"
+          },
+          "bind_reaction": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-back-bind_reaction.webp"
+          },
+          "charge": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-back-charge.webp"
+          },
+          "collapse": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.2,
+            "fps": 10,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-back-collapse.webp"
+          },
+          "guard": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-back-guard.webp"
+          },
+          "hit": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.666667,
+            "fps": 18,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-back-hit.webp"
+          },
+          "idle": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.2,
+            "fps": 10,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-back-idle.webp"
+          },
+          "manifestation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-back-manifestation.webp"
+          },
+          "recovery": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-back-recovery.webp"
+          },
+          "victory": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-back-victory.webp"
+          }
+        },
+        "front": {
+          "anticipation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-front-anticipation.webp"
+          },
+          "attack": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.8,
+            "fps": 15,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-front-attack.webp"
+          },
+          "bind_reaction": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-front-bind_reaction.webp"
+          },
+          "charge": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-front-charge.webp"
+          },
+          "collapse": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.2,
+            "fps": 10,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-front-collapse.webp"
+          },
+          "guard": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-front-guard.webp"
+          },
+          "hit": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.666667,
+            "fps": 18,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-front-hit.webp"
+          },
+          "idle": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.2,
+            "fps": 10,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-front-idle.webp"
+          },
+          "manifestation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-front-manifestation.webp"
+          },
+          "recovery": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-front-recovery.webp"
+          },
+          "victory": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-099-front-victory.webp"
+          }
+        }
+      },
       "name": "Antennit",
       "spoilerTier": "registered",
       "stage": 0,
       "starter": false,
-      "status": "missing-source"
+      "status": "verified-art"
     },
     "AWE-100": {
       "actions": {},
@@ -6100,20 +7025,311 @@
         "Memetic",
         "Patterned"
       ],
-      "back": null,
+      "back": "assets/awentities/entities/AWE-100-back.webp",
       "demo": false,
       "fallback": "assets/awentities/fallback.webp",
       "family": "FAM-040",
       "forms": {},
-      "front": null,
-      "icon": null,
+      "front": "assets/awentities/entities/AWE-100-front.webp",
+      "icon": "assets/awentities/entities/AWE-100-icon.webp",
       "id": "AWE-100",
-      "motion": {},
+      "motion": {
+        "back": {
+          "anticipation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-back-anticipation.webp"
+          },
+          "attack": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.8,
+            "fps": 15,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-back-attack.webp"
+          },
+          "bind_reaction": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-back-bind_reaction.webp"
+          },
+          "charge": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-back-charge.webp"
+          },
+          "collapse": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.2,
+            "fps": 10,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-back-collapse.webp"
+          },
+          "guard": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-back-guard.webp"
+          },
+          "hit": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.666667,
+            "fps": 18,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-back-hit.webp"
+          },
+          "idle": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.2,
+            "fps": 10,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-back-idle.webp"
+          },
+          "manifestation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-back-manifestation.webp"
+          },
+          "recovery": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-back-recovery.webp"
+          },
+          "victory": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-back-victory.webp"
+          }
+        },
+        "front": {
+          "anticipation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-front-anticipation.webp"
+          },
+          "attack": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.8,
+            "fps": 15,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-front-attack.webp"
+          },
+          "bind_reaction": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-front-bind_reaction.webp"
+          },
+          "charge": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-front-charge.webp"
+          },
+          "collapse": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.2,
+            "fps": 10,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-front-collapse.webp"
+          },
+          "guard": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.0,
+            "fps": 12,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-front-guard.webp"
+          },
+          "hit": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.666667,
+            "fps": 18,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-front-hit.webp"
+          },
+          "idle": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 1.2,
+            "fps": 10,
+            "frames": 12,
+            "loop": true,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-front-idle.webp"
+          },
+          "manifestation": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-front-manifestation.webp"
+          },
+          "recovery": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-front-recovery.webp"
+          },
+          "victory": {
+            "cell": [
+              112,
+              112
+            ],
+            "columns": 4,
+            "duration": 0.857143,
+            "fps": 14,
+            "frames": 12,
+            "loop": false,
+            "nonemptyFrames": 12,
+            "path": "assets/awentities/motion/entities/AWE-100-front-victory.webp"
+          }
+        }
+      },
       "name": "Relaygon",
       "spoilerTier": "registered",
       "stage": 1,
       "starter": false,
-      "status": "missing-source"
+      "status": "verified-art"
     },
     "AWE-101": {
       "actions": {},
@@ -7539,6 +8755,24 @@
       "motion": null,
       "to": "AWE-064"
     },
+    "AWE-081->AWE-082": {
+      "family": "FAM-031",
+      "from": "AWE-081",
+      "motion": {
+        "cell": [
+          160,
+          160
+        ],
+        "columns": 5,
+        "duration": 1.666667,
+        "fps": 12.0,
+        "frames": 20,
+        "loop": false,
+        "nonemptyFrames": 20,
+        "path": "assets/awentities/motion/evolutions/AWE-081-to-AWE-082.webp"
+      },
+      "to": "AWE-082"
+    },
     "AWE-083->AWE-084": {
       "family": "FAM-032",
       "from": "AWE-083",
@@ -7556,6 +8790,24 @@
       "from": "AWE-093",
       "motion": null,
       "to": "AWE-094"
+    },
+    "AWE-099->AWE-100": {
+      "family": "FAM-040",
+      "from": "AWE-099",
+      "motion": {
+        "cell": [
+          160,
+          160
+        ],
+        "columns": 5,
+        "duration": 1.666667,
+        "fps": 12.0,
+        "frames": 20,
+        "loop": false,
+        "nonemptyFrames": 20,
+        "path": "assets/awentities/motion/evolutions/AWE-099-to-AWE-100.webp"
+      },
+      "to": "AWE-100"
     },
     "AWE-101->AWE-102": {
       "family": "FAM-041",
@@ -8272,7 +9524,7 @@
     "vale-relieved": "assets/awentities/portraits/vale-relieved.webp"
   },
   "schema": 1,
-  "sourceRevision": "38183b0deb168124ae8e19aeb791f3f833971fa5",
+  "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
   "starters": [
     "AWE-001",
     "AWE-004",

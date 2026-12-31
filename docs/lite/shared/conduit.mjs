@@ -85,7 +85,18 @@ export function planConduit(s,frame,catalog,{continuous=false,now=Date.now()}={}
  let next=cleanState(projected),signature=conduitRosterSignature(next);
  if(previous?.sessionId===frame.sessionId&&frame.sequence===previous.sequence){
   if(signature!==previous.signature||frame.location!==previous.location)fail('Same CONDUIT sequence contains conflicting content');
-  return {next:s,effects:[],status:'unchanged'};
+  // A newer bundled art library can resolve a previously valid fallback
+  // without any new game event. Refresh only canonical presentation metadata;
+  // keep the exact specimen IDs, user customization and committed receipts.
+  const current=new Map(members(next).map(p=>[p.instanceId,p.awe]));
+  let artworkChanged=false;
+  const refresh=p=>{
+   const awe=current.get(p.instanceId);
+   if(!awe||JSON.stringify(awe)===JSON.stringify(p.awe))return p;
+   artworkChanged=true;return {...p,awe};
+  };
+  const refreshedParty=s.party.map(refresh),refreshedPC=s.pc.map(refresh);
+  return artworkChanged?{next:cleanState({...s,party:refreshedParty,pc:refreshedPC}),effects:[],status:'catalog-refreshed'}:{next:s,effects:[],status:'unchanged'};
  }
  const direct=continuous&&previous?.sessionId===frame.sessionId&&frame.sequence===previous.sequence+1;
  const effects=[],history=[...s.adventureEvents],known=new Set([...(previous?.receivedEvents||[]),...history.map(e=>e.conduitEventId).filter(Boolean)]);

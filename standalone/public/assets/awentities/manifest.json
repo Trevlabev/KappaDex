@@ -2635,25 +2635,25 @@
         255
       ],
       "author": "GreenKappa Labs",
-      "bytes": 8232,
+      "bytes": 31352,
       "dimensions": [
-        79,
-        192
+        127,
+        240
       ],
       "format": "image/webp",
       "path": "assets/awentities/actors/elsie.webp",
-      "processing": "Lanczos preserve aspect, max (192, 240); WebP",
+      "processing": "Lanczos preserve aspect, max (192, 240); lossless WebP",
       "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
       "role": "actor",
       "semanticId": "actors/elsie",
-      "sha256": "1515af1b6b4d8fd129898b19e46fa952af4cc91c0c9bed8bc9033c02c0913516",
+      "sha256": "5a649ea718303b034e17219acee300dcc8dfe7db5093b2600797316e5b2e0a9e",
       "source": "assets/sprites/map-elsie.png",
       "sourceDimensions": [
-        79,
-        192
+        190,
+        360
       ],
-      "sourceRevision": "38183b0deb168124ae8e19aeb791f3f833971fa5",
-      "sourceSha256": "238a98a68051e27987500fc5c564bb5ed34a63bea4231ebb82d5c83889562445",
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "f8ba9d2a2697635e71ccbaff7290f9e5adeefb7ccacd4cf9998b104b8e64b61e",
       "spoilerTier": "discovered-character"
     },
     "actors/inez.webp": {
@@ -2932,25 +2932,25 @@
         255
       ],
       "author": "GreenKappa Labs",
-      "bytes": 7990,
+      "bytes": 29850,
       "dimensions": [
-        76,
-        192
+        127,
+        240
       ],
       "format": "image/webp",
       "path": "assets/awentities/actors/theo.webp",
-      "processing": "Lanczos preserve aspect, max (192, 240); WebP",
+      "processing": "Lanczos preserve aspect, max (192, 240); lossless WebP",
       "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
       "role": "actor",
       "semanticId": "actors/theo",
-      "sha256": "9c9965dae2b878da748ef42a17129309a5558f23affccda756a9da7e790b1b1c",
+      "sha256": "7ca9959e9bcf16259435e1c3ea2e11056b7598ca60eb4404886189cf29471a6b",
       "source": "assets/sprites/map-theo.png",
       "sourceDimensions": [
-        76,
-        192
+        190,
+        360
       ],
-      "sourceRevision": "38183b0deb168124ae8e19aeb791f3f833971fa5",
-      "sourceSha256": "d550813f65172061de780a77195dd3d738b32ef72797cc0149a70398fdb7e64f",
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "b41fb8c130ee2666a15aa60cb62eac6a01cfdfaff47aab9d90624a4e8b409152",
       "spoilerTier": "discovered-character"
     },
     "actors/vale.webp": {
@@ -5157,12 +5157,12 @@
     },
     "catalog.json": {
       "author": "GreenKappa Labs",
-      "bytes": 223007,
+      "bytes": 257789,
       "format": "application/json",
       "path": "assets/awentities/catalog.json",
       "role": "catalog",
-      "sha256": "a712cac77b88487ab759b6c7f71eb81296aca3d51b828b84a7768f1f8376318b",
-      "sourceRevision": "38183b0deb168124ae8e19aeb791f3f833971fa5"
+      "sha256": "e551c6bca1758640d14851ee299303faaf5dc44f01ad39b639d52e8c605d0ee4",
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf"
     },
     "entities/AWE-001-back.webp": {
       "alpha": [
@@ -9280,6 +9280,174 @@
       "sourceSha256": "ed263d408890db7a1d6d16be639c89a4059a2dca69b14b436301bcfa40ac5313",
       "spoilerTier": "registered"
     },
+    "entities/AWE-081-back.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 31540,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-081-back.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-back",
+      "semanticId": "entities/AWE-081-back",
+      "sha256": "a9409a59dc5b249c071457568b5e617e3b1dbd18f9825104e14e6c25abeacb4e",
+      "source": "assets/sprites/AWE-081-back.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "335ea2fbe4bc290e0bf2700d1addc7f3a77865ab798b51b1c412958d69c66da1",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-081-front.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 33174,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-081-front.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-front",
+      "semanticId": "entities/AWE-081-front",
+      "sha256": "cb4322ee245f764b67108bc0c9d98d9b4eaa04e4fa38a63980a74d8946f2a00e",
+      "source": "assets/sprites/AWE-081-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "fb498f72692dd82cfaf8fe220cd1c161cb227820cf43bce90e39fcbc97ec7f63",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-081-icon.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 7258,
+      "dimensions": [
+        96,
+        96
+      ],
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-081-icon.webp",
+      "processing": "Lanczos preserve aspect, max (96, 96); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-icon",
+      "semanticId": "entities/AWE-081-icon",
+      "sha256": "01c7117c6867a69dea5ffe428d7a351df758391151a453d69d9edae083a5c4f7",
+      "source": "assets/sprites/AWE-081-icon.png",
+      "sourceDimensions": [
+        128,
+        128
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "9255790b0853f7f83bbf58b9e60d87d724e58fd55a8b36b4b2b64c441d6423ce",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-082-back.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 48978,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-082-back.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-back",
+      "semanticId": "entities/AWE-082-back",
+      "sha256": "7967e0c27ba7f369c72830d60bab73983b2e9e65044596707fda8532d508bbc8",
+      "source": "assets/sprites/AWE-082-back.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "394ab9cc84bfcaf248b151a8f948ac9264a295e0f953eb9d5e9ef1a6be34b8d2",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-082-front.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 55202,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-082-front.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-front",
+      "semanticId": "entities/AWE-082-front",
+      "sha256": "bb4b28af06df395b1fc731a295ede0c1029686f127500cf739e38c59233db214",
+      "source": "assets/sprites/AWE-082-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "b9eaf1d1d7f2a1c12dcca7079aa9c4a57f65cb0e5f4249dee6c9c795333688be",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-082-icon.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 11722,
+      "dimensions": [
+        96,
+        96
+      ],
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-082-icon.webp",
+      "processing": "Lanczos preserve aspect, max (96, 96); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-icon",
+      "semanticId": "entities/AWE-082-icon",
+      "sha256": "f389874e8ac2a6f4d91183f132efe0a69038323732e8ebd519cc34f5fd46feea",
+      "source": "assets/sprites/AWE-082-icon.png",
+      "sourceDimensions": [
+        128,
+        128
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "d83c0f9b8e2b0c67337255749325b6c141e2839919536bea91c7aef9c5579ad2",
+      "spoilerTier": "registered"
+    },
     "entities/AWE-083-back.webp": {
       "alpha": [
         0,
@@ -9782,6 +9950,174 @@
       ],
       "sourceRevision": "38183b0deb168124ae8e19aeb791f3f833971fa5",
       "sourceSha256": "1ec9c727698a99cb35996eb2da8f9f3c1297c29b914d654db2f1998882cc5840",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-099-back.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 34324,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-099-back.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-back",
+      "semanticId": "entities/AWE-099-back",
+      "sha256": "013330298c289fbb571c27490db1e5bdc8dea76cbab19f5cba0181cac3df1693",
+      "source": "assets/sprites/AWE-099-back.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "312da4fa513df3a99269bcffca45b398ba402a2cd063092f57350d39744dfcd5",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-099-front.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 34646,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-099-front.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-front",
+      "semanticId": "entities/AWE-099-front",
+      "sha256": "bc9c7926fa9243131a8aef22f5c5174349fb90882c4cc687869113ce1c441866",
+      "source": "assets/sprites/AWE-099-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "211da7271e286bdde3d70ec068699fdf84fede94b70b13041035b9610e5d1b41",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-099-icon.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 8076,
+      "dimensions": [
+        96,
+        96
+      ],
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-099-icon.webp",
+      "processing": "Lanczos preserve aspect, max (96, 96); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-icon",
+      "semanticId": "entities/AWE-099-icon",
+      "sha256": "f02300689b0c028ebbe4a43fa96e3101ae360af58425fddbba5bd5ac70ae234b",
+      "source": "assets/sprites/AWE-099-icon.png",
+      "sourceDimensions": [
+        128,
+        128
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "6cb8fec75b92e1836b40b3751d3dba0ed723927ee0fd161c2b5c31ce6f782e93",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-100-back.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 47058,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-100-back.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-back",
+      "semanticId": "entities/AWE-100-back",
+      "sha256": "99293ebf8b4005479998cdc74c491307cd9aeb4a5cf4713267851a2d68038e9a",
+      "source": "assets/sprites/AWE-100-back.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "6c3455cfa019139e284026cc8f4a1dd85a9298f14306bfde6635386dddd35043",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-100-front.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 48388,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-100-front.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-front",
+      "semanticId": "entities/AWE-100-front",
+      "sha256": "e5850c19eb65cb1682aac1899a571ed567e4236d6e4a1fc0b9b72a496671c635",
+      "source": "assets/sprites/AWE-100-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "8ebc3fbf7dd78cc1cedec5f76269fcab8864da8e7eb9afa800b600835e9eccef",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-100-icon.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 10716,
+      "dimensions": [
+        96,
+        96
+      ],
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-100-icon.webp",
+      "processing": "Lanczos preserve aspect, max (96, 96); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-icon",
+      "semanticId": "entities/AWE-100-icon",
+      "sha256": "11bad7bdfd423decddc5e9633f13ccfd739c43edcfd1709743d9b11442002448",
+      "source": "assets/sprites/AWE-100-icon.png",
+      "sourceDimensions": [
+        128,
+        128
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "a0df228a26eab99882ac4c10f90525e6684c1ce93fc3d98c95e6b7c68a29cc38",
       "spoilerTier": "registered"
     },
     "entities/AWE-101-back.webp": {
@@ -21824,6 +22160,3686 @@
       "sourceSha256": "9b5358e158aa89d689b5cd4d009f4da8b99a299ed9ad1d6399950665645ec7a4",
       "spoilerTier": "registered"
     },
+    "motion/entities/AWE-081-back-anticipation.webp": {
+      "action": "anticipation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 89232,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-back-anticipation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-back-anticipation",
+      "sha256": "44f0590a62a22da7c4b676837892f3094ae1bd16afb0722594696a47dd9727bf",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-081-back-anticipation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "7effedd1ff340111e4b32203144a6c9aa9b87a67d5d2f6657d10a0652e6b5439",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-back-attack.webp": {
+      "action": "attack",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 97978,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-back-attack.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-back-attack",
+      "sha256": "bbe4b603d4bc2809bb0e99e452aa7adf055ed85a3b31ab27879491be0ce8334a",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-081-back-attack.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "0790b8e03c4fbf7a222b316b633923b64173eb5008c18bea95fc0e903e23c6f6",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-back-bind_reaction.webp": {
+      "action": "bind_reaction",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 84592,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-back-bind_reaction.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-back-bind_reaction",
+      "sha256": "2bbf5be680093770ef2d0dd84d86507263f08aea56693996fe254aa32c723111",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-081-back-bind_reaction.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "49f69bad09105f0bc356a8df494016277d97f6a01a6c34ea9416230ef6ec88e9",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-back-charge.webp": {
+      "action": "charge",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 99166,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-back-charge.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-back-charge",
+      "sha256": "e6a8b2d816ee553b99698b22ec9003ce97e4001d009e6907ad5b9d8aff1705af",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-081-back-charge.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "febb251b4afaa69cee6f60004eeb0db59109f69fd04f6db9c100d75a91636f77",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-back-collapse.webp": {
+      "action": "collapse",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 84700,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-back-collapse.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-back-collapse",
+      "sha256": "e643b290bea634b4fa5e497d403d01910a09826bf1a763e20ab31a8ce63f571d",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-081-back-collapse.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "3b4c1975d4058473a8b1dca00fbf9c81ca73ab9a3fe4b8b83dc2e50acb03479f",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-back-focus.webp": {
+      "action": "focus",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 89606,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-back-focus.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-back-focus",
+      "sha256": "73bff1848278de246bde6095548dce174c5762ebbbe4ec555008a5c1210543f8",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-081-back-focus.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "8f8a693ac44a64c13a2dfd0b29ed130e3af7d1ad6161ebb40a5727e0d433203d",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-back-guard.webp": {
+      "action": "guard",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 84392,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-back-guard.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-back-guard",
+      "sha256": "ad257f37dbf660498444acbcadfe9c60580d50023b44fa642a4650201e13d20a",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-081-back-guard.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "55e70d9ded0be72a6e42e12ec527577fd3f5d7c8987169836273fd8d7ee27a87",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-back-hit.webp": {
+      "action": "hit",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 89244,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-back-hit.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-back-hit",
+      "sha256": "ed3c7a980476923b02c4f411a83469f1994414333d498ea4bfca209444876327",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-081-back-hit.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "56c0c8a0bff2db4b7a383daec8c6f46f6ae011ba5c3b6590642b60e978c86225",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-back-idle.webp": {
+      "action": "idle",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 89600,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-back-idle.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-back-idle",
+      "sha256": "a6e174f33bf0278dad2c1a571365b515eb1f7cd9fc72aa867132c88bafd92cfd",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-081-back-idle.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "aa670cfb1c5e4fa17c6c2230c45e78dade45f84625339debbbce1cafa85f4a96",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-back-manifestation.webp": {
+      "action": "manifestation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 76166,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 11,
+      "path": "assets/awentities/motion/entities/AWE-081-back-manifestation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-back-manifestation",
+      "sha256": "e59e2fccfe87b136590e4c2f4f85ce0b799d04894a79441839e82e4c9952c1d0",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-081-back-manifestation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "81a71fb3c7dcd76fc8eab2c3bc86093658a25d2f86d66b4b842dde407aeba03c",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-back-recovery.webp": {
+      "action": "recovery",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 89208,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-back-recovery.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-back-recovery",
+      "sha256": "1f9155a05f7a2e810ce6589b98aeb91ed01a828c13b8061aa6bdfc1a937f622c",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-081-back-recovery.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "9371cb1178156b7125c686ec1b19dd314a46b340af01bb37f0f1b65fc17ad700",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-back-victory.webp": {
+      "action": "victory",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 91646,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-back-victory.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-back-victory",
+      "sha256": "6ead22e488ff3265ab25c9d4a1d233b8fc2e9f9c42ef4635d40c740d2d14fa31",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-081-back-victory.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "39d80d6415498f1a10908786be4a75ece3abd9a0ed55e0d4accbd1da1f4bc27a",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-front-anticipation.webp": {
+      "action": "anticipation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 96648,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-front-anticipation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-front-anticipation",
+      "sha256": "d393eb5e24cfac4537c690eea8961c2935f44ab86c4004774699eb39d7cc5219",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-081-front-anticipation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "74b001584bde576e877ed876298249b79370078323e24de8eaf89b11b72c7bbd",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-front-attack.webp": {
+      "action": "attack",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 103496,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-front-attack.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-front-attack",
+      "sha256": "ef3ae538389ac50a4966afdf52bc57d8953d991ab8a59a434af08c4f27f60d94",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-081-front-attack.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "e59a06bf71fbc3164feb4a68d91b0c223f85400fbb907ab8d85e5934b5ca5f7e",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-front-bind_reaction.webp": {
+      "action": "bind_reaction",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 92540,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-front-bind_reaction.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-front-bind_reaction",
+      "sha256": "5209bd1625cea049fdd4efa95c958fe545ec25252067a5f4a7581ae479ad13fa",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-081-front-bind_reaction.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "9639ceea384d59f5b382e1e4e312f21962354d265af188ed458ee6d75030002a",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-front-charge.webp": {
+      "action": "charge",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 102956,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-front-charge.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-front-charge",
+      "sha256": "79743e7d457d8b3a0d325d69a0a286a23eca952416d10f6a06fb81d2e416f4a2",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-081-front-charge.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "294c4da328fbd66cac2a7575b10941327e87e73a6fcccca115fe684adf11f8f4",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-front-collapse.webp": {
+      "action": "collapse",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 92416,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-front-collapse.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-front-collapse",
+      "sha256": "5c1cc1e5411a4d5855c946a21ee94adb1a2cee25feb1c252966b13a565e95a88",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-081-front-collapse.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "1c6a87b830ce3e921df1c8227f12c9a5a38fbcb70b0da84f5a4addf87a7b34d1",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-front-focus.webp": {
+      "action": "focus",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 95928,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-front-focus.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-front-focus",
+      "sha256": "11e34c943c32b9f7b6c263f835ddf4246159de114af8e39a1da311500f4498ea",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-081-front-focus.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "bbbb6222d3aba4c7b485347710bc491ecfb3c7729845f164b859ce48acdb3099",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-front-guard.webp": {
+      "action": "guard",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 89804,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-front-guard.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-front-guard",
+      "sha256": "d87d3d4188f6e6559cad3e3ecceafeccd332a6135b8bce25d4febc30bb3de97e",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-081-front-guard.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "5727126ffa662f0ae146468043483c61ee2b7b1c42ea05f16cdf7e8c0444fbde",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-front-hit.webp": {
+      "action": "hit",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 96868,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-front-hit.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-front-hit",
+      "sha256": "bba649971a4557672088ab985060abe04555ad94f49f85b12819d42c52fc5bc5",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-081-front-hit.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "fe7eb59d306826852a4451fc65b8cfc0e38c4a8416468988bbb99efb52aac2fa",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-front-idle.webp": {
+      "action": "idle",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 96408,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-front-idle.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-front-idle",
+      "sha256": "d5becb86b2a3a141e82f5fc03691d7327c06866e0d32545ae95a486a78080c56",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-081-front-idle.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "d6aa0f1556d0a766cb146d5d60e6238e4a01e530347267d7d280d7d6d85107ff",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-front-manifestation.webp": {
+      "action": "manifestation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 79712,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 11,
+      "path": "assets/awentities/motion/entities/AWE-081-front-manifestation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-front-manifestation",
+      "sha256": "b56f72b6a701f232046969e7005da22749b941643404cd1e3d85419eef605052",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-081-front-manifestation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "202a7815d2072a3a693b631c337da6e3808a8a1e54701332d3d257645dc5ab67",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-front-recovery.webp": {
+      "action": "recovery",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 95940,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-front-recovery.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-front-recovery",
+      "sha256": "a01c200e41039f324a4f6d404e7c4d9617ae0a4be89fd94e742799b17179b494",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-081-front-recovery.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "9af5aa2815c73dbb82f92fa66d4b5b05501fedcaa9185296ecb6d111a8aacd5c",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-081-front-victory.webp": {
+      "action": "victory",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 98394,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-081",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-081-front-victory.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-081-front-victory",
+      "sha256": "9ce98321a6841386aed00228fe50e8f8d852cc98d65de4bb1dd9979a84121624",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-081-front-victory.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "1f947b2f98e7da76ac9b75fa5675630c7f7990962eaf571c42798f41fbdd5923",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-back-anticipation.webp": {
+      "action": "anticipation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 144574,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-back-anticipation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-back-anticipation",
+      "sha256": "533bbefc8590e82527fcbbba8e96df4757369da988d56fb8c168f4eaad0db692",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-082-back-anticipation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "96a3b8c9ae3614aba5e1ab6d2e6f30099cd4f4e428531ef94d7f0c679a2bcc74",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-back-attack.webp": {
+      "action": "attack",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 158876,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-back-attack.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-back-attack",
+      "sha256": "692c158208321ab10adb14a0356710af45ff1fb5e8feefa2b32d50f37dfb87bb",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-082-back-attack.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "9e9b227cbdb7a08625337b6a8caf72db80f77bc655cda328861add2ffce09ae2",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-back-bind_reaction.webp": {
+      "action": "bind_reaction",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 137454,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-back-bind_reaction.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-back-bind_reaction",
+      "sha256": "9546d72692724d6024feb9acf91343300eccfe7d5dee375c48ec39a2a1a7419b",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-082-back-bind_reaction.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "93aabcc7bcf1b4dea038117386f464a5b42c8e9747e52216db8a4ba25de4b97b",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-back-charge.webp": {
+      "action": "charge",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 156610,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-back-charge.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-back-charge",
+      "sha256": "a9e26224e6ddb8ebda0b0c4a7f8a61d7856fb73aff1bb8c06ee7875e0a007d59",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-082-back-charge.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "64d77f31c8acef7a110d8cdf082465c2364fbe6fdc961ed2ddde0efa949c0d95",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-back-collapse.webp": {
+      "action": "collapse",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 134604,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-back-collapse.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-back-collapse",
+      "sha256": "7ce1e41fef7322ad0c6a172e4cf31f31d695b80d5cf9ba34b0e170fea6d325ef",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-082-back-collapse.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "38b11ccc3cb6a93286b99579458376cbdc1da722796549284dc3491c1d89b719",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-back-focus.webp": {
+      "action": "focus",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 143882,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-back-focus.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-back-focus",
+      "sha256": "f6568431b12308556bc93a52bb3b7c8e2f11775ed395ea6be16c4184e8030f05",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-082-back-focus.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "ffd719c7e64d05e9228dfa05e0c311a4341af149a0066889dc32ea74ae8bf360",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-back-guard.webp": {
+      "action": "guard",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 134880,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-back-guard.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-back-guard",
+      "sha256": "bd7a4891840f31b270116269ced8a9eb4fb5c5d80a894bd667a3d0ea5dd2623e",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-082-back-guard.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "bf483b6488790e23e06bc2ca33a28466014b9b3abd4e215c35f9757d8f99d478",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-back-hit.webp": {
+      "action": "hit",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 144240,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-back-hit.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-back-hit",
+      "sha256": "c3533c9dd54e29c062509ed7dd6e504e14f6fac1f77b4c27c38a839ff3593f84",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-082-back-hit.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "e51dda19b34ef13105c227d9894c941127d6bb8d629810c008ed46a813b0d6c0",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-back-idle.webp": {
+      "action": "idle",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 143892,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-back-idle.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-back-idle",
+      "sha256": "5c153da906d6149d5927446b18bfdc37f92dc3b076cbe9d421eace95a6e8338c",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-082-back-idle.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "563d7491fb53c06c923e468b63f902d4bf4575865faf15d30787c300b9c7f5d6",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-back-manifestation.webp": {
+      "action": "manifestation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 118184,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 11,
+      "path": "assets/awentities/motion/entities/AWE-082-back-manifestation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-back-manifestation",
+      "sha256": "4c52f79f221838d7d5bc7eed42fad6b6da74923a5c9024535d00909648342a45",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-082-back-manifestation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "fb9159af319a99b968d1b52b4bf94721b1677a565e4eadd5293e076251d2e713",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-back-recovery.webp": {
+      "action": "recovery",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 143988,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-back-recovery.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-back-recovery",
+      "sha256": "06433eeba44db034ae06c33bdcf9027887d28cf6110a1d1d19b5911226401d31",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-082-back-recovery.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "2647a641a0c844439e08b633ef038676635623d69d2b2111b774e1d9eee0b909",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-back-victory.webp": {
+      "action": "victory",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 145586,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-back-victory.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-back-victory",
+      "sha256": "40d8c0dec81352150d1284f691c9e098bdd9951c5fbebd077cf2893b67bca734",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-082-back-victory.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "3f622b5f581ff3160bc364e1f138c22e5367965d09a6c64becf16401e82e9057",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-front-anticipation.webp": {
+      "action": "anticipation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 162190,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-front-anticipation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-front-anticipation",
+      "sha256": "6362060eb5dc3c56732e0ee52ad141c632602c599a49852beab3086130a75061",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-082-front-anticipation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "7b3440a9f062d7647bdeeb41f470a40afeb1e4433f3e3e5461c6b018d5470913",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-front-attack.webp": {
+      "action": "attack",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 176604,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-front-attack.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-front-attack",
+      "sha256": "0cc8649a971792054156ea20038aedfff48467a55569d901951210dc7887f2de",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-082-front-attack.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "f25de21044c2194a6a409d3479fa7ec2d897e8a8f5e50add54ba9799af0e9693",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-front-bind_reaction.webp": {
+      "action": "bind_reaction",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 153696,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-front-bind_reaction.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-front-bind_reaction",
+      "sha256": "577f65542126591c935befd7bda15b0539fd70821601da3919ba0708e7719c8f",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-082-front-bind_reaction.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "94e7b9c82710dc91d5784be06b1dd297bfa73485c34900b0e39b2aaca6b3b01a",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-front-charge.webp": {
+      "action": "charge",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 174952,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-front-charge.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-front-charge",
+      "sha256": "de024afe69aa96c54ffbb68e0593cb17519939df900b16cd3e574b83baaa36f1",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-082-front-charge.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "2ff865b27bd389da1e5b235b88d02b9b11c3912396c3bb7a371ccf23b7aa9acd",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-front-collapse.webp": {
+      "action": "collapse",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 150234,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-front-collapse.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-front-collapse",
+      "sha256": "6d921f31c226ec12040de379c9d6dab275d33bd69fd76e97ea507620811aaee7",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-082-front-collapse.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "51b5ce0c1d1817329be1418bde4f398d3f3b6394098d0fd4e13c6782b835dab6",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-front-focus.webp": {
+      "action": "focus",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 162592,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-front-focus.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-front-focus",
+      "sha256": "b100dcd473c91ca68a38b29cb7fdccf490d14ad41fa081d99eba2fc747ae70eb",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-082-front-focus.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "707b86f40eddd49e38450e3b2bc393edb9f18475674a1e48b38eee9f4d242bcb",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-front-guard.webp": {
+      "action": "guard",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 151358,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-front-guard.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-front-guard",
+      "sha256": "3e2a3ed383891030d63c2e975740447bd075fc33609a36aceee00c74289519f1",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-082-front-guard.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "154e58fc11fe6f78ac0a451c49be73a668401ab252e74bc76929a8105aa8de17",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-front-hit.webp": {
+      "action": "hit",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 162872,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-front-hit.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-front-hit",
+      "sha256": "7543b6ab9d61dda0962f576696665d6ba019033874f02ec2cc6bc2877346e718",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-082-front-hit.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "06c2b7a4316669124b2f22933fbc1f61507657d15328aaa7a7a2847ac58778b4",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-front-idle.webp": {
+      "action": "idle",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 162576,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-front-idle.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-front-idle",
+      "sha256": "b5fcdbe3fe598dcff32739a8a66e23dd5a478a6df7c6292f0d4e35303d5ee4f2",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-082-front-idle.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "2690f5ece6f792f7f844e7a66d81e00b8f6ea4d5180b50bc264c2ccf1768a663",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-front-manifestation.webp": {
+      "action": "manifestation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 131168,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 11,
+      "path": "assets/awentities/motion/entities/AWE-082-front-manifestation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-front-manifestation",
+      "sha256": "31b19af6c22077145a6c236cd39fde52ffa43db0880f2989b5bacfe11f473a5d",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-082-front-manifestation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "e6e805f769b97aa3bdf432874dd910c0207922bbaf84bae90c01f237d3d78084",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-front-recovery.webp": {
+      "action": "recovery",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 162494,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-front-recovery.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-front-recovery",
+      "sha256": "6782f38b19a09c6e7baa07f0d631caf341f8540c8ddf8dbab77b5c5981a77273",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-082-front-recovery.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "68e312054d8e54330e0373a55822ef116a537f91938d282df7582dcf41590dd7",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-082-front-victory.webp": {
+      "action": "victory",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 163952,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-082",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-082-front-victory.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-082-front-victory",
+      "sha256": "7d177edebe81a97876b8d6215f4caf202cc97fdff7d15387ba8da907f77e566d",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-082-front-victory.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "37051b8e79c24f8e3133c9d2866b86d6a10cae515e5da3e5740ba039575fe437",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-back-anticipation.webp": {
+      "action": "anticipation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 64564,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-back-anticipation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-back-anticipation",
+      "sha256": "e5e875c73747dc11b00e2bdbc6fc6a9eabb301202919e81eeea097a713067f35",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-099-back-anticipation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "085d9884dbb048b2fa2bf67ad57577e5a8bd9f0dd68a11079ff148688da534da",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-back-attack.webp": {
+      "action": "attack",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 88512,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.8,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 15,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-back-attack.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-back-attack",
+      "sha256": "eecf6f670ab664cfad562b3ea2a4662ff3bb24d56ab4eb2bc153ec8f2c5dd129",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-099-back-attack.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "caf2af077ff4d80f1f26176c1c30bddbc31a8c12d9e658e8a3405f871ba1e578",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-back-bind_reaction.webp": {
+      "action": "bind_reaction",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 76404,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-back-bind_reaction.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-back-bind_reaction",
+      "sha256": "eb606ba244f31271d294a75e46b24261adedf3378f0f8f4f0bcd19c95072978d",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-099-back-bind_reaction.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "0eac83dca8f66d410fce6a78bcc5c8aec9453fd6e10f0a7eb1fe5720eaa04f98",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-back-charge.webp": {
+      "action": "charge",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 87750,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 12,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-back-charge.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-back-charge",
+      "sha256": "345c06793de0b9b34e902641eb5bee43ab6d6595198e72444d49dd68f305c6ca",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-099-back-charge.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "ef0305a21c5721a153a386d2b8226311fd4bd4d8dcd75b7d0a2ef012de7a6bb9",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-back-collapse.webp": {
+      "action": "collapse",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 91084,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.2,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 10,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-back-collapse.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-back-collapse",
+      "sha256": "209e6319183363a365ac2e44a5212246e6de5767cbbdacb5f4e9a679e92ffee4",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-099-back-collapse.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "99b432d6b044f2c6323d0b56a99a45829287965a2413d8d45cfbb23331cae9c9",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-back-guard.webp": {
+      "action": "guard",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 57530,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 12,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-back-guard.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-back-guard",
+      "sha256": "c6933b6565ed1725f60e8ed76279e235dc53556c672a4e0e1f5ba42121928847",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-099-back-guard.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "9cd645232e60ee2be3493e6457f7249045ca430b3427daa0badb3882abe08c7e",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-back-hit.webp": {
+      "action": "hit",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 67398,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.666667,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 18,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-back-hit.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-back-hit",
+      "sha256": "1f88a850b404a4323c4de6b01fbe35cbcae78f51f1499fe2cad44db3f076fe1a",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-099-back-hit.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "052b079a72eb81112c65fe077e854a8391c364c41e396171f9c8a8919ff2f9f9",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-back-idle.webp": {
+      "action": "idle",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 69076,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.2,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 10,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-back-idle.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-back-idle",
+      "sha256": "0bfbd66a1c46856171bccf4ac7074a3f204e2d760f9f6e2b5fdc2a9cc871e0d1",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-099-back-idle.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "fa184623995b1436744dc9d8c79e874c862f9e2371f6fdb59da22369e4ccd5cb",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-back-manifestation.webp": {
+      "action": "manifestation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 90970,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-back-manifestation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-back-manifestation",
+      "sha256": "1d5c697a0c974950c6764119cb21d6dedacf6c02221a89737e12c48f6aff1b6a",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-099-back-manifestation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "20edab6608ff9132699225462f0f5158da04a1a63eb59e9f4333aea9aef857d3",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-back-recovery.webp": {
+      "action": "recovery",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 73074,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-back-recovery.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-back-recovery",
+      "sha256": "618c658a69ee241e64ac9089dbe3450f97a9cb82d95992eb4ea2d5c8a23750da",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-099-back-recovery.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "7fabc53cf3dfb8cb8919d27c68e7313f5e25774c481868862b16d7a72138226e",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-back-victory.webp": {
+      "action": "victory",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 72918,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-back-victory.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-back-victory",
+      "sha256": "d168aca71b939e965ef4fbaa84581c958caca28b125773bcefc814838000cc3f",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-099-back-victory.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "e205926e66ebf55f826ca5ec664041c94711373fe064f0b1a574ac4aee47f749",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-front-anticipation.webp": {
+      "action": "anticipation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 66778,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-front-anticipation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-front-anticipation",
+      "sha256": "5c727441a19253693cfafa354137cc7c875b14df287031aefb1e3d4e36ed2ec8",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-099-front-anticipation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "1c7989c8c7cd5b830630f6f970fa0640fa3c6abfa96f3d14bca87dea99a758f0",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-front-attack.webp": {
+      "action": "attack",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 91214,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.8,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 15,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-front-attack.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-front-attack",
+      "sha256": "cd1c976f24207304c732d0bc00203e520e4546e9629eca1a75328f6dae14f562",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-099-front-attack.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "0b131a80ca1e61054c217fa01013c6d6c0586eba68b6505f2e509abfbcd6affe",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-front-bind_reaction.webp": {
+      "action": "bind_reaction",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 80450,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-front-bind_reaction.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-front-bind_reaction",
+      "sha256": "8f009c3e7b5b160fb320131a772a2f8c6cc6cc460b54b60921600d46ab88e073",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-099-front-bind_reaction.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "b80192a50e4808af6628d87742172a6c7087fc8afb89a59b5bcd6448bf5a726a",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-front-charge.webp": {
+      "action": "charge",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 89778,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 12,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-front-charge.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-front-charge",
+      "sha256": "0b7ba112825e458024e35231afd04aab43205b040db2eba85094a22ea1e3dcbf",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-099-front-charge.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "db7c719c23d483dd52f89613bbffa7942733de646398d7e46ae928d284d85cff",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-front-collapse.webp": {
+      "action": "collapse",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 92628,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.2,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 10,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-front-collapse.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-front-collapse",
+      "sha256": "4f037554937c034c6c68b361a2e4cebd02aeedd32672abffc859609df01dd91e",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-099-front-collapse.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "775e1542bf2e44d0cab6c79ee1318615742ec9f6dd57ce11b89878ffbfbf9d65",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-front-guard.webp": {
+      "action": "guard",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 58810,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 12,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-front-guard.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-front-guard",
+      "sha256": "0676618030c1844be67384727ce971050b831c22fbe7db8fd61169dd0079ed10",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-099-front-guard.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "f5f0942575d00e9d5344309f88de8863de4977b3ef9cbd61a49bcaa29b4afb14",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-front-hit.webp": {
+      "action": "hit",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 68992,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.666667,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 18,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-front-hit.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-front-hit",
+      "sha256": "c9eb6ea7f2d358cf9ab7be60048960bddf184a96c88472481387a28968c01198",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-099-front-hit.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "b420190754c4efd36b3b1f8baba70dccb32e2b223d97fa20cf32e395310eac56",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-front-idle.webp": {
+      "action": "idle",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 72664,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.2,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 10,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-front-idle.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-front-idle",
+      "sha256": "b68e61d9f80649e920f4ea884f24df27df5f56c55244221aa454595847c103f5",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-099-front-idle.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "4cc655174f66ccdd34bfcec4fcc234b9cbd98914dc21a0beacb6f5d69e5374ba",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-front-manifestation.webp": {
+      "action": "manifestation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 92718,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-front-manifestation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-front-manifestation",
+      "sha256": "4ccf5fef09832801d0bf96608dbe74fdd6ed252490ca7accd9dfa9f3a1697cc0",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-099-front-manifestation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "5ae34d2ed9544ee6b48c30613d65e8a11655344f9c99e9c0c6f1caa36cd9b788",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-front-recovery.webp": {
+      "action": "recovery",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 78130,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-front-recovery.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-front-recovery",
+      "sha256": "1b4c0e6685ae17797a3fc096cd6f21f7f8c4e744e90edaca7d1d37964be82116",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-099-front-recovery.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "9cf054e759f566c843b11095950e8822cf626e06932422d83eb1c9bed670b0fc",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-099-front-victory.webp": {
+      "action": "victory",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 75436,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-099",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-099-front-victory.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-099-front-victory",
+      "sha256": "f9d65a571fb4d47a2b6c777e9158bb3e76f7b1513c4ce0c6a296701c80f47734",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-099-front-victory.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "b6064e1e3d7a8c9fcbb5e6b296427298f3aea60d8c196921c982f70934f871c8",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-back-anticipation.webp": {
+      "action": "anticipation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 78162,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-back-anticipation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-back-anticipation",
+      "sha256": "8be329f36ef0463fcbf8ba0b0e59490e299b1618b14e7670678cde5e6c63b107",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-100-back-anticipation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "d25ba5cdcead754adb25a1b14d4b833093b87b21d783121151247a285b8a9557",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-back-attack.webp": {
+      "action": "attack",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 108020,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.8,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 15,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-back-attack.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-back-attack",
+      "sha256": "f746ae6f31682e6de89f473ae9274495b6abef86d0794c4576d9eb5355acfe68",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-100-back-attack.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "577d153b59916d2a0387150d8a945c946ba1a830e95362370e583181a7c248cc",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-back-bind_reaction.webp": {
+      "action": "bind_reaction",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 95992,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-back-bind_reaction.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-back-bind_reaction",
+      "sha256": "870fef323fd1646c101cdd80d98af825065cf78088bf2489a0d7bac56ed8f54e",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-100-back-bind_reaction.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "72469fda72853d047f0f04edc58a1aefc9a76ffd41fe418f67ac586010b331c5",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-back-charge.webp": {
+      "action": "charge",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 107634,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 12,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-back-charge.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-back-charge",
+      "sha256": "678b4a7a98da150ad88f88464f78deb0f68dd0c8a4a0174d8645cb3c9551f662",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-100-back-charge.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "ee27f75007a4501dd5165d988b40242d12e2a1a4e348a565276472c4a10dcf75",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-back-collapse.webp": {
+      "action": "collapse",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 106644,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.2,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 10,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-back-collapse.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-back-collapse",
+      "sha256": "01b7802c77e63abb3ddda132fb930be1758a8e6bec575d5dc2e96064f28e5825",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-100-back-collapse.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "db9ebba84f99dd3b9e7fe1f37e64f994d9176c660332e619031cfc4fb725d7d8",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-back-guard.webp": {
+      "action": "guard",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 71046,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 12,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-back-guard.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-back-guard",
+      "sha256": "ff0cbb4366f69dc1b17864a11672b67c0303abdfee7ecd92aefa82ce32c3cd71",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-100-back-guard.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "404cf4d735cf876478be4bbd64ebc0d4b2e3284bb9d3f05c0fe2024d22b7a2b1",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-back-hit.webp": {
+      "action": "hit",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 79396,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.666667,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 18,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-back-hit.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-back-hit",
+      "sha256": "8ab638ba4b414611e1f4767ac0be822f6ec1465f879fc55b71ca461f0243de2b",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-100-back-hit.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "833acb067bd1783ac2eaffffd5c5e6aa59061e87291f6f2dd1d55831641c12bd",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-back-idle.webp": {
+      "action": "idle",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 87384,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.2,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 10,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-back-idle.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-back-idle",
+      "sha256": "541f1e68fddc20001fcad4b02e4b4cf527172d22c6d9ce31bc421da278132ebd",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-100-back-idle.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "353986e786dc03eadd5cd31f720949ed3d6db1d0335ad662a412998c80654366",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-back-manifestation.webp": {
+      "action": "manifestation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 106354,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-back-manifestation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-back-manifestation",
+      "sha256": "5b5038fafdf942509be5f4210abfe24d45012f848eac0ededf764ac17def8bc0",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-100-back-manifestation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "64bd4deb70fe9702c6fc5e039ab0bd55737eaffabbd7b8eea7786e4bd2c68125",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-back-recovery.webp": {
+      "action": "recovery",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 92752,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-back-recovery.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-back-recovery",
+      "sha256": "f8d144ec19b1ef3b629779995ffa0189927f726cf0713014b3ea7aa6a38628b0",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-100-back-recovery.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "046e758c2a1ef2fdf8911ebdd9e60783b2fbc6eed7a6d18d96f199c173a4667b",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-back-victory.webp": {
+      "action": "victory",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 90468,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-back-victory.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-back-victory",
+      "sha256": "2575f2d2a72cc23972fb1c79cbbceb90ca01741909b3c40d5fce185ec25ae200",
+      "side": "back",
+      "source": "assets/kinesis_iii/anima/AWE-100-back-victory.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "e9ea5bbb233ec89be472d823fbc3d14482a6815a2204304937e57a368c140e16",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-front-anticipation.webp": {
+      "action": "anticipation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 79110,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-front-anticipation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-front-anticipation",
+      "sha256": "fb3a1ddcbebbe77c05174137e989044345d0b241f4105bc483413c0e5316fc24",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-100-front-anticipation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "bc231625af5ccb4afd42f966aa26d165141485117add16594db26ef50763437d",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-front-attack.webp": {
+      "action": "attack",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 111372,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.8,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 15,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-front-attack.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-front-attack",
+      "sha256": "caf4a15924b7455a30c8493a9e801afa061f970f1a25efa956dcba514bde6f20",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-100-front-attack.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "a717e7a8ae8e76a6874f6ea80dd494300277561085a8d43ad9167940ce05b102",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-front-bind_reaction.webp": {
+      "action": "bind_reaction",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 100192,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-front-bind_reaction.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-front-bind_reaction",
+      "sha256": "20757ce0a13bba33a8046550b288cab21ab75506463cbb2907a294af13719324",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-100-front-bind_reaction.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "7b1c8d36df31db2f7613c6761bfc4d0c3b33a2410d1b4368fa2c4e9c034fb5d5",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-front-charge.webp": {
+      "action": "charge",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 113424,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 12,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-front-charge.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-front-charge",
+      "sha256": "3f0ee392da02d63d03eae606892361a831188aa2e6cabd95d36d5087eb1e933d",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-100-front-charge.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "e22ea8369780f453d7b84a537d0ab0df1329933367e24d8bdee5f6ba98cfa3ba",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-front-collapse.webp": {
+      "action": "collapse",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 109798,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.2,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 10,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-front-collapse.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-front-collapse",
+      "sha256": "baef69faf23864b455d6787c44579a3251168382ca2e05c03db1ccf779a68845",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-100-front-collapse.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "feaae915367d635fbbecf529643d5c54ed44adaeeab1ac57e118981c25909a39",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-front-guard.webp": {
+      "action": "guard",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 78464,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.0,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 12,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-front-guard.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-front-guard",
+      "sha256": "d78104f4bfbc16daddb37ca45d61ba0417ca2e6272a61e9629049e5244368e25",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-100-front-guard.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "f82e1281c7abcbaef49d2364bbea309c741f58b550638fac13e11373eef151b0",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-front-hit.webp": {
+      "action": "hit",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 84304,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.666667,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 18,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-front-hit.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-front-hit",
+      "sha256": "8b76173a0f32995e674a8508b5ceb1812c5678a164a650d7c5a98b79f7cda0c9",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-100-front-hit.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "1072ccce726cee225c1de2335c3546d326cf9cb6d47e2efedaad21fb17d59173",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-front-idle.webp": {
+      "action": "idle",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 93364,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 1.2,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 10,
+      "frames": 12,
+      "loop": true,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-front-idle.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-front-idle",
+      "sha256": "0056ab87500de0279e9b5ddc1b81d2bdadf670dc9b2259c56cba15b1fdc80c5d",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-100-front-idle.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "9beb30674e13b4ee97fbbc9da6845a4b73bc9df8f55a2c64e69ec0dc70cef9e3",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-front-manifestation.webp": {
+      "action": "manifestation",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 109828,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-front-manifestation.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-front-manifestation",
+      "sha256": "68d16c6f57f278e580ce0ba154319aabd6e11e45f17eaec02d0375ec1aebfc06",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-100-front-manifestation.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "10e6f1706647bbf1b8a443a3478f47080ce5b28a21a4da4275479423bededb17",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-front-recovery.webp": {
+      "action": "recovery",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 98944,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-front-recovery.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-front-recovery",
+      "sha256": "e9bad228dc3e0466f3e3ddc59f49705568925bc8dcccc32a03406870d1a47397",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-100-front-recovery.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "59a3ad32e4829786bf971ecf9aa32927bad9958536f75407fe40436124cb3d9a",
+      "spoilerTier": "registered"
+    },
+    "motion/entities/AWE-100-front-victory.webp": {
+      "action": "victory",
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 95908,
+      "cell": [
+        112,
+        112
+      ],
+      "columns": 4,
+      "dimensions": [
+        448,
+        336
+      ],
+      "duration": 0.857143,
+      "entityId": "AWE-100",
+      "format": "image/webp",
+      "fps": 14,
+      "frames": 12,
+      "loop": false,
+      "nonemptyFrames": 12,
+      "path": "assets/awentities/motion/entities/AWE-100-front-victory.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-motion",
+      "semanticId": "motion/entities/AWE-100-front-victory",
+      "sha256": "1eed4d703269ed93410f050e9031073e3326887e783c747528601434920a1d45",
+      "side": "front",
+      "source": "assets/kinesis_iii/anima/AWE-100-front-victory.webp",
+      "sourceDimensions": [
+        1280,
+        960
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "f4954a2fa777f16ab7fbd3c67c8a79c33441cef46c826651e25fba0dc51c57b0",
+      "spoilerTier": "registered"
+    },
     "motion/evolutions/AWE-001-to-AWE-002.webp": {
       "alpha": [
         0,
@@ -22057,6 +26073,86 @@
       "sourceSha256": "176e1dcf768254c3aebf7d97ca7aa39e200cd41fe34a2d115610c6be3a560dea",
       "spoilerTier": "observed-event",
       "toEntity": "AWE-009"
+    },
+    "motion/evolutions/AWE-081-to-AWE-082.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 433146,
+      "cell": [
+        160,
+        160
+      ],
+      "columns": 5,
+      "dimensions": [
+        800,
+        640
+      ],
+      "duration": 1.666667,
+      "family": "FAM-031",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 20,
+      "from": "AWE-081",
+      "loop": false,
+      "nonemptyFrames": 20,
+      "path": "assets/awentities/motion/evolutions/AWE-081-to-AWE-082.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "evolution-motion",
+      "semanticId": "motion/evolutions/AWE-081-to-AWE-082",
+      "sha256": "8ba428fabff193c6ba70a649f1e04614ba89e7fa7a78b096444d37601950ef1d",
+      "source": "assets/sprites/manifestation/AWE-081-to-082.png",
+      "sourceDimensions": [
+        1280,
+        1024
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "19dbad8701f3b2bd806b92955b103a7f6636435ed840d2e2df9bfe7dbdccf75f",
+      "spoilerTier": "registered",
+      "to": "AWE-082"
+    },
+    "motion/evolutions/AWE-099-to-AWE-100.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 341458,
+      "cell": [
+        160,
+        160
+      ],
+      "columns": 5,
+      "dimensions": [
+        800,
+        640
+      ],
+      "duration": 1.666667,
+      "family": "FAM-040",
+      "format": "image/webp",
+      "fps": 12.0,
+      "frames": 20,
+      "from": "AWE-099",
+      "loop": false,
+      "nonemptyFrames": 20,
+      "path": "assets/awentities/motion/evolutions/AWE-099-to-AWE-100.webp",
+      "processing": "Cellwise Lanczos downsample preserving grid/order/pivot; lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "evolution-motion",
+      "semanticId": "motion/evolutions/AWE-099-to-AWE-100",
+      "sha256": "1ed8964afded52fae38c9c764e58ad38206f7243bdb255dd9ebfa08506d9e859",
+      "source": "assets/sprites/manifestation/AWE-099-to-100.png",
+      "sourceDimensions": [
+        1280,
+        1024
+      ],
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "c4170d67515ff92dc64d9e3f739085e4b6e6871f71abfb8084d750a983df0c31",
+      "spoilerTier": "registered",
+      "to": "AWE-100"
     },
     "motion/experiments/AWE-001--observe-relation.webp": {
       "alpha": [
@@ -24093,25 +28189,25 @@
         255
       ],
       "author": "GreenKappa Labs",
-      "bytes": 55202,
+      "bytes": 140622,
       "dimensions": [
-        337,
+        384,
         384
       ],
       "format": "image/webp",
       "path": "assets/awentities/portraits/elsie.webp",
-      "processing": "Lanczos preserve aspect, max (384, 384); WebP",
+      "processing": "Lanczos preserve aspect, max (384, 384); lossless WebP",
       "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
       "role": "portrait",
       "semanticId": "portraits/elsie",
-      "sha256": "e49b706648aaef0fbe7b5809d094b5dfe29ec3b25436bc71fcfa39e53232009a",
+      "sha256": "5605e4d8ef37cc706561c197e51803feb39e897d7a6d2047832ffa89500aad47",
       "source": "assets/cinematic/portraits/elsie.webp",
       "sourceDimensions": [
-        562,
-        640
+        432,
+        432
       ],
-      "sourceRevision": "38183b0deb168124ae8e19aeb791f3f833971fa5",
-      "sourceSha256": "68ed10fba3d0f0b2fa520aec8ff6e737035c4c77da81b7a354ef86b5fa967b9d",
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "da2a8403962dea075c81024b0f30525eb991d8989f9548ad352975fc3f444503",
       "spoilerTier": "discovered-character"
     },
     "portraits/inez-concern.webp": {
@@ -25146,25 +29242,25 @@
         255
       ],
       "author": "GreenKappa Labs",
-      "bytes": 41388,
+      "bytes": 132978,
       "dimensions": [
-        350,
+        384,
         384
       ],
       "format": "image/webp",
       "path": "assets/awentities/portraits/theo.webp",
-      "processing": "Lanczos preserve aspect, max (384, 384); WebP",
+      "processing": "Lanczos preserve aspect, max (384, 384); lossless WebP",
       "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
       "role": "portrait",
       "semanticId": "portraits/theo",
-      "sha256": "2e3b47826b062718da19caf145778f6d43da5486fc1ada2fbe00a026b9ebe5c4",
+      "sha256": "e4fc09132968eda8e4af992645ea14f78ac54eb9acca7e51ef02f01a3d9ab295",
       "source": "assets/cinematic/portraits/theo.webp",
       "sourceDimensions": [
-        584,
-        640
+        432,
+        432
       ],
-      "sourceRevision": "38183b0deb168124ae8e19aeb791f3f833971fa5",
-      "sourceSha256": "b4d5f915516c446bdaa511d69ae9b35f94b4a1c50938bf4b579cae2d634e2879",
+      "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+      "sourceSha256": "ce07de08d1da351fcf9dd1521c1702f0ae00987ab20732a18ff47e8886b955eb",
       "spoilerTier": "discovered-character"
     },
     "portraits/vale-concern.webp": {
@@ -25279,5 +29375,5 @@
   "format": 1,
   "game": "awentities",
   "rights": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
-  "sourceRevision": "38183b0deb168124ae8e19aeb791f3f833971fa5"
+  "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf"
 }
