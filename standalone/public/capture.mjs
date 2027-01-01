@@ -4,6 +4,47 @@ import {FRONTEND_BUILD,APP_VERSION,describeVideo,describeRecording,updateDebugSt
 export function hdmiConstraints(deviceId,mode='1080p60'){const modes={'1080p60':[1920,1080,60],'1080p30':[1920,1080,30],'2160p30':[3840,2160,30],'2160p60':[3840,2160,60],'720p60':[1280,720,60]};if(!deviceId)throw Error('Select a video device first');const [width,height,frameRate]=modes[mode]||modes['1080p60'];return {deviceId:{exact:deviceId},width:{ideal:width},height:{ideal:height},frameRate:{ideal:frameRate}}}
 // Only unique device matches are used for convenience; never guess among multiple devices.
 export function preferredCaptureDevices(rows,profile={}){const video=rows.filter(d=>d.kind==='videoinput'&&d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications'),audio=rows.filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default'&&d.deviceId!=='communications');const matches=video.filter(d=>/capture|hdmi|usb video|cam link/i.test(d.label||''));const selected=profile.video?video.find(d=>d.deviceId===profile.video):matches.length===1?matches[0]:null;if(!selected)return {video:'',audio:'',ambiguous:matches.length>1};const linked=selected.groupId?audio.filter(d=>d.groupId===selected.groupId):[];const sound=profile.audio!==undefined?audio.find(d=>d.deviceId===profile.audio):linked.length===1?linked[0]:null;return {video:selected.deviceId,audio:sound?.deviceId||'',ambiguous:false}}
+// Audio-device identities are compared locally in memory only. The monitor
+// exports booleans, never names, group IDs, device IDs or endpoints. It never
+// changes capture permission, source selection, mute state or stream lifetime.
+function audioInventory(rows){
+ const kinds=['audioinput','audiooutput'],ids={},defaults={};
+ for(const kind of kinds){
+  const matches=rows.filter(d=>d?.kind===kind);
+  ids[kind]=[...new Set(matches.map(d=>d.deviceId).filter(id=>typeof id==='string'&&id&&id!=='default'&&id!=='communications'))].sort();
+  const alias=matches.find(d=>d.deviceId==='default');
+  defaults[kind]=alias&&(alias.groupId||alias.label)?JSON.stringify([alias.groupId||'',alias.label||'']):null;
+ }
+ return {ids,defaults};
+}
+export function compareAudioDevices(before,after,{mic='',game=''}={}){
+ const prev=audioInventory(before),next=audioInventory(after),defaultsChanged=k=>prev.defaults[k]!==null&&next.defaults[k]!==null&&prev.defaults[k]!==next.defaults[k];
+ const inputChanged=JSON.stringify(prev.ids.audioinput)!==JSON.stringify(next.ids.audioinput);
+ const outputChanged=JSON.stringify(prev.ids.audiooutput)!==JSON.stringify(next.ids.audiooutput);
+ const missing=id=>typeof id==='string'&&!!id&&id!=='default'&&id!=='communications'&&prev.ids.audioinput.includes(id)&&!next.ids.audioinput.includes(id);
+ const detail={inputChanged,outputChanged,defaultInputChanged:defaultsChanged('audioinput'),defaultOutputChanged:defaultsChanged('audiooutput'),selectedMicMissing:missing(mic),selectedCaptureMissing:missing(game)};
+ // Some browsers hide audio output/default identities. A device-change
+ // event in that condition is a prompt to check the route, not proof of it.
+ const unknownDefault=(prev.defaults.audioinput===null||next.defaults.audioinput===null||prev.defaults.audiooutput===null||next.defaults.audiooutput===null);
+ return {...detail,unverified:!Object.values(detail).some(Boolean)&&unknownDefault,changed:Object.values(detail).some(Boolean)||unknownDefault};
+}
+export function watchAudioDeviceChanges({devices,selected=()=>({}),notify=()=>{}}){
+ if(!devices?.enumerateDevices||!devices.addEventListener)return ()=>{};
+ let stopped=false,epoch=0,previous=null;
+ async function refresh(changed){
+  const token=++epoch;let rows;
+  try{rows=await devices.enumerateDevices()}catch{if(changed&&!stopped&&token===epoch)notify({changed:true,unverified:true});return}
+  if(stopped||token!==epoch)return;
+  if(changed){
+   const detail=previous?compareAudioDevices(previous,rows,selected()):{changed:true,unverified:true};
+   if(detail.changed)notify(detail);
+  }
+  previous=rows.map(d=>({kind:d.kind,deviceId:d.deviceId,groupId:d.groupId,label:d.label}));
+ }
+ const listener=()=>{void refresh(true)};
+ devices.addEventListener('devicechange',listener);void refresh(false);
+ return ()=>{stopped=true;epoch++;devices.removeEventListener('devicechange',listener);previous=null};
+}
 // Read-only readiness: fast while preparation is progressing, slower at rest.
 // Schedule after completion so a slow IPC request cannot accumulate work.
 export function pollStudioReadiness({read,update,schedule=setTimeout,cancel=clearTimeout}){
@@ -17,8 +58,9 @@ export function pollStudioReadiness({read,update,schedule=setTimeout,cancel=clea
  void refresh();
  return ()=>{stopped=true;cancel(timer)};
 }
-export function mountCapture({studioBridge=globalThis.window?.kdStudio,desktop,getCamera,stopCamera,outputUrl,devices=navigator.mediaDevices,Audio=globalThis.AudioContext||globalThis.webkitAudioContext}){
+export function mountCapture({studioBridge=globalThis.window?.kdStudio,desktop,getCamera,stopCamera,getSelectedMic=()=>'',reviewMicrophone=()=>{},outputUrl,devices=navigator.mediaDevices,Audio=globalThis.AudioContext||globalThis.webkitAudioContext}){
  const $=id=>document.getElementById(id),gameBtn=$('game-capture'),stopBtn=$('game-stop'),message=$('game-status'),outputStatus=$('local-output-status');
+ let deviceChangeNotice=false,audioDeviceChanges=0,lastAudioDeviceDetail={};
  let game=null,gameAudioLoopback=false,gameVideo=null,gameEpoch=0,pending=false,ctx=null,dest=null,nodes={},raf=0,muted={mic:false,game:false},popup=null,token='',timer=0,outputPath='',lastSent=null;
  const outputViewButton=document.createElement('button');outputViewButton.type='button';outputViewButton.id='local-output-view';outputViewButton.textContent='Clean output';outputViewButton.title='Toggle audience-facing view without changing capture or audio';outputViewButton.hidden=true;outputViewButton.setAttribute('aria-pressed','false');$('local-output-stop').after(outputViewButton);
  const browserStop=document.createElement('button');browserStop.type='button';browserStop.id='local-browser-record-stop';browserStop.textContent='Stop local test recording';browserStop.hidden=true;outputViewButton.after(browserStop);
@@ -58,7 +100,7 @@ export function mountCapture({studioBridge=globalThis.window?.kdStudio,desktop,g
    if(!enabled||!track.enabled||track.muted||muted[key]||!gain)return {state:'muted',level:0};
    return {state:level>=.004?'signal':'quiet',level};
   };
-  return {game:read('game',game),mic:read('mic',getCamera()),route:gameAudioLoopback?'windows':live(game,'audio').length?'capture':'none'};
+  return {game:read('game',game),mic:read('mic',getCamera()),route:gameAudioLoopback?'windows':live(game,'audio').length?'capture':'none',...(deviceChangeNotice?{deviceChanged:true}:{})};
  }
  function dashboard(){const camera=live(getCamera(),'video').length,mic=live(getCamera(),'audio')[0],video=live(game,'video').length,audio=live(game,'audio').length;const set=(key,on,text)=>{$('dash-'+key).dataset.state=on?'ready':'idle';$('dash-'+key+'-status').textContent=text};set('camera',camera,camera?'Active locally':'Not connected');set('mic',!!mic,mic?(muted.mic||!mic.enabled?'Muted':'Active locally'):'Not connected');if(mic&&(muted.mic||!mic.enabled))$('dash-mic').dataset.state='muted';set('game',video,video?(audio?'Video + audio':'Video only'):'Not shared');set('output',!!lastSent,lastSent?'Program output linked':popup?'Connecting…':'Not connected');const inputCount=Number(!!camera)+Number(!!mic)+Number(!!video);const inputLabel=inputCount?inputCount+' active':'None';const summary=$('kd-input-summary');if(summary.textContent!==inputLabel)summary.textContent=inputLabel;summary.dataset.active=String(inputCount>0)}
  function saveHDMI(){try{localStorage.setItem('kd-hdmi-device-v1',JSON.stringify(hdmiProfile))}catch{}}
@@ -153,6 +195,26 @@ export function mountCapture({studioBridge=globalThis.window?.kdStudio,desktop,g
  $('local-capture-stop').onclick=()=>{if(outputInfo()?.active){popup.kdStopStudioOutput?.();outputStatus.textContent='Finalizing output. Stop devices after the recording has saved.';return}stopCamera();stopGame();clearOutput(true)};
  {const stopStudio=document.createElement('button');stopStudio.id='studio-stop-main';stopStudio.type='button';stopStudio.textContent='Stop recording / stream';stopStudio.hidden=true;stopStudio.onclick=()=>{if(outputInfo()?.active)popup.kdStopStudioOutput?.()};$('local-output-stop').after(stopStudio);$('local-output-open').hidden=false;if(studio){$('local-output-open').textContent='Program output';$('local-output-audio').checked=true;$('local-output-audio-label').lastChild.textContent=' Include mic/game audio in broadcast and recording';$('local-output-audio-label').title='Independent of headphone monitoring in Program output';}if(!desktop){$('local-output-audio-label').lastChild.textContent=' Include game/mic audio in Program and local recording';$('local-output-audio-label').title='Explicit permission to send the mix to Program. Local listening is separate.';}$('local-output-audio-label').hidden=false;function openProgram(){if(popup&&!popup.closed&&matchesOutput()){popup.focus();send(true);return true}if(!studio&&!confirm('Open a separate program output? Connected sources are shared locally; disconnected regions use their configured idle animation. No recording or broadcast starts automatically.'))return;if(clearOutput(true)===false)return;const u=new URL(outputUrl(),location.href);u.searchParams.set('filled','1');u.searchParams.set('view','monitor');if(u.origin!==location.origin)return;token=crypto.randomUUID();u.hash='local-media='+token;outputPath=u.pathname;popup=window.open(u.href,'_blank');if(!popup){clearOutput();outputStatus.textContent='Popup blocked. Allow popups and try again.';$('kd-program-readiness').textContent='Program blocked · allow popups and retry';$('kd-program-readiness').title=outputStatus.textContent;return}$('local-output-stop').hidden=false;outputStatus.textContent='Connecting local output…';timer=setInterval(()=>send(),400);send(true);return true}$('local-output-open').onclick=()=>openProgram();if(studio){const record=document.createElement('button');record.id='studio-record-main';record.type='button';record.textContent='Record';record.className='studio-record-main';record.onclick=()=>{if(outputInfo()?.active){popup.focus();return}if(document.body.dataset.draft==='conflict'){outputStatus.textContent='Resolve the published adventure conflict before recording.';statusMirror.textContent=outputStatus.textContent;statusMirror.hidden=false;return}if(document.body.dataset.draft==='dirty'&&!confirm('Record the currently published overlay? Unpublished edits will remain private.'))return;if(openProgram()){statusMirror.textContent='Opening Program to record…';statusMirror.hidden=false;requestedRecord=true;requestRecordAt=Date.now();send(true)}else{statusMirror.textContent=outputStatus.textContent;statusMirror.hidden=false;}};const statusMirror=document.createElement('small');statusMirror.id='studio-record-status';statusMirror.setAttribute('role','status');statusMirror.hidden=true;$('local-output-open').after(record,stopStudio,statusMirror);const reveal=document.createElement('button');reveal.type='button';reveal.id='studio-show-last';reveal.hidden=true;reveal.textContent='Show last recording';reveal.onclick=()=>void studioBridge.showLast().catch(()=>{});statusMirror.after(reveal);const clipBox=document.createElement('details');clipBox.className='kd-clip-export';const clipSummary=document.createElement('summary');clipSummary.textContent='Export local clip';const label=(text,id,value,min,max)=>{const l=document.createElement('label'),i=document.createElement('input');l.textContent=text;i.id=id;i.type='number';i.min=String(min);i.max=String(max);i.step='0.1';i.value=String(value);l.append(i);clipBox.append(l);return i};clipBox.append(clipSummary);const clipStart=label('Start (seconds)','kd-clip-start',0,0,86400),clipLength=label('Length (seconds)','kd-clip-length',15,.5,120),clipButton=document.createElement('button'),clipStatus=document.createElement('p');clipButton.type='button';clipButton.textContent='Choose recording & save MP4';clipStatus.setAttribute('role','status');clipButton.onclick=async()=>{if(outputInfo()?.active){clipStatus.textContent='Stop output before exporting a clip.';return}if(!clipStart.checkValidity()||!clipLength.checkValidity()||clipStart.value===''||clipLength.value===''){clipStatus.textContent='Enter a valid start and length (0.5–120 seconds).';return}clipButton.disabled=true;clipStatus.textContent='Choose source and new output. The original remains unchanged.';try{const r=await studioBridge.clip({startMs:Math.round(Number(clipStart.value)*1000),lengthMs:Math.round(Number(clipLength.value)*1000)});clipStatus.textContent=r?.canceled?'Clip canceled.':r?'Saved '+(r.elapsedMs/1000).toFixed(2)+'s clip · '+(r.bytes/1048576).toFixed(2)+' MiB.':'Clip unavailable.'}catch(e){clipStatus.textContent='Clip not exported: '+e.message}finally{clipButton.disabled=false}};clipBox.append(clipButton,clipStatus);reveal.after(clipBox);const quick=document.createElement('button');quick.type='button';quick.id='studio-connect-main';quick.textContent='Connect & play';quick.className='media-primary';quick.onclick=async()=>{if(live(game,'video').length){$('hdmi-open').click();return}quick.disabled=true;try{await listHDMI();if($('hdmi-video').value&&await startHDMI())return;$('hdmi-open').click()}finally{quick.disabled=false}};$('hdmi-open').after(quick);const readiness=document.createElement('small');readiness.id='studio-readiness';readiness.setAttribute('role','status');readiness.textContent='Checking recording engine…';outputStatus.after(readiness);const stopReadiness=pollStudioReadiness({read:()=>studioBridge.readiness(),update:s=>{readiness.textContent=s.ready?'Recording engine ready':s.phase==='downloading'?'Preparing recording engine · '+s.percent+'%':s.phase==='checking'?'Checking recording engine…':s.phase==='error'?'Recording setup incomplete · Record to retry':'Recording setup available · Record to begin';readiness.dataset.ready=String(s.ready)}});window.addEventListener('pagehide',stopReadiness,{once:true})};$('local-output-stop').onclick=()=>clearOutput(true);$('local-output-audio').onchange=()=>send(true)}
  outputStatus.textContent='Open program output for standalone composition; OBS is optional.';
+ const audioNotice=document.createElement('section');audioNotice.id='kd-audio-device-alert';audioNotice.className='kd-audio-device-alert';audioNotice.hidden=true;audioNotice.setAttribute('role','alert');
+ const audioNoticeText=document.createElement('p'),audioNoticeActions=document.createElement('div');audioNoticeActions.className='actions';
+ const micReview=document.createElement('button'),gameReview=document.createElement('button'),ackNotice=document.createElement('button');
+ for(const b of [micReview,gameReview,ackNotice])b.type='button';
+ micReview.textContent='Review camera / mic';gameReview.textContent='Re-share game';ackNotice.textContent='Acknowledge alert';
+ micReview.onclick=reviewMicrophone;gameReview.onclick=()=>gameBtn.click();
+ const headerNotice=document.createElement('button');headerNotice.type='button';headerNotice.id='kd-audio-device-header';headerNotice.className='kd-audio-device-header';headerNotice.textContent='Audio device changed';headerNotice.hidden=true;
+ headerNotice.onclick=()=>{const workspace=document.querySelector('#workspace-nav [data-workspace=live]');if(workspace)workspace.click();$('kd-fast-media').click();audioNotice.scrollIntoView({block:'center'});micReview.focus({preventScroll:true})};
+ ackNotice.onclick=()=>{deviceChangeNotice=false;audioNotice.hidden=headerNotice.hidden=true;updateDebugState('audioDevices',{...lastAudioDeviceDetail,changes:audioDeviceChanges,unacknowledged:false})};
+ audioNoticeActions.append(micReview,gameReview,ackNotice);audioNotice.append(audioNoticeText,audioNoticeActions);$('source-dashboard').after(audioNotice);$('kd-program-readiness').after(headerNotice);
+ const stopAudioWatch=watchAudioDeviceChanges({devices,selected:()=>({mic:getSelectedMic()||live(getCamera(),'audio')[0]?.getSettings?.().deviceId||'',game:gameAudioLoopback?'':hdmiProfile.audio||live(game,'audio')[0]?.getSettings?.().deviceId||''}),notify:detail=>{
+  audioDeviceChanges++;
+  const facts=[detail.defaultOutputChanged?'Windows default playback changed.':'',detail.defaultInputChanged?'Default microphone changed.':'',detail.selectedMicMissing?'The selected microphone is no longer available.':'',detail.selectedCaptureMissing?'The selected capture audio input is no longer available.':''].filter(Boolean);
+  const lead=facts.length?facts.join(' '):detail.unverified?'A device changed; the browser cannot verify the current audio endpoint.':'Available audio devices changed.';
+  deviceChangeNotice=true;audioNoticeText.textContent=lead+' Check Windows Sound and both input meters. Review devices or re-share if needed. KappaDex has not changed your selections, mute or stream.';
+  audioNotice.hidden=headerNotice.hidden=false;
+  lastAudioDeviceDetail={inputChanged:detail.inputChanged===true,outputChanged:detail.outputChanged===true,defaultInputChanged:detail.defaultInputChanged===true,defaultOutputChanged:detail.defaultOutputChanged===true,selectedMicMissing:detail.selectedMicMissing===true,selectedCaptureMissing:detail.selectedCaptureMissing===true,unverified:detail.unverified===true};
+  updateDebugState('audioDevices',{...lastAudioDeviceDetail,changes:audioDeviceChanges,unacknowledged:true});
+ }});
+ window.addEventListener('pagehide',stopAudioWatch,{once:true});
  window.addEventListener('pagehide',()=>{clearOutput(true);stopGame();for(const k of ['mic','game'])disconnectAudio(k);if(ctx){cancelAnimationFrame(raf);void ctx.close().catch(()=>{});ctx=null;dest=null}});
  syncAudio();updateHealth();const healthTimer=setInterval(()=>{if(gamePresentationFailed)refreshGamePresentation();updateHealth();if(!monitor.hidden)syncGameMonitor()},1000);window.addEventListener('pagehide',()=>clearInterval(healthTimer),{once:true});return{attachPreview,syncGameMonitor,syncAudio,stop:()=>{stopGame();clearOutput(true)}};
 }

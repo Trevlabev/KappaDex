@@ -114,7 +114,19 @@ export function normalizeProgramPreflight(value){
   const level=state==='quiet'||state==='signal'?Math.max(0,Math.min(1,Number.isFinite(v?.level)?v.level:0)):0;
   return {state:state==='signal'&&level<.004?'quiet':state,level};
  };
- return {game:clean(value?.game),mic:clean(value?.mic),route:['windows','capture'].includes(value?.route)?value.route:'none'};
+ return {game:clean(value?.game),mic:clean(value?.mic),route:['windows','capture'].includes(value?.route)?value.route:'none',...(value?.deviceChanged===true?{deviceChanged:true}:{})};
+}
+
+// A combined game+mic peak cannot verify commentary. Public Twitch start
+// asks once when separate input evidence is missing, muted or silent. The
+// creator may intentionally continue without commentary; never change gains.
+export function programStartWarnings(value,{holding=false,gameConnected=false}={}){
+ const v=normalizeProgramPreflight(value),warnings=[];
+ if(v.deviceChanged)warnings.push('Audio devices changed. Verify Windows Sound and both input meters.');
+ if(holding)return warnings;
+ if(gameConnected&&v.game.state!=='signal')warnings.push('No game audio signal was detected. Check the selected capture input or Windows playback.');
+ if(v.mic.state!=='signal')warnings.push(v.mic.state==='muted'?'Microphone is muted or excluded from the broadcast.':v.mic.state==='missing'?'No microphone is connected.':'No audible microphone signal is detected. Speak to verify commentary.');
+ return warnings;
 }
 
 export function mountLocalOutput({desktop,stage}){
@@ -325,12 +337,13 @@ function mountRecording({stage,controls,tracks}){
   const row=el('label','studio-input-'+key),meter=el('meter','studio-input-'+key+'-level'),label=el('span','studio-input-'+key+'-status');
   meter.min=0;meter.max=1;meter.value=0;row.append(key==='game'?'Game / Windows ':'Microphone ',meter,label);inputCheck.append(row);return [key,{meter,label}];
  }));
- inputCheck.prepend(routeLabel);controls.append(inputCheck);
+ const inputWarning=el('small','studio-audio-input-warning');inputWarning.className='studio-audio-input-warning';inputWarning.setAttribute('role','status');inputCheck.prepend(routeLabel);inputCheck.append(inputWarning);controls.append(inputCheck);
  let observedInput=normalizeProgramPreflight();
  function inputPreflight(value){
   observedInput=normalizeProgramPreflight(value);
   const holding=holdingScenes.includes(stage.dataset.scene),route=observedInput.route;
   routeLabel.textContent=holding?'Holding scene suppresses game and mic':route==='windows'?'Windows playback (all apps)':route==='capture'?'Selected capture audio':'No game audio source';
+  const warnings=programStartWarnings(observedInput,{holding,gameConnected:!!tracks.game});inputWarning.textContent=warnings.join(' ');inputWarning.hidden=!warnings.length;
   for(const key of ['game','mic']){
    const {state,level}=observedInput[key],row=inputRows[key];
    row.meter.value=holding?0:level;
@@ -449,7 +462,8 @@ function mountRecording({stage,controls,tracks}){
    },500);
   }catch(e){programTrace(phase,'failed');if(nativeAttempted&&nativeSessionId)try{await window.kdStudio.finish(nativeSessionId)}catch{}cleanup();status.textContent='Could not start: '+e.message}}
  record.onclick=()=>void start('record');stream.onclick=()=>{config.hidden=!config.hidden;if(!config.hidden)key.focus()};cancel.onclick=()=>{key.value='';config.hidden=true};go.onclick=()=>{
-  if(!test.checked&&tracks.game&&!holdingScenes.includes(stage.dataset.scene)&&observedInput.game.state!=='signal'&&!window.confirm('No game audio signal was detected. Check Windows playback or the selected capture input. Start Twitch output anyway?'))return;
+  const warnings=programStartWarnings(observedInput,{holding:holdingScenes.includes(stage.dataset.scene),gameConnected:!!tracks.game});
+  if(!test.checked&&warnings.length&&!window.confirm(warnings.join('\n\n')+'\n\nStart public Twitch output anyway?'))return;
   void start('twitch');
  };stop.onclick=()=>void finish();window.addEventListener('pagehide',()=>void finish(),{once:true});return{sceneChanged,inputPreflight};
 }

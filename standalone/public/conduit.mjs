@@ -122,3 +122,31 @@ export function planConduit(s,frame,catalog,{continuous=false,now=Date.now()}={}
  next=cleanState({...next,adventureEvents:history,conduitLink:{saveId:frame.saveId,sessionId:frame.sessionId,sequence:frame.sequence,signature,location:frame.location,receivedEvents:[...receipts].slice(-128)}});
  return {next,effects,status:direct?'committed':'baseline'};
 }
+
+// A native Program roster is a transient, fresh, accepted party projection.
+// The normal draft transaction must have accepted the underlying observation
+// first. This is not publication, and never grants authority to a new case.
+export function acceptedConduitParty(state,frame){
+ const link=state?.conduitLink;
+ if(!link||!frame||link.saveId!==frame.saveId||link.sessionId!==frame.sessionId||link.sequence!==frame.sequence||
+    link.signature!==conduitRosterSignature(state)||state.party.length!==6)return null;
+ return {saveId:link.saveId,sessionId:link.sessionId,sequence:link.sequence,signature:link.signature,
+   freshUntil:frame.observedAt+CONDUIT_TTL,party:state.party.map(p=>({...p,awe:p.awe?structuredClone(p.awe):undefined}))};
+}
+export function conduitPartyForProgram(draft,published,accepted,now=Date.now()){
+ const link=draft?.conduitLink,authority=published?.conduitLink;
+ if(!accepted||accepted.freshUntil<=now||!link||!authority||draft.game!==AWE_GAME||published.game!==AWE_GAME||
+    authority.signature!==conduitRosterSignature(published)||authority.saveId!==accepted.saveId||link.saveId!==accepted.saveId||link.sessionId!==accepted.sessionId||
+    link.sequence!==accepted.sequence||link.signature!==accepted.signature||conduitRosterSignature(draft)!==accepted.signature)return null;
+ // Project exclusively accepted gameplay facts and canonical art. Preserve
+ // already-published customization for the same entity only; private form,
+ // artwork or nickname edits never leak through the live Party channel.
+ const byId=new Map(published.party.filter(p=>p.instanceId).map(p=>[p.instanceId,p]));
+ return accepted.party.map(p=>{
+  if(!p.instanceId)return emptySlot();
+  if(!p.awe)fail('Invalid accepted AWEntities specimen');
+  const old=byId.get(p.instanceId),same=old?.awe?.entityId===p.awe.entityId;
+  return {...emptySlot(),instanceId:p.instanceId,name:p.name,level:p.level,hp:p.hp,status:p.status,awe:structuredClone(p.awe),
+    ...(same?{nickname:old.nickname,image:old.image,artFrames:old.artFrames}:{})};
+ });
+}

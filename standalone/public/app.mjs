@@ -1,4 +1,5 @@
 import {mountConduit} from './conduit-panel.mjs';
+import {acceptedConduitParty,conduitPartyForProgram} from './conduit.mjs';
 import {AWE_GAME,aweArtwork} from './conduit-presentation.mjs';
 import {mountLivingWorkspace} from './living-workspace.mjs';
 import {mountLivingInterface} from './living-interface.mjs';
@@ -55,7 +56,7 @@ function queueCatch(name,kind='caught',pokemon=null,eventId=null,observed=null){
  toast(popupSpecs[kind][0]+': '+species+' · '+pendingCatchEvents.length+' queued for next publish');return true
 }
 platform.configure();
-let capture;const media=mountMedia({desktop:platform.desktop,onChange:()=>capture?.syncAudio()});capture=mountCapture({studioBridge:traceBridge(window.kdStudio,'native-studio'),desktop:platform.desktop,getCamera:media.getPreviewStream,stopCamera:media.stop,outputUrl:()=>platform.outputUrl()});
+let capture;const media=mountMedia({desktop:platform.desktop,onChange:()=>capture?.syncAudio()});capture=mountCapture({studioBridge:traceBridge(window.kdStudio,'native-studio'),desktop:platform.desktop,getCamera:media.getPreviewStream,getSelectedMic:media.getSelectedMicId,reviewMicrophone:media.openSettings,stopCamera:media.stop,outputUrl:()=>platform.outputUrl()});
 const $=id=>document.getElementById(id),clone=s=>JSON.parse(JSON.stringify(s)),stage=$('stage'),wrap=$('preview');
 // Native disclosure keeps input setup out of the persistent command row.
 const inputMenu=$('kd-input-menu');
@@ -154,6 +155,16 @@ let idlePreview;
 const liveOutputCapable=platform.desktop||platform.liveOutput===true;
 const liveWriter=crypto.randomUUID(),programNext=new Map();
 let runtimeParty=null,runtimeSerial=0,programParty=null,programArt=null,programSending=false;
+let conduitFrame=null,conduitDebug={native:!!platform.nativeConduit,active:false,detected:false,paired:false,result:'idle',programEligible:false,programAccepted:false};
+function noteConduit(patch){
+ conduitDebug={...conduitDebug,...patch};updateDebugState('conduit',conduitDebug);
+ const caption=$('kd-conduit-program-status');if(!caption)return;
+ const needsPublish=conduitDebug.paired&&draft.conduitLink?.saveId!==live.conduitLink?.saveId,needsLive=conduitDebug.paired&&!needsPublish&&!$('kd-live-mode')?.checked;
+ $('kd-conduit-publish').hidden=!needsPublish;$('kd-conduit-publish').disabled=busy||!online||linkWriteUncertain||platform.recoveryBlocked?.();
+ $('kd-conduit-enable-live').hidden=!needsLive;$('kd-conduit-enable-live').disabled=!online||busy||linkWriteUncertain||platform.recoveryBlocked?.();
+ caption.textContent=!conduitDebug.paired?'Program party: no fresh native connection.':!draft.conduitLink||draft.conduitLink.saveId!==live.conduitLink?.saveId?'Private party only. Publish this paired Adventure once to authorize its graphics.':!$('kd-live-mode')?.checked?'Private party only. Enable Auto-publish eligible actions to follow the live party.':conduitDebug.programAccepted?'Program follows the committed party.':conduitDebug.programEligible?'Synchronizing published Program party…':'Program party paused. Review connection, scene and revision.';
+}
+function currentConduitParty(){return !conflictNow()&&online&&!linkWriteUncertain&&!storageFailed&&!holdingScenes.includes(live.scene)&&!platform.recoveryBlocked?.()?conduitPartyForProgram(draft,live,conduitFrame):null}
 const notes={
  'transport-unavailable':'Live Program unavailable in this browser. Play remains private.',
  'writer-busy':'Another KappaDex window is controlling live Program. Close or disconnect it to take over.',
@@ -199,17 +210,18 @@ function outputBlock(frame,partyOnly=false){
 let programSent=0,programSignature='',programScope='';
 function sendRuntimeParty(party,mode='live'){
  if(!liveOutputCapable||!online||rev<1)return;
- programNext.set(mode,{party,mode,revision:rev,instance:serverInstance,writer:liveWriter});
+ programNext.set(mode,{party,mode,revision:rev,instance:serverInstance,writer:liveWriter,source:mode==='live'&&party&&(draft.conduitLink||live.conduitLink)?'conduit':'legacy'});
  if(programSending)return;
  programSending=true;
  void (async()=>{
   try{while(programNext.size){
    const [mode,body]=programNext.entries().next().value;programNext.delete(mode);
-   if(body.instance!==serverInstance||body.revision!==rev||mode==='live'&&body.party&&(!$('kd-live-mode')?.checked||outputBlock(runtimeParty,true)))continue;
+   if(body.instance!==serverInstance||body.revision!==rev||mode==='live'&&body.party&&(!$('kd-live-mode')?.checked||(body.source==='conduit'?JSON.stringify(body.party)!==JSON.stringify(currentConduitParty()):!!draft.conduitLink||!!live.conduitLink||outputBlock(runtimeParty,true))))continue;
+   const {source,...packet}=body;
    try{
-    const r=await platform.request('/api/live-party',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(2500)});
-    if(mode==='live'&&body.party){const d=await r.json();if(!r.ok)noteOutput(d.reason,'blocked',r.status);else if(outputStatus.textContent===notes['writer-busy'])noteOutput(null,'accepted');}
-   }catch{if(body.party)noteOutput('offline','error')}
+    const r=await platform.request('/api/live-party',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(packet),signal:AbortSignal.timeout(2500)});
+    if(mode==='live'&&body.party){const d=await r.json();if(source==='conduit')noteConduit({programAccepted:r.ok&&d.accepted===true&&d.active===true&&!!$('kd-live-mode')?.checked&&JSON.stringify(body.party)===JSON.stringify(currentConduitParty())});if(!r.ok)noteOutput(d.reason,'blocked',r.status);else if(outputStatus.textContent===notes['writer-busy'])noteOutput(null,'accepted');}
+   }catch{if(source==='conduit')noteConduit({programAccepted:false});if(body.party)noteOutput('offline','error')}
   }}finally{programSending=false}
  })();
 }
@@ -319,6 +331,7 @@ function syncProgramParty(){
  const now=Date.now(),frame=runtimeParty,scope=serverInstance+':'+rev;
  const eligible=online&&rev>0&&!linkWriteUncertain&&!platform.recoveryBlocked?.()&&!holdingScenes.includes(live.scene);
  if(!eligible){
+  if(draft.conduitLink||live.conduitLink)noteConduit({programEligible:false,programAccepted:false});
   if(programSignature||programParty||programArt){
    runtimeSerial++;
    if(programParty)sendRuntimeParty(null);
@@ -327,17 +340,21 @@ function syncProgramParty(){
   }
   return;
  }
- const useLive=!!$('kd-live-mode')?.checked&&!outputBlock(frame,true);
+ const usingConduit=!!(draft.conduitLink||live.conduitLink);
+ const nativeParty=usingConduit?currentConduitParty():null;
+ const useLive=!!$('kd-live-mode')?.checked&&(usingConduit?!!nativeParty:!outputBlock(frame,true));
+ if(usingConduit){noteConduit({programEligible:useLive,...(!useLive?{programAccepted:false}:{})});}
+
  // A published party can use exact local art without granting permission
  // to send an unsaved roster. Use its published identity/evidence only.
  const byId=new Map(live.party.filter(p=>p.instanceId).map(p=>[p.instanceId,p]));
- const party=useLive?frame.party.map(p=>{
+ const party=useLive?(usingConduit?nativeParty:frame.party.map(p=>{
   const old=byId.get(p.instanceId),same=old&&old.name===p.name&&old.formLabel===p.formLabel&&old.shiny===p.shiny;
   return {...p,image:same?old.image:'',artFrames:same?old.artFrames:1,artSource:''};
- }):live.party;
+ })):live.party;
  const artwork=party.map((p,i)=>{
-  if(p.image||!p.instanceId||!occupiedPokemon(p))return null;
-  const observed=useLive&&!frame.limited?frame.slots.find(s=>s.slot===i):null;
+  if(p.awe||p.image||!p.instanceId||!occupiedPokemon(p))return null;
+  const observed=useLive&&!usingConduit&&!frame.limited?frame.slots.find(s=>s.slot===i):null;
   const art=artworkSubject(p,{observation:observed,evidence:linkMember(live,p.instanceId),presentation:'party'});
   return art?.name&&art.name!=='Egg'&&!art.artIdentityUnresolved?art:null;
  });
@@ -363,7 +380,7 @@ function syncProgramParty(){
   return image?{...p,image,artFrames:1,artSource:''}:p;
  })).then(enriched=>{
   if(ticket!==runtimeSerial||scope!==serverInstance+':'+rev||signature!==programSignature||!online||linkWriteUncertain||platform.recoveryBlocked?.()||holdingScenes.includes(live.scene))return;
-  if(useLive&&(outputBlock(runtimeParty,true)||!$('kd-live-mode')?.checked))return;
+  if(useLive&&((usingConduit?JSON.stringify(nativeParty)!==JSON.stringify(currentConduitParty()):outputBlock(runtimeParty,true))||!$('kd-live-mode')?.checked))return;
   const found=enriched.filter((p,i)=>p.image&&!party[i].image).length;
   traceNote('output.party-art',{result:found?'ready':'unknown',received:found});
   if(useLive&&JSON.stringify(programParty)!==JSON.stringify(enriched)){
@@ -440,7 +457,7 @@ function renderLinkContext(){
  const places=new Map();for(const row of draft.linkEvidence.history){const label=row.location||(row.mapId===null?'Location unknown':'Map '+row.mapId);places.set(label,(places.get(label)||0)+1)}
  const list=document.createElement('p');list.textContent='Observed locations: '+[...places].map(([name,count])=>name+' ('+count+' saves)').join(' · ');summary.append(list);const caveat=document.createElement('small');caveat.textContent='These are save-derived observations, separate from recorded captures and encounters. No completion denominator or gameplay event time is inferred.';summary.append(caveat);
 }
-function openLinkSetup(){desk.tab('adventure');const conduit=$('kd-conduit');if(draft.conduitLink||conduit?.dataset.connected==='true'||conduit?.dataset.detected==='true'){conduit?.scrollIntoView({block:'start'});$('kd-conduit-connect')?.focus({preventScroll:true});return}const panel=$('kd-rejuv-link');if(panel){panel.open=true;panel.scrollIntoView({block:'start'});panel.querySelector('summary')?.focus({preventScroll:true})}}
+function openLinkSetup(){desk.tab('adventure');const conduit=$('kd-conduit');if(draft.conduitLink||draft.game===AWE_GAME||conduit?.dataset.connected==='true'||conduit?.dataset.detected==='true'){conduit?.scrollIntoView({block:'start'});$('kd-conduit-connect')?.focus({preventScroll:true});return}const panel=$('kd-rejuv-link');if(panel)panel.open=true;const host=$('kd-link-host');if(host){host.scrollIntoView({block:'start'});$('kd-conduit-connect')?.focus({preventScroll:true})}}
 function renderLegacy(){const root=$('kd-link-legacy');if(!root)return;root.replaceChildren();for(const h of draft.hallOfFame||[]){const section=document.createElement('section'),title=document.createElement('strong'),detail=document.createElement('p');title.textContent=h.title+' · '+new Date(h.at).toLocaleString();detail.textContent=h.game+' · '+h.party.filter(occupiedPokemon).map(p=>(p.nickname||p.name)+(p.level?' Lv. '+p.level:'')).join(' · ');section.append(title,detail);root.append(section)}if(!draft.hallOfFame?.length){const p=document.createElement('p');p.textContent='No completion team recorded. A game ending is never inferred from save statistics.';root.append(p)}const archived=document.createElement('p');archived.textContent=(draft.archivedPokemon?.length||0)+' archived individuals retained in the Pokémon inspector.';root.append(archived);}
 function renderCreatorExperience(){const view=creatorExperience(draft),facts=$('kd-journey-facts'),recent=$('kd-journey-recent'),suggestions=$('kd-recent-captures');facts.replaceChildren();for(const [number,name] of [[view.badges,'Recorded badges'],[view.milestones,'Milestones'],[view.sessions,'Play sessions']]){const card=document.createElement('div'),value=document.createElement('strong'),label=document.createElement('small');value.textContent=number;label.textContent=name;card.append(value,label);facts.append(card)}if(view.activeSession){const current=document.createElement('p');current.textContent='Active session: '+view.activeSession;facts.append(current)}recent.replaceChildren();if(!view.memories.length){const p=document.createElement('p');p.className='empty-state';p.textContent='Your recorded acquisitions, evolutions and milestones will appear here.';recent.append(p)}for(const row of view.memories){const article=document.createElement('article'),title=document.createElement('strong'),meta=document.createElement('small');title.textContent=row.title;meta.textContent=[row.at&&Number.isFinite(Date.parse(row.at))?new Date(row.at).toLocaleDateString():'Date unknown',row.detail].filter(Boolean).join(' · ');article.dataset.category=row.category;article.append(title,meta);recent.append(article)}if(!suggestions)return;suggestions.replaceChildren();for(const row of view.recent){const b=document.createElement('button');b.type='button';b.textContent=row.name+(row.ball?' · '+row.ball:'');b.dataset.recentCapture='true';b.title='Fill capture fields only — no acquisition recorded';b.onclick=()=>{const input=$('quick-species'),ball=$('kd-capture-ball');if(input.disabled||ball.disabled)return;input.value=row.name;input.dispatchEvent(new Event('input',{bubbles:true}));if(row.ball&&[...ball.options].some(o=>o.value===row.ball))ball.value=row.ball;input.focus()};suggestions.append(b)}$('kd-recent-capture-panel').hidden=!view.recent.length;}
 function archive(){renderLinkContext();renderLegacy();const root=$('archive-metrics'),fingerprint=JSON.stringify([draft.journal,draft.title,draft.game,draft.episode,draft.party,draft.pc,draft.pendingCaptures,draft.encounterLog,draft.adventureEvents,draft.linkEvidence,draft.archivedPokemon,draft.hallOfFame,draft.adventureSessions,draft.adventureMilestones]);if(fingerprint===archiveFingerprint){filterArchive();return}archiveFingerprint=fingerprint;renderSessions();renderMilestones();renderCreatorExperience();discoveryView=livingDex(draft);const summary=archiveSummary(draft,discoveryView);$('archive-title').textContent=draft.title||'Your adventure';$('archive-subtitle').textContent=(draft.game||'Adventure')+' · Episode '+draft.episode+' · Private';renderDiscoveries();root.replaceChildren();for(const [key,value] of Object.entries(summary)){const cell=document.createElement('div'),n=document.createElement('strong'),label=document.createElement('small');n.textContent=value;label.textContent=({discovered:'Discovered species',caught:'Caught encounters',missed:'Missed encounters',deaths:'Recorded deaths',notes:'Journal notes',captures:'Recorded captures',stored:'In PC',owned:'Owned individuals'})[key]||key;cell.dataset.metric=key;cell.append(n,label);root.append(cell)}renderEncounterStatistics();filterArchive()}
@@ -1171,8 +1188,11 @@ mountLivingWorkspace();
 window.addEventListener('kd-game-artwork-ready',refreshLinkedArtwork);
 configureLocalSprites(localLinkedArtwork);try{setPrivateBasePreviews(localStorage.getItem('kd-private-base-preview-v1')==='yes')}catch{}
 desk=mountDesk({applyWorkspaceDisplay,get:()=>draft,artMember:p=>({...linkArtworkMember(p),presentation:'party'}),playParty:activePlayParty,playArtwork:playArtworkMember,getActiveSlot:()=>activeSlot,quickAdd,artUrl,previewCatalogImage,queueCatch,queueMemberPopup,previewPopup:localPopupPreview,stopPopup:stopLocalPopup,refreshStartingMedia:()=>{previewMode='draft';preview();refreshStartingMedia(stage,true)},publishNow:()=>$('publish').click(),pendingPopup:()=>pendingCatchEvents.length?{...pendingCatchEvents.at(-1),count:pendingCatchEvents.length}:null,cancelPopup:()=>{pendingCatchEvents=[];draft.catchEvent=clone(live.catchEvent);draft.catchBatch=clone(live.catchBatch);changed();persist()},commitNewAdventure:next=>{commitPrivateAdventure(next,{rosterHistory:false,resetAfterBackup:true});queuedLinkCaptures.clear();$('kd-rejuv-link')?.dispatchEvent(new Event('kd-link-adventure-changed'));all();clearSearch()},newAdventure:title=>{const next=defaults();next.creator=draft.creator;next.game=draft.game;next.title=title;next.scene=draft.scene;const design=exportDesign(draft);Object.assign(next,{layouts:design.layouts,layers:design.layers,theme:design.theme,decor:design.decor});return next},incrementShiny:()=>{const cleanBefore=!dirty;if(draft.shiny>=999999)return;draft.shiny++;counters();changed();publishQuick(cleanBefore);toast('Shiny counter updated; check publication status')},applyDesign:designOnly,applyDefaultDesign:()=>designOnly(defaults()),workspaceChanged:()=>{desk?.quick();syncPCHost();if(document.body.dataset.workspace!=='live'){operatorMonitor='composition';setFocusPlay(false)}if(document.body.dataset.workspace==='design')previewMode='draft';preview();filterArchive()},mutate:fn=>{fn(draft);changed()},mutateDesign:fn=>{rememberLayout();fn(draft);changed()},replace:next=>{queuedLinkCaptures.clear();pendingCatchEvents=[];draft=cleanState(next);base=rev;baseFingerprint=liveFingerprint;all();clearSearch();changed();persist();$('kd-rejuv-link')?.dispatchEvent(new Event('kd-link-adventure-changed'));$('kd-rejuv-link')?.dispatchEvent(new Event('kd-link-draft-loaded'));},editSlot:i=>{desk.tab('party',true,'detail');party([i]);$('slot').value=String(i);$('party').querySelector('[data-slot="'+i+'"] summary')?.focus({preventScroll:true});},findSlot:i=>openPicker(i,draft.party[i].name),quickAction:runProgress,notify:toast,chooseVariant:path=>{$('variant').value=path;showVariant()}});mountRejuvPanel({onRuntimeParty:applyRuntimeParty,nativeLink:platform.nativeLink,nativeLive:platform.nativeLive,backupAdventure:backupGameConnection,readPrivateMotion:kind=>['deposited','withdrawn'].includes(kind)?readProductionMotionClip(kind):readMotionClip(kind),queueReviewedTransfer:queueReviewedLinkTransfer,previewEvolution:localPopupPreview,beginAutoEvolution,publishAutoEvolution,beginAutoCatch,publishAutoCatch,root:document.getElementById('kd-link-host'),onCapture:()=>{desk.tab('party',true,'capture');$('game-capture').click()},onNewAdventure:()=>$('new-adventure').click(),onBasePreviews:enabled=>{setPrivateBasePreviews(enabled);refreshLinkedArtwork();},onStatus:(t,connection)=>{$('kd-link-connection-state').textContent=t;if(connection){$('kd-link-play-state').textContent=connection;$('kd-link-play-open').textContent=connection.startsWith('Not connected')?'Connect game':'Game connection'}},getDraft:()=>draft,canWrite:canCommitLinkDraft,getReviewContext:()=>linkAdventureTransaction.getContext(),onBootstrap:(next,opts)=>commitPrivateAdventure(next,{...opts,linkWrite:true})});const conduitPreviewQueue=createPopupQueue(wrap);
-const conduitUI=mountConduit({root:$('kd-link-host'),native:platform.nativeConduit,getDraft:()=>draft,canWrite:canCommitPrivateAdventure,
- onStatus:(text,connected)=>{if(connected||draft.conduitLink){$('kd-link-connection-state').textContent=text;$('kd-link-play-state').textContent=connected?'AWEntities · Connected':'AWEntities · Disconnected';$('kd-link-play-open').textContent='Game connection'}},
+const conduitUI=mountConduit({root:$('kd-link-host'),native:platform.nativeConduit,getDraft:()=>draft,canWrite:canCommitLinkDraft,
+ onStatus:(text,connected,diagnostic)=>{noteConduit(diagnostic);if(diagnostic.active||diagnostic.detected||connected||draft.conduitLink){$('kd-link-connection-state').textContent=text;$('kd-link-play-state').textContent=connected?'AWEntities · Connected':diagnostic.active?'AWEntities · Waiting':diagnostic.detected?'AWEntities · Ready to connect':'AWEntities · Disconnected';$('kd-link-play-open').textContent='Game connection'}},
+ onFrame:frame=>{conduitFrame=frame?acceptedConduitParty(draft,frame):null;syncProgramParty();},
+ onPublish:()=>{if(conduitDebug.paired&&draft.conduitLink?.saveId!==live.conduitLink?.saveId)$('publish').click()},
+ onEnableLive:()=>{if(conduitDebug.paired&&draft.conduitLink?.saveId===live.conduitLink?.saveId&&!$('kd-live-mode').checked)$('kd-live-mode').click();noteConduit({})},
  onSnapshot:async(result,before,isActive)=>{
   if(draft!==before||!isActive())throw Error('Adventure changed; retry after it is saved.');
   const permit=$('kd-live-mode').checked&&canCommitPrivateAdventure()&&!dirty&&JSON.stringify(draft)===JSON.stringify(live)&&!holdingScenes.includes(live.scene)?{revision:rev,instance:serverInstance,fingerprint:liveFingerprint}:null;
