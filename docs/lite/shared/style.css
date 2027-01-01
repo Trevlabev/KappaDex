@@ -1915,6 +1915,5 @@ body[data-game-profile=awentities] #quick-add-form,body[data-game-profile=awenti
 .kd-catch[data-conduit][data-compact=true] .kd-awe-popup-name{font-size:18px}.kd-catch[data-conduit][data-compact=true] .kd-awe-popup-heading{font-size:12px}
 @media(prefers-reduced-motion:reduce){.kd-catch[data-conduit] .kd-catch-identity{min-height:72px}.kd-catch[data-conduit][data-compact=true] .kd-catch-identity{min-height:0}}
 
-
 /* Local operator-only audio endpoint change and separate mic preflight. */
 .kd-audio-device-alert{padding:10px;margin:8px 0;border:1px solid #e0a45a;background:#332719;color:#ffddb0;border-radius:6px}.kd-audio-device-alert p{margin:0 0 8px;color:#ffddb0!important}.kd-audio-device-header{color:#ffddb0!important;border-color:#e0a45a!important;background:#332719!important}.studio-audio-input-warning{padding:5px;color:#ffddb0;border:1px solid #e0a45a;background:#332719;border-radius:4px;max-width:280px}.kd-audio-device-alert[hidden],.kd-audio-device-header[hidden],.studio-audio-input-warning[hidden]{display:none!important}
