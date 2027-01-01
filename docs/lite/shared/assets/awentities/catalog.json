@@ -494,10 +494,10 @@
     "affinityMotionAtlases": 15,
     "affinityVariants": 75,
     "bossFormAssets": 6,
-    "bytes": 48038693,
+    "bytes": 49187190,
     "canonicalSpecies": 151,
     "characterPortraits": 49,
-    "completeEntityArt": 65,
+    "completeEntityArt": 72,
     "demoSpecies": 30,
     "demoWithoutCompleteArt": [],
     "effectMotionAtlases": 47,
@@ -505,15 +505,15 @@
     "eventClipBytes": 8566451,
     "eventClips": 9,
     "evolutionMotionAtlases": 8,
-    "files": 867,
+    "files": 889,
     "fullMotionIncluded": true,
     "items": 13,
-    "missingEntityArt": 86,
+    "missingEntityArt": 79,
     "narrativeIllustrations": 4,
     "overworldActors": 17,
     "partialEntityArt": 0,
-    "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
-    "staticEntityAssets": 195
+    "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+    "staticEntityAssets": 216
   },
   "entities": {
     "AWE-001": {
@@ -5405,20 +5405,20 @@
       "affinities": [
         "Altered"
       ],
-      "back": null,
+      "back": "assets/awentities/entities/AWE-067-back.webp",
       "demo": false,
       "fallback": "assets/awentities/fallback.webp",
       "family": "FAM-024",
       "forms": {},
-      "front": null,
-      "icon": null,
+      "front": "assets/awentities/entities/AWE-067-front.webp",
+      "icon": "assets/awentities/entities/AWE-067-icon.webp",
       "id": "AWE-067",
       "motion": {},
       "name": "Umbrellit",
       "spoilerTier": "registered",
       "stage": 0,
       "starter": false,
-      "status": "missing-source"
+      "status": "verified-art"
     },
     "AWE-068": {
       "actions": {},
@@ -5426,40 +5426,40 @@
         "Altered",
         "Threshold"
       ],
-      "back": null,
+      "back": "assets/awentities/entities/AWE-068-back.webp",
       "demo": false,
       "fallback": "assets/awentities/fallback.webp",
       "family": "FAM-024",
       "forms": {},
-      "front": null,
-      "icon": null,
+      "front": "assets/awentities/entities/AWE-068-front.webp",
+      "icon": "assets/awentities/entities/AWE-068-icon.webp",
       "id": "AWE-068",
       "motion": {},
       "name": "Rainward",
       "spoilerTier": "registered",
       "stage": 1,
       "starter": false,
-      "status": "missing-source"
+      "status": "verified-art"
     },
     "AWE-069": {
       "actions": {},
       "affinities": [
         "Threshold"
       ],
-      "back": null,
+      "back": "assets/awentities/entities/AWE-069-back.webp",
       "demo": false,
       "fallback": "assets/awentities/fallback.webp",
       "family": "FAM-025",
       "forms": {},
-      "front": null,
-      "icon": null,
+      "front": "assets/awentities/entities/AWE-069-front.webp",
+      "icon": "assets/awentities/entities/AWE-069-icon.webp",
       "id": "AWE-069",
       "motion": {},
       "name": "Keyling",
       "spoilerTier": "registered",
       "stage": 0,
       "starter": false,
-      "status": "missing-source"
+      "status": "verified-art"
     },
     "AWE-070": {
       "actions": {},
@@ -5467,20 +5467,20 @@
         "Threshold",
         "Altered"
       ],
-      "back": null,
+      "back": "assets/awentities/entities/AWE-070-back.webp",
       "demo": false,
       "fallback": "assets/awentities/fallback.webp",
       "family": "FAM-025",
       "forms": {},
-      "front": null,
-      "icon": null,
+      "front": "assets/awentities/entities/AWE-070-front.webp",
+      "icon": "assets/awentities/entities/AWE-070-icon.webp",
       "id": "AWE-070",
       "motion": {},
       "name": "Locksmith",
       "spoilerTier": "registered",
       "stage": 1,
       "starter": false,
-      "status": "missing-source"
+      "status": "verified-art"
     },
     "AWE-071": {
       "actions": {},
@@ -6508,20 +6508,20 @@
       "affinities": [
         "Art"
       ],
-      "back": null,
+      "back": "assets/awentities/entities/AWE-089-back.webp",
       "demo": false,
       "fallback": "assets/awentities/fallback.webp",
       "family": "FAM-035",
       "forms": {},
-      "front": null,
-      "icon": null,
+      "front": "assets/awentities/entities/AWE-089-front.webp",
+      "icon": "assets/awentities/entities/AWE-089-icon.webp",
       "id": "AWE-089",
       "motion": {},
       "name": "Pagelet",
       "spoilerTier": "registered",
       "stage": 0,
       "starter": false,
-      "status": "missing-source"
+      "status": "verified-art"
     },
     "AWE-090": {
       "actions": {},
@@ -6529,20 +6529,20 @@
         "Art",
         "Memetic"
       ],
-      "back": null,
+      "back": "assets/awentities/entities/AWE-090-back.webp",
       "demo": false,
       "fallback": "assets/awentities/fallback.webp",
       "family": "FAM-035",
       "forms": {},
-      "front": null,
-      "icon": null,
+      "front": "assets/awentities/entities/AWE-090-front.webp",
+      "icon": "assets/awentities/entities/AWE-090-icon.webp",
       "id": "AWE-090",
       "motion": {},
       "name": "Redactor",
       "spoilerTier": "registered",
       "stage": 1,
       "starter": false,
-      "status": "missing-source"
+      "status": "verified-art"
     },
     "AWE-091": {
       "actions": {},
@@ -7934,20 +7934,20 @@
         "Memetic",
         "Art"
       ],
-      "back": null,
+      "back": "assets/awentities/entities/AWE-130-back.webp",
       "demo": false,
       "fallback": "assets/awentities/fallback.webp",
       "family": "FAM-056",
       "forms": {},
-      "front": null,
-      "icon": null,
+      "front": "assets/awentities/entities/AWE-130-front.webp",
+      "icon": "assets/awentities/entities/AWE-130-icon.webp",
       "id": "AWE-130",
       "motion": {},
       "name": "The Applause",
       "spoilerTier": "registered",
       "stage": 0,
       "starter": false,
-      "status": "missing-source"
+      "status": "verified-art"
     },
     "AWE-131": {
       "actions": {},
@@ -9524,7 +9524,7 @@
     "vale-relieved": "assets/awentities/portraits/vale-relieved.webp"
   },
   "schema": 1,
-  "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf",
+  "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
   "starters": [
     "AWE-001",
     "AWE-004",

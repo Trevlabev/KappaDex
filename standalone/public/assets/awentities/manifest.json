@@ -9280,6 +9280,342 @@
       "sourceSha256": "ed263d408890db7a1d6d16be639c89a4059a2dca69b14b436301bcfa40ac5313",
       "spoilerTier": "registered"
     },
+    "entities/AWE-067-back.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 38258,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-067",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-067-back.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-back",
+      "semanticId": "entities/AWE-067-back",
+      "sha256": "e640fa5c9ee9ea73ecbdacf5790f3be142c1a4a0acc4d001ca0a0d110dde0957",
+      "source": "assets/sprites/AWE-067-back.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "9cfbca9dbdd70f8f3545fa34701c3af2f82ccadd2c252e8b8025517e964aa43f",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-067-front.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 40822,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-067",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-067-front.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-front",
+      "semanticId": "entities/AWE-067-front",
+      "sha256": "0f22e33b5cbf3e1fcf90719128252eea77dee204e7df6e29686a93e4e2308783",
+      "source": "assets/sprites/AWE-067-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "2be4d572cf0977f4049b06a42a3490f97dfa5a9e9477af491cf1f02d2ddb27e5",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-067-icon.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 8338,
+      "dimensions": [
+        96,
+        96
+      ],
+      "entityId": "AWE-067",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-067-icon.webp",
+      "processing": "Lanczos preserve aspect, max (96, 96); lossless WebP; icon derived from canonical front pose",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-icon",
+      "semanticId": "entities/AWE-067-icon",
+      "sha256": "a57668bf141837a57e689166a73be42c894d2368dea54a78560b529231cec7f6",
+      "source": "assets/sprites/AWE-067-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "2be4d572cf0977f4049b06a42a3490f97dfa5a9e9477af491cf1f02d2ddb27e5",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-068-back.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 66386,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-068",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-068-back.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-back",
+      "semanticId": "entities/AWE-068-back",
+      "sha256": "1a961ba2fe51ce52fba69402c8034c16e3e2d62ef7af915e43da35243315b5cd",
+      "source": "assets/sprites/AWE-068-back.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "f2d45a0697081855d1f16adaaeaeda55aa78a34906d1331b3a1fc43497f30245",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-068-front.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 66306,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-068",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-068-front.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-front",
+      "semanticId": "entities/AWE-068-front",
+      "sha256": "6e5ccbf7d3f419d5c6dbc78eeae1c892fd3bb07d8cbeda70ce4bf385926132b6",
+      "source": "assets/sprites/AWE-068-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "ce4d7781c0e9f561dea27d5f2fb323205d1102d901f9a1cb1885b72364039608",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-068-icon.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 13232,
+      "dimensions": [
+        96,
+        96
+      ],
+      "entityId": "AWE-068",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-068-icon.webp",
+      "processing": "Lanczos preserve aspect, max (96, 96); lossless WebP; icon derived from canonical front pose",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-icon",
+      "semanticId": "entities/AWE-068-icon",
+      "sha256": "d1bc352851127cd8e17888f71a5f90ffec068827101cceca84e6e9a82e2e9c32",
+      "source": "assets/sprites/AWE-068-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "ce4d7781c0e9f561dea27d5f2fb323205d1102d901f9a1cb1885b72364039608",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-069-back.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 47574,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-069",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-069-back.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-back",
+      "semanticId": "entities/AWE-069-back",
+      "sha256": "37267fe42cd93804162c1184f005703a295dd988a3dd325cdd58844a9e3ad21f",
+      "source": "assets/sprites/AWE-069-back.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "4d798da239b8108821e6cf465df6356c30d39e2a1b7611eaa05ec6ff4e14d60a",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-069-front.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 51712,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-069",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-069-front.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-front",
+      "semanticId": "entities/AWE-069-front",
+      "sha256": "7d881eb18dc4c6e324e1ac2c4ff67fc9e4428187b854902d61b54879e9ab8f85",
+      "source": "assets/sprites/AWE-069-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "73bc43784233af18b1df654fa35bf62de507a39cd931cacf8d2d4e335d14fbd9",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-069-icon.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 10386,
+      "dimensions": [
+        96,
+        96
+      ],
+      "entityId": "AWE-069",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-069-icon.webp",
+      "processing": "Lanczos preserve aspect, max (96, 96); lossless WebP; icon derived from canonical front pose",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-icon",
+      "semanticId": "entities/AWE-069-icon",
+      "sha256": "ef36dff6f45edb56129e9a35cf9b576abcf3f5bd410b4e45e054579f95159382",
+      "source": "assets/sprites/AWE-069-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "73bc43784233af18b1df654fa35bf62de507a39cd931cacf8d2d4e335d14fbd9",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-070-back.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 66310,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-070",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-070-back.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-back",
+      "semanticId": "entities/AWE-070-back",
+      "sha256": "a92a81529a247c65f4d93fea1d97d55aabfcc36765dffb3196d6f65b0d159a81",
+      "source": "assets/sprites/AWE-070-back.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "92e6741604fcf4d421ace94a92b1aad512608d579aea5199c18548e1289ca7bf",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-070-front.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 71552,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-070",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-070-front.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-front",
+      "semanticId": "entities/AWE-070-front",
+      "sha256": "9c6898ef847033e2574169d792fd734f94e9f18766e49fe098a2ee6eb553f4bf",
+      "source": "assets/sprites/AWE-070-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "6ffee7fd7452c09c6288b78539979e0c67775f9ebd933f921c8c15dc23dfc803",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-070-icon.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 13958,
+      "dimensions": [
+        96,
+        96
+      ],
+      "entityId": "AWE-070",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-070-icon.webp",
+      "processing": "Lanczos preserve aspect, max (96, 96); lossless WebP; icon derived from canonical front pose",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-icon",
+      "semanticId": "entities/AWE-070-icon",
+      "sha256": "f0e42d7ea716dd37343edb8df861d67e872f3fb6fdf7dd1cf108cc6c598d553f",
+      "source": "assets/sprites/AWE-070-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "6ffee7fd7452c09c6288b78539979e0c67775f9ebd933f921c8c15dc23dfc803",
+      "spoilerTier": "registered"
+    },
     "entities/AWE-081-back.webp": {
       "alpha": [
         0,
@@ -9782,6 +10118,174 @@
       ],
       "sourceRevision": "38183b0deb168124ae8e19aeb791f3f833971fa5",
       "sourceSha256": "a96e4da555f0abbc9ad2eb7362bd24c5077629fabfcdb6c28116ba900f7e03bc",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-089-back.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 50254,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-089",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-089-back.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-back",
+      "semanticId": "entities/AWE-089-back",
+      "sha256": "e0c457e8f608c1fc2338f46b96eae32ea5e62cc99e5fd068b416be4478acdc23",
+      "source": "assets/sprites/AWE-089-back.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "dbef0e8e7910711852d5a871b2fd3da263eb583b66e907ec5b172e7865bb9df5",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-089-front.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 51752,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-089",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-089-front.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-front",
+      "semanticId": "entities/AWE-089-front",
+      "sha256": "dbdb27f44073c0e26bca914deebf355459a36826c63057cd20fe17ee80fc163a",
+      "source": "assets/sprites/AWE-089-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "79e45bd6b9c477769ba43f762ee60575422d0c4c77047fcad58eabb6866750ce",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-089-icon.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 10330,
+      "dimensions": [
+        96,
+        96
+      ],
+      "entityId": "AWE-089",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-089-icon.webp",
+      "processing": "Lanczos preserve aspect, max (96, 96); lossless WebP; icon derived from canonical front pose",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-icon",
+      "semanticId": "entities/AWE-089-icon",
+      "sha256": "d4af444833327614b62f8f3ae9007f4120da1a4d9bea7337a7c2a985ad521f12",
+      "source": "assets/sprites/AWE-089-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "79e45bd6b9c477769ba43f762ee60575422d0c4c77047fcad58eabb6866750ce",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-090-back.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 58600,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-090",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-090-back.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-back",
+      "semanticId": "entities/AWE-090-back",
+      "sha256": "8f4c5131c6a650d3706c576bbb76c5af97716ba2661c93484e561e614edca461",
+      "source": "assets/sprites/AWE-090-back.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "a889bc9383efd5914bd2e4aa1618ca51d91a1ae0ee80a6ddc9997e9ef2fbb7f4",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-090-front.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 62904,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-090",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-090-front.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-front",
+      "semanticId": "entities/AWE-090-front",
+      "sha256": "62f7c778f82360c946515a1e1869d40a2466d967fbc8c38f90d43505973675b8",
+      "source": "assets/sprites/AWE-090-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "ed9db58fc0f9a9280019a4dec02f58544a1ed8a828641024d75abb2e07cb601c",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-090-icon.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 11734,
+      "dimensions": [
+        96,
+        96
+      ],
+      "entityId": "AWE-090",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-090-icon.webp",
+      "processing": "Lanczos preserve aspect, max (96, 96); lossless WebP; icon derived from canonical front pose",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-icon",
+      "semanticId": "entities/AWE-090-icon",
+      "sha256": "8b235042a208640f1cb1b483dd6fdad231e3368f09c1562b6d27bd7acc322589",
+      "source": "assets/sprites/AWE-090-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "ed9db58fc0f9a9280019a4dec02f58544a1ed8a828641024d75abb2e07cb601c",
       "spoilerTier": "registered"
     },
     "entities/AWE-093-back.webp": {
@@ -10622,6 +11126,90 @@
       ],
       "sourceRevision": "38183b0deb168124ae8e19aeb791f3f833971fa5",
       "sourceSha256": "044a86efb66ddaa124386c0b1292e202fcb47a7d93d332828ae30a4666182720",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-130-back.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 67220,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-130",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-130-back.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-back",
+      "semanticId": "entities/AWE-130-back",
+      "sha256": "dd2d66edd30f22330ae5c65a209006a5df9f31494b84abfd0351db6de64f4170",
+      "source": "assets/sprites/AWE-130-back.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "b802c26d0b5419cbc3afee68508519eb494a20a54e275c6e63db694142fe6d18",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-130-front.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 70180,
+      "dimensions": [
+        256,
+        256
+      ],
+      "entityId": "AWE-130",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-130-front.webp",
+      "processing": "Lanczos preserve aspect, max (256, 256); lossless WebP",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-front",
+      "semanticId": "entities/AWE-130-front",
+      "sha256": "b579a614723912585379b3d65e23b757b97b1353f596bc0b9e47ffb09bd75704",
+      "source": "assets/sprites/AWE-130-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "8b25b99a2da03d823f2786c864196486579556215409f076ec056813d3c87b62",
+      "spoilerTier": "registered"
+    },
+    "entities/AWE-130-icon.webp": {
+      "alpha": [
+        0,
+        255
+      ],
+      "author": "GreenKappa Labs",
+      "bytes": 12900,
+      "dimensions": [
+        96,
+        96
+      ],
+      "entityId": "AWE-130",
+      "format": "image/webp",
+      "path": "assets/awentities/entities/AWE-130-icon.webp",
+      "processing": "Lanczos preserve aspect, max (96, 96); lossless WebP; icon derived from canonical front pose",
+      "redistributionBasis": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
+      "role": "entity-icon",
+      "semanticId": "entities/AWE-130-icon",
+      "sha256": "5ea8bc4945d9702230a109dddf8c4762924a5f4c9496ed47ec2390b666f846f4",
+      "source": "assets/sprites/AWE-130-front.png",
+      "sourceDimensions": [
+        512,
+        512
+      ],
+      "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+      "sourceSha256": "8b25b99a2da03d823f2786c864196486579556215409f076ec056813d3c87b62",
       "spoilerTier": "registered"
     },
     "event-clips/artifact_ritual.webm": {
@@ -29375,5 +29963,5 @@
   "format": 1,
   "game": "awentities",
   "rights": "Original GreenKappa Labs first-party asset, including AI-assisted artwork when applicable; founder CONDUIT directive authorizes KappaDex integration of rights-cleared canonical visuals. No third-party artwork/music included.",
-  "sourceRevision": "5d2646d4e084bff577382bdae9a99d1890dacdaf"
+  "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36"
 }

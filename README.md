@@ -1,3 +1,7 @@
+## Beta 12 asset refresh
+
+All seven newly realized AWEntities species from Alder Basin and DEAD AIR now resolve their canonical front/rear artwork and party icon. The native CONDUIT protocol, existing approved Program pairing and all previously integrated artwork remain unchanged.
+
 # KappaDex
 
 **Your Pokémon adventure. Your stream. One control room.**
