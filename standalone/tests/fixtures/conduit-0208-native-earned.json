@@ -1,0 +1,1159 @@
+[
+  {
+    "phase": "initial_silent",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Central Directorate / Reception",
+      "observedAt": 1798905368216.0,
+      "protocol": "conduit/1",
+      "roster": [],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 0.0,
+      "sessionId": "c41f2aa97f5d60ddeaea67c0b5b0337b"
+    }
+  },
+  {
+    "phase": "before_starter",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Applied Phenomena / Compatibility Lab",
+      "observedAt": 1798905368267.0,
+      "protocol": "conduit/1",
+      "roster": [],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 1.0,
+      "sessionId": "c41f2aa97f5d60ddeaea67c0b5b0337b"
+    }
+  },
+  {
+    "phase": "starter",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-004",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:c41f2aa97f5d60ddeaea67c0b5b0337b:2:0",
+          "instanceId": "ICS-00000001",
+          "kind": "starter"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Applied Phenomena / Compatibility Lab",
+      "observedAt": 1798905368318.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 5.0,
+          "placement": "party",
+          "slot": 0.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 2.0,
+      "sessionId": "c41f2aa97f5d60ddeaea67c0b5b0337b"
+    }
+  },
+  {
+    "phase": "starter_heartbeat",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-004",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:c41f2aa97f5d60ddeaea67c0b5b0337b:2:0",
+          "instanceId": "ICS-00000001",
+          "kind": "starter"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Applied Phenomena / Compatibility Lab",
+      "observedAt": 1798905368321.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 5.0,
+          "placement": "party",
+          "slot": 0.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 2.0,
+      "sessionId": "c41f2aa97f5d60ddeaea67c0b5b0337b"
+    }
+  },
+  {
+    "phase": "rival_battle",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-001",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:c41f2aa97f5d60ddeaea67c0b5b0337b:3:0",
+          "instanceId": null,
+          "kind": "battle_victory"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Applied Phenomena / Compatibility Lab",
+      "observedAt": 1798905368471.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 5.0,
+          "placement": "party",
+          "slot": 0.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 3.0,
+      "sessionId": "c41f2aa97f5d60ddeaea67c0b5b0337b"
+    }
+  },
+  {
+    "phase": "victory",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-007",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:c41f2aa97f5d60ddeaea67c0b5b0337b:4:0",
+          "instanceId": null,
+          "kind": "battle_victory"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Applied Phenomena / Compatibility Lab",
+      "observedAt": 1798905368481.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 62.0,
+          "instanceId": "ICS-00000001",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 0.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 4.0,
+      "sessionId": "c41f2aa97f5d60ddeaea67c0b5b0337b"
+    }
+  },
+  {
+    "phase": "binding_encounter",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Stillwater County / Access Road",
+      "observedAt": 1798905368505.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 0.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 5.0,
+      "sessionId": "c41f2aa97f5d60ddeaea67c0b5b0337b"
+    }
+  },
+  {
+    "phase": "binding",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-010",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:c41f2aa97f5d60ddeaea67c0b5b0337b:6:0",
+          "instanceId": "ICS-00000002",
+          "kind": "binding"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Stillwater County / Access Road",
+      "observedAt": 1798905368508.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 91.0,
+          "instanceId": "ICS-00000001",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 6.0,
+      "sessionId": "c41f2aa97f5d60ddeaea67c0b5b0337b"
+    }
+  },
+  {
+    "phase": "realm",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": null,
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:c41f2aa97f5d60ddeaea67c0b5b0337b:7:0",
+          "instanceId": null,
+          "kind": "realm_transition"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "THE INTERSTICE / RELATION NEXUS",
+      "observedAt": 1798905368511.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 91.0,
+          "instanceId": "ICS-00000001",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 7.0,
+      "sessionId": "c41f2aa97f5d60ddeaea67c0b5b0337b"
+    }
+  },
+  {
+    "phase": "containment",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-010",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:c41f2aa97f5d60ddeaea67c0b5b0337b:8:0",
+          "instanceId": "ICS-00000002",
+          "kind": "containment"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "THE INTERSTICE / RELATION NEXUS",
+      "observedAt": 1798905368513.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 91.0,
+          "instanceId": "ICS-00000001",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "containment",
+          "slot": null
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 8.0,
+      "sessionId": "c41f2aa97f5d60ddeaea67c0b5b0337b"
+    }
+  },
+  {
+    "phase": "party_exchange",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-010",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:c41f2aa97f5d60ddeaea67c0b5b0337b:9:0",
+          "instanceId": "ICS-00000002",
+          "kind": "party_exchange"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "THE INTERSTICE / RELATION NEXUS",
+      "observedAt": 1798905368515.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 91.0,
+          "instanceId": "ICS-00000001",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 9.0,
+      "sessionId": "c41f2aa97f5d60ddeaea67c0b5b0337b"
+    }
+  },
+  {
+    "phase": "realm_return",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": null,
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:c41f2aa97f5d60ddeaea67c0b5b0337b:10:0",
+          "instanceId": null,
+          "kind": "realm_transition"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Stillwater County / Access Road",
+      "observedAt": 1798905368517.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 91.0,
+          "instanceId": "ICS-00000001",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 10.0,
+      "sessionId": "c41f2aa97f5d60ddeaea67c0b5b0337b"
+    }
+  },
+  {
+    "phase": "restored_baseline",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Stillwater County / Access Road",
+      "observedAt": 1798905368563.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 91.0,
+          "instanceId": "ICS-00000001",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 0.0,
+      "sessionId": "50a38eb0719c0ea67489bd6417ccb40b"
+    }
+  },
+  {
+    "phase": "duplicate_0",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-010",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:50a38eb0719c0ea67489bd6417ccb40b:1:0",
+          "instanceId": "ICS-00000003",
+          "kind": "binding"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Stillwater County / Access Road",
+      "observedAt": 1798905368646.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 7.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000003",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 2.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 1.0,
+      "sessionId": "50a38eb0719c0ea67489bd6417ccb40b"
+    }
+  },
+  {
+    "phase": "duplicate_1",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-010",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:50a38eb0719c0ea67489bd6417ccb40b:2:0",
+          "instanceId": "ICS-00000004",
+          "kind": "binding"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Stillwater County / Access Road",
+      "observedAt": 1798905368650.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 7.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000003",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 2.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000004",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 3.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 2.0,
+      "sessionId": "50a38eb0719c0ea67489bd6417ccb40b"
+    }
+  },
+  {
+    "phase": "duplicate_2",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-010",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:50a38eb0719c0ea67489bd6417ccb40b:3:0",
+          "instanceId": "ICS-00000005",
+          "kind": "binding"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Stillwater County / Access Road",
+      "observedAt": 1798905368653.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 7.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000003",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 2.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000004",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 3.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000005",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 4.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 3.0,
+      "sessionId": "50a38eb0719c0ea67489bd6417ccb40b"
+    }
+  },
+  {
+    "phase": "duplicate_3",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-010",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:50a38eb0719c0ea67489bd6417ccb40b:4:0",
+          "instanceId": "ICS-00000006",
+          "kind": "binding"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Stillwater County / Access Road",
+      "observedAt": 1798905368656.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 8.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000003",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 2.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000004",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 3.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000005",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 4.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000006",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 5.0
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 4.0,
+      "sessionId": "50a38eb0719c0ea67489bd6417ccb40b"
+    }
+  },
+  {
+    "phase": "duplicate_4",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-010",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:50a38eb0719c0ea67489bd6417ccb40b:5:0",
+          "instanceId": "ICS-00000007",
+          "kind": "binding"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Stillwater County / Access Road",
+      "observedAt": 1798905368660.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 8.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000003",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 2.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000004",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 3.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000005",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 4.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000006",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 5.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000007",
+          "level": 4.0,
+          "placement": "containment",
+          "slot": null
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 5.0,
+      "sessionId": "50a38eb0719c0ea67489bd6417ccb40b"
+    }
+  },
+  {
+    "phase": "full_party_swap",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-010",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:50a38eb0719c0ea67489bd6417ccb40b:6:0",
+          "instanceId": "ICS-00000007",
+          "kind": "party_exchange"
+        },
+        {
+          "entityId": "AWE-004",
+          "eventId": "910478ccd0f49ef64b7e875952c6d467:50a38eb0719c0ea67489bd6417ccb40b:6:1",
+          "instanceId": "ICS-00000001",
+          "kind": "containment"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Stillwater County / Access Road",
+      "observedAt": 1798905368663.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000007",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000003",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 2.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000004",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 3.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000005",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 4.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000006",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 5.0
+        },
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 8.0,
+          "placement": "containment",
+          "slot": null
+        }
+      ],
+      "saveId": "910478ccd0f49ef64b7e875952c6d467",
+      "sequence": 6.0,
+      "sessionId": "50a38eb0719c0ea67489bd6417ccb40b"
+    }
+  },
+  {
+    "phase": "earned_baseline",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Stillwater / Twelve Pines Motel",
+      "observedAt": 1798905368988.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 8.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 5.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "93e6afcf4cda06fdafc5529919b6fed0",
+      "sequence": 0.0,
+      "sessionId": "2c70ee19862e493e8d8638b182c21418"
+    }
+  },
+  {
+    "phase": "evolution",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-005",
+          "eventId": "93e6afcf4cda06fdafc5529919b6fed0:2c70ee19862e493e8d8638b182c21418:1:0",
+          "instanceId": "ICS-00000001",
+          "kind": "evolution",
+          "previousEntityId": "AWE-004"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Stillwater / Twelve Pines Motel",
+      "observedAt": 1798905368990.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-005",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 8.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 5.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "93e6afcf4cda06fdafc5529919b6fed0",
+      "sequence": 1.0,
+      "sessionId": "2c70ee19862e493e8d8638b182c21418"
+    }
+  },
+  {
+    "phase": "boss_baseline",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Threshold / Room Thirteen",
+      "observedAt": 1798905369031.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 7.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "93e6afcf4cda06fdafc5529919b6fed0",
+      "sequence": 0.0,
+      "sessionId": "ebafa66784294c5800d28286f7783bd8"
+    }
+  },
+  {
+    "phase": "boss_reveal",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-064",
+          "eventId": "93e6afcf4cda06fdafc5529919b6fed0:ebafa66784294c5800d28286f7783bd8:1:0",
+          "instanceId": null,
+          "kind": "boss_reveal"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Threshold / Room Thirteen",
+      "observedAt": 1798905369034.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 7.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "93e6afcf4cda06fdafc5529919b6fed0",
+      "sequence": 1.0,
+      "sessionId": "ebafa66784294c5800d28286f7783bd8"
+    }
+  },
+  {
+    "phase": "boss_reveal_unchanged",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-064",
+          "eventId": "93e6afcf4cda06fdafc5529919b6fed0:ebafa66784294c5800d28286f7783bd8:1:0",
+          "instanceId": null,
+          "kind": "boss_reveal"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Threshold / Room Thirteen",
+      "observedAt": 1798905369034.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 7.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 4.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "93e6afcf4cda06fdafc5529919b6fed0",
+      "sequence": 1.0,
+      "sessionId": "ebafa66784294c5800d28286f7783bd8"
+    }
+  },
+  {
+    "phase": "ritual_baseline",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Applied Phenomena / Compatibility Lab",
+      "observedAt": 1798905369039.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 10.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "93e6afcf4cda06fdafc5529919b6fed0",
+      "sequence": 0.0,
+      "sessionId": "5cde70eebed344901bfa5e345b3c2459"
+    }
+  },
+  {
+    "phase": "ritual_withdrawn",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Applied Phenomena / Compatibility Lab",
+      "observedAt": 1798905369039.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 10.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "93e6afcf4cda06fdafc5529919b6fed0",
+      "sequence": 0.0,
+      "sessionId": "5cde70eebed344901bfa5e345b3c2459"
+    }
+  },
+  {
+    "phase": "ritual_success",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": null,
+          "eventId": "93e6afcf4cda06fdafc5529919b6fed0:5cde70eebed344901bfa5e345b3c2459:1:0",
+          "instanceId": null,
+          "kind": "artifact_ritual"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Applied Phenomena / Compatibility Lab",
+      "observedAt": 1798905369048.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 10.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "93e6afcf4cda06fdafc5529919b6fed0",
+      "sequence": 1.0,
+      "sessionId": "5cde70eebed344901bfa5e345b3c2459"
+    }
+  },
+  {
+    "phase": "ritual_prepared",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": null,
+          "eventId": "93e6afcf4cda06fdafc5529919b6fed0:5cde70eebed344901bfa5e345b3c2459:1:0",
+          "instanceId": null,
+          "kind": "artifact_ritual"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Applied Phenomena / Compatibility Lab",
+      "observedAt": 1798905369048.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-004",
+          "hp": 100.0,
+          "instanceId": "ICS-00000001",
+          "level": 10.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 100.0,
+          "instanceId": "ICS-00000002",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "93e6afcf4cda06fdafc5529919b6fed0",
+      "sequence": 1.0,
+      "sessionId": "5cde70eebed344901bfa5e345b3c2459"
+    }
+  }
+]

@@ -489,15 +489,15 @@
     "ordinary-office-reveal": "assets/awentities/narrative/ordinary-office-reveal.webp"
   },
   "coverage": {
-    "actionPoses": 84,
+    "actionPoses": 88,
     "affinities": 15,
     "affinityMotionAtlases": 15,
     "affinityVariants": 75,
     "bossFormAssets": 6,
-    "bytes": 49187190,
+    "bytes": 49939189,
     "canonicalSpecies": 151,
-    "characterPortraits": 49,
-    "completeEntityArt": 72,
+    "characterPortraits": 51,
+    "completeEntityArt": 74,
     "demoSpecies": 30,
     "demoWithoutCompleteArt": [],
     "effectMotionAtlases": 47,
@@ -505,15 +505,15 @@
     "eventClipBytes": 8566451,
     "eventClips": 9,
     "evolutionMotionAtlases": 8,
-    "files": 889,
+    "files": 903,
     "fullMotionIncluded": true,
     "items": 13,
-    "missingEntityArt": 79,
+    "missingEntityArt": 77,
     "narrativeIllustrations": 4,
-    "overworldActors": 17,
+    "overworldActors": 19,
     "partialEntityArt": 0,
-    "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
-    "staticEntityAssets": 216
+    "sourceRevision": "c625806f442f671955a8dd0f16fdd494199d87d2",
+    "staticEntityAssets": 222
   },
   "entities": {
     "AWE-001": {
@@ -6545,45 +6545,59 @@
       "status": "verified-art"
     },
     "AWE-091": {
-      "actions": {},
+      "actions": {
+        "back": {
+          "alert": "assets/awentities/actions/AWE-091-back-alert.webp"
+        },
+        "front": {
+          "alert": "assets/awentities/actions/AWE-091-front-alert.webp"
+        }
+      },
       "affinities": [
         "Paradox"
       ],
-      "back": null,
+      "back": "assets/awentities/entities/AWE-091-back.webp",
       "demo": false,
       "fallback": "assets/awentities/fallback.webp",
       "family": "FAM-036",
       "forms": {},
-      "front": null,
-      "icon": null,
+      "front": "assets/awentities/entities/AWE-091-front.webp",
+      "icon": "assets/awentities/entities/AWE-091-icon.webp",
       "id": "AWE-091",
       "motion": {},
       "name": "Knurl",
       "spoilerTier": "registered",
       "stage": 0,
       "starter": false,
-      "status": "missing-source"
+      "status": "verified-art"
     },
     "AWE-092": {
-      "actions": {},
+      "actions": {
+        "back": {
+          "action": "assets/awentities/actions/AWE-092-back-action.webp"
+        },
+        "front": {
+          "action": "assets/awentities/actions/AWE-092-front-action.webp"
+        }
+      },
       "affinities": [
         "Paradox",
         "Threshold"
       ],
-      "back": null,
+      "back": "assets/awentities/entities/AWE-092-back.webp",
       "demo": false,
       "fallback": "assets/awentities/fallback.webp",
       "family": "FAM-036",
       "forms": {},
-      "front": null,
-      "icon": null,
+      "front": "assets/awentities/entities/AWE-092-front.webp",
+      "icon": "assets/awentities/entities/AWE-092-icon.webp",
       "id": "AWE-092",
       "motion": {},
       "name": "Möbiform",
       "spoilerTier": "registered",
       "stage": 1,
       "starter": false,
-      "status": "missing-source"
+      "status": "verified-art"
     },
     "AWE-093": {
       "actions": {},
@@ -9460,10 +9474,12 @@
     "cal": "assets/awentities/actors/cal.webp",
     "elsie": "assets/awentities/actors/elsie.webp",
     "inez": "assets/awentities/actors/inez.webp",
+    "jonah": "assets/awentities/actors/jonah.webp",
     "june": "assets/awentities/actors/june.webp",
     "lena": "assets/awentities/actors/lena.webp",
     "mara": "assets/awentities/actors/mara.webp",
     "merrin": "assets/awentities/actors/merrin.webp",
+    "nell": "assets/awentities/actors/nell.webp",
     "occupant": "assets/awentities/actors/occupant.webp",
     "officer": "assets/awentities/actors/officer.webp",
     "rao": "assets/awentities/actors/rao.webp",
@@ -9483,6 +9499,7 @@
     "inez-concern": "assets/awentities/portraits/inez-concern.webp",
     "inez-focused": "assets/awentities/portraits/inez-focused.webp",
     "inez-relieved": "assets/awentities/portraits/inez-relieved.webp",
+    "jonah": "assets/awentities/portraits/jonah.webp",
     "june": "assets/awentities/portraits/june.webp",
     "june-concern": "assets/awentities/portraits/june-concern.webp",
     "june-focused": "assets/awentities/portraits/june-focused.webp",
@@ -9495,6 +9512,7 @@
     "mara-focused": "assets/awentities/portraits/mara-focused.webp",
     "mara-relieved": "assets/awentities/portraits/mara-relieved.webp",
     "merrin": "assets/awentities/portraits/merrin.webp",
+    "nell": "assets/awentities/portraits/nell.webp",
     "occupant": "assets/awentities/portraits/occupant.webp",
     "occupant-concern": "assets/awentities/portraits/occupant-concern.webp",
     "occupant-focused": "assets/awentities/portraits/occupant-focused.webp",
@@ -9524,7 +9542,7 @@
     "vale-relieved": "assets/awentities/portraits/vale-relieved.webp"
   },
   "schema": 1,
-  "sourceRevision": "3f7f74cc1649d2960899db9a1abc0e2b9a78fb36",
+  "sourceRevision": "c625806f442f671955a8dd0f16fdd494199d87d2",
   "starters": [
     "AWE-001",
     "AWE-004",

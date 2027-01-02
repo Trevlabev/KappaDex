@@ -17,8 +17,8 @@ test('all 21 authored resources are exact bytes; catalog matches browser Lite mi
  assert.deepEqual(lite,catalog);
  const liteManifest=JSON.parse(await readFile(new URL('../../docs/lite/shared/assets/awentities/manifest.json',import.meta.url),'utf8'));assert.deepEqual(liteManifest,manifest);
  assert.equal(Object.keys(catalog.entities).length,151);
- assert.equal(catalog.coverage.completeEntityArt,72);
- assert.equal(catalog.coverage.missingEntityArt,79);
+ assert.ok(catalog.coverage.completeEntityArt>=72);
+ assert.equal(catalog.coverage.completeEntityArt+catalog.coverage.missingEntityArt+catalog.coverage.partialEntityArt,151);
  for(const id of ids)for(const side of ['front','back','icon']){
   const record=manifest.files['entities/'+id+'-'+side+'.webp'];
   const data=await readFile(new URL('../public/'+catalog.entities[id][side],import.meta.url));

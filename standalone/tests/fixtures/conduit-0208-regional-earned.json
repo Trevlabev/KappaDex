@@ -1,0 +1,381 @@
+[
+  {
+    "phase": "orchard_baseline",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Alder Basin / Old Orchard",
+      "observedAt": 1798905491454.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-007",
+          "hp": 0.0,
+          "instanceId": "ICS-00000001",
+          "level": 10.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 74.0,
+          "instanceId": "ICS-00000002",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "5d861056d3e52943ae7919d71fc6a8ff",
+      "sequence": 0.0,
+      "sessionId": "e164cd0fd311f9c5d659cbeb2d8b4f0e"
+    }
+  },
+  {
+    "phase": "knurl_battle",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Alder Basin / Old Orchard",
+      "observedAt": 1798905491454.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-007",
+          "hp": 0.0,
+          "instanceId": "ICS-00000001",
+          "level": 10.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 74.0,
+          "instanceId": "ICS-00000002",
+          "level": 6.0,
+          "placement": "party",
+          "slot": 1.0
+        }
+      ],
+      "saveId": "5d861056d3e52943ae7919d71fc6a8ff",
+      "sequence": 0.0,
+      "sessionId": "e164cd0fd311f9c5d659cbeb2d8b4f0e"
+    }
+  },
+  {
+    "phase": "knurl_bound",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-091",
+          "eventId": "5d861056d3e52943ae7919d71fc6a8ff:e164cd0fd311f9c5d659cbeb2d8b4f0e:1:0",
+          "instanceId": "ICS-00000003",
+          "kind": "binding"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Alder Basin / Old Orchard",
+      "observedAt": 1798905491491.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-007",
+          "hp": 0.0,
+          "instanceId": "ICS-00000001",
+          "level": 10.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 75.0,
+          "instanceId": "ICS-00000002",
+          "level": 7.0,
+          "placement": "party",
+          "slot": 1.0
+        },
+        {
+          "entityId": "AWE-091",
+          "hp": 100.0,
+          "instanceId": "ICS-00000003",
+          "level": 13.0,
+          "placement": "party",
+          "slot": 2.0
+        }
+      ],
+      "saveId": "5d861056d3e52943ae7919d71fc6a8ff",
+      "sequence": 1.0,
+      "sessionId": "e164cd0fd311f9c5d659cbeb2d8b4f0e"
+    }
+  },
+  {
+    "phase": "mobiform_evolved",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-092",
+          "eventId": "5d861056d3e52943ae7919d71fc6a8ff:e164cd0fd311f9c5d659cbeb2d8b4f0e:2:0",
+          "instanceId": "ICS-00000003",
+          "kind": "evolution",
+          "previousEntityId": "AWE-091"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Alder Basin / Old Orchard",
+      "observedAt": 1798905491495.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-007",
+          "hp": 0.0,
+          "instanceId": "ICS-00000001",
+          "level": 10.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 75.0,
+          "instanceId": "ICS-00000002",
+          "level": 7.0,
+          "placement": "party",
+          "slot": 1.0
+        },
+        {
+          "entityId": "AWE-092",
+          "hp": 100.0,
+          "instanceId": "ICS-00000003",
+          "level": 15.0,
+          "placement": "party",
+          "slot": 2.0
+        }
+      ],
+      "saveId": "5d861056d3e52943ae7919d71fc6a8ff",
+      "sequence": 2.0,
+      "sessionId": "e164cd0fd311f9c5d659cbeb2d8b4f0e"
+    }
+  },
+  {
+    "phase": "mobiform_lead",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-092",
+          "eventId": "5d861056d3e52943ae7919d71fc6a8ff:e164cd0fd311f9c5d659cbeb2d8b4f0e:3:0",
+          "instanceId": "ICS-00000003",
+          "kind": "party_exchange"
+        },
+        {
+          "entityId": "AWE-007",
+          "eventId": "5d861056d3e52943ae7919d71fc6a8ff:e164cd0fd311f9c5d659cbeb2d8b4f0e:3:1",
+          "instanceId": "ICS-00000001",
+          "kind": "party_exchange"
+        },
+        {
+          "entityId": "AWE-010",
+          "eventId": "5d861056d3e52943ae7919d71fc6a8ff:e164cd0fd311f9c5d659cbeb2d8b4f0e:3:2",
+          "instanceId": "ICS-00000002",
+          "kind": "party_exchange"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "Alder Basin / Old Orchard",
+      "observedAt": 1798905491499.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-092",
+          "hp": 100.0,
+          "instanceId": "ICS-00000003",
+          "level": 15.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-007",
+          "hp": 0.0,
+          "instanceId": "ICS-00000001",
+          "level": 10.0,
+          "placement": "party",
+          "slot": 1.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 75.0,
+          "instanceId": "ICS-00000002",
+          "level": 7.0,
+          "placement": "party",
+          "slot": 2.0
+        }
+      ],
+      "saveId": "5d861056d3e52943ae7919d71fc6a8ff",
+      "sequence": 3.0,
+      "sessionId": "e164cd0fd311f9c5d659cbeb2d8b4f0e"
+    }
+  },
+  {
+    "phase": "interstice",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": null,
+          "eventId": "5d861056d3e52943ae7919d71fc6a8ff:e164cd0fd311f9c5d659cbeb2d8b4f0e:4:0",
+          "instanceId": null,
+          "kind": "realm_transition"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "THE INTERSTICE / RELATION NEXUS",
+      "observedAt": 1798905491503.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-092",
+          "hp": 100.0,
+          "instanceId": "ICS-00000003",
+          "level": 15.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-007",
+          "hp": 0.0,
+          "instanceId": "ICS-00000001",
+          "level": 10.0,
+          "placement": "party",
+          "slot": 1.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 75.0,
+          "instanceId": "ICS-00000002",
+          "level": 7.0,
+          "placement": "party",
+          "slot": 2.0
+        }
+      ],
+      "saveId": "5d861056d3e52943ae7919d71fc6a8ff",
+      "sequence": 4.0,
+      "sessionId": "e164cd0fd311f9c5d659cbeb2d8b4f0e"
+    }
+  },
+  {
+    "phase": "mobiform_contained",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-010",
+          "eventId": "5d861056d3e52943ae7919d71fc6a8ff:e164cd0fd311f9c5d659cbeb2d8b4f0e:5:0",
+          "instanceId": "ICS-00000002",
+          "kind": "party_exchange"
+        },
+        {
+          "entityId": "AWE-092",
+          "eventId": "5d861056d3e52943ae7919d71fc6a8ff:e164cd0fd311f9c5d659cbeb2d8b4f0e:5:1",
+          "instanceId": "ICS-00000003",
+          "kind": "containment"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "THE INTERSTICE / RELATION NEXUS",
+      "observedAt": 1798905491510.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-010",
+          "hp": 75.0,
+          "instanceId": "ICS-00000002",
+          "level": 7.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-007",
+          "hp": 0.0,
+          "instanceId": "ICS-00000001",
+          "level": 10.0,
+          "placement": "party",
+          "slot": 1.0
+        },
+        {
+          "entityId": "AWE-092",
+          "hp": 100.0,
+          "instanceId": "ICS-00000003",
+          "level": 15.0,
+          "placement": "containment",
+          "slot": null
+        }
+      ],
+      "saveId": "5d861056d3e52943ae7919d71fc6a8ff",
+      "sequence": 5.0,
+      "sessionId": "e164cd0fd311f9c5d659cbeb2d8b4f0e"
+    }
+  },
+  {
+    "phase": "mobiform_returned",
+    "snapshot": {
+      "catalogVersion": "0.116.0-alpha",
+      "events": [
+        {
+          "entityId": "AWE-092",
+          "eventId": "5d861056d3e52943ae7919d71fc6a8ff:e164cd0fd311f9c5d659cbeb2d8b4f0e:6:0",
+          "instanceId": "ICS-00000003",
+          "kind": "party_exchange"
+        },
+        {
+          "entityId": "AWE-010",
+          "eventId": "5d861056d3e52943ae7919d71fc6a8ff:e164cd0fd311f9c5d659cbeb2d8b4f0e:6:1",
+          "instanceId": "ICS-00000002",
+          "kind": "containment"
+        }
+      ],
+      "game": "awentities",
+      "gameVersion": "0.208.0-alpha",
+      "location": "THE INTERSTICE / RELATION NEXUS",
+      "observedAt": 1798905491520.0,
+      "protocol": "conduit/1",
+      "roster": [
+        {
+          "entityId": "AWE-092",
+          "hp": 100.0,
+          "instanceId": "ICS-00000003",
+          "level": 15.0,
+          "placement": "party",
+          "slot": 0.0
+        },
+        {
+          "entityId": "AWE-007",
+          "hp": 0.0,
+          "instanceId": "ICS-00000001",
+          "level": 10.0,
+          "placement": "party",
+          "slot": 1.0
+        },
+        {
+          "entityId": "AWE-010",
+          "hp": 75.0,
+          "instanceId": "ICS-00000002",
+          "level": 7.0,
+          "placement": "containment",
+          "slot": null
+        }
+      ],
+      "saveId": "5d861056d3e52943ae7919d71fc6a8ff",
+      "sequence": 6.0,
+      "sessionId": "e164cd0fd311f9c5d659cbeb2d8b4f0e"
+    }
+  }
+]
